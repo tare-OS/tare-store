@@ -1,4 +1,4 @@
-> **This is an unofficial and experimental fork of GNOME Software.** It is not
+> **This is an unofficial, independently maintained fork of GNOME Software.** It is not
 > made or supported by the GNOME Software developers. Please report problems
 > with it [here](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues),
 > not upstream.

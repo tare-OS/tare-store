@@ -482,7 +482,7 @@ about_activated (GSimpleAction *action,
 		      "application-name", "Software Next",
 		      "application-icon", APPLICATION_ID,
 		      "version", get_version(),
-		      "comments", "Software Next is an unofficial and experimental fork of GNOME Software. "
+		      "comments", "Software Next is an unofficial, independently maintained fork of GNOME Software. "
 		                  "Please report problems to this project, not to the GNOME Software developers.",
 		      "website", "https://gitlab.gnome.org/user_c1a5830a/gnome-software-next",
 		      "issue-url", "https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues",
