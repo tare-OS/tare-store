@@ -123,12 +123,12 @@ msgid ""
 msgstr "Erakutsi beharko zatekeen proiektu bateragarrien zerrenda bat da, hala nola GNOME, KDE eta XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Eguneratzeak eta bertsio-berritzeak GNOME Software aplikazioan kudeatuko diren"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr "Desgaituta badago, GNOME Softwarek eguneratzeen panela ezkutatuko du, ez du eguneratze automatikorik burutuko edo bertsio-berritzeak egin nahi diren galdetuko."
 
@@ -138,7 +138,7 @@ msgstr "Deskargatu eta instalatu eguneratzeak automatikoki"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr "Gaituta balego, GNOME Softwarek automatikoki deskargatuko ditu eguneratzeak atzeko planoan eta berrabiaraztea behar ez dutenak instalatuko ditu."
 
@@ -148,8 +148,8 @@ msgstr "Jakinarazi erabiltzaileari atzeko planoan zein software eguneratu den."
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "Gaituta badago, GNOME Softwarek erabiltzaileari jakinaraziko dio zein eguneratze egin diren erabiltzailea inaktibo zegoenean."
 
 #: data/org.gnome.software.gschema.xml:25
@@ -158,13 +158,13 @@ msgstr "Konexio mugatu batean automatikoki freskatu edo ez"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr "Gaituta balego, GNOME Softwarek automatikoki freskatuko du atzeko planoan, nahiz eta konexio mugatu bat erabili (metadatu batzuk noizbehinka deskargatzea, eguneratzeak begiratzea eta abar, erabiltzailearentzako kostu bat eragin dezakeelarik)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "GNOME Software aplikazioaren lehen exekuzioa den edo ez"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -322,7 +322,7 @@ msgstr "Saioa hasteko gnome-online-account IDa gordetzen duen kate bat"
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Softwaren sistema osorako AppStream instalatzailea"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2349,7 +2349,7 @@ msgstr "Pakete gehigarriak behar dira"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Bilatu softwarean"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2496,32 +2496,32 @@ msgstr "Software honek ez du estekarik eskaintzen webgune batera, kode-biltegi b
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr "Software aplikazioak huts egin du “%s” aplikazioari buruzko informazioa atzitzean eta ezin ditu bere xehetasunak erakutsi."
 
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "Software aplikazioak ezin du ‘%s’ fitxategia kargatu, ez baita sistema honek onartzen duen formatu batekoa."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Software aplikazioak ezin du ‘%s’ fitxategia kargatu."
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr "Software aplikazioak ezin du ‘%s’ URLa kargatu, ez baita sistema honek onartzen duen formatu batekoa."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Software aplikazioak ezin du ‘%s’ URLa kargatu."
 
 #: src/gs-details-page.c:2432
@@ -3396,7 +3396,7 @@ msgstr "Abiarazten"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Software aplikazioa ezin da erro ez den erabiltzaile batekin exekutatu. Irteten…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5020,7 +5020,7 @@ msgstr "Deskargak huts egin du"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Berrabiarazi Software aplikazioa plugin berriak erabiltzeko"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5046,7 +5046,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "Las_ter-teklak"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "Softwarea aplikazioari b_uruz"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

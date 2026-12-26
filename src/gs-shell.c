@@ -2201,7 +2201,7 @@ gs_shell_show_event_fallback (GsShell *shell, GsPluginEvent *event)
 		button = GS_TOAST_BUTTON_NO_SPACE;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_RESTART_REQUIRED)) {
 		/* TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'. */
-		toast_text = _("Restart Software to use new plugins");
+		toast_text = _("Restart Tare Store to use new plugins");
 		button = GS_TOAST_BUTTON_RESTART_REQUIRED;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AC_POWER_REQUIRED)) {
 		/* TRANSLATORS: need to be connected to the AC power */

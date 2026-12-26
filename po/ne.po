@@ -122,13 +122,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "यो जिनोम, केडीई र एक्सएफसीई जस्ता हामीले देखाउनु पर्ने संगत परियोजनाहरूको सूची हो ।."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "जिनोम सफ्टवेयरमा अद्यावधिक र अद्यावधिकहरू व्यवस्थापन गर्ने या नगर्ने"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates "
-"actions or prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "यदि अक्षम पारियो भने, जिनोम सफ्टवेयरले अद्यावधिक प्यानल लुकाउँदछ, कुनै स्वचालित अद्यावधिक कार्य हरू गर्दैन वा "
 "उन्नयनका लागि संकेत गर्दैन ।."
@@ -139,8 +139,8 @@ msgstr "स्वचालित रूपमा डाउनलोड गर्
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "यदि सक्षम पारियो भने, जिनोम सफ्टवेयरले स्वचालित रूपमा पृष्ठभूमिमा सफ्टवेयर अद्यावधिकहरू डाउनलोड गर्दछ, रिबूट "
 "आवश्यक नपर्ने हरू पनि स्थापना गर्दछ।."
@@ -151,8 +151,8 @@ msgstr "पृष्ठभूमिमा अद्यावधिक गरि�
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was "
-"idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "यदि सक्षम पारियो भने, जिनोम सफ्टवेयरले प्रयोगकर्ता निष्क्रिय भएको बेलामा भएका अद्यावधिकहरूको बारेमा "
 "प्रयोगकर्तालाई सूचित गर्दछ ।."
@@ -163,16 +163,16 @@ msgstr "मिटर जडानमा हुँदा स्वचालित
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur "
-"in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "यदि सक्षम पारियो भने, जिनोम सफ्टवेयरले मिटर गरिएको जडान प्रयोग गर्दा पनि पृष्ठभूमिमा स्वचालित रूपमा ताजा "
 "पार्छ (अन्ततः केही मेटाडेटा डाउनलोड गर्दछ, अद्यावधिकहरूको लागि जाँच गर्दछ, आदि, जुन प्रयोगकर्ताको लागि लागत "
 "मा पर्न सक्छ)।."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "यो जिनोम सफ्टवेयरको पहिलो रन हो कि होइन"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -335,7 +335,7 @@ msgstr "लगइन गर्न प्रयोग गरिएको जि�
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "जिनोम सफ्टवेयर AppStream प्रणाली-व्यापी स्थापनाकर्ता"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2293,7 +2293,7 @@ msgstr "थप प्याकेजहरू आवश्यक"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "सफ्टवेयरमा खोज्नुहोस्"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2433,8 +2433,8 @@ msgstr ""
 #: src/gs-details-page.c:2026 src/gs-details-page.c:2043
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the details for this "
-"app."
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr ""
 
 #: src/gs-details-page.c:2411
@@ -4812,7 +4812,7 @@ msgstr "%s सँग सम्पर्क गर्न अक्षम"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1928
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "नयाँ प्लगइन प्रयोग गर्न सफ्टवेयर पुन: सुरु गर्नुहोस्"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4838,7 +4838,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "कुञ्जीपाटी सटकर्ट"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "सफ्टवेयर बारेमा"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

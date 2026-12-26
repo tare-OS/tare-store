@@ -116,13 +116,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "Bu GNOME, KDE va XFCE kabi biz ko'rsatishimiz kerak bo'lgan mos loyihalar ro'yxati."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "GNOME dasturiy ta'minotida yangilanishlar va yangilanishlarni boshqarish kerakmi"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for "
-"upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "Agar o'chirilgan bo'lsa, GNOME dasturiy ta'minoti yangilanishlar panelini yashiradi, avtomatik yangilash "
 "amallarini bajarmaydi yoki yangilanishlarni so'ramaydi."
@@ -133,8 +133,8 @@ msgstr "Yangilanishlarni avtomatik ravishda yuklab oling va o'rnating"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that "
-"do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "Agar yoqilgan bo'lsa, GNOME Software dasturiy ta'minot yangilanishlarini fonda avtomatik ravishda yuklab oladi, "
 "shuningdek, qayta yuklashni talab qilmaydiganlarini o'rnatadi."
@@ -144,7 +144,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "Orqa fonda yangilangan dasturiy ta'minot haqida foydalanuvchini xabardor qiling"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Agar yoqilgan bo'lsa, GNOME dasturiy ta'minoti foydalanuvchini bo'sh turgan paytda sodir bo'lgan yangilanishlar "
 "haqida xabardor qiladi."
@@ -155,15 +157,16 @@ msgstr "Hisoblangan ulanishda avtomatik yangilanish kerakmi"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered connection "
-"(eventually downloading some metadata, checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Agar yoqilgan bo'lsa, GNOME dasturiy ta'minoti hisoblangan ulanishdan foydalanilganda ham avtomatik ravishda "
 "fonda yangilanadi (oxir-oqibat ba'zi metama'lumotlarni yuklab olish, yangilanishlarni tekshirish va h.k., bu "
 "foydalanuvchi uchun xarajatlarga olib kelishi mumkin)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Bu GNOME dasturiy ta'minotining birinchi versiyasi bo'ladimi"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -326,7 +329,7 @@ msgstr "Kirish uchun ishlatiladigan gnome-online-hisob identifikatorini saqlaydi
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Software AppStream tizim bo'ylab o'rnatuvchisi"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2334,7 +2337,7 @@ msgstr "Qo'shimcha paketlar talab qilinadi"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "_Dasturiy taʼminotda toping"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2473,7 +2476,9 @@ msgstr "Ushbu dastur veb-saytga, kodlar omboriga yoki muammolarni kuzatuvchisiga
 
 #: src/gs-details-page.c:2038 src/gs-details-page.c:2055
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "Dastur “%s” uchun maʼlumot ololmadi va bu ilova tafsilotlarini koʻrsata olmadi."
 
 #: src/gs-details-page.c:2425
@@ -3365,7 +3370,7 @@ msgstr "Ishga kirishish"
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
 #, fuzzy
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Dastur root bo‘lmagan (oddiy) foydalanuvchi nomidan ishga tushirilishi kerak. Chiqilmoqda..."
 
 #: src/gs-origin-popover-row.c:105
@@ -4944,7 +4949,7 @@ msgstr "Yuklab olish hajmi"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1954
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Yangi plaginlardan foydalanish uchun dasturiy ta'minotni qayta ishga tushiring"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4970,7 +4975,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Klaviatura yorliqlari"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_Dasturiy ta'minot haqida"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

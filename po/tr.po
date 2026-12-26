@@ -142,12 +142,12 @@ msgstr ""
 "listesidir."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "GNOME Yazılımlar’da güncellemelerin ve yükseltmelerin yönetilmesi"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Devre dışı bırakıldıysa; GNOME Yazılımlar, güncellemeler bölmesini "
@@ -160,7 +160,7 @@ msgstr "Güncellemeleri kendiliğinden indir ve kur"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Etkinleştirildiyse; GNOME Yazılımlar, güncellemeleri arka planda "
@@ -172,8 +172,8 @@ msgstr "Kullanıcıyı arka planda güncellenen yazılımla ilgili bilgilendir"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Etkinleştirildiyse; GNOME Yazılımlar, kullanıcı uzaktayken gerçekleşen "
 "güncellemelerle ilgili kullanıcıyı bilgilendirir."
@@ -184,16 +184,16 @@ msgstr "Ölçülen bağlantıda kendiliğinden yenilemenin olup olmadığı"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Etkinleştirildiyse; GNOME Yazılımlar, ölçülen bağlantı kullanıldığında bile "
 "arka planda kendini yeniler (bazı üst verilerin indirilmesi, güncellemelerin "
 "denetlenmesi, vb. sonucunda kullanıcı için ücretlere neden olabilir.)"
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "GNOME Yazılımlar’ın ilk kez çalıştırılışı olup olmadığı"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -379,7 +379,7 @@ msgstr "Giriş için kullanılan gnome-online-account kimliğini depolayan dizge
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Yazılımlar AppStream sistem geneli kurucusu"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2413,7 +2413,7 @@ msgstr "Ek Paketler Gerekli"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Yazılımlar’da Bul"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2568,7 +2568,7 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Yazılımlar, “%s” için bilgi alamadı ve bu uygulamanın ayrıntılarını "
@@ -2577,27 +2577,27 @@ msgstr ""
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "Yazılımlar ‘%s’ dosyasını yükleyemedi, sistemce desteklenen biçimde değil."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Yazılımlar ‘%s’ dosyasını yükleyemedi."
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "Yazılımlar ‘%s’ URLʼsini yükleyemedi, sistemce desteklenen biçimde değil."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Yazılımlar ‘%s’ URLʼsini yükleyemedi."
 
 #: src/gs-details-page.c:2432
@@ -3526,7 +3526,7 @@ msgstr "Başlatılıyor"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Yazılımlar kök olmayan kullanıcıyla çalıştırılmalıdır. Çıkılıyor…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5181,7 +5181,7 @@ msgstr "İndirme başarısız"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Yeni eklentileri kullanmak için Yazılımlarʼı yeniden başlat"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5207,7 +5207,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Klavye Kısayolları"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "Yazılımlar _Hakkında"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

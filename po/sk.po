@@ -136,14 +136,14 @@ msgstr ""
 "GNOME, KDE a XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr ""
 "Či sa majú spravovať aktualizácie a inovácie v aplikácii Softvér prostredia "
 "GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Ak je táto možnosť vypnutá, softvér GNOME skryje panel s aktualizáciami, "
@@ -156,7 +156,7 @@ msgstr "Automaticky prevziať a inštalovať aktualizácie"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Ak je táto voľba povolená, aplikácia Softvér prostredia GNOME bude "
@@ -169,8 +169,8 @@ msgstr "Informovať používateľa o softvéri aktualizovanom na pozadí"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Ak je táto možnosť povolená, softvér GNOME upozorní používateľa na "
 "aktualizácie, ktoré prebehli počas doby, kedy nebol aktívny."
@@ -181,9 +181,9 @@ msgstr "Či sa majú automaticky aktualizovať informácie na meranom pripojení
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Ak je táto možnosť povolená, softvér GNOME bude na pozadí automaticky "
 "aktualizovať informácie aj pri použití meraného pripojenia (prípadne "
@@ -191,7 +191,7 @@ msgstr ""
 "spôsobiť náklady)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Či sa jedná o úplné prvé spustenie aplikácie Softvér prostredia GNOME"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -389,7 +389,7 @@ msgstr "Reťazec obsahujúci ID účtu gnome-online používaný na prihlásenie
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Software AppStream systémový inštalátor"
 
 # title
@@ -2414,7 +2414,7 @@ msgstr "Požadujú sa dodatočné balíčky"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Nájsť v aplikácii Softvér"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:342
@@ -2569,7 +2569,7 @@ msgstr ""
 #: src/gs-details-page.c:2034 src/gs-details-page.c:2051
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Aplikácii Sotvér sa nepodarilo získať informácie o „%s“ a nemôže zobraziť "
@@ -5200,7 +5200,7 @@ msgstr "Nedá sa kontaktovať lokalitu %s"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1972
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr ""
 "Aby ste mohli používať nové zásuvné moduly, reštartujte aplikáciu Softvér"
 

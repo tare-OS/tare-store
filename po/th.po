@@ -120,13 +120,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "นี่คือรายชื่อของโครงการที่เข้ากันได้ที่เราควรแสดง เช่น GNOME, KDE และ XFCE"
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "กำหนดว่าจะจัดการรายการอัปเดตและอัปเกรดใน \"ซอฟต์แวร์\" ของ GNOME หรือไม่"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or "
-"prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr "ถ้าปิดใช้ \"ซอฟต์แวร์\" ของ GNOME จะซ่อนแผงรายการอัปเดต ไม่ดำเนินการอัปเดตอัตโนมัติหรือแจ้งให้อัปเกรด"
 
 #: data/org.gnome.software.gschema.xml:15
@@ -135,8 +135,8 @@ msgstr "ดาวน์โหลดและติดตั้งรายกา
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "ถ้าเปิดใช้ \"ซอฟต์แวร์\" ของ GNOME จะดาวน์โหลดรายการอัปเดตซอฟต์แวร์โดยอัตโนมัติในเบื้องหลัง "
 "และติดตั้งรายการอัปเดตที่ติดตั้งได้โดยไม่จำเป็นต้องบูตระบบใหม่"
@@ -147,7 +147,8 @@ msgstr "แจ้งผู้ใช้เกี่ยวกับซอฟต์
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "ถ้าเปิดใช้ \"ซอฟต์แวร์\" ของ GNOME จะแจ้งผู้ใช้เกี่ยวกับการอัปเดตที่เกิดขึ้นในขณะที่ผู้ใช้ไม่ได้ใช้งาน"
 
 #: data/org.gnome.software.gschema.xml:25
@@ -156,15 +157,15 @@ msgstr "กำหนดว่าจะรีเฟรชโดยอัตโน
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
-"costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "ถ้าเปิดใช้ \"ซอฟต์แวร์\" ของ GNOME จะทำการรีเฟรชข้อมูลในเบื้องหลังโดยอัตโนมัติถึงแม้ว่าจะใช้การเชื่อมต่อแบบคิดปริมาณ "
 "(จะมีการดาวน์โหลดข้อมูลกำกับ ตรวจสอบการอัปเดต ฯลฯ ซึ่งอาจสร้างภาระค่าใช้จ่ายให้กับผู้ใช้)"
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "เป็นการเรียกทำงาน \"ซอฟต์แวร์\" ของ GNOME เป็นครั้งแรกหรือไม่"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -321,7 +322,7 @@ msgstr "สตริงที่เก็บไอดี gnome-online-account �
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "เครื่องมือติดตั้งแบบทั้งระบบของ GNOME Software AppStream"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2328,7 +2329,7 @@ msgstr "ต้องการแพ็กเกจเพิ่มเติม"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "หาใน “ซอฟต์แวร์”"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2467,27 +2468,33 @@ msgstr "ซอฟต์แวร์นี้ไม่มีลิงก์ไป
 
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "“ซอฟต์แวร์” ไม่สามารถเรียกอ่านข้อมูลสำหรับ “%s” และไม่สามารถแสดงรายละเอียดสำหรับแอปนี้ได้"
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "“ซอฟต์แวร์” ไม่สามารถโหลดไฟล์ ‘%s’ เพราะไม่เป็นรูปแบบที่ระบบนี้รองรับ"
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "“ซอฟต์แวร์” ไม่สามารถโหลดไฟล์ ‘%s’"
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "“ซอฟต์แวร์” ไม่สามารถโหลด URL ‘%s’ เพราะไม่เป็นรูปแบบที่ระบบนี้รองรับ"
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "“ซอฟต์แวร์” ไม่สามารถโหลด URL ‘%s’"
 
 #: src/gs-details-page.c:2432
@@ -3349,7 +3356,7 @@ msgstr "กำลังเริ่มทำงาน"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "“ซอฟต์แวร์” ต้องทำงานในฐานะผู้ใช้ที่ไม่เป็น root กำลังออก…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4949,7 +4956,7 @@ msgstr "การดาวน์โหลดล้มเหลว"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "เริ่ม “ซอฟต์แวร์” ใหม่เพื่อใช้ปลั๊กอินตัวใหม่"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4975,7 +4982,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "ปุ่_มลัดแป้นพิมพ์"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "เ_กี่ยวกับ “ซอฟต์แวร์”"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

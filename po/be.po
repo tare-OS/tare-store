@@ -112,11 +112,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "Праграмы будуць паказвацца для сумяшчальных праектаў са спіса. Напрыклад GNOME, KDE і XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Магчымасць кіравання абнаўленнямі ў GNOME Software"
 
 #: data/org.gnome.software.gschema.xml:11
-msgid "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades."
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr "Калі адключана, GNOME Software будзе хаваць панэль абнаўленняў і не будзе выконваць аўтаматычнае абнаўленне або запыты на абнаўленне."
 
 #: data/org.gnome.software.gschema.xml:15
@@ -124,7 +126,9 @@ msgid "Automatically download and install updates"
 msgstr "Аўтаматычна спампоўваць і ўсталёўваць абнаўленні"
 
 #: data/org.gnome.software.gschema.xml:16
-msgid "If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require a reboot."
+msgid ""
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr "Калі ўключана, GNOME Software будзе аўтаматычна спампоўваць абнаўленні ПЗ у фонавым рэжыме, а таксама ўсталёўваць тыя з іх, якія не патрабуюць перазагрузкі."
 
 #: data/org.gnome.software.gschema.xml:20
@@ -132,7 +136,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "Апавяшчаць карыстальніка пра абнаўленне ПЗ у фонавым рэжыме"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "Калі ўключана, GNOME Software апавяшчае карыстальніка пра абнаўленні, усталяваныя падчас яго бяздзеяння."
 
 #: data/org.gnome.software.gschema.xml:25
@@ -140,11 +146,14 @@ msgid "Whether to automatically refresh when on a metered connection"
 msgstr "Магчымасць аўтаматычнага абнаўлення, калі задзейнічана злучэнне з тарыфікацыяй"
 
 #: data/org.gnome.software.gschema.xml:26
-msgid "If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually downloading some metadata, checking for updates, etc., which may incur in costs for the user)."
+msgid ""
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr "Калі ўключана, GNOME Software аўтаматычна абнаўляецца ў фонавым рэжыме нават пры выкарыстанні злучэння з тарыфікацыяй (у выніку спампоўвання метаданых, праверкі абнаўленняў і г.д., карыстальнік можа панесці страты)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Першы запуск GNOME Software"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -287,7 +296,7 @@ msgstr "У радку захоўваецца ідэнтыфікатар улік
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Агульнасістэмны ўсталёўшчык AppStream у GNOME Software"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2286,7 +2295,7 @@ msgstr "Патрабуюцца дадатковыя пакеты"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Пошук у Software"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2425,27 +2434,33 @@ msgstr "Гэта праграмнае забеспячэнне пастаўля�
 
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "Праграме Software не ўдалося атрымаць інфармацыю для «%s», немагчыма паказаць падрабязнасці для гэтай праграмы."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "Праграме Software не ўдалося загрузіць файл «%s», бо яго фармат не падтрымліваецца сістэмай."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Праграме Software не ўдалося загрузіць файл «%s»."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "Праграме Software не ўдалося загрузіць URL-адрас«%s», бо яго фармат не падтрымліваецца сістэмай."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Праграме Software не ўдалося загрузіць URL-адрас«%s»."
 
 #: src/gs-details-page.c:2432
@@ -3286,7 +3301,7 @@ msgstr "Запуск"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Праграма Software не павінна запускацца ад імя карыстальніка root. Выконваецца выхад…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4875,7 +4890,7 @@ msgstr "Збой спампоўвання"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Перазапусціце Software, каб выкарыстоўваць новыя ўбудовы"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4901,7 +4916,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Спалучэнні клавіш"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "Пр_а Software"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

@@ -144,12 +144,12 @@ msgstr ""
 "cum ar fi GNOME, KDE și XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Dacă să se administreze actualizări și avansări în Aplicații GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Dacă opțiunea este dezactivată, Aplicații GNOME va ascunde panoul de "
@@ -162,7 +162,7 @@ msgstr "Descarcă și instalează automat actualizările"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Dacă opțiunea este activată, Aplicații GNOME va descărca actualizările "
@@ -174,8 +174,8 @@ msgstr "Notifică utilizatorul despre aplicațiile actualizate în ascuns"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Dacă opțiunea este activată, Aplicații GNOME va notifica utilizatorul despre "
 "actualizările efectuate în timp ce utilizatorul era inactiv."
@@ -186,9 +186,9 @@ msgstr "Dacă să se actualizeze automat cu o conexiune limitată"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Dacă opțiunea este activată, Aplicații GNOME se actualizează automat în "
 "ascuns chiar dacă este în uz o conexiune cu trafic internet limitat "
@@ -196,7 +196,7 @@ msgstr ""
 "genera costuri pentru utilizator)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Dacă se pornește pentru prima dată Aplicații GNOME"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -391,7 +391,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr ""
 "Instrumentul AppStream din „Aplicații GNOME”, de instalat pachete pentru "
 "toți utilizatorii"
@@ -2461,7 +2461,7 @@ msgstr "Sunt necesare pachete suplimentare"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Caută în Aplicații"
 
 #: src/gs-description-box.c:97 src/gs-description-box.c:359
@@ -2619,7 +2619,7 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Nu s-au putut obține informații despre „%s” și nu pot fi arătate detalii "
@@ -2628,21 +2628,21 @@ msgstr ""
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "Aplicații nu a putut încărca fișierul „%s”, deoarece nu este într-un format "
 "acceptat de acest sistem."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Aplicații nu a putut încărca fișierul „%s”."
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "Aplicații nu a putut încărca adresa URL „%s”, deoarece nu este într-un "
@@ -2650,7 +2650,7 @@ msgstr ""
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Aplicații nu a putut încărca adresa URL „%s”."
 
 #: src/gs-details-page.c:2432
@@ -3598,7 +3598,7 @@ msgstr "Se pornește"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Programul trebuie pornit cu un cont de utilizator normal. Se închide…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5290,7 +5290,7 @@ msgstr "Descărcare nereușită"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Programul trebuie repornit pentru a utiliza modulele noi"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5316,7 +5316,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Scurtături"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "Despre _Aplicații"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

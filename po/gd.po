@@ -86,7 +86,7 @@ msgstr "Seo liosta dhe na pròiseactan co-chòrdail a bu chòir dhuinn sealltain
 
 #: data/org.gnome.software.gschema.xml:10
 #| msgid "Whether to manage updates in GNOME Software"
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Co-dhiù an dèid ùrachaidhean is àrdachaidhean a stiùireadh le Bathar-bog GNOME gus nach dèid"
 
 #: data/org.gnome.software.gschema.xml:11
@@ -94,7 +94,7 @@ msgstr "Co-dhiù an dèid ùrachaidhean is àrdachaidhean a stiùireadh le Batha
 #| "If disabled, GNOME Software will hide the updates panel and not perform "
 #| "any automatic updates actions."
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr "Nuair a bhios seo à comas, falaichidh Bathar-bog GNOME panail nan ùrachaidhean, cha dèan e ùrachaidhean fèin-obrachail is chan iarr e àrdachaidhean."
 
@@ -114,13 +114,13 @@ msgstr "Co-dhiù an dèid gus nach dèid ath-nuadhachadh gu fèin-obrachail air 
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr "Ma tha seo an comas, théid Bathar-bog GNOME ath-nuadhachadh sa chùlaibh gu fèin-obachail fiù ma bhios ceangal meadaraichte ’ga chleachdadh (adhbharaichidh seo gun dèid meata-dàta a luchdadh a-nuas, sùil a thoirt airson ùrachaidhean is msaa agus dh’fhaoidte gun èirich cosgaisean ’na lùib)."
 
 #: data/org.gnome.software.gschema.xml:25
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Ge b’ e seo a’ chiad turas a tha Bathar-bog GNOME ’ga ruith"
 
 #: data/org.gnome.software.gschema.xml:29
@@ -1314,7 +1314,7 @@ msgstr "Tha feum air pacaidean a bharrachd"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:336
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Lorg sa bhathar-bhog"
 
 #. TRANSLATORS: button text in the header when an application
@@ -4049,7 +4049,7 @@ msgstr "Ruith aplacaidean-lìn mòr-còrdte am broinn brabhsair"
 
 #. TRANSLATORS: tool that is used when copying profiles system-wide
 #: plugins/external-appstream/gs-install-appstream.c:112
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Inneal Bathair-bog GNOME airson AppStream a stàladh air feadh an t-siostaim"
 
 #: plugins/external-appstream/gs-install-appstream.c:114

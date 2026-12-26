@@ -7,27 +7,27 @@
     </key>
     <key name="allow-updates" type="b">
       <default>true</default>
-      <summary>Whether to manage updates and upgrades in GNOME Software</summary>
-      <description>If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades.</description>
+      <summary>Whether to manage updates and upgrades in Tare Store</summary>
+      <description>If disabled, Tare Store will hide the updates panel, not perform any automatic updates actions or prompt for upgrades.</description>
     </key>
     <key name="download-updates" type="b">
       <default>true</default>
       <summary>Automatically download and install updates</summary>
-      <description>If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require a reboot.</description>
+      <description>If enabled, Tare Store automatically downloads software updates in the background, also installing ones that do not require a reboot.</description>
     </key>
     <key name="download-updates-notify" type="b">
       <default>true</default>
       <summary>Notify the user about software updated in the background</summary>
-      <description>If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle.</description>
+      <description>If enabled, Tare Store notifies the user about updates that happened whilst the user was idle.</description>
     </key>
     <key name="refresh-when-metered" type="b">
       <default>false</default>
       <summary>Whether to automatically refresh when on a metered connection</summary>
-      <description>If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually downloading some metadata, checking for updates, etc., which may incur in costs for the user).</description>
+      <description>If enabled, Tare Store automatically refreshes in the background even when using a metered connection (eventually downloading some metadata, checking for updates, etc., which may incur in costs for the user).</description>
     </key>
     <key name="first-run" type="b">
       <default>true</default>
-      <summary>Whether it’s the very first run of GNOME Software</summary>
+      <summary>Whether it’s the very first run of Tare Store</summary>
     </key>
     <key name="show-ratings" type="b">
       <default>false</default>
@@ -153,7 +153,7 @@
     </key>
     <key name="background-service-asked" type="b">
       <default>false</default>
-      <summary>Whether Software installed as a Flatpak asked to run in the background in place of the Software of the system</summary>
+      <summary>Whether Tare Store installed as a Flatpak asked to run in the background in place of the Software of the system</summary>
     </key>
     <key name="packagekit-historical-updates-timestamp" type="t">
       <default>0</default>

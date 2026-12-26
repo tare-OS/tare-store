@@ -135,12 +135,12 @@ msgstr ""
 "zobrazovat."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Zda se o aktualizace a povýšení starat v Softwaru GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Když je vypnuto, Software GNOME skryje panel s aktualizacemi a nebude "
@@ -152,7 +152,7 @@ msgstr "Automaticky stahovat a instalovat aktualizace"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Když je zapnuto, bude Software GNOME na pozadí automaticky stahovat "
@@ -164,8 +164,8 @@ msgstr "Oznamovat uživateli softwarové aktualizace na pozadí"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Když je zapnuto, oznamuje Software GNOME uživateli, když během jeho "
 "nečinnosti proběhnou na pozadí aktualizace."
@@ -176,9 +176,9 @@ msgstr "Zda se má automaticky aktualizovat informace na měřeném připojení"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Když je zapnuto, bude Software GNOME na pozadí automaticky aktualizovat "
 "informace, i v případě, že připojení není účtované paušální částkou "
@@ -186,7 +186,7 @@ msgstr ""
 "může projevit v ceně za připojení)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Zda se jedná o úplně první spuštění Softwaru GNOME"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -379,7 +379,7 @@ msgstr "Řetězec uchovávající ID gnome-online-account pro přihlášení"
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Software GNOME – instalátor AppStream do celého systému"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2435,7 +2435,7 @@ msgstr "Požadavek na dodatečné balíčky"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Najít v aplikaci Software"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2588,7 +2588,7 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Aplikaci Software se nepodařilo načíst informace pro „%s“ a nedokáže "
@@ -2597,21 +2597,21 @@ msgstr ""
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "Software nemohl načíst soubor „%s“, protože není ve formátu, který tento "
 "systém podporuje."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Software nemohl načíst soubor „%s“."
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "Software nemohl načíst adresu URL „%s“, protože není ve formátu, který tento "
@@ -2619,7 +2619,7 @@ msgstr ""
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Software nemohl načíst adresu URL „%s“."
 
 #: src/gs-details-page.c:2432
@@ -3572,7 +3572,7 @@ msgstr "Spouští se"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr ""
 "Aplikace Software by měla být spuštěna pod uživatelem bez oprávnění root. "
 "Ukončuje se…"
@@ -5250,7 +5250,7 @@ msgstr "Stahování se nezdařilo"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr ""
 "Restartujte aplikaci Software, abyste mohli používat nové zásuvné moduly"
 
@@ -5277,7 +5277,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Klávesové zkratky"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "O _aplikaci Software"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

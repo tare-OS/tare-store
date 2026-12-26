@@ -126,13 +126,13 @@ msgstr ""
 "XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Apakah mengelola pemutakhiran dan peningkatan dalam GNOME Perangkat Lunak"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions "
-"or prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "Bila tak difungsikan, GNOME Perangkat Lunak akan menyembunyikan panel pemutakhiran, tidak melalukan "
 "sebarang aksi pemutakhiran atau peningkatan otomatis."
@@ -143,8 +143,8 @@ msgstr "Unduh dan pasang pemutakhiran secara otomatis"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "Bila diaktifkan, GNOME Perangkat Lunak secara otomatis mengunduh pemutakhiran perangkat lunak di "
 "latar belakang dan memasang yang tidak memerlukan nyala ulang."
@@ -155,7 +155,8 @@ msgstr "Beri tahu pengguna tentang pemutakhiran perangkat lunak di latar belakan
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Jika diaktifkan, GNOME Perangkat Lunak memberi tahu pengguna tentang pemutakhiran yang terjadi saat "
 "pengguna dalam keadaan menganggur."
@@ -166,16 +167,16 @@ msgstr "Apakah secara otomatis menyegarkan ketika memakai koneksi dengan kuota"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
-"costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Bila difungsikan, GNOME Perangkat Lunak secara otomatis menyegarkan di latar belakang bahkan ketika "
 "memakai koneksi dengan kuota (pada akhirnya mengunduh beberapa metadata, memeriksa pemutakhiran, "
 "dsb., yang mungkin berakibat biaya bagi pengguna)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Apakah ini pertama kalinya GNOME Perangkat Lunak dijalankan"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -340,7 +341,7 @@ msgstr "Sebuah string yang menyimpan id gnome-online-account yang digunakan untu
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Installer seluruh sistem GNOME Software AppStream"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2353,7 +2354,7 @@ msgstr "Memerlukan Paket Tambahan"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Cari dalam Perangkat Lunak"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2494,33 +2495,38 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the details for this app."
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr ""
 "Perangkat Lunak gagal mengambil informasi untuk \"%s\" dan tidak dapat menampilkan detail untuk "
 "aplikasi ini."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "Perangkat Lunak tidak bisa memuat berkas '%s', karena itu bukan dalam suatu format yang didukung "
 "oleh sistem ini."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Perangkat Lunak tidak bisa memuat berkas '%s'."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr ""
 "Perangkat Lunak tidak bisa memuat URL '%s', karena itu bukan dalam suatu format yang didukung oleh "
 "sistem ini."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Perangkat Lunak tidak bisa memuat URL '%s'."
 
 #: src/gs-details-page.c:2432
@@ -3412,7 +3418,7 @@ msgstr "Memulai"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Perangkat lunak mesti dijalankan sebagai pengguna bukan root. Keluar…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5036,7 +5042,7 @@ msgstr "Pengunduhan gagal"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Mulai ulang Perangkat Lunak untuk menggunakan pengaya baru"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5062,7 +5068,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "Pintasan Papan Ti_k"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "Tent_ang Perangkat Lunak"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

@@ -182,7 +182,7 @@ main (int argc, char *argv[])
 
 	context = g_option_context_new (NULL);
 	/* TRANSLATORS: tool that is used when moving profiles system-wide */
-	g_option_context_set_summary (context, _("GNOME Software AppStream system-wide installer"));
+	g_option_context_set_summary (context, _("Tare Store AppStream system-wide installer"));
 	if (!g_option_context_parse (context, &argc, &argv, &error)) {
 		g_print ("%s\n", _("Failed to parse command line arguments"));
 		return EXIT_FAILURE;

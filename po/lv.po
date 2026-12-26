@@ -131,12 +131,12 @@ msgstr ""
 "un XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Vai pārvaldīt atjauninājumus un uzlabojumus “GNOME programmatūrā”"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Ja izslēgts, “GNOME Programmatūra” paslēps atjauninājumu paneli, neizpildīs "
@@ -148,7 +148,7 @@ msgstr "Automātiski lejupielādēt un instalēt atjauninājumus"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Ja ieslēgts, “GNOME programmatūra” fonā automātiski lejupielādēs "
@@ -160,8 +160,8 @@ msgstr "Ziņot lietotājam par fonā atjaunināto programmatūru"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Ja ieslēgts, “GNOME programmatūra” lietotājam ziņos par atjauninājumiem, "
 "kamēr lietotājs nav aktīvs."
@@ -172,16 +172,16 @@ msgstr "Vai automātiski atsvaidzināt, kad ir uz savienojuma ar mērītāju"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Ja ieslēgts, “GNOME Programmatūra” automātiski atsvaidzina fonu, pat ja "
 "lieto savienojumu ar skaitītāju (dažkārt lejupielādējot kādus metadatus, "
 "pārbaudot atjauninājumus utt., kas var novest pie izmaksām lietotājam)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Vai šī ir pirmā “GNOME programmatūras” palaišanas reize"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -367,7 +367,7 @@ msgstr "Virkne, kurā ir gnome-online-account id, kuru izmanto, lai ierakstītos
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Software AppStream sistēmas mēroga instalētājs"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2366,7 +2366,7 @@ msgstr "Nepieciešama papildu pakotnes"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Meklēt programmatūrā"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2522,7 +2522,7 @@ msgstr ""
 #: src/gs-details-page.c:2026 src/gs-details-page.c:2043
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Programmatūrai neizdevās saņemt informāciju par “%s” un tā nevar parādīt "
@@ -5100,7 +5100,7 @@ msgstr "Nevar sazināties ar %s"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1928
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Jāpārstartē “Programmatūru”, lai lietotu jaunos spraudņus"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5127,7 +5127,7 @@ msgstr "_Tastatūras īsinājumtaustiņi"
 
 #: src/gs-shell.ui:23
 #| msgid "About Software"
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "P_ar “Programmatūru”"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

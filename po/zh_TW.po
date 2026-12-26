@@ -121,13 +121,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "這個列表決定要顯示在哪些相容的專案，如《GNOME》、《KDE》、《XFCE》等。"
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "是否要以《軟體》來管理更新與升級"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions "
-"or prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr "若設為「False」，則會於《軟體》中隱藏更新面板，且不會進行任何自動更新動作或是升級提醒。"
 
 #: data/org.gnome.software.gschema.xml:15
@@ -136,8 +136,8 @@ msgstr "自動下載與安裝更新"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr "若設為「True」，《軟體》會自動於背景下載軟體更新，並安裝無需重新啟動的更新。"
 
 #: data/org.gnome.software.gschema.xml:20
@@ -146,7 +146,8 @@ msgstr "通知使用者軟體已在背景更新"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "若設為「True」，《軟體》會在電腦閒置時通知已更新的項目。"
 
 #: data/org.gnome.software.gschema.xml:25
@@ -155,15 +156,15 @@ msgstr "是否在使用計量連線時自動重新整理"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
-"costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "若設為「True」，即使正在透過計量連線使用網路，《軟體》仍會在背景自動重新整理（甚至下載一些中介資料、"
 "檢查更新…等，使用者可能需負擔額外費用）。"
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "是否為第一次執行《軟體》"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -319,7 +320,7 @@ msgstr "儲存用於登入《gnome-online-account》ID 的字串"
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "《軟體》的 AppStrem 系統層級安裝程式"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2329,7 +2330,7 @@ msgstr "需要額外的軟體包"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "在《軟體》中尋找"
 
 #: src/gs-description-box.c:97 src/gs-description-box.c:359
@@ -2469,27 +2470,32 @@ msgstr "該軟體不提供任何網站、程式碼儲存庫或議題追蹤器連
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the details for this app."
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "《軟體》無法從「%s」擷取資訊，且無法顯示該程式的詳細資料。"
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "《軟體》無法載入檔案「%s」，因為它不是此系統支援的格式。"
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "《軟體》無法載入檔案「%s」。"
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "《軟體》無法載入 URL「%s」，因為它不是此系統所支援的格式。"
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "《軟體》無法載入 URL「%s」。"
 
 #: src/gs-details-page.c:2432
@@ -3353,7 +3359,7 @@ msgstr "正在啟動"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "《軟體》應只以非 root 使用者身份執行。離開中…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4951,7 +4957,7 @@ msgstr "下載失敗"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "《軟體》需重新啟動才能使用新的外掛元件"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4977,7 +4983,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "鍵盤快捷鍵(_K)"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "關於《軟體》(_A)"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

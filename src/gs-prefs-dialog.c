@@ -81,8 +81,8 @@ background_service_row_notify_active_cb (GsPrefsDialog *self)
 	    !gs_background_service_uninstall (connection, &local_error)) {
 		adw_switch_row_set_active (self->background_service_row, TRUE);
 		gs_utils_show_error_dialog (GTK_WIDGET (self),
-					    _("Software Could Not Stop Running in the Background"),
-					    _("This Software keeps running in the background."),
+					    _("Tare Store Could Not Stop Running in the Background"),
+					    _("Tare Store keeps running in the background."),
 					    local_error->message);
 	}
 }

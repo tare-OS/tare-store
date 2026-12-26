@@ -125,13 +125,13 @@ msgstr ""
 "Tai yra suderinamų projektų, tokių kaip GNOME, KDE ir XFCE, kuriuos mes turėtume rodyti, sąrašas."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Ar tvarkyti atnaujinimus GNOME Programinėje įrangoje"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions "
-"or prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "Jei išjungta, GNOME Programinė įranga paslėps atnaujinimų skydelį ir nevykdys automatinio "
 "atnaujinimo veiksmų."
@@ -142,8 +142,8 @@ msgstr "Automatiškai atsisiųsti ir įdiegti atnaujinimus"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "Jei įjungta, GNOME Programinė įranga automatiškai fone atsisiunčia atnaujinimus, taip pat įdiegia "
 "tuos, kuriems nereikia iš naujo paleisti sistemos."
@@ -154,7 +154,8 @@ msgstr "Pranešti naudotojui apie programinės įrangos atnaujinimą fone"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Jei įjungta, GNOME Programinės įranga praneša naudotojai apie atnaujinimus, kurie vyko jam "
 "nedirbant."
@@ -165,16 +166,16 @@ msgstr "Ar atsisiųsti atnaujinimus automatiškai esant prisijungus prie skaiči
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
-"costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Jei įjungta, GNOME Programinė įranga automatiškai atnaujinama fone net esant prisijungus prie "
 "matuojamo ryšio (galiausiai atsisiųsdama kai kuriuos metaduomenis, tikrina atnaujinimus ir t. t., "
 "dėl ko gali būti išlaidų naudotojui)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Ar tai yra pirmasis GNOME Programinės įrangos paleidimas"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -336,7 +337,7 @@ msgstr "Simboliu eilutė, sauganti gnome-online-account id, naudojamą prisijung
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Programinės įrangos AppStream sisteminė diegtuvė"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2359,7 +2360,7 @@ msgstr "Reikalingi papildomi paketai"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Rasti programinėje įrangoje"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2499,30 +2500,35 @@ msgstr "Ši programinė įranga nepateikia nuorodų į tinklalapį, kodo saugykl
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the details for this app."
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr ""
 "Programinei įrangai nepavyko gauti informacijos apie „%s“ ir nepavyko parodyti šios programos "
 "informacijos."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "Programinei įrangai nepavyko įkelti failo „%s“, nes tai nėra šios sistemos palaikomas formatas."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Programinei įrangai nepavyko įkelti failo „%s“."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "Programinei įrangai nepavyko įkelti URL „%s“, nes tai nėra šios sistemos palaikomas formatas."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Programinei įrangai nepavyko įkelti URL „%s“."
 
 #: src/gs-details-page.c:2432
@@ -3410,7 +3416,7 @@ msgstr "Paleidžiama"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Programinė įranga turi būti paleista ne root naudotoju. Išeinama…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5038,7 +5044,7 @@ msgstr "Atsisiuntimo klaida"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Reikia perleisti Programinę įrangą norint naudoti naujus įskiepius"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5064,7 +5070,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Klaviatūros trumpiniai"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_Apie programinę įrangą"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

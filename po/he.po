@@ -125,13 +125,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "זאת רשימה של מיזמים נתמכים שאנחנו צריכים להציג כגון GNOME,‏ KDE ו־XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "האם לנהל עדכונים ושדרוגים בתוכנה מבית GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions "
-"or prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions "
 "or prompt for upgrades."
@@ -142,8 +142,8 @@ msgstr "Automatically download and install updates"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "If enabled, GNOME Software automatically downloads software updates in the background, also "
 "installing ones that do not require a reboot."
@@ -154,7 +154,8 @@ msgstr "Notify the user about software updated in the background"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
 
@@ -164,16 +165,16 @@ msgstr "Whether to automatically refresh when on a metered connection"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
-"costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "If enabled, GNOME Software automatically refreshes in the background even when using a metered "
 "connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
 "costs for the user)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Whether it’s the very first run of GNOME Software"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -333,7 +334,7 @@ msgstr "A string storing the gnome-online-account id used to login"
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "מתקין כלל מערכתי ל־AppStream כחלק מתוכנה מבית GNOME"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2369,7 +2370,7 @@ msgstr "נדרשות חבילות נוספות"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "חיפוש בין התוכנות"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2509,27 +2510,32 @@ msgstr "התוכנה הזאת לא מספקת קישורים כלשהם לאתר
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the details for this app."
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "נכשלה קבלת מידע עבור „%s” ולכן לא ניתן להציג את הפרטים עבור יישום זה."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "תוכנה לא יכול לטעון את הקובץ ‚%s’, כיוון שזה לא תסדיר שהמערכת הזאת תומכת בו."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "תוכנה לא יכול לטעון את הקובץ ‚%s’."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "תוכנה לא הצליח לטעון את הכתובת ‚%s’, כיוון שזה לא תסדיר שהמערכת הזאת תומכת בו."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "תוכנה לא הצליח לטעון את הכתובת ‚%s’."
 
 #: src/gs-details-page.c:2432
@@ -3406,7 +3412,7 @@ msgstr "מתחיל"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "התוכנה צריכה לרוץ כמשתמש שאינו משתמש על (root). נסגר…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5036,7 +5042,7 @@ msgstr "ההורדה נכשלה"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "יש להפעיל מחדש את תוכנה כדי להשתמש בתוספים חדשים"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5062,7 +5068,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_צירופי מקשים"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_על תוכנה"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

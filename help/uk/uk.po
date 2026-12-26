@@ -37,15 +37,15 @@ msgstr "Як перевстановити вебпрограму"
 
 #. (itstool) path: page/p
 #: C/how-to-reinstall-a-web-app.page:26
-msgid "<app>Software</app> supports managing two types of web apps:"
+msgid "<app>Tare Store</app> supports managing two types of web apps:"
 msgstr "У <app>Програмах</app> передбачено підтримку двох типів вебпрограм:"
 
 #. (itstool) path: item/p
 #: C/how-to-reinstall-a-web-app.page:28
 msgid ""
-"Web apps for which AppStream metainfo has been shipped with <app>Software</"
-"app>. See <link href=\"https://gitlab.gnome.org/mwleeds/gnome-pwa-list/-/"
-"blob/main/README.md\">README.md</link>."
+"Web apps for which AppStream metainfo has been shipped with <app>Tare "
+"Store</app>. See <link "
+"href=\"https://gitlab.gnome.org/mwleeds/gnome-pwa-list/-/blob/main/README.md\">README.md</link>."
 msgstr ""
 "Вебпрограми, з метаданими AppStream яких постачаються <app>Програми</app>."
 " Див. <link href=\"https://gitlab.gnome.org/mwleeds/gnome-pwa-list/-/"
@@ -63,11 +63,11 @@ msgstr ""
 #. (itstool) path: page/p
 #: C/how-to-reinstall-a-web-app.page:31
 msgid ""
-"The first type are displayed as available to install in <app>Software</app> "
-"(when this functionality has been enabled by the distribution), whereas the "
-"second type only show up in <app>Software</app> after they have been "
-"installed via GNOME Web. If you uninstall such an app and want to reinstall "
-"it, you must do so using GNOME Web."
+"The first type are displayed as available to install in <app>Tare "
+"Store</app> (when this functionality has been enabled by the distribution), "
+"whereas the second type only show up in <app>Tare Store</app> after they "
+"have been installed via GNOME Web. If you uninstall such an app and want to "
+"reinstall it, you must do so using GNOME Web."
 msgstr ""
 "Програми першого типу буде показано як доступні до встановлення у <app"
 ">Програмах</app> (якщо цю можливість було увімкнено дистрибутивом), а"
@@ -111,7 +111,7 @@ msgstr ""
 #. (itstool) path: page/p
 #: C/how-to-reinstall-a-web-app.page:40
 msgid ""
-"The web app should now show up in <app>Software</app>’s <gui "
+"The web app should now show up in <app>Tare Store</app>’s <gui "
 "style=\"tab\">Installed</gui> tab."
 msgstr ""
 "Тепер ця програма буде показана в <app>Програмах</app>, у вкладці <gui "
@@ -119,7 +119,7 @@ msgstr ""
 
 #. (itstool) path: page/title
 #: C/index.page:13
-msgid "<app>Software</app>"
+msgid "<app>Tare Store</app>"
 msgstr "<app>Програми</app>"
 
 #. (itstool) path: p/link
@@ -234,7 +234,7 @@ msgstr "Мілан Чрха"
 
 #. (itstool) path: info/desc
 #: C/software-metadata.page:31
-msgid "How <app>Software</app> uses metadata"
+msgid "How <app>Tare Store</app> uses metadata"
 msgstr "Як у <app>Програмах</app> використано метадані"
 
 #. (itstool) path: page/title
@@ -250,7 +250,7 @@ msgstr "Скріншоти"
 #. (itstool) path: section/p
 #: C/software-metadata.page:40
 msgid ""
-"<app>Software</app> displays the screenshots on the details page for an "
+"<app>Tare Store</app> displays the screenshots on the details page for an "
 "application. This typically should include screenshots of various windows / "
 "dialogs of the application, so the user would get a quick grasp of the "
 "application’s features, look and feel etc."
@@ -263,7 +263,7 @@ msgstr ""
 #: C/software-metadata.page:41
 msgid ""
 "When more than one screenshot is present in the application’s metainfo file, "
-"<app>Software</app> will show the screenshots in a carousel."
+"<app>Tare Store</app> will show the screenshots in a carousel."
 msgstr ""
 "Коли у файлі метаданих декілька знімків вікно, їх буде показано у "
 "<app>Програмах</app> у форматі «каруселі»."
@@ -293,8 +293,8 @@ msgstr ""
 #: C/software-metadata.page:47
 msgid ""
 "Screenshots might become outdated as the application’s UI changes. So, even "
-"if <app>Software</app> shows screenshots for an app, it’s important to check "
-"if these screenshots are up-to-date or outdated."
+"if <app>Tare Store</app> shows screenshots for an app, it’s important to "
+"check if these screenshots are up-to-date or outdated."
 msgstr ""
 "З розвитком інтерфейсу програми знімки вікон можуть застарівати. Тому,"
 " навіть якщо <app>Програми</app> показують знімки вікон певної програми,"
@@ -322,7 +322,7 @@ msgstr "Панель контексту програм"
 #. (itstool) path: section/p
 #: C/software-metadata.page:58
 msgid ""
-"The app context bar in <app>Software</app> is a collection of tiles on the "
+"The app context bar in <app>Tare Store</app> is a collection of tiles on the "
 "details page for an application, which display the following details."
 msgstr ""
 "Панель контексту програм у <app>Програмах</app> є набором плиток на сторінці"
@@ -353,7 +353,7 @@ msgstr "<link xref=\"#age-rating\">Віковий рейтинг</link>"
 #. https://gitlab.gnome.org/GNOME/gnome-software/-/wikis/Help-Translation-Notes
 #. for steps to localize 'figures/app-context-bar.png' image.
 #: C/software-metadata.page:74
-msgid "This shows the app context bar for the <app>Software</app> app:"
+msgid "This shows the app context bar for the <app>Tare Store</app> app:"
 msgstr "Ось панель контексту програм для програми <app>Програми</app>:"
 
 #. (itstool) path: p/media
@@ -394,7 +394,7 @@ msgstr "Сховище даних"
 #. (itstool) path: section/p
 #: C/software-metadata.page:84
 msgid ""
-"<app>Software</app> displays a storage tile on the details page for an "
+"<app>Tare Store</app> displays a storage tile on the details page for an "
 "application. If the application is not installed, this displays the "
 "estimated download size needed to install it. If the application is "
 "installed, it displays the storage space used by the application."
@@ -407,7 +407,7 @@ msgstr ""
 #. (itstool) path: section/p
 #: C/software-metadata.page:85
 msgid ""
-"The sizes are calculated from data provided by the <app>Software</app> "
+"The sizes are calculated from data provided by the <app>Tare Store</app> "
 "backend (such as flatpak or an RPM), and are not specified in the metadata "
 "provided by the application. There is nothing you can do to affect this tile "
 "by editing an application’s metainfo file. It’s listed here for completeness."
@@ -425,7 +425,7 @@ msgstr "Безпека"
 #. (itstool) path: section/p
 #: C/software-metadata.page:90
 msgid ""
-"<app>Software</app> displays a safety tile on the details page for an "
+"<app>Tare Store</app> displays a safety tile on the details page for an "
 "application. This summarizes information about whether the app can be "
 "considered safe to install and run, or whether caution may be required "
 "before trusting it."
@@ -483,11 +483,12 @@ msgstr "Підтримка апаратної частини"
 #. (itstool) path: section/p
 #: C/software-metadata.page:103
 msgid ""
-"<app>Software</app> displays a hardware support tile on the details page for "
-"an application. This combines information about the hardware requirements of "
-"the application, and the hardware capabilities of the computer, with the aim "
-"of highlighting incompatibilities or missing requirements — or to indicate "
-"that the application should work correctly with no incompatibilities."
+"<app>Tare Store</app> displays a hardware support tile on the details page "
+"for an application. This combines information about the hardware "
+"requirements of the application, and the hardware capabilities of the "
+"computer, with the aim of highlighting incompatibilities or missing "
+"requirements — or to indicate that the application should work correctly "
+"with no incompatibilities."
 msgstr ""
 "<app>Програми</app> покажуть плитку підтримки обладнання на сторінці з"
 " відомостями щодо програми. Тут буде поєднано відомості щодо вимог до"
@@ -563,7 +564,7 @@ msgstr "Віковий рейтинг"
 #. (itstool) path: section/p
 #: C/software-metadata.page:131
 msgid ""
-"<app>Software</app> displays an age rating tile on the details page for an "
+"<app>Tare Store</app> displays an age rating tile on the details page for an "
 "application. This shows what age range the application should be suitable "
 "for, based on different kinds of content which the application has declared "
 "it contains. This information is summarized in a format similar to the game "
@@ -616,13 +617,13 @@ msgstr "Ліцензування"
 #. (itstool) path: section/p
 #: C/software-metadata.page:146
 msgid ""
-"<app>Software</app> displays a tile indicating whether an application is "
-"<link href=\"https://en.wikipedia.org/wiki/Free_and_open-"
-"source_software\">free software</link> or whether its license is "
-"proprietary, special or unknown. This tile includes more detailed "
-"information about the project’s license. This tile also lists some of the "
-"benefits of free software. <link xref=\"software-"
-"licensing#introduction\">Learn more</link>"
+"<app>Tare Store</app> displays a tile indicating whether an application is "
+"<link "
+"href=\"https://en.wikipedia.org/wiki/Free_and_open-source_software\">free "
+"software</link> or whether its license is proprietary, special or unknown. "
+"This tile includes more detailed information about the project’s license. "
+"This tile also lists some of the benefits of free software. <link "
+"xref=\"software-licensing#introduction\">Learn more</link>"
 msgstr ""
 "<app>Програми</app> показують плитку, що вказує на те, чи є програма <link"
 " href=\"https://en.wikipedia.org/wiki/Free_and_open-source_software\""
@@ -646,7 +647,7 @@ msgstr ""
 #. (itstool) path: section/p
 #: C/software-metadata.page:148
 msgid ""
-"<app>Software</app> highlights free and open-source licenses in green, "
+"<app>Tare Store</app> highlights free and open-source licenses in green, "
 "proprietary and special licenses in yellow as shown here. Unknown licenses "
 "are highlighted in grey."
 msgstr ""
@@ -677,7 +678,7 @@ msgstr "Посилання"
 #. (itstool) path: section/p
 #: C/software-metadata.page:160
 msgid ""
-"<app>Software</app> displays a list of application resource links in the "
+"<app>Tare Store</app> displays a list of application resource links in the "
 "link tile. They are as follows:"
 msgstr ""
 "<app>Програми</app> показують список посилань на ресурси програми на плитці"
@@ -751,7 +752,7 @@ msgstr "Плитка-карусель"
 #. (itstool) path: section/p
 #: C/software-metadata.page:201
 msgid ""
-"Applications which are featured by <app>Software</app> are displayed in a "
+"Applications which are featured by <app>Tare Store</app> are displayed in a "
 "carousel at the top of the main window as shown here. Each carousel tile has "
 "a background color which is automatically extracted from the application’s "
 "icon. Sometimes this background color is not quite right for the application "
@@ -839,10 +840,10 @@ msgstr "Що трапляється, якщо метаданих не виста
 #. (itstool) path: section/p
 #: C/software-metadata.page:223
 msgid ""
-"If some metadata is missing for an application, <app>Software</app> can only "
-"guess what it might be, and hence can’t present much information in its "
-"interfaces. The guesses <app>Software</app> makes are based on the fact that "
-"most software is designed for desktop computers."
+"If some metadata is missing for an application, <app>Tare Store</app> can "
+"only guess what it might be, and hence can’t present much information in its "
+"interfaces. The guesses <app>Tare Store</app> makes are based on the fact "
+"that most software is designed for desktop computers."
 msgstr ""
 "Якщо для програми не вказано якихось метаданих, <app>Програми</app> можуть"
 " лише вгадувати, якими вони можуть бути, а отже не зможуть показати"
@@ -950,7 +951,8 @@ msgstr ""
 #. (itstool) path: section/p
 #: C/software-metadata.page:248
 msgid ""
-"For example, here are the screenshot entries for the <app>Software</app> app:"
+"For example, here are the screenshot entries for the <app>Tare Store</app> "
+"app:"
 msgstr "Наприклад, ось записи знімків вікон для програми <app>Програми</app>:"
 
 #. (itstool) path: section/code
@@ -1009,11 +1011,11 @@ msgstr ""
 #: C/software-metadata.page:265
 msgid ""
 "For flatpak applications, the information comes from the application’s <link "
-"href=\"https://docs.flatpak.org/en/latest/manifests.html\">flatpak manifest</"
-"link>, specifying what holes in the sandbox the application requires. Each "
-"of these holes typically contributes to lowering the displayed safety level "
-"of the application in <app>Software</app> — moving it from ‘safe’ to "
-"‘potentially unsafe’ to ‘unsafe’."
+"href=\"https://docs.flatpak.org/en/latest/manifests.html\">flatpak "
+"manifest</link>, specifying what holes in the sandbox the application "
+"requires. Each of these holes typically contributes to lowering the "
+"displayed safety level of the application in <app>Tare Store</app> — moving "
+"it from ‘safe’ to ‘potentially unsafe’ to ‘unsafe’."
 msgstr ""
 "Для пакунків flatpak дані беруть з <link"
 " href=\"https://docs.flatpak.org/en/latest/manifests.html\">маніфеста"
@@ -1026,12 +1028,12 @@ msgstr ""
 #: C/software-metadata.page:266
 msgid ""
 "In order to improve the safety level of an application, its sandboxing must "
-"be made as tight as possible, by removing <link href=\"https://docs.flatpak."
-"org/en/latest/sandbox-permissions.html\">sandbox permissions</link> where "
-"they’re not needed, and using <link href=\"https://docs.flatpak.org/en/"
-"latest/desktop-integration.html#portals\">portals</link> instead of sandbox "
-"permissions where possible. Use of portals does not lower the displayed "
-"safety level of an application in <app>Software</app>."
+"be made as tight as possible, by removing <link "
+"href=\"https://docs.flatpak.org/en/latest/sandbox-permissions.html\">sandbox "
+"permissions</link> where they’re not needed, and using <link "
+"href=\"https://docs.flatpak.org/en/latest/desktop-integration.html#portals\">portals</link> "
+"instead of sandbox permissions where possible. Use of portals does not lower "
+"the displayed safety level of an application in <app>Tare Store</app>."
 msgstr ""
 "Щоб удосконалити рівень захисту програми, пісочниця для неї має бути якомога"
 " щільнішою. Слід вилучити зайві <link href=\"https://docs.flatpak.org/en/late"
@@ -1109,11 +1111,11 @@ msgstr ""
 #. (itstool) path: section/p
 #: C/software-metadata.page:287
 msgid ""
-"<app>Software</app> understands the <link href=\"https://www.freedesktop.org/"
-"software/appstream/docs/chap-Metadata.html#tag-relations-control\"><code>&lt;"
-"control&gt;</code></link> and <link href=\"https://www.freedesktop.org/"
-"software/appstream/docs/chap-Metadata.html#tag-relations-"
-"display_length\"><code>&lt;display_length&gt;</code></link> elements."
+"<app>Tare Store</app> understands the <link "
+"href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-relations-control\"><code>&lt;control&gt;</code></link> "
+"and <link "
+"href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-relations-display_length\"><code>&lt;display_length&gt;</code></link> "
+"elements."
 msgstr ""
 "<app>Програми</app> обробляють елементи <link"
 " href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.htm"
@@ -1308,7 +1310,7 @@ msgstr ""
 #. (itstool) path: section/p
 #: C/software-metadata.page:323
 msgid ""
-"For example, here are the resource links for the <app>Software</app> app:"
+"For example, here are the resource links for the <app>Tare Store</app> app:"
 msgstr "Наприклад, ось посилання на ресурси для програми <app>Програми</app>:"
 
 #. (itstool) path: section/code
@@ -1394,8 +1396,8 @@ msgstr ""
 #. (itstool) path: note/p
 #: C/software-metadata.page:344
 msgid ""
-"Note the <code>scheme_preference</code> attribute is ignored, <app>Software</"
-"app> chooses the better color for the theme on its own."
+"Note the <code>scheme_preference</code> attribute is ignored, <app>Tare "
+"Store</app> chooses the better color for the theme on its own."
 msgstr ""
 "Зауважте, що атрибут <code>scheme_preference</code> проігноровано, <app"
 ">Програми</app> виберуть кращий колір для теми автономно."
@@ -1492,7 +1494,7 @@ msgstr ""
 #: C/software-metadata.page:368
 msgid ""
 "At least one color should be specified. More can be specified if one color "
-"can’t satisfy all the requirements above, and <app>Software</app> will "
+"can’t satisfy all the requirements above, and <app>Tare Store</app> will "
 "choose the most appropriate to use in the carousel tile. If exactly one "
 "color is specified, its brightness and saturation may be modified to improve "
 "contrast with the foreground color. If more than one color is specified, the "
@@ -1515,8 +1517,8 @@ msgstr "Як виконати тестування кольору тла пли�
 #. (itstool) path: section/p
 #: C/software-metadata.page:373
 msgid ""
-"Modify the metainfo file for your application, and then run <app>Software</"
-"app> with:"
+"Modify the metainfo file for your application, and then run <app>Tare "
+"Store</app> with:"
 msgstr ""
 "Внесіть зміни до файла metainfo вашої програми, а потім запустіть <app"
 ">Програми</app> так:"
@@ -1537,8 +1539,8 @@ msgstr ""
 #: C/software-metadata.page:375
 msgid ""
 "The details page for your application will be shown. If you navigate back to "
-"the overview page of <app>Software</app>, your application will be the only "
-"one in the ‘featured’ carousel."
+"the overview page of <app>Tare Store</app>, your application will be the "
+"only one in the ‘featured’ carousel."
 msgstr ""
 "Буде показано сторінку подробиць щодо вашої програми. Якщо ви повернетеся до"
 " сторінки огляду <app>Програм</app>, ваша програма буде єдиною у каруселі"

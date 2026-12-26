@@ -37,12 +37,15 @@ msgstr "Како поново инсталирати веб апликацију
 
 #. (itstool) path: page/p
 #: C/how-to-reinstall-a-web-app.page:26
-msgid "<app>Software</app> supports managing two types of web apps:"
+msgid "<app>Tare Store</app> supports managing two types of web apps:"
 msgstr "<app>Програми</app> подржавају управљање двема врстама веб апликација:"
 
 #. (itstool) path: item/p
 #: C/how-to-reinstall-a-web-app.page:28
-msgid "Web apps for which AppStream metainfo has been shipped with <app>Software</app>. See <link href=\"https://gitlab.gnome.org/mwleeds/gnome-pwa-list/-/blob/main/README.md\">README.md</link>."
+msgid ""
+"Web apps for which AppStream metainfo has been shipped with <app>Tare "
+"Store</app>. See <link "
+"href=\"https://gitlab.gnome.org/mwleeds/gnome-pwa-list/-/blob/main/README.md\">README.md</link>."
 msgstr "Веб апликације за које су AppStream метаподаци достављени уз <app>Програме</app>. Погледајте <link href=\"https://gitlab.gnome.org/mwleeds/gnome-pwa-list/-/blob/main/README.md\">README.md</link>."
 
 #. (itstool) path: item/p
@@ -52,7 +55,12 @@ msgstr "Веб апликације које су инсталиране пом�
 
 #. (itstool) path: page/p
 #: C/how-to-reinstall-a-web-app.page:31
-msgid "The first type are displayed as available to install in <app>Software</app> (when this functionality has been enabled by the distribution), whereas the second type only show up in <app>Software</app> after they have been installed via GNOME Web. If you uninstall such an app and want to reinstall it, you must do so using GNOME Web."
+msgid ""
+"The first type are displayed as available to install in <app>Tare "
+"Store</app> (when this functionality has been enabled by the distribution), "
+"whereas the second type only show up in <app>Tare Store</app> after they "
+"have been installed via GNOME Web. If you uninstall such an app and want to "
+"reinstall it, you must do so using GNOME Web."
 msgstr "Прва врста се приказује као доступна за инсталацију у <app>Програмима</app> (када је ту функционалност омогућила дистрибуција), док се друга врста појављује у <app>Програмима</app> тек након што су инсталиране путем Гномовог веба. Ако уклоните такву апликацију и желите да је поново инсталирате, то морате учинити помоћу Гномовог веба."
 
 #. (itstool) path: page/p
@@ -77,12 +85,14 @@ msgstr "Кликните на дугме <gui style=\"button\">Направи</g
 
 #. (itstool) path: page/p
 #: C/how-to-reinstall-a-web-app.page:40
-msgid "The web app should now show up in <app>Software</app>’s <gui style=\"tab\">Installed</gui> tab."
+msgid ""
+"The web app should now show up in <app>Tare Store</app>’s <gui "
+"style=\"tab\">Installed</gui> tab."
 msgstr "Веб апликација би сада требало да се појави у картици <gui style=\"tab\">Инсталирано</gui> у <app>Програмима</app>."
 
 #. (itstool) path: page/title
 #: C/index.page:13
-msgid "<app>Software</app>"
+msgid "<app>Tare Store</app>"
 msgstr "<app>Програми</app>"
 
 #. (itstool) path: p/link
@@ -152,7 +162,7 @@ msgstr "Милан Црха"
 
 #. (itstool) path: info/desc
 #: C/software-metadata.page:31
-msgid "How <app>Software</app> uses metadata"
+msgid "How <app>Tare Store</app> uses metadata"
 msgstr "Како <app>Програми</app> користе метаподатке"
 
 #. (itstool) path: page/title
@@ -167,12 +177,18 @@ msgstr "Снимци екрана"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:40
-msgid "<app>Software</app> displays the screenshots on the details page for an application. This typically should include screenshots of various windows / dialogs of the application, so the user would get a quick grasp of the application’s features, look and feel etc."
+msgid ""
+"<app>Tare Store</app> displays the screenshots on the details page for an "
+"application. This typically should include screenshots of various windows / "
+"dialogs of the application, so the user would get a quick grasp of the "
+"application’s features, look and feel etc."
 msgstr "<app>Програми</app> приказују снимке екрана на страници са детаљима програма. Ово би обично требало да укључује снимке екрана различитих прозора / прозорчића програма, како би корисник брзо стекао увид у могућности, изглед и осећај програма итд."
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:41
-msgid "When more than one screenshot is present in the application’s metainfo file, <app>Software</app> will show the screenshots in a carousel."
+msgid ""
+"When more than one screenshot is present in the application’s metainfo file, "
+"<app>Tare Store</app> will show the screenshots in a carousel."
 msgstr "Када је у датотеци са метаподацима програма присутно више од једног снимка екрана, <app>Програми</app> ће приказати снимке екрана у вртуљку."
 
 #. (itstool) path: section/p
@@ -187,7 +203,10 @@ msgstr "Иконица чувара места може изгледати др�
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:47
-msgid "Screenshots might become outdated as the application’s UI changes. So, even if <app>Software</app> shows screenshots for an app, it’s important to check if these screenshots are up-to-date or outdated."
+msgid ""
+"Screenshots might become outdated as the application’s UI changes. So, even "
+"if <app>Tare Store</app> shows screenshots for an app, it’s important to "
+"check if these screenshots are up-to-date or outdated."
 msgstr "Снимци екрана могу застарети како се корисничко прочеље програма мења. Дакле, чак и ако <app>Програми</app> приказују снимке екрана за неки програм, важно је проверити да ли су ти снимци екрана ажурни или застарели."
 
 #. (itstool) path: section/p
@@ -207,7 +226,9 @@ msgstr "Трака контекста програма"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:58
-msgid "The app context bar in <app>Software</app> is a collection of tiles on the details page for an application, which display the following details."
+msgid ""
+"The app context bar in <app>Tare Store</app> is a collection of tiles on the "
+"details page for an application, which display the following details."
 msgstr "Трака контекста програма у <app>Програмима</app> је збирка плочица на страници са детаљима програма, које приказују следеће појединости."
 
 #. (itstool) path: item/p
@@ -235,7 +256,7 @@ msgstr "<link xref=\"#age-rating\">Оцена према узрасту</link>"
 #. https://gitlab.gnome.org/GNOME/gnome-software/-/wikis/Help-Translation-Notes
 #. for steps to localize 'figures/app-context-bar.png' image.
 #: C/software-metadata.page:74
-msgid "This shows the app context bar for the <app>Software</app> app:"
+msgid "This shows the app context bar for the <app>Tare Store</app> app:"
 msgstr "Ово приказује траку контекста програма за апликацију <app>Програми</app>:"
 
 #. (itstool) path: p/media
@@ -267,12 +288,20 @@ msgstr "Складиште"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:84
-msgid "<app>Software</app> displays a storage tile on the details page for an application. If the application is not installed, this displays the estimated download size needed to install it. If the application is installed, it displays the storage space used by the application."
+msgid ""
+"<app>Tare Store</app> displays a storage tile on the details page for an "
+"application. If the application is not installed, this displays the "
+"estimated download size needed to install it. If the application is "
+"installed, it displays the storage space used by the application."
 msgstr "<app>Програми</app> приказују плочицу складишта на страници са детаљима апликације. Ако апликација није инсталирана, овде се приказује процењена величина преузимања потребна за њену инсталацију. Ако је апликација инсталирана, приказује се простор на диску који апликација користи."
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:85
-msgid "The sizes are calculated from data provided by the <app>Software</app> backend (such as flatpak or an RPM), and are not specified in the metadata provided by the application. There is nothing you can do to affect this tile by editing an application’s metainfo file. It’s listed here for completeness."
+msgid ""
+"The sizes are calculated from data provided by the <app>Tare Store</app> "
+"backend (such as flatpak or an RPM), and are not specified in the metadata "
+"provided by the application. There is nothing you can do to affect this tile "
+"by editing an application’s metainfo file. It’s listed here for completeness."
 msgstr "Величине се израчунавају на основу података које доставља позадинац <app>Програми</app> (као што је флетпек или RPM) и нису наведене у метаподацима које доставља апликација. Не можете ништа учинити да утичете на ову плочицу уређивањем датотеке са метаподацима апликације. Овде је наведена ради потпуности."
 
 #. (itstool) path: section/title
@@ -282,7 +311,11 @@ msgstr "Безбедност"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:90
-msgid "<app>Software</app> displays a safety tile on the details page for an application. This summarizes information about whether the app can be considered safe to install and run, or whether caution may be required before trusting it."
+msgid ""
+"<app>Tare Store</app> displays a safety tile on the details page for an "
+"application. This summarizes information about whether the app can be "
+"considered safe to install and run, or whether caution may be required "
+"before trusting it."
 msgstr "<app>Програми</app> приказују плочицу безбедности на страници са детаљима апликације. Ово сажима информације о томе да ли се апликација може сматрати безбедном за инсталацију и покретање, или је потребан опрез пре него што јој се укаже поверење."
 
 #. (itstool) path: section/p
@@ -312,7 +345,13 @@ msgstr "Хардверска подршка"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:103
-msgid "<app>Software</app> displays a hardware support tile on the details page for an application. This combines information about the hardware requirements of the application, and the hardware capabilities of the computer, with the aim of highlighting incompatibilities or missing requirements — or to indicate that the application should work correctly with no incompatibilities."
+msgid ""
+"<app>Tare Store</app> displays a hardware support tile on the details page "
+"for an application. This combines information about the hardware "
+"requirements of the application, and the hardware capabilities of the "
+"computer, with the aim of highlighting incompatibilities or missing "
+"requirements — or to indicate that the application should work correctly "
+"with no incompatibilities."
 msgstr "<app>Програми</app> приказују плочицу хардверске подршке на страници са детаљима апликације. Ово комбинује информације о хардверским захтевима апликације и хардверским могућностима рачунара, са циљем да истакне некомпатибилности или недостајуће захтеве — или да укаже на то да би апликација требало да ради исправно без некомпатибилности."
 
 #. (itstool) path: section/p
@@ -362,7 +401,12 @@ msgstr "Оцена старосне прикладности"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:131
-msgid "<app>Software</app> displays an age rating tile on the details page for an application. This shows what age range the application should be suitable for, based on different kinds of content which the application has declared it contains. This information is summarized in a format similar to the game or film rating certificates for your country."
+msgid ""
+"<app>Tare Store</app> displays an age rating tile on the details page for an "
+"application. This shows what age range the application should be suitable "
+"for, based on different kinds of content which the application has declared "
+"it contains. This information is summarized in a format similar to the game "
+"or film rating certificates for your country."
 msgstr "<app>Програми</app> приказују плочицу са оценом старосне прикладности на страници са детаљима програма. Ово показује за који узраст би програм требало да буде прикладан, на основу различитих врста садржаја за које је програм навео да их садржи. Ови подаци су сажети у формату сличном сертификатима за оцењивање игара или филмова у вашој држави."
 
 #. (itstool) path: section/p
@@ -392,7 +436,14 @@ msgstr "Лиценца"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:146
-msgid "<app>Software</app> displays a tile indicating whether an application is <link href=\"https://en.wikipedia.org/wiki/Free_and_open-source_software\">free software</link> or whether its license is proprietary, special or unknown. This tile includes more detailed information about the project’s license. This tile also lists some of the benefits of free software. <link xref=\"software-licensing#introduction\">Learn more</link>"
+msgid ""
+"<app>Tare Store</app> displays a tile indicating whether an application is "
+"<link "
+"href=\"https://en.wikipedia.org/wiki/Free_and_open-source_software\">free "
+"software</link> or whether its license is proprietary, special or unknown. "
+"This tile includes more detailed information about the project’s license. "
+"This tile also lists some of the benefits of free software. <link "
+"xref=\"software-licensing#introduction\">Learn more</link>"
 msgstr "<app>Програми</app> приказују плочицу која указује на то да ли је програм <link href=\"https://en.wikipedia.org/wiki/Free_and_open-source_software\">слободан софтвер</link> или је његова лиценца власничка, посебна или непозната. Ова плочица укључује детаљније податке о лиценци пројекта. Такође набраја неке од предности слободног софтвера. <link xref=\"software-licensing#introduction\">Сазнајте више</link>"
 
 #. (itstool) path: section/p
@@ -402,7 +453,10 @@ msgstr "Понекама подаци о лиценци нису тачни за
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:148
-msgid "<app>Software</app> highlights free and open-source licenses in green, proprietary and special licenses in yellow as shown here. Unknown licenses are highlighted in grey."
+msgid ""
+"<app>Tare Store</app> highlights free and open-source licenses in green, "
+"proprietary and special licenses in yellow as shown here. Unknown licenses "
+"are highlighted in grey."
 msgstr "<app>Програми</app> истичу слободне лиценце и лиценце отвореног кода зеленом бојом, а власничке и посебне лиценце жутом бојом, као што је овде приказано. Непознате лиценце су истакнуте сивом бојом."
 
 #. (itstool) path: section/p
@@ -422,7 +476,9 @@ msgstr "Везе"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:160
-msgid "<app>Software</app> displays a list of application resource links in the link tile. They are as follows:"
+msgid ""
+"<app>Tare Store</app> displays a list of application resource links in the "
+"link tile. They are as follows:"
 msgstr "<app>Програми</app> приказују списак веза ка ресурсима апликације у плочици са везама. Оне су следеће:"
 
 #. (itstool) path: td/p
@@ -482,7 +538,12 @@ msgstr "Плочица вртуљка"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:201
-msgid "Applications which are featured by <app>Software</app> are displayed in a carousel at the top of the main window as shown here. Each carousel tile has a background color which is automatically extracted from the application’s icon. Sometimes this background color is not quite right for the application and needs to be specified explicitly by the application developer."
+msgid ""
+"Applications which are featured by <app>Tare Store</app> are displayed in a "
+"carousel at the top of the main window as shown here. Each carousel tile has "
+"a background color which is automatically extracted from the application’s "
+"icon. Sometimes this background color is not quite right for the application "
+"and needs to be specified explicitly by the application developer."
 msgstr "Апликације које су издвојене у <app>Програмима</app> приказане су у вртуљку на врху главног прозора, као што је овде приказано. Свака плочица вртуљка има боју позадине која се аутоматски извлачи из иконице апликације. Понекад ова боја позадине није сасвим одговарајућа за апликацију и програмер апликације је мора изричито навести."
 
 #. (itstool) path: section/p
@@ -532,7 +593,11 @@ msgstr "Шта се дешава ако метаподаци недостају"
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:223
-msgid "If some metadata is missing for an application, <app>Software</app> can only guess what it might be, and hence can’t present much information in its interfaces. The guesses <app>Software</app> makes are based on the fact that most software is designed for desktop computers."
+msgid ""
+"If some metadata is missing for an application, <app>Tare Store</app> can "
+"only guess what it might be, and hence can’t present much information in its "
+"interfaces. The guesses <app>Tare Store</app> makes are based on the fact "
+"that most software is designed for desktop computers."
 msgstr "Ако неки метаподаци недостају за апликацију, <app>Програми</app> могу само да нагађају шта би то могло бити, те стога не може да прикаже много информација у својим прочељима. Претпоставке које <app>Програми</app> праве засноване су на чињеници да је већина софтвера дизајнирана за стоне рачунаре."
 
 #. (itstool) path: section/p
@@ -587,7 +652,9 @@ msgstr "Препоручени број снимака екрана за про�
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:248
-msgid "For example, here are the screenshot entries for the <app>Software</app> app:"
+msgid ""
+"For example, here are the screenshot entries for the <app>Tare Store</app> "
+"app:"
 msgstr "На пример, ево уноса снимака екрана за програм <app>Програми</app>:"
 
 #. (itstool) path: section/title
@@ -602,12 +669,25 @@ msgstr "Подаци о безбедности и овлашћењима за н
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:265
-msgid "For flatpak applications, the information comes from the application’s <link href=\"https://docs.flatpak.org/en/latest/manifests.html\">flatpak manifest</link>, specifying what holes in the sandbox the application requires. Each of these holes typically contributes to lowering the displayed safety level of the application in <app>Software</app> — moving it from ‘safe’ to ‘potentially unsafe’ to ‘unsafe’."
+msgid ""
+"For flatpak applications, the information comes from the application’s <link "
+"href=\"https://docs.flatpak.org/en/latest/manifests.html\">flatpak "
+"manifest</link>, specifying what holes in the sandbox the application "
+"requires. Each of these holes typically contributes to lowering the "
+"displayed safety level of the application in <app>Tare Store</app> — moving "
+"it from ‘safe’ to ‘potentially unsafe’ to ‘unsafe’."
 msgstr "За Флетпек апликације, подаци долазе из апликационог <link href=\"https://docs.flatpak.org/en/latest/manifests.html\">флетпек манифеста</link>, који одређује које рупе у изолацији (sandbox) апликација захтева. Свака од ових рупа обично доприноси снижавању приказаног нивоа безбедности апликације у <app>Програмима</app> — померајући га са „безбедно“ на „потенцијално небезбедно“ до „небезбедно“."
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:266
-msgid "In order to improve the safety level of an application, its sandboxing must be made as tight as possible, by removing <link href=\"https://docs.flatpak.org/en/latest/sandbox-permissions.html\">sandbox permissions</link> where they’re not needed, and using <link href=\"https://docs.flatpak.org/en/latest/desktop-integration.html#portals\">portals</link> instead of sandbox permissions where possible. Use of portals does not lower the displayed safety level of an application in <app>Software</app>."
+msgid ""
+"In order to improve the safety level of an application, its sandboxing must "
+"be made as tight as possible, by removing <link "
+"href=\"https://docs.flatpak.org/en/latest/sandbox-permissions.html\">sandbox "
+"permissions</link> where they’re not needed, and using <link "
+"href=\"https://docs.flatpak.org/en/latest/desktop-integration.html#portals\">portals</link> "
+"instead of sandbox permissions where possible. Use of portals does not lower "
+"the displayed safety level of an application in <app>Tare Store</app>."
 msgstr "Како би се побољшао ниво безбедности апликације, њена изолација мора бити што је могуће строжа, уклањањем <link href=\"https://docs.flatpak.org/en/latest/sandbox-permissions.html\">овлашћења изолације</link> тамо где нису потребна, и коришћењем <link href=\"https://docs.flatpak.org/en/latest/desktop-integration.html#portals\">портала</link> уместо овлашћења изолације где год је то могуће. Коришћење портала не снижава приказани ниво безбедности апликације у <app>Програмима</app>."
 
 #. (itstool) path: section/p
@@ -642,7 +722,12 @@ msgstr "Подаци о хардверу за апликацију се чува
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:287
-msgid "<app>Software</app> understands the <link href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-relations-control\"><code>&lt;control&gt;</code></link> and <link href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-relations-display_length\"><code>&lt;display_length&gt;</code></link> elements."
+msgid ""
+"<app>Tare Store</app> understands the <link "
+"href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-relations-control\"><code>&lt;control&gt;</code></link> "
+"and <link "
+"href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-relations-display_length\"><code>&lt;display_length&gt;</code></link> "
+"elements."
 msgstr "<app>Програми</app> разумеју елементе <link href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-relations-control\"><code>&lt;control&gt;</code></link> и <link href=\"https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-relations-display_length\"><code>&lt;display_length&gt;</code></link>."
 
 #. (itstool) path: section/p
@@ -727,7 +812,8 @@ msgstr "Додајте онолико врста веза документова
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:323
-msgid "For example, here are the resource links for the <app>Software</app> app:"
+msgid ""
+"For example, here are the resource links for the <app>Tare Store</app> app:"
 msgstr "На пример, ево веза ресурса за програм <app>Програми</app>:"
 
 #. (itstool) path: section/title
@@ -747,7 +833,9 @@ msgstr "На пример, ево неких уноса брендирања:"
 
 #. (itstool) path: note/p
 #: C/software-metadata.page:344
-msgid "Note the <code>scheme_preference</code> attribute is ignored, <app>Software</app> chooses the better color for the theme on its own."
+msgid ""
+"Note the <code>scheme_preference</code> attribute is ignored, <app>Tare "
+"Store</app> chooses the better color for the theme on its own."
 msgstr "Имајте на уму да се атрибут <code>scheme_preference</code> занемарује, <app>Програми</app> сами бирају бољу боју за тему."
 
 #. (itstool) path: section/p
@@ -792,7 +880,14 @@ msgstr "Контраст се може проверити помоћу <link hre
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:368
-msgid "At least one color should be specified. More can be specified if one color can’t satisfy all the requirements above, and <app>Software</app> will choose the most appropriate to use in the carousel tile. If exactly one color is specified, its brightness and saturation may be modified to improve contrast with the foreground color. If more than one color is specified, the one with the best contrast with the foreground color will be chosen, and its brightness and saturation will not be modified."
+msgid ""
+"At least one color should be specified. More can be specified if one color "
+"can’t satisfy all the requirements above, and <app>Tare Store</app> will "
+"choose the most appropriate to use in the carousel tile. If exactly one "
+"color is specified, its brightness and saturation may be modified to improve "
+"contrast with the foreground color. If more than one color is specified, the "
+"one with the best contrast with the foreground color will be chosen, and its "
+"brightness and saturation will not be modified."
 msgstr "Барем једна боја треба бити наведена. Више њих се може навести ако једна боја не може да задовољи све горенаведене захтеве, а <app>Програми</app> ће изабрати најприкладнију за коришћење у плочици вртуљка. Ако је наведена тачно једна боја, њено осветљење и засићеност могу бити измењени ради побољшања контраста са бојом прочеља. Ако је наведено више од једне боје, биће изабрана она са најбољим контрастом са бојом прочеља, а њено осветљење и засићеност неће бити мењани."
 
 #. (itstool) path: section/title
@@ -802,7 +897,9 @@ msgstr "Како тестирати промене боје позадине п�
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:373
-msgid "Modify the metainfo file for your application, and then run <app>Software</app> with:"
+msgid ""
+"Modify the metainfo file for your application, and then run <app>Tare "
+"Store</app> with:"
 msgstr "Измените метаподатке вашег програма, а затим покрените <app>Програме</app> помоћу:"
 
 #. (itstool) path: section/p
@@ -812,5 +909,8 @@ msgstr "<cmd>gnome-software --show-metainfo=<var>/путања/до/програ
 
 #. (itstool) path: section/p
 #: C/software-metadata.page:375
-msgid "The details page for your application will be shown. If you navigate back to the overview page of <app>Software</app>, your application will be the only one in the ‘featured’ carousel."
+msgid ""
+"The details page for your application will be shown. If you navigate back to "
+"the overview page of <app>Tare Store</app>, your application will be the "
+"only one in the ‘featured’ carousel."
 msgstr "Биће приказана страница са детаљима вашег програма. Ако се вратите на страницу прегледа у <app>Програмима</app>, ваш програм ће бити једини у вртуљку „издвојено“."

@@ -122,11 +122,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "Aquesta és una llista de projectes compatibles que hem de mostrar com ara el GNOME, el KDE i l'XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Si es gestionen les actualitzacions amb el Programari del GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
-msgid "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades."
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "Si s'inhabilita, el Programari del GNOME ocultarà el quadre d'actualitzacions i no realitzarà cap acció automàtica "
 "d'actualització o notificarà quan hi hagi actualitzacions."
@@ -137,8 +139,8 @@ msgstr "Baixa i instal·la les actualitzacions automàticament"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require "
-"a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "Si s'habilita, el Programari del GNOME baixa actualitzacions automàticament en segon pla, i també instal·la les que no "
 "requereixen un reinici."
@@ -148,7 +150,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "Notifica a l'usuari que hi ha una actualització de programari en segon pla"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Si s'habilita, el Programari del GNOME notifica a l'usuari de les actualitzacions que s'han produït mentre l'usuari no era "
 "present."
@@ -159,14 +163,15 @@ msgstr "Si s'ha de refrescar automàticament en una connexió limitada"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually "
-"downloading some metadata, checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Si s'habilita, el Programari del GNOME refresca automàticament en rerefons inclús quan s'utilitza una connexió limitada "
 "(finalment baixant metadades, comprovant actualitzacions, etc., el que pot representar una despesa per l'usuari)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Si és la primera execució del Programari del GNOME"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -319,7 +324,7 @@ msgstr "Una cadena utilitzada per a emmagatzemar l'identificador de gnome-online
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "L'instal·lador d'AppStream del Programari del GNOME"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2321,7 +2326,7 @@ msgstr "Calen paquets addicionals"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Cerca al programari"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2460,27 +2465,33 @@ msgstr "Aquest programari no proporciona cap enllaç a un lloc web, repositori d
 
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "El programari ha fallat en recuperar la informació de «%s» i no pot mostrar els detalls d'aquesta aplicació."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "El Programari no ha pogut carregar el fitxer «%s», ja que no està en un format admès per aquest sistema."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "El Programari no ha pogut carregar el fitxer «%s»."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "El Programari no ha pogut carregar l'URL «%s», ja que no està en un format admès per aquest sistema."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "El Programari no ha pogut carregar l'URL «%s»."
 
 #: src/gs-details-page.c:2432
@@ -3339,7 +3350,7 @@ msgstr "S'està iniciant"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "El Programari s’ha d’executar com a usuari no primari. S'està sortint…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4941,7 +4952,7 @@ msgstr "No s'ha pogut baixar"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Reinicia el programari per a utilitzar connectors nous"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4967,7 +4978,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Dreceres del teclat"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_Quant al Programari"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

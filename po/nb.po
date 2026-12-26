@@ -125,12 +125,12 @@ msgid ""
 msgstr "Dette er en liste over kompatible prosjekter, som GNOME, KDE og XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Håndter oppdateringer i Appsenter"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Hvis denne innstillingen er slått av, vil Appsenter skjule "
@@ -143,7 +143,7 @@ msgstr "Automatiske oppdateringer"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Hvis denne innstillingen er slått på, vil Appsenter automatisk laste ned "
@@ -156,8 +156,8 @@ msgstr "Varsle om bakgrunnsoppdateringer"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Hvis denne innstillingen er slått på, vil Appsenter varsle om oppdateringer "
 "som har skjedd i bakgrunnen."
@@ -168,15 +168,15 @@ msgstr "Last ned data med forbruksmålt tilkobling"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Hvis denne innstillingen er slått på, vil Appsenter automatisk laste ned "
 "data i bakgrunnen selv når det brukes en forbruksmålt tilkobling."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Om det er aller første gang Appsenter kjører"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -354,7 +354,7 @@ msgstr "gnome-online-account-ID-en brukt til å logge inn"
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "AppStream-systeminstallering"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2395,7 +2395,7 @@ msgstr "Flere pakker kreves"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Finn i Appsenter"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2547,7 +2547,7 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Informasjon om %s kunne ikke hentes ut, og kan derfor heller ikke vises."
@@ -2555,21 +2555,21 @@ msgstr ""
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "Programvare klarte ikke å laste filen «%s». Den er ikke i et format som er "
 "støttet av dette systemet."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Programvare klarte ikke å laste filen «%s»."
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "Programvare klarte ikke å laste URL «%s». Den er ikke i et format som er "
@@ -2577,7 +2577,7 @@ msgstr ""
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Programvare klarte ikke å laste URL «%s»."
 
 #: src/gs-details-page.c:2432
@@ -3505,7 +3505,7 @@ msgstr "Starter opp"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Programvaren skal ikke kjøres som root. Avslutter …"
 
 #: src/gs-origin-popover-row.c:105
@@ -5160,7 +5160,7 @@ msgstr "Nedlasting feilet"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Start Appsenter på nytt for å ta nye tillegg i bruk"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5186,7 +5186,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Tastatursnarveier"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_Om Appsenter"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

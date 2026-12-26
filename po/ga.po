@@ -335,7 +335,7 @@ msgstr ""
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: ../src/gs-dbus-helper.c:348
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr ""
 
 #. vim: set noexpandtab:

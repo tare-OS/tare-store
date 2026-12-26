@@ -126,11 +126,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "Hier ist eine Liste kompatibler Projekte, die wir anzeigen sollten, z. B. GNOME, KDE und XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Legt fest, ob Aktualisierungen und Systemaktualisierungen von GNOME-Software verwaltet werden sollen"
 
 #: data/org.gnome.software.gschema.xml:11
-msgid "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades."
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "Wenn deaktiviert, wird GNOME Software das Aktualisierungsfeld nicht anzeigen, keine automatischen Aktualisierungen durchführen und "
 "keine Systemaktualisierungen vorschlagen."
@@ -141,8 +143,8 @@ msgstr "Aktualisierungen automatisch herunterladen und installieren"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require a "
-"reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "Wenn aktiviert, wird GNOME Software Aktualisierungen automatisch und im Hintergrund herunterladen und diejenigen installieren, die "
 "keinen Neustart erfordern."
@@ -152,7 +154,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "Den Benutzer über Software benachrichtigen, die im Hintergrund aktualisiert wird"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Wenn aktiviert, wird GNOME Software den Benutzer über Aktualisierungen benachrichtigen, die durchgeführt wurden, während er inaktiv "
 "war."
@@ -163,15 +167,16 @@ msgstr "Legt fest, ob automatisch aktualisiert werden soll, wenn die Internetver
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually downloading some "
-"metadata, checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Wenn aktiviert, wird GNOME Software automatisch im Hintergrund aktualisiert, auch wenn die Internetverbindung des Rechners "
 "volumenbasiert abgerechnet wird. Dabei können Metadaten, Aktualisierungsinformationen, usw. heruntergeladen werden, was Kosten für den "
 "Nutzer verursachen kann."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Legt fest, ob es die erste Ausführung von GNOME-Software ist"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -329,7 +334,7 @@ msgstr "Eine Zeichenkette, die die Kennung gnome-online-account zur Anmeldung sp
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME-Software systemweiter AppStream-Installer"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2345,7 +2350,7 @@ msgstr "Zusätzliche Pakete werden benötigt"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Software suchen"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2484,27 +2489,33 @@ msgstr "Diese Software stellt keine Verweise zu einer Webseite, Quellcodeverwalt
 
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "Software konnte keine Informationen für »%s« abrufen und kann keine Details für diese Anwendung anzeigen."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "Software konnte nicht die Datei »%s« laden: Das Format wird von diesem System nicht unterstützt."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Software konnte nicht die Datei »%s« laden."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "Software konnte nicht die Adresse »%s« laden: Das Format wird von diesem System nicht unterstützt."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Software konnte nicht die Adresse »%s« laden."
 
 #: src/gs-details-page.c:2432
@@ -3358,7 +3369,7 @@ msgstr "Starten"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Software sollte ohne administrative Rechte ausgeführt werden. Wird beendet …"
 
 #: src/gs-origin-popover-row.c:105
@@ -4969,7 +4980,7 @@ msgstr "Herunterladen fehlgeschlagen"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Starten Sie GNOME Software neu, um die neuen Erweiterungen zu verwenden"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4995,7 +5006,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "Tasten_kürzel"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_Info zu Software"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

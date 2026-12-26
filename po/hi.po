@@ -129,12 +129,12 @@ msgstr ""
 "यह संगत परियोजनाओं की एक सूची है जिसे हमें दिखाना चाहिए जैसे कि GNOME, KDE और XFCE।"
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "क्या गनोम सॉफ्टवेयर में अद्यतन और उन्नयन प्रबंधित करना है"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "अक्षम होने पर, गनोम सॉफ्टवेयर अद्यतन फलक को छिपा देगा, कोई स्वचालित अद्यतन कार्रवाई "
@@ -146,7 +146,7 @@ msgstr "अद्यतन स्वचालित रूप से डाउ�
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "सक्षम होने पर, गनोम सॉफ्टवेयर स्वचालित रूप से पृष्ठभूमि में सॉफ्टवेयर अद्यतन डाउनलोड करता "
@@ -158,8 +158,8 @@ msgstr "पृष्ठभूमि में अद्यतित सॉफ्
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "सक्षम होने पर, गनोम सॉफ्टवेयर उपयोक्ता को उन अद्यतन के बारे में सूचित करता है जो उपयोक्ता "
 "के निष्क्रिय रहने के दौरान हुए थे।"
@@ -170,16 +170,16 @@ msgstr "मीटरीकृत कनेक्शन पर होने प�
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "सक्षम होने पर, मीटरीकृत कनेक्शन का उपयोग करने पर भी गनोम सॉफ्टवेयर स्वचालित रूप से "
 "पृष्ठभूमि में रिफ़्रेश होगा (फलतः कुछ मेटाडाटा डाउनलोड करना, अद्यतन के लिए जांचना इत्यादि, "
 "जिससे हो सकता है कि उपयोक्ता पर शुल्क लगेे)।"
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "चाहे यह गनोम सॉफ्टवेयर का पहला संचालन हो"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -361,7 +361,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "गनोम सॉफ़्टवेयर ऐपस्ट्रीम सिस्टम-व्यापी इंस्टॉलर"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2319,7 +2319,7 @@ msgstr "अतिरिक्त पैकेज आवश्यक"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "सॉफ्टवेयर में खोजें"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:342
@@ -2473,7 +2473,7 @@ msgstr ""
 #: src/gs-details-page.c:2034 src/gs-details-page.c:2051
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "सॉफ़्टवेयर “%s” के लिए जानकारी प्राप्त करने में विफल रहा और इस ऐप के लिए विवरण दिखाने में "
@@ -5009,7 +5009,7 @@ msgstr "%s से संपर्क करने में असमर्थ"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1972
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "नए प्लगइन्स का उपयोग करने के लिए सॉफ्टवेयर को पुनरारंभ करें"
 
 #. TRANSLATORS: need to be connected to the AC power

@@ -23,7 +23,7 @@
 
   <title>How to reinstall a Webapp</title>
 
-    <p><app>Software</app> manages web apps which have been installed using <link href="https://apps.gnome.org/Epiphany/">GNOME Web</link>. They only show up in <app>Software</app> after they have been installed. If you uninstall such an app and want to reinstall it, you must do so using GNOME Web.</p>
+    <p><app>Tare Store</app> manages web apps which have been installed using <link href="https://apps.gnome.org/Epiphany/">GNOME Web</link>. They only show up in <app>Tare Store</app> after they have been installed. If you uninstall such an app and want to reinstall it, you must do so using GNOME Web.</p>
 
     <p>Here are the steps to install a web app using GNOME Web:</p>
     <steps>
@@ -32,6 +32,6 @@
       <item><p>Click the <gui style="button">Create</gui> button to create and install the web app.</p></item>
     </steps>
     <media type="image" src="figures/install-webapp-from-gnome-web.png" mime="image/png" width="800" its:translate="no"/>
-    <p>The web app should now show up in <app>Software</app>’s <gui style="tab">Installed</gui> tab.</p>
+    <p>The web app should now show up in <app>Tare Store</app>’s <gui style="tab">Installed</gui> tab.</p>
 
 </page>

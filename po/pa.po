@@ -131,12 +131,12 @@ msgstr ""
 "XFCE ਆਦਿ।"
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "ਕੀ ਗਨੋਮ ਸਾਫਟਵੇਅਰ ਵਿੱਚ ਅੱਪਡੇਟ ਅਤੇ ਅੱਪਗਰੇਡਾਂ ਦਾ ਬੰਦੋਬਸਤ ਕਰਨਾ ਹੈ"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "ਜੇ ਅਸਮਰੱਥ ਹੁੰਦਾ ਹੈ ਤਾਂ ਗਨੋਮ ਸਾਫ਼ਟਵੇਅਰ ਅੱਪਡੇਟ ਪੈਨਲ ਨੂੰ ਲੁਕਾਉਂਦਾ ਹੈ ਅਤੇ ਕੋਈ ਵੀ ਆ"
@@ -149,7 +149,7 @@ msgstr "ਅੱਪਡੇਟ ਆਪਣੇ-ਆਪ ਡਾਊਨਲੋਡ ਅਤੇ �
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "ਜੇ ਸਮਰੱਥ ਕੀਤਾ ਤਾਂ ਗਨੋਮ ਸਾਫ਼ਟਵੇਅਰ ਬੈਕਗਰਾਊਂਡ 'ਚ ਆਪਣੇ-ਆਪ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ, ਅਤੇ ਉਹਨ"
@@ -163,8 +163,8 @@ msgstr ""
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "ਜੇ ਸਮਰੱਥ ਕੀਤਾ ਤਾਂ ਗਨੋਮ ਸਾਫਟਵੇਅਰ ਵਰਤੋਂਕਾਰ ਨੂੰ ਵੇਹਲੇ ਹੋਣ ਦੇ ਦੌਰਾਨ ਵਾਪਰੇ ਅੱਪਡੇਟਾਂ"
 " ਬਾਰੇ ਸੂਚਨਾ ਦੇਵੇਗਾ।"
@@ -175,9 +175,9 @@ msgstr "ਜਦੋਂ ਮੀਟਰ ਵਾਲਾ ਕਨੈਕਸ਼ਨ ਹੋਵੇ �
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "ਜੇ ਸਮਰੱਥ ਕੀਤਾ ਤਾਂ ਗਨੋਮ ਸਾਫਟਵੇਅਰ ਮੀਟਰ ਵਾਲੇ ਕਨੈਕਸ਼ਨ ਦੀ ਵਰਤੋਂ ਦੌਰਾਨ ਵੀ ਪਿਛੋਕੜ ਵਿੱਚ"
 " ਆਪਣੇ-ਆਪ "
@@ -186,7 +186,7 @@ msgstr ""
 "ਜਿਸ ਨਾਲ ਵਰਤੋਂਕਾਰ ਨੂੰ ਲਾਗਤ ਸਹਿਣੀ ਪੈ ਸਕਦੀ ਹੈ)।"
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "ਕੀ ਗਨੋਮ ਸਾਫਟਵੇਅਰ ਪਹਿਲੀ ਵਾਰ ਚਲਾਇਆ ਹੈ"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -380,7 +380,7 @@ msgstr "ਲਾਗਇਨ ਕਰਨ ਲਈ gnome-online-account ਪਛਾਣ ਨ�
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "ਗਨੋਮ ਸਾਫਟਵੇਅਰ ਐਪਸਟਰੀਮ ਸਿਸਟਮ ਲਈ ਇੰਸਟਾਲਰ"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2369,7 +2369,7 @@ msgstr "ਹੋਰ ਪੈਕੇਜਾਂ ਦੀ ਲੋੜ ਹੈ"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "ਸਾਫਟਵੇਅਰ ਵਿੱਚੋਂ ਲੱਭੋ"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2527,7 +2527,7 @@ msgstr ""
 #: src/gs-details-page.c:2026 src/gs-details-page.c:2043
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "ਸਾਫਟਵੇਅਰ “%s” ਲਈ ਜਾਣਕਾਰੀ ਲੈਣ ਲਈ ਅਸਫ਼ਲ ਹੈ ਅਤੇ ਇਸ ਐਪ ਬਾਰੇ ਵੇਰਵੇ ਸਮੇਤ ਜਾਣਕਾਰੀ ਵੇਖਾ"
@@ -5118,7 +5118,7 @@ msgstr "%s ਨਾਲ ਸੰਪਰਕ ਕਰਨ ਲਈ ਅਸਮਰੱਥ"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1928
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "ਨਵੀਆਂ ਪਲੱਗਇਨਾਂ ਵਰਤਣ ਵਾਸਤੇ ਸਾਫਟਵੇਅਰ ਨੂੰ ਮੁੜ-ਚਾਲੂ ਕਰੋ"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5144,7 +5144,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "ਕੀਬੋਰਡ ਸ਼ਾਰਟਕੱਟ(_K)"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "ਸਾਫਟਵੇਅਰ ਬਾਰੇ(_A)"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

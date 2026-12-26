@@ -137,12 +137,12 @@ msgstr ""
 "и XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Управлять обновлениями в центре приложений GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Если отключено, то центр приложений GNOME будет скрывать панель обновлений, "
@@ -154,7 +154,7 @@ msgstr "Автоматически загружать и устанавлива�
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Если включено, то центр приложений GNOME будет автоматически загружать "
@@ -167,8 +167,8 @@ msgstr "Уведомлять пользователя о ПО, обновлён�
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Если включено, центр приложений GNOME уведомляет пользователя об "
 "обновлениях, которые произошли, пока пользователь отсутствовал."
@@ -179,9 +179,9 @@ msgstr "Автоматически загружать обновления пр�
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Если включено, то центр приложений GNOME будет выполнять обновления в "
 "фоновом режиме даже при использовании тарифного подключения (впоследствии "
@@ -189,7 +189,7 @@ msgstr ""
 "взиматься плата с пользователя)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Первый запуск центра приложений GNOME"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -378,7 +378,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Общесистемный установщик AppStream центра приложений GNOME"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2447,7 +2447,7 @@ msgstr "Требуются дополнительные пакеты"
 #  перевод по аналогии с ubuntu software - центр приложений ubuntu
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Найти в Центре приложений"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2602,7 +2602,7 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Центру приложений не удалось получить информацию для «%s», и оно не может "
@@ -2611,21 +2611,21 @@ msgstr ""
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "Центр приложений не смог загрузить файл «%s», так как его формат не "
 "поддерживается данной системой."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Центр приложений не смог загрузить файл «%s»."
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "Центр приложений не смог загрузить URL-адрес «%s», так как его формат не "
@@ -2633,7 +2633,7 @@ msgstr ""
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Центр приложений не смог загрузить URL-адрес «%s»."
 
 #: src/gs-details-page.c:2432
@@ -3582,7 +3582,7 @@ msgstr "Запуск"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr ""
 "ПО должно запускаться от имени пользователя, не являющегося пользователем "
 "root. Выход…"
@@ -5279,7 +5279,7 @@ msgstr "Не удалось загрузить"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Перезапустите Центр приложений, чтобы использовать новые плагины"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5305,7 +5305,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Комбинации клавиш"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_О приложении"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

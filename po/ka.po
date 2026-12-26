@@ -112,11 +112,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "თავსებადი პროექტების სია, რომელიც უნდა გაჩვენოთ. მაგ: GNOME, KDE, XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "მართული იქნება GNOME-ის პროგრამების განახლებები, თუ არა"
 
 #: data/org.gnome.software.gschema.xml:11
-msgid "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades."
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr "თუ გათიშულია, GNOME Software დამალავს განახლებების პანელს, არ განახორციელებს ავტომატურ განახლებებს და არ შემოგთავაზებთ ვერსიის აწევას."
 
 #: data/org.gnome.software.gschema.xml:15
@@ -124,7 +126,9 @@ msgid "Automatically download and install updates"
 msgstr "განახლებების ავტომატურად ჩამოტვირთვა და დაყენება"
 
 #: data/org.gnome.software.gschema.xml:16
-msgid "If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require a reboot."
+msgid ""
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr "თუ ჩართულია, GNOME Software ავტომატურად გადმოწერს პროგრამის განახლებებს ფონურად და დააყენებს მათ, რომლებსაც გადატვირთვა არ სჭირდებათ."
 
 #: data/org.gnome.software.gschema.xml:20
@@ -132,7 +136,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "მომხმარებლის შეტყობინება პროგრამების ფონური განახლების შესახებ"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "თუ ჩართულია, GNOME Software მომხმარებელს შეატყობინებს იმ განახლებების შესახებ, რომელიც მაშინ მოხდა, როცა მომხმარებელი უქმედ იყო."
 
 #: data/org.gnome.software.gschema.xml:25
@@ -141,14 +147,15 @@ msgstr "მოხდება თუ არა განახლება გ�
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually downloading some "
-"metadata, checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "თუ ჩართულია, GNOME Software ავტომატურად განაახლებს ფონურად მაშინაც კი, როცა გამოიყენება გაზომვადი მიერთება (გადმოწერილი იქნება მეტამონაცემების "
 "ნაწილი, მოხდება განახლებების შემოწმება და ა.შ., რაც, შეიძლება, მომხმარებელს თანხა დაუჯდეს)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "ეშვება GNOME პირველად, თუ არა"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -298,7 +305,7 @@ msgstr "სტრიქონი, რომელიც gnome-online-account-ი
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME-ის AppStream პროგრამების მთელ სისტემაში დაყენება"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2286,7 +2293,7 @@ msgstr "საჭიროა დამატებითი პროგრა�
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "პროგრამებში ძებნა"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2425,27 +2432,33 @@ msgstr "ამ პროგრამას არ აქვს ბმულე�
 
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "Software-ის მცდელობა, მიეღო ინფორმაცია \"%s\"-სთვის, ჩავარდა და ამ აპისთვის დეტალებს ვერ გაჩვენებთ."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "Software-მა ვერ ჩატვირთა ფაილი '%s', რადგან ის ამ სისტემის მიერ მხარდაჭერილი ფორმატით არაა."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Software-მა ვერ ჩატვირთა ფაილი '%s'."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "Software-მა ვერ ჩატვირთა URL '%s', რადგან ის ამ სისტემის მიერ მხარდაჭერილი ფორმატით არაა."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Software-მა ვერ ჩატვირთა URL '%s'."
 
 #: src/gs-details-page.c:2432
@@ -3294,7 +3307,7 @@ msgstr "გაშვება"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "პროგრამა არა-root მომხმარებლით უნდა გაუშვათ. მუშაობის დასრულება…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4883,7 +4896,7 @@ msgstr "გადმოწერის შეცდომა"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "ახალი დამატებების გამოსაყენებლად პროგრამას გადატვირთვა ესაჭიროება"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4909,7 +4922,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_კლავიატურის მალსახმობები"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "პროგრ_ამის შესახებ"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

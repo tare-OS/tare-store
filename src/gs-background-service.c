@@ -329,7 +329,7 @@ handover_timeout_cb (gpointer user_data)
 	data->timeout_id = 0;
 	install_return (task, g_error_new (G_IO_ERROR, G_IO_ERROR_TIMED_OUT,
 					   data->started ?
-					   "Software did not start in the background within %u seconds" :
+					   "Tare Store did not start in the background within %u seconds" :
 					   "The Software of the system did not quit within %u seconds",
 					   (guint) HANDOVER_TIMEOUT_SECONDS));
 	return G_SOURCE_REMOVE;
@@ -428,7 +428,7 @@ take_over_cb (GObject      *source_object,
 
 	if (!gs_background_service_install_finish (result, &local_error)) {
 		gs_utils_show_error_dialog (parent,
-					    _("Software Could Not Run in the Background"),
+					    _("Tare Store Could Not Run in the Background"),
 					    _("The Software of the system keeps running in the background."),
 					    local_error->message);
 		return;
@@ -455,7 +455,7 @@ gs_background_service_take_over (GtkWidget *parent)
 	connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &local_error);
 	if (connection == NULL) {
 		gs_utils_show_error_dialog (parent,
-					    _("Software Could Not Run in the Background"),
+					    _("Tare Store Could Not Run in the Background"),
 					    _("The Software of the system keeps running in the background."),
 					    local_error->message);
 		return;

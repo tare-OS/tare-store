@@ -76,11 +76,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "ഗ്നോം, കെഡിഇ, എക്സ്എഫ്‌സിഇ എന്നിവ പോലെയുളള അനുയോജ്യമായ പദ്ധതികളുടെ ഒരു പട്ടികയാണിത്."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "ഗ്നോം സോഫ്റ്റ്‌വെയറിൽ പുതുക്കലുകളും നവീകരണങ്ങളും കൈകാര്യം ചെയ്യണമോ എന്ന്"
 
 #: data/org.gnome.software.gschema.xml:11
-msgid "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades."
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr "അപ്രാപ്തമാക്കിയിരിക്കുകയാണെങ്കിൽ, ഗ്നോം സോഫ്റ്റ്‌വെയര്‍ പുതുക്കൽ പട്ടിക മറയ്ക്കുകയും, ഏതെങ്കിലും സ്വമേധയായുള്ള പുതുക്കൽ പ്രവർത്തനങ്ങൾ നടത്തുകയോ നവീകരണത്തിനോ ആവശ്യപ്പെടുകയോ ചെയ്യുന്നില്ല."
 
 #: data/org.gnome.software.gschema.xml:15
@@ -88,7 +90,9 @@ msgid "Automatically download and install updates"
 msgstr "പുതുക്കലുകൾ സ്വമേധയാ ഡൗൺലോഡ് ചെയ്ത് ഇൻസ്റ്റാൾ ചെയ്യുക"
 
 #: data/org.gnome.software.gschema.xml:16
-msgid "If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require a reboot."
+msgid ""
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr "പ്രാപ്തമാക്കിയാൽ, പശ്ചാത്തലത്തിൽ ഗ്നോം സോഫ്റ്റ്‌വെയര്‍ സ്വപ്രേരിതമായി സോഫ്റ്റ്‌വെയര്‍ പുതുക്കുവാനുള്ളവ ഡൗൺലോഡ് ചെയ്യുന്നു, പുനഃരാരംഭം ആവശ്യമില്ലാത്തവ ഇൻസ്റ്റാളും ചെയ്യുന്നു."
 
 #: data/org.gnome.software.gschema.xml:20
@@ -96,7 +100,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "പശ്ചാത്തലത്തിൽ പുതുക്കിയ സോഫ്റ്റ്‌വെയറിനെ കുറിച്ച് ഉപയോക്താവിനെ അറിയിക്കുക"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "പ്രവർത്തന സജ്ജമാക്കിയാൽ, ഉപയോക്താവ് നിഷ്ക്രിയമായിരിക്കുമ്പോൾ  സംഭവിച്ച പുതുക്കളുകളെ സംബന്ധിച്ച് ഉപയോക്താവിനെ ഗ്നോം സോഫ്റ്റ്‌വെയര്‍ അറിയിക്കുന്നു."
 
 #: data/org.gnome.software.gschema.xml:25
@@ -104,11 +110,14 @@ msgid "Whether to automatically refresh when on a metered connection"
 msgstr "മീറ്റർ ചെയ്യപ്പെട്ട കണക്ഷനിൽ ആയിരിക്കുമ്പോൾ സ്വമേധയാ പുതുക്കണമോ എന്ന്"
 
 #: data/org.gnome.software.gschema.xml:26
-msgid "If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually downloading some metadata, checking for updates, etc., which may incur in costs for the user)."
+msgid ""
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr "പ്രാപ്തമാക്കിയിട്ടുണ്ടെങ്കിൽ, മീറ്റർ ചെയ്ത കണക്ഷൻ ഉപയോഗിക്കുമ്പോൾ പോലും ഗ്നോം സോഫ്റ്റ്‌വെയര്‍ സ്വമേധയാ പശ്ചാത്തലത്തിൽ പുതുക്കപ്പെടുന്നു (ഒടുവിൽ ചില മെറ്റാഡാറ്റ ഡൗൺലോഡ് ചെയ്യുന്നു, പുതുക്കാൻ വേണ്ടി പരിശോധിക്കുന്നു മുതലായവ ചെയ്യപ്പെടുന്നു. ഇത് ഉപയോക്താവിനായി ചെലവുകൾക്ക് ഇടയാക്കിയേക്കാം)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "ഗ്നോം സോഫ്റ്റ്വെയറിന്റെ ആദ്യത്തെ ഉപയോഗമാണോയെന്ന്"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -1274,7 +1283,7 @@ msgstr "കൂടുതൽ പാക്കേജുകൾ ആവശ്യമു�
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:336
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "സോഫ്റ്റ്‌വെയറിൽ കണ്ടെത്തുക"
 
 #: src/gs-details-page.c:320
@@ -3852,7 +3861,7 @@ msgstr "ജനപ്രിയ ബ്രൗസറിൽ വെബ് ആപ്ല
 
 #. TRANSLATORS: tool that is used when copying profiles system-wide
 #: plugins/external-appstream/gs-install-appstream.c:112
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "ഗ്നോം സോഫ്റ്റ്‌വെയർ ആപ്പ്സ്ട്രീം സിസ്റ്റം-മുഴുകെയുള്ള ഇൻസ്റ്റാളർ"
 
 #: plugins/external-appstream/gs-install-appstream.c:114

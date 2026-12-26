@@ -130,12 +130,12 @@ msgstr ""
 "KDE và XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Có quản lý các cập nhật và nâng cấp trong Phần mềm GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Nếu bị tắt, Phần mềm GNOME sẽ ẩn bảng cập nhật và cũng không thực hiện bất "
@@ -147,7 +147,7 @@ msgstr "Tự động tải xuống và cài đặt bản cập nhật"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Khi được kích hoạt, Phần mềm GNOME sẽ tự động tải về các bản cập nhật phần "
@@ -160,8 +160,8 @@ msgstr "Thống báo người dùng về phần mềm được cập nhật ở 
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Nếu cho phép, Phần mềm GNOME sẽ thông báo người dùng về các cập nhật cái mà "
 "xảy ra trong khi người dùng nghỉ."
@@ -172,16 +172,16 @@ msgstr "Có tự động làm mới khi đang duy trì kết nối được đo 
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Nếu được kích hoạt, Phần mềm GNOME sẽ tự động làm mới trên nền ngay cả khi "
 "sử dụng kết nối được đo lưu lượng (sẽ dẫn đến việc tải về một số siêu dữ "
 "liệu, kiểm tra cập nhật, v.v., có thể làm phát sinh chi phí cho người dùng)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Dù đó là lần đầu tiên chạy Phần mềm GNOME"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -374,7 +374,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Trình cài đặt Phần mềm GNOME trên toàn hệ thống Appstream"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2420,7 +2420,7 @@ msgstr "Phải Bổ sung Gói phần mềm"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Tìm trong Phần mềm"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2578,7 +2578,7 @@ msgstr ""
 #: src/gs-details-page.c:2022 src/gs-details-page.c:2039
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Phần mềm gặp lỗi khi lấy thông tin của “%s” và không thể hiển thị chi tiết "
@@ -2587,25 +2587,25 @@ msgstr ""
 #: src/gs-details-page.c:2067
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 
 #: src/gs-details-page.c:2069
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr ""
 
 #: src/gs-details-page.c:2098
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 
 #: src/gs-details-page.c:2100
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr ""
 
 #: src/gs-details-page.c:2427
@@ -3535,7 +3535,7 @@ msgstr "Đang khởi động"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr ""
 
 #: src/gs-origin-popover-row.c:105
@@ -5216,7 +5216,7 @@ msgstr "Kích cỡ tải xuống"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Khởi động lại Phần mềm để sử dụng các trình cắm mới"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5244,7 +5244,7 @@ msgstr "_Phím tắt bàn phím"
 #: src/gs-shell.ui:23
 #, fuzzy
 #| msgid "About Software"
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "Giới thiệu Phần mềm"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

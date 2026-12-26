@@ -356,7 +356,7 @@ notify_search_resources (GsExtrasPageMode   mode,
 	n = g_notification_new (title);
 	g_notification_set_body (n, body);
 	/* TRANSLATORS: this is a button that launches gnome-software */
-	g_notification_add_button_with_target (n, _("Find in Software"), "app.install-resources", "(s^assss)", mode_string, resources, "", desktop_id, ident);
+	g_notification_add_button_with_target (n, _("Find in Tare Store"), "app.install-resources", "(s^assss)", mode_string, resources, "", desktop_id, ident);
 	g_notification_set_default_action_and_target (n, "app.install-resources", "(s^assss)", mode_string, resources, "", desktop_id, ident);
 	gs_application_send_notification (GS_APPLICATION (g_application_get_default ()), "install-resources", n, 60);
 }

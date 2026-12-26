@@ -133,12 +133,12 @@ msgstr ""
 "XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Kezelje-e a frissítéseket és új verziókat a GNOME Szoftverben"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Ha le van tiltva, akkor a GNOME Szoftver elrejti a frissítések panelt, és "
@@ -150,7 +150,7 @@ msgstr "Frissítések automatikus letöltése és telepítése"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Ha engedélyezve van, akkor a GNOME Szoftver automatikusan letölti a "
@@ -163,8 +163,8 @@ msgstr "A felhasználó értesítése, hogy szoftverek frissültek a háttérben
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Ha engedélyezve van, akkor a GNOME Szoftver értesíti a felhasználót azokról "
 "a frissítésekről, amelyek akkor történetek, amikor a felhasználó tétlen volt."
@@ -176,9 +176,9 @@ msgstr ""
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Ha be van kapcsolva, akkor a GNOME Szoftver automatikusan keres a háttérben, "
 "még akkor is, ha forgalomkorlátos kapcsolatot használ (letölt néhány "
@@ -186,7 +186,7 @@ msgstr ""
 "felhasználónak)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Vajon ez a GNOME Szoftver legelső futása-e"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -387,7 +387,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Szoftver – AppStream rendszerszintű telepítő"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2456,7 +2456,7 @@ msgstr "További csomagok szükségesek"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Keresés a Szoftverben"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2612,7 +2612,7 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "A Szoftver nem tudta lekérni a(z) „%s” információit, és nem tudja "
@@ -2621,21 +2621,21 @@ msgstr ""
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "A Szoftver nem tudta betölteni a(z) „%s” fájlt, mivel az nem a rendszer "
 "által támogatott formátumban van."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "A Szoftver nem tudta betölteni a(z) „%s” fájlt."
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "A Szoftver nem tudta betölteni a(z) „%s” URL-t, mivel az nem a rendszer "
@@ -2643,7 +2643,7 @@ msgstr ""
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "A Szoftver nem tudta betölteni a(z) „%s” URL-t."
 
 #: src/gs-details-page.c:2432
@@ -3589,7 +3589,7 @@ msgstr "Indítás"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "A Szoftvert nem rendszergazda felhasználóként kell futtatni. Kilépés…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5282,7 +5282,7 @@ msgstr "A letöltés sikertelen"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Indítsa újra a Szoftver alkalmazást az új bővítmények használatához"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5308,7 +5308,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Gyorsbillentyűk"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "A Szoftver _névjegye"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

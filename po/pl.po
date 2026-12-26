@@ -133,13 +133,13 @@ msgstr ""
 "GNOME, KDE i Xfce."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr ""
 "Czy zarządzać aktualizacjami i aktualizacjami systemu w Oprogramowaniu GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Jeśli jest wyłączone, to Oprogramowanie GNOME ukryje panel aktualizacji, nie "
@@ -152,7 +152,7 @@ msgstr "Automatyczne pobieranie i instalowanie aktualizacji"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Jeśli jest włączone, to Oprogramowanie GNOME automatycznie pobiera "
@@ -165,8 +165,8 @@ msgstr "Powiadamianie użytkownika o oprogramowaniu zaktualizowanym w tle"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Jeśli jest włączone, to Oprogramowanie GNOME powiadamia użytkownika "
 "o aktualizacjach wykonanych, kiedy nie używał komputera."
@@ -177,16 +177,16 @@ msgstr "Czy automatycznie odświeżać na połączeniach taryfowych"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Jeśli jest włączone, to Oprogramowanie GNOME automatycznie odświeża w tle, "
 "nawet podczas używania połączenia taryfowego (pobieranie metadanych, "
 "wyszukiwanie aktualizacji itp., co może oznaczać koszty dla użytkownika)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Czy to pierwsze uruchomienie Oprogramowania GNOME"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -384,7 +384,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Instalator plików AppStream w systemie"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2440,7 +2440,7 @@ msgstr "Wymagane są dodatkowe pakiety"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Znajdź w Oprogramowaniu"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2598,7 +2598,7 @@ msgstr ""
 #: src/gs-details-page.c:2022 src/gs-details-page.c:2039
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Oprogramowanie nie mógło pobrać informacji o aplikacji %s i nie może "
@@ -2607,21 +2607,21 @@ msgstr ""
 #: src/gs-details-page.c:2067
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "Oprogramowanie nie mogło załadować pliku „%s”, ponieważ ten format nie jest "
 "wspierany przez ten system."
 
 #: src/gs-details-page.c:2069
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Oprogramowanie nie mogło załadować pliku „%s”."
 
 #: src/gs-details-page.c:2098
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "Oprogramowanie nie mogło załadować odnośnika URL „%s”, ponieważ ten format "
@@ -2629,7 +2629,7 @@ msgstr ""
 
 #: src/gs-details-page.c:2100
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Oprogramowanie nie mogło załadować odnośnika URL „%s”."
 
 #: src/gs-details-page.c:2427
@@ -3577,7 +3577,7 @@ msgstr "Uruchamianie"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr ""
 "Oprogramowanie nie może działać jako użytkownik root. Kończenie działania…"
 
@@ -5274,7 +5274,7 @@ msgstr "Pobranie się nie powiodło"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr ""
 "Oprogramowanie musi zostać ponownie uruchomione, aby móc używać nowych "
 "wtyczek"
@@ -5302,7 +5302,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Skróty klawiszowe"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_O aplikacji"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

@@ -120,11 +120,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "Dit is een lijst met compatibele projecten die getoond moeten worden, zoals GNOME, KDE en Xfce."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Of updates en upgrades worden beheerd in GNOME Software"
 
 #: data/org.gnome.software.gschema.xml:11
-msgid "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades."
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr "Indien uitgeschakeld zal GNOME Software het tabblad met updates verbergen, geen automatische updates uitvoeren en geen upgrades aanbieden."
 
 #: data/org.gnome.software.gschema.xml:15
@@ -132,7 +134,9 @@ msgid "Automatically download and install updates"
 msgstr "Updates automatisch downloaden en installeren"
 
 #: data/org.gnome.software.gschema.xml:16
-msgid "If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require a reboot."
+msgid ""
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr "Indien ingeschakeld zal GNOME Software automatisch updates op de achtergrond downloaden, waarbij ook updates die geen herstart vereisen worden geïnstalleerd."
 
 #: data/org.gnome.software.gschema.xml:20
@@ -140,7 +144,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "De gebruiker informeren over software die op de achtergrond bijgewerkt is"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "Indien ingeschakeld, informeert GNOME Software de gebruiker over updates die gedaan zijn terwijl de gebruiker niet actief was."
 
 #: data/org.gnome.software.gschema.xml:25
@@ -148,13 +154,16 @@ msgid "Whether to automatically refresh when on a metered connection"
 msgstr "Of automatisch ververst wordt bij een verbinding met een datalimiet"
 
 #: data/org.gnome.software.gschema.xml:26
-msgid "If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually downloading some metadata, checking for updates, etc., which may incur in costs for the user)."
+msgid ""
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Indien ingeschakeld zal GNOME Software automatisch op de achtergrond vernieuwen, zelfs als een verbinding met datalimiet wordt gebruikt (dat leidt tot het downloaden van wat metadata, controleren op updates, enz., hetgeen kosten voor "
 "de gebruiker met zich mee kan brengen)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Of het de eerste keer opstarten van GNOME Software is of niet"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -299,7 +308,7 @@ msgstr "Een tekenreeks met het id van de gnome-online-account om in te loggen"
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Software AppStream systeembrede installer"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2301,7 +2310,7 @@ msgstr "Extra pakketten vereist"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Zoeken in Software"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2440,27 +2449,33 @@ msgstr "Deze software levert geen verwijzingen naar een website, broncode of pro
 
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "Software kon geen informatie verkrijgen voor ‘%s’ en kan geen gegevens voor deze toepassing tonen."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "Software kon het bestand ‘%s’ niet laden, omdat het een bestandsindeling gebruikt die door dit systeem niet ondersteund wordt."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Software kon het bestand ‘%s’ niet laden."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "Software kon de URL ‘%s’ niet laden, omdat hij een indeling gebruikt die door dit systeem niet ondersteund wordt."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Software kon de URL ‘%s’ niet laden."
 
 #: src/gs-details-page.c:2432
@@ -3300,7 +3315,7 @@ msgstr "Opstarten"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Software moet uitgevoerd worden als niet-root-gebruiker. Wordt afgesloten…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4885,7 +4900,7 @@ msgstr "Download mislukt"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Herstart Software om nieuwe plug-ins te gebruiken"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4911,7 +4926,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "Snel_toetsen"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_Over Software"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

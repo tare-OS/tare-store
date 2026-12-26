@@ -88,7 +88,7 @@ msgstr ""
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel and not perform any "
+"If disabled, Tare Store will hide the updates panel and not perform any "
 "automatic updates actions."
 msgstr ""
 
@@ -109,13 +109,13 @@ msgstr ""
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 
 #: data/org.gnome.software.gschema.xml:25
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr ""
 
 #: data/org.gnome.software.gschema.xml:29
@@ -1134,7 +1134,7 @@ msgstr ""
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:335
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr ""
 
 #. TRANSLATORS: button text in the header when an application
@@ -3748,7 +3748,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when copying profiles system-wide
 #: plugins/external-appstream/gs-install-appstream.c:102
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr ""
 
 #: plugins/external-appstream/gs-install-appstream.c:104

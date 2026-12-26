@@ -132,13 +132,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "これは、GNOME、KDE、XFCE など、表示すべき互換性のあるプロジェクトの一覧です。"
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "GNOMEソフトウェアでアップデートとアップグレードを管理するかどうか"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions "
-"or prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "無効にすると、GNOMEソフトウェアはアップデートパネルを非表示にし、自動アップデートの処理を実行せず、"
 "アップグレードのプロンプトも表示しません。"
@@ -149,8 +149,8 @@ msgstr "アップデートを自動的にダウンロードしてインストー
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "有効にすると、GNOME ソフトウェアはバックグラウンドでソフトウェアアップデートを自動的にダウンロード"
 "し、再起動を必要としないアップデートは自動的にインストールします。"
@@ -161,7 +161,8 @@ msgstr "バックグラウンドでアップデートされたソフトウェア
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "有効にすると、GNOME ソフトウェアはユーザーがアイドル状態のときに起きたアップデートについて通知しま"
 "す。"
@@ -172,16 +173,16 @@ msgstr "従量制課金接続時に自動でリフレッシュするかどうか
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
-"costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "有効にすると、GNOME ソフトウェアは従量制課金接続を利用している場合でも、バックグラウンドで自動更新を"
 "行います (メタデータのダウンロード、アップデートの確認などを行うため、ユーザーに費用が発生する可能性"
 "があります)。"
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "GNOME ソフトウェアの初回起動かどうか"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -342,7 +343,7 @@ msgstr "ログインに使用される GNOME オンラインアカウントの I
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME ソフトウェア AppStream システムワイドインストーラー"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2346,7 +2347,7 @@ msgstr "追加のパッケージが必要です"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "“ソフトウェア”で探す"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2490,29 +2491,34 @@ msgstr ""
 #: src/gs-details-page.c:2022 src/gs-details-page.c:2039
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the details for this app."
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "ソフトウェアは “%s” の情報を取得できなかったため、このアプリの詳細を表示できません。"
 
 #: src/gs-details-page.c:2067
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "‘%s’ は、このシステムでサポートされていない形式のため読み込めませんでした。"
 
 #: src/gs-details-page.c:2069
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "‘%s’ を読み込めませんでした。"
 
 # プレースホルダー %s には通常 https://... などのURL文字列がそのまま入るため、「URL」をあえて省いた。by Makoto
 #: src/gs-details-page.c:2098
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "‘%s’ は、このシステムでサポートされていない形式のため読み込めませんでした。"
 
 # ‪プレースホルダー %s には通常 https://... などのURL文字列がそのまま入るため、「URL」をあえて省いた。by Makoto
 #: src/gs-details-page.c:2100
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "‘%s’ を読み込めませんでした。"
 
 #: src/gs-details-page.c:2427
@@ -3396,7 +3402,7 @@ msgstr "起動中"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "“ソフトウェア”は非 root ユーザーで実行する必要があります。終了します…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5013,7 +5019,7 @@ msgstr "ダウンロードに失敗しました"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "新しいプラグインを使用するには“ソフトウェア”を再起動してください"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5039,7 +5045,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "キーボードショートカット(_K)"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "“ソフトウェア”について(_A)"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

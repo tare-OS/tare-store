@@ -2319,7 +2319,7 @@ gs_details_page_show_failed (GsDetailsPage *self)
 		return FALSE;
 
 	id = gs_app_get_id (self->app);
-	str = g_strdup_printf (_("Software failed to retrieve information for “%s” and is unable to show the details for this app."),
+	str = g_strdup_printf (_("Tare Store failed to retrieve information for “%s” and is unable to show the details for this app."),
 			       id == NULL ? gs_app_get_default_source (self->app) : id);
 	adw_status_page_set_description (ADW_STATUS_PAGE (self->page_failed), str);
 	gs_details_page_set_state (self, GS_DETAILS_PAGE_STATE_FAILED);
@@ -2630,9 +2630,9 @@ gs_details_page_file_to_app_cb (GObject *source,
 		g_debug ("failed to convert file ‘%s’ to GsApp: %s", file_path, error->message);
 
 		if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NOT_SUPPORTED))
-			str = g_strdup_printf (_("Software could not load the file ‘%s’, as it’s not in a format supported by this system."), file_path);
+			str = g_strdup_printf (_("Tare Store could not load the file ‘%s’, as it’s not in a format supported by this system."), file_path);
 		else
-			str = g_strdup_printf (_("Software could not load the file ‘%s’."), file_path);
+			str = g_strdup_printf (_("Tare Store could not load the file ‘%s’."), file_path);
 
 		adw_status_page_set_description (ADW_STATUS_PAGE (self->page_failed), str);
 		gs_details_page_set_state (self, GS_DETAILS_PAGE_STATE_FAILED);
@@ -2667,9 +2667,9 @@ gs_details_page_url_to_app_cb (GObject *source,
 		g_debug ("failed to convert URL ‘%s’ to GsApp: %s", url, error->message);
 
 		if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NOT_SUPPORTED))
-			str = g_strdup_printf (_("Software could not load the URL ‘%s’, as it’s not in a format supported by this system."), url);
+			str = g_strdup_printf (_("Tare Store could not load the URL ‘%s’, as it’s not in a format supported by this system."), url);
 		else
-			str = g_strdup_printf (_("Software could not load the URL ‘%s’."), url);
+			str = g_strdup_printf (_("Tare Store could not load the URL ‘%s’."), url);
 
 		adw_status_page_set_description (ADW_STATUS_PAGE (self->page_failed), str);
 		gs_details_page_set_state (self, GS_DETAILS_PAGE_STATE_FAILED);

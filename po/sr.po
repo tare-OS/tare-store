@@ -115,11 +115,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "Ово је списак усаглашених пројеката које треба приказати, као што су Гном, КДЕ и ИксФЦЕ."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Да ли Гномови програми управљају ажурирањима и надоградњама"
 
 #: data/org.gnome.software.gschema.xml:11
-msgid "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades."
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr "Ако је онемогућено, Гномови програми ће сакрити површ за ажурирања, неће извршавати било какве самосталне радње ажурирања нити тражити надоградње."
 
 #: data/org.gnome.software.gschema.xml:15
@@ -127,7 +129,9 @@ msgid "Automatically download and install updates"
 msgstr "Самостално преузми и инсталирај ажурирања"
 
 #: data/org.gnome.software.gschema.xml:16
-msgid "If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require a reboot."
+msgid ""
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr "Ако је омогућено, Гномови програми самостално преузимају ажурирања у позадини, а такође инсталирају она која не захтевају поновно покретање."
 
 #: data/org.gnome.software.gschema.xml:20
@@ -135,7 +139,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "Обавести корисника о програмима ажурираним у позадини"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "Ако је омогућено, Гномови програми обавештавају корисника о ажурирањима која су се догодила док је корисник мировао."
 
 #: data/org.gnome.software.gschema.xml:25
@@ -143,11 +149,14 @@ msgid "Whether to automatically refresh when on a metered connection"
 msgstr "Да ли самостално освежавати на ограниченој вези"
 
 #: data/org.gnome.software.gschema.xml:26
-msgid "If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually downloading some metadata, checking for updates, etc., which may incur in costs for the user)."
+msgid ""
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr "Ако је омогућено, Гномови програми самостално се освежавају у позадини чак и при коришћењу ограничене везе (преузимање метаподатака, провера ажурирања итд.), што може довести до трошкова за корисника."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Да ли је ово прво покретање Гномових програма"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -285,7 +294,7 @@ msgstr "Ниска која чува ИД Гномовог налога на м�
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Системски инсталатер Апстрима за Гном Програме"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2300,7 +2309,7 @@ msgstr "Потребни су додатни пакети"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Нађи у Програмима"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2439,27 +2448,33 @@ msgstr "Овај програм не обезбеђује никакве вез�
 
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "Програм није успео да преузме податке за „%s“ и не може да прикаже појединости за овај програм."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "Програм не може да учита датотеку „%s“, јер није у формату који овај систем подржава."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Програм не може да учита датотеку „%s“."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "Програм не може да учита УРЛ „%s“, јер није у формату који овај систем подржава."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Програм не може да учита УРЛ „%s“."
 
 #: src/gs-details-page.c:2432
@@ -3299,7 +3314,7 @@ msgstr "Покрећем се"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Програм треба покренути као корисник, не као администратор. Излазим…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4896,7 +4911,7 @@ msgstr "Преузимање није успело"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Поново покрени Програме да користиш нове прикључке"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4922,7 +4937,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Пречице тастатуре"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_О Програмима"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

@@ -114,11 +114,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "Cheste e je une liste di progjets compatibii che si varessin di mostrâ, come GNOME, KDE e XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Indiche se gjestî i inzornaments e i avanzaments in GNOME Software"
 
 #: data/org.gnome.software.gschema.xml:11
-msgid "If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions or prompt for upgrades."
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "Se disabilitât, GNOME Software al platarà il panel dai inzornaments, nol metarà in vore nissune azion di inzornament automatic e "
 "nol domandarà di inzornâ."
@@ -129,8 +131,8 @@ msgstr "Discjarie e instale in automatic i inzornaments"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also installing ones that do not require "
-"a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "Se abilitât, GNOME Software al discjarie in automatic i inzornaments software in sotfont, e ancje al instale chei che no àn "
 "bisugne che si torni a inviâ il sisteme."
@@ -140,7 +142,9 @@ msgid "Notify the user about software updated in the background"
 msgstr "Notifiche l'utent sul software inzornât in sotfont"
 
 #: data/org.gnome.software.gschema.xml:21
-msgid "If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "Se abilitât, GNOME Software al notifiche l'utent sui inzornaments fats intant che l'utent al jere inatîf."
 
 #: data/org.gnome.software.gschema.xml:25
@@ -149,15 +153,16 @@ msgstr "Indiche se tignî inzornât in automatic cuant che si è suntune conessi
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered connection (eventually "
-"downloading some metadata, checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Se abilitât, GNOME Software si tignarà inzornât in automatic par daûr ancje se si dopre une conession a consum (finint duncje "
 "par discjariâ cualchi meta-dât, controlâ la presince di inzornaments e vie indenant, chest al pues duncje puartâ a spesis pal "
 "utent)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Indiche se e je la prime volte che si eseguìs GNOME Software"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -315,7 +320,7 @@ msgstr "Une stringhe che e memorize il ID par jentrâ tal account online di gnom
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Instaladôr a nivel di sisteme di AppStream di GNOME Software"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2299,7 +2304,7 @@ msgstr "Pachets adizionâi domandâts"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Cjate in Software"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2438,7 +2443,9 @@ msgstr "Chest software nol indiche nissun colegament a un sît web, dipuesit di 
 
 #: src/gs-details-page.c:2038 src/gs-details-page.c:2055
 #, c-format
-msgid "Software failed to retrieve information for “%s” and is unable to show the details for this app."
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr "Software nol è rivât a recuperâ lis informazions par “%s” e nol rive a mostrâ i detais par cheste aplicazion."
 
 #: src/gs-details-page.c:2422
@@ -3320,7 +3327,7 @@ msgstr "Inviament in cors"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Tu varessis di inviâ il software come utent che nol è root. Daûr a jessî…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4891,7 +4898,7 @@ msgstr "Discjariament falît"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1954
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Torne invie Software par doprâ i gnûfs plugins"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4917,7 +4924,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "Scurtis di _tastiere"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_Informazions su Software"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

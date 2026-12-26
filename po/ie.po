@@ -577,7 +577,7 @@ msgstr "Additional paccages es besonat"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: ../src/gs-dbus-helper.c:334
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Trovar in Programmas"
 
 #. vim: set noexpandtab:

@@ -119,12 +119,12 @@ msgid ""
 msgstr "ນີ້ແມ່ນລາຍການໂຄງການທີ່ເຂົ້າກັນໄດ້ທີ່ພວກເຮົາຄວນສະແດງເຊັ່ນ GNOME, KDE ແລະ XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "ຈະຈັດການການອັບເດດ ແລະ ອັບເກຣດໃນ ຊອບແວ GNOME ຫຼືບໍ່"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr "ຖ້າປິດໃຊ້ງານ, ຊອບແວ GNOME ຈະເຊື່ອງແຜງອັບເດດ, ບໍ່ດຳເນີນການອັບເດດອັດຕະໂນມັດ ຫຼື ແຈ້ງເຕືອນການອັບເກຣດ."
 
@@ -134,7 +134,7 @@ msgstr "ດາວໂຫຼດ ແລະ ຕິດຕັ້ງການອັບ�
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr "ຖ້າເປີດໃຊ້ງານ, ຊອບແວ GNOME ຈະດາວໂຫຼດການອັບເດດຊອບແວໃນພື້ນຫຼັງໂດຍອັດຕະໂນມັດ, ແລະ ຍັງຕິດຕັ້ງອັນທີ່ບໍ່ຕ້ອງການການຣີບູດ."
 
@@ -144,8 +144,8 @@ msgstr "ແຈ້ງເຕືອນຜູ້ໃຊ້ກ່ຽວກັບຊອ
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr "ຖ້າເປີດໃຊ້ງານ, ຊອບແວ GNOME ຈະແຈ້ງເຕືອນຜູ້ໃຊ້ກ່ຽວກັບການອັບເດດທີ່ເກີດຂຶ້ນໃນຂະນະທີ່ຜູ້ໃຊ້ບໍ່ໄດ້ໃຊ້ງານ."
 
 #: data/org.gnome.software.gschema.xml:25
@@ -154,13 +154,13 @@ msgstr "ຈະໂຫຼດຂໍ້ມູນຄືນໃໝ່ອັດຕະໂ
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr "ຖ້າເປີດໃຊ້ງານ, ຊອບແວ GNOME ຈະໂຫຼດຂໍ້ມູນຄືນໃໝ່ໃນພື້ນຫຼັງໂດຍອັດຕະໂນມັດ ເຖິງແມ່ນວ່າຈະໃຊ້ການເຊື່ອມຕໍ່ແບບຄິດຄ່າບໍລິການ (ເຊິ່ງອາດຈະດາວໂຫຼດຂໍ້ມູນເມຕາ, ກວດສອບການອັບເດດ, ແລະ ອື່ນໆ, ເຊິ່ງອາດຈະມີຄ່າໃຊ້ຈ່າຍສຳລັບຜູ້ໃຊ້)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "ນີ້ແມ່ນການເປີດໃຊ້ ຊອບແວ GNOME ຄັ້ງທຳອິດຫຼືບໍ່"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -318,7 +318,7 @@ msgstr "ສະຕຣິງທີ່ເກັບ ID ຂອງ gnome-online-accoun
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "ຕົວຕິດຕັ້ງ AppStream ທົ່ວລະບົບຂອງ ຊອບແວ GNOME"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2313,7 +2313,7 @@ msgstr "ຕ້ອງການແພັກເກດເພີ່ມເຕີມ"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "ຊອກຫາໃນຊອບແວ"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2460,7 +2460,7 @@ msgstr "ຊອບແວນີ້ບໍ່ໄດ້ໃຫ້ລິງກ໌ໃດ
 #: src/gs-details-page.c:2038 src/gs-details-page.c:2055
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr "ຊອບແວບໍ່ສາມາດດຶງຂໍ້ມູນສຳລັບ “%s” ໄດ້ ແລະ ບໍ່ສາມາດສະແດງລາຍລະອຽດຂອງແອັບນີ້ໄດ້."
 
@@ -3360,7 +3360,7 @@ msgstr "ກຳລັງເລີ່ມຕົ້ນ"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "ຊັອບແວຄວນຖືກເປີດໃຊ້ໂດຍຜູ້ໃຊ້ທີ່ບໍ່ແມ່ນ root. ກຳລັງອອກ…"
 
 #: src/gs-origin-popover-row.c:105
@@ -4931,7 +4931,7 @@ msgstr "ການດາວໂຫຼດລົ້ມເຫຼວ"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1954
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "ເລີ່ມໃໝ່ຊັອບແວເພື່ອໃຊ້ປລັກອິນໃໝ່"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -4957,7 +4957,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_ປຸ່ມລັດແປ້ນພິມ"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_ກ່ຽວກັບຊັອບແວ"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

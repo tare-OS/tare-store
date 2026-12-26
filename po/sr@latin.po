@@ -136,12 +136,12 @@ msgstr ""
 "i IksFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Da li Gnomovi programi treba da upravljaju ažuriranjima i nadogradnjama"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Ako je isključeno, Gnomovi programi će sakriti površ za ažuriranja, neće "
@@ -153,7 +153,7 @@ msgstr "Samostalno preuzimaj i instaliraj ažuriranja"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Ako je uključeno, Gnomovi programi će sam preuzeti ažuriranja u pozadini i "
@@ -165,8 +165,8 @@ msgstr "Obavesti korisnika o programima ažuriranim u pozadini"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Ako je omogućeno, Gnomovi Programi će obavestiti korisnika o ažuriranjima "
 "koja sus e dogodila dok je korisnik bio van računara."
@@ -177,16 +177,16 @@ msgstr "Da li treba vršiti samostalno osvežavanje na ograničenoj vezi"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Ako je uključeno, Gnomovi programi će se samostalno osvežavati u pozadini "
 "(preuzimanje metapodataka, provera novih dostupnih ažuriranja i slično) čak i "
 "preko ograničene veze što može dovesti do novčanih troškova po korisnika."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Da li je ovo prvo pokretanje Gnomovih programa"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -374,7 +374,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Sistemski instalater datoteka toka Gnomovih programa"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2430,7 +2430,7 @@ msgstr "Potrebni su dodatni paketi"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Nađi u Programima"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:348
@@ -2585,7 +2585,7 @@ msgstr ""
 #: src/gs-details-page.c:2038 src/gs-details-page.c:2055
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Programi nisu uspeli da preuzmu podatke za „%s“, pa nije moguće prikazati "
@@ -3565,7 +3565,7 @@ msgstr "Pokrećem se"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Softver treba pokrenuti kao korisnik, ne kao administrator. Izlazim…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5212,7 +5212,7 @@ msgstr "Preuzimanje nije uspelo"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:1954
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Ponovo pokrenite Programe da koristite nove priključke"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5238,7 +5238,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "Prečice _tastature"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_O Programima"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

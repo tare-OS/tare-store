@@ -123,13 +123,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "GNOME, KDE және XFCE сияқты көрсетуіміз керек болатын үйлесімді жобалар тізімі."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Жаңартуларды GNOME Software көмегімен басқару керек пе"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions "
-"or prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "Сөндірілген болса, GNOME Software жаңартулар панелін жасырады, және ешбір автожаңарту немесе "
 "жүйелік жаңарту әрекеттерін орындамайды."
@@ -140,8 +140,8 @@ msgstr "Жаңартуларды автоматты түрде жүктеп ал
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "Іске қосылған болса, GNOME Software фонда жаңартуларды жүктеп алып, жүйені қайта іске қосуды талап "
 "етпейтіндерді өздігінен орнатады."
@@ -152,7 +152,8 @@ msgstr "Фонда жаңартылған БҚ туралы пайдалануш
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Іске қосылған болса, GNOME БҚ пайдаланушыға ол іссіз болған кезде орын алған жаңартулар туралы "
 "хабарлайды."
@@ -163,16 +164,16 @@ msgstr "Өлшенетін байланыста жаңартуларды авт�
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
-"costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Іске қосылған болса, GNOME Software фонда автожаңартылады, егер өлшенетін байланыста болса да "
 "(кейбір метадеректерді алу, жаңартуларды тексеру, т.б., бұл пайдаланушы байланыс үшін төлейтін "
 "ақысын арттыруы мүмкін)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "GNOME Software қолданбасының бірінші жөнелтілуі ме"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -336,7 +337,7 @@ msgstr "Кіру үшін қолданылған gnome-online-account id сақ�
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Software AppStream жүйелік орынға орнатқышы"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2342,7 +2343,7 @@ msgstr "Қосымша дестелер керек"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Software ішінен табу"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2485,29 +2486,34 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the details for this app."
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr ""
 "Бағдарламалық қамтама “%s” үшін ақпаратты ала алмады және бұл қолданбаның мәліметтерін көрсете "
 "алмайды."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr "Бағдарламалық қамтама ‘%s’ файлын жүктей алмады, өйткені ол бұл жүйе қолдайтын пішімде емес."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "Бағдарламалық қамтама ‘%s’ файлын жүктей алмады."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr "Бағдарламалық қамтама ‘%s’ URL-ін жүктей алмады, өйткені ол бұл жүйе қолдайтын пішімде емес."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "Бағдарламалық қамтама ‘%s’ URL-ін жүктей алмады."
 
 #: src/gs-details-page.c:2432
@@ -3384,7 +3390,7 @@ msgstr "Іске қосылу"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Бағдарламалық қамтама root емес пайдаланушы ретінде іске қосылуы тиіс. Шығу…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5006,7 +5012,7 @@ msgstr "Жүктеу сәтсіз аяқталды"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Жаңа плагиндерді пайдалану үшін БҚ қолданбасын қайта іске қосу"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5032,7 +5038,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Пернетақта жарлықтары"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_Бағдарламалық қамтама туралы"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

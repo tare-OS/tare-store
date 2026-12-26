@@ -97,12 +97,12 @@ msgstr ""
 "GNOMA, KDE i XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Treba li upravljati nadopunama i nadogradnjama u GNOME Softveru"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Ako je onemogućeno, GNOME Softver će sakriti panel nadopuna i neće obaviti "
@@ -114,7 +114,7 @@ msgstr "Automatski preuzmi i instaliraj nadopune"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Ako je omogućeno, GNOME Softver automatski preuzima nadopune u pozadini i "
@@ -126,8 +126,8 @@ msgstr "Obavijesti korisnika o dostupnoj softverskoj nadopuni u pozadini"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Ako je omogućeno, GNOME Softver obavještava korisnika o nadopunama koje su "
 "se izvele kada je korisnik mirovao."
@@ -138,16 +138,16 @@ msgstr "Treba li automatski osvježiti pri odmjerenom povezivanju"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Ako je omogućeno, GNOME Softver automatski osvježava u pozadini čak i kada "
 "se koristi odmjereno povezivanje (moguće preuzimanje određenih metapodataka, "
 "provjeravanje nadopuna, itd., koje može prouzročiti troškove korisniku)"
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Je li ovo prvo pokretanje GNOME Softvera"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -313,7 +313,7 @@ msgstr "Pohranjeni izraz gnome-online-account id-a korišten za prijavu"
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME Softver AppStream instalacijski program za cijeli sustav"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2165,7 +2165,7 @@ msgstr "Potrebni su dodatni programi"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:338
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Potraži u Softveru"
 
 #: src/gs-description-box.c:67 src/gs-description-box.c:269

@@ -101,7 +101,7 @@ msgstr "Si es gestionen les actualitzacions amb el Programari del GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel and not perform any "
+"If disabled, Tare Store will hide the updates panel and not perform any "
 "automatic updates actions."
 msgstr ""
 " Si s'inhabilita, el Programari del GNOME ocultarà el quadre "
@@ -125,9 +125,9 @@ msgstr "Si s'ha de refrescar automàticament en una connexió limitada"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Si s'habilita, el Programari del GNOME refresca automàticament en rerefons "
 "inclús quan s'utilitza una connexió limitada (finalment baixant metadades, "
@@ -135,7 +135,7 @@ msgstr ""
 "l'usuari)."
 
 #: data/org.gnome.software.gschema.xml:25
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Si és la primera execució del Programari del GNOME"
 
 #: data/org.gnome.software.gschema.xml:29
@@ -1167,7 +1167,7 @@ msgstr "Calen paquets addicionals"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:335
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Busca al programari"
 
 #. TRANSLATORS: button text in the header when an application
@@ -3823,7 +3823,7 @@ msgstr "Executeu aplicacions populars al navegador"
 
 #. TRANSLATORS: tool that is used when copying profiles system-wide
 #: plugins/external-appstream/gs-install-appstream.c:118
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "L'instal·lador d'AppStream del Programari del GNOME"
 
 #: plugins/external-appstream/gs-install-appstream.c:120

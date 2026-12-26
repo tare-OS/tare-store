@@ -135,14 +135,14 @@ msgstr ""
 "и XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr ""
 "Дали обновленията и надгражданията да се извършват от „Управление на "
 "програмите“ в GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "Ако е изключено, разделът с обновленията ще бъде скрит и „Управление на "
@@ -155,7 +155,7 @@ msgstr "Автоматично изтегляне и инсталиране на
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "Когато е включено, „Управление на програмите“ автоматично ще изтегля "
@@ -168,8 +168,8 @@ msgstr "Известяване на потребителя, че софтуер�
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Когато е включено, „Управление на програмите“ ще известява потребителя за "
 "извършените обновления на заден фон."
@@ -180,9 +180,9 @@ msgstr "Дали да се извършва автоматично опресн�
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Когато е включено, ще се извършва автоматично опресняване на заден фон, дори "
 "когато връзката се таксува според количеството данни (ще се извършва "
@@ -190,7 +190,7 @@ msgstr ""
 "пари на потребителя)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Дали това е първото пускане на „Управление на програмите“"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -388,7 +388,7 @@ msgstr ""
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Системен инсталатор за „AppStream“ на „Управление на програмите“"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2448,7 +2448,7 @@ msgstr "Изискват се допълнителни пакети"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Търсене в „Управление на програмите“"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2607,7 +2607,7 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "Информацията за „%s“ не бе изтеглена и не може да се покажат повече данни за "
@@ -2616,21 +2616,21 @@ msgstr ""
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "„Програми“ не може да зареди файла „%s“, тъй като той не е във формат, "
 "поддържан от тази система."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "„Програми“ не може да зареди файла „%s“."
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "„Програми“ не може да зареди адреса „%s“, тъй като той не е във формат, "
@@ -2638,7 +2638,7 @@ msgstr ""
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "„Програми“ не може да зареди адреса „%s“."
 
 #: src/gs-details-page.c:2432
@@ -3585,7 +3585,7 @@ msgstr "Стартиране"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "Софтуерът трябва да се изпълнява като обикновен потребител. Изход…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5275,7 +5275,7 @@ msgstr "Изтеглянето е неуспешно"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Рестартирайте програмата, за да може да използвате новите приставки"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5301,7 +5301,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Клавишни комбинации"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "Относно „Програми“"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

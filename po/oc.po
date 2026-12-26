@@ -124,13 +124,13 @@ msgid "This is a list of compatible projects we should show such as GNOME, KDE a
 msgstr "Aquò es un lista de projèctes compatibles a afichar, tals coma GNOME, KDE e XFCE."
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "Indica la façon de gerir las mesas a jorn e las mesas al nivèl de Logicials de GNOME"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any automatic updates actions "
-"or prompt for upgrades."
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
 msgstr ""
 "Se desactivat, Logicials de GNOME amaga lo panèl de las mesas a jorn, efectua pas cap de mesa a "
 "jorn automatica e demanda pas cap de mesa al nivèl."
@@ -141,8 +141,8 @@ msgstr "Telecargar e installar automaticament las mesas a jorn"
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the background, also "
-"installing ones that do not require a reboot."
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
 msgstr ""
 "Se activat, Logicials de GNOME telecarga automaticament las mesas a jorn logicialas en rèireplan, "
 "puèi installa las que necessitan pas de reaviada."
@@ -153,7 +153,8 @@ msgstr "Senhalar a l’utilizaire las mesas a jorn de logicials en rèireplan"
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "Se activat, Logicials de GNOME senhala a l’utilizaire las mesas a jorn que se son fachas pendent "
 "qu’èra inactiu."
@@ -164,16 +165,16 @@ msgstr "Indica se cal reactualizar automaticament sus las connexions pagantas"
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even when using a metered "
-"connection (eventually downloading some metadata, checking for updates, etc., which may incur in "
-"costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "Se activat, GNOME Logicials réactualiza automaticament en rèireplan quitament sus las connexions "
 "pagantas (amb coma consequéncia lo telecargament de metadonadas, de mesas a jorn o autres amb un "
 "còst potencial per l'utilizaire)."
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "Indica se s'agís de la primièra aviada de GNOME Logicials"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -344,7 +345,7 @@ msgstr "Una cadena que conten l’identificant « Comptes en linha » utilizat p
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "Aisina d'installacion AppStream sus l'ensemble del sistèma de GNOME Logicials"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2368,7 +2369,7 @@ msgstr "Paquets logicials suplementaris requesits"
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "Aviar Logicials"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2510,33 +2511,38 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the details for this app."
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
 msgstr ""
 "La logitèca a pas pogut recuperar las informacions per « %s » e pòt pas afichar los detalhs per "
 "aquesta aplicacion."
 
 #: src/gs-details-page.c:2072
 #, c-format
-msgid "Software could not load the file ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "La Logitèca a pas pogut cargar lo fichièr « %s », perque es pas dins un format suportat per aqueste "
 "sistèma."
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "La Logitèca a pas pogut cargar lo fichièr « %s »."
 
 #: src/gs-details-page.c:2103
 #, c-format
-msgid "Software could not load the URL ‘%s’, as it’s not in a format supported by this system."
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
 msgstr ""
 "La Logitèca a pas pogut cargar l’URL « %s », perque es pas dins un format suportat per aqueste "
 "sistèma."
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "La Logitèca a pas pogut cargar l’URL « %s »."
 
 #: src/gs-details-page.c:2432
@@ -3434,7 +3440,7 @@ msgstr "Aviada"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "La Logitèca se deu aviar coma un utilizaire non-root. Tampadura en cors…"
 
 #: src/gs-origin-popover-row.c:105
@@ -5062,7 +5068,7 @@ msgstr "Fracàs del telecargament"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "Reaviar per utilizar los empeutons novèls"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5088,7 +5094,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Acorchis clavièr"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_A prepaus de Logicials"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

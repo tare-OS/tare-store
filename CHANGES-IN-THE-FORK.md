@@ -17,6 +17,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   helper. Links point to this project.
 - The Debian packaging names this project and its maintainer. The package
   names stay those of Debian's GNOME Software, which they replace.
+- Sentences in the app, its settings schema and its help pages that named
+  the app say Tare Store. The translation files have the new English text,
+  so their translations still apply, with the old name in them.
 - The app ID stays `org.gnome.Software` and the program `gnome-software`.
 
 ## Only Debian and Tare

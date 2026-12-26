@@ -21,8 +21,11 @@ The app is called **Tare Store** in the launcher, its window title, its
 About dialog and its metainfo. It keeps the ID `org.gnome.Software`, the
 program name `gnome-software` and the package names of Debian's GNOME
 Software, because the desktop opens that ID for app details and search, and
-the packages take the place of Debian's. Sentences inside the app and its
-help pages still say "Software".
+the packages take the place of Debian's.
+
+The translations were made for the name "Software". Their sentences still
+apply, but they call the app by that name's translation, such as "Logiciels"
+in French, until someone updates them.
 
 The code is on the branch `fork/software-next`. It left Software Next's
 `next` branch at commit `c00c21e5c` (version 51.1) and no longer follows it

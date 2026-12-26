@@ -37,7 +37,7 @@ main (int argc, char **argv)
 
 	if (getuid () == 0 || geteuid () == 0) {
 		/* TRANSLATORS: only run app as non-root user */
-		g_warning (_("Software should be run as a non-root user. Exiting…"));
+		g_warning (_("Tare Store should be run as a non-root user. Exiting…"));
 		return EXIT_FAILURE;
 	}
 

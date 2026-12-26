@@ -129,12 +129,12 @@ msgstr ""
 "GNOME, ᱠᱮᱰᱤᱭᱮ ᱟᱨ ᱮᱠᱥᱮᱯᱷᱥᱤᱭᱤ ᱾"
 
 #: data/org.gnome.software.gschema.xml:10
-msgid "Whether to manage updates and upgrades in GNOME Software"
+msgid "Whether to manage updates and upgrades in Tare Store"
 msgstr "GNOME ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱨᱮ ᱟᱯᱰᱮᱴ ᱟᱨ ᱟᱯᱜᱽᱨᱮᱰ ᱪᱟᱞᱟᱣ ᱦᱩᱭᱩᱜᱼᱟ ᱥᱮ ᱵᱟᱝᱟ"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
-"If disabled, GNOME Software will hide the updates panel, not perform any "
+"If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
 "ᱡᱩᱫᱤ ᱚᱠᱟᱹᱡᱽᱣᱟᱹ ᱜᱮᱭᱟ, GNOME ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱟᱯᱰᱮᱴ ᱯᱮᱱᱮᱞ ᱩᱠᱩᱭᱟ, ᱡᱟᱦᱟᱱ ᱟᱡ ᱛᱮ ᱟᱯᱰᱮᱴ "
@@ -146,7 +146,7 @@ msgstr "ᱟᱡ ᱛᱮ ᱟᱯᱰᱮᱴ ᱠᱚ ᱰᱟᱩᱱᱞᱳᱰ ᱟᱨ ᱵᱚ
 
 #: data/org.gnome.software.gschema.xml:16
 msgid ""
-"If enabled, GNOME Software automatically downloads software updates in the "
+"If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
 "ᱡᱩᱫᱤ ᱪᱟᱹᱞᱩ ᱛᱟᱦᱮᱱ ᱠᱷᱟᱱ, GNOME ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱟᱡ ᱛᱮ ᱵᱮᱠᱜᱨᱟᱣᱩᱱᱰ ᱨᱮ ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱟᱯᱰᱮᱴ "
@@ -158,8 +158,8 @@ msgstr "ᱵᱮᱵᱷᱟᱨᱤᱭᱟᱹ ᱠᱚ ᱵᱮᱠᱜᱟᱣᱩᱱᱰ ᱨᱮ
 
 #: data/org.gnome.software.gschema.xml:21
 msgid ""
-"If enabled, GNOME Software notifies the user about updates that happened "
-"whilst the user was idle."
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
 msgstr ""
 "ᱡᱩᱫᱤ ᱪᱟᱹᱞᱩ ᱞᱮᱱᱠᱷᱟᱱ, GNOME ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱵᱮᱵᱷᱟᱨᱤᱭᱟᱹ ᱠᱚ ᱵᱮᱵᱷᱟᱨᱤᱭᱟᱹ ᱠᱚ ᱵᱟᱝ ᱠᱟᱹᱢᱤ "
 "ᱠᱟᱱ ᱚᱠᱛᱚ ᱨᱮ ᱦᱩᱭ ᱟᱠᱟᱱ ᱟᱯᱰᱮᱴ ᱠᱚ ᱵᱟᱵᱚᱛ ᱵᱟᱰᱟᱭ ᱚᱪᱚ ᱟᱠᱚᱣᱟ᱾"
@@ -170,16 +170,16 @@ msgstr "ᱢᱤᱴᱟᱨ ᱠᱟᱱᱮᱠᱥᱚᱱ ᱨᱮ ᱛᱟᱦᱮᱱ ᱠᱟ�
 
 #: data/org.gnome.software.gschema.xml:26
 msgid ""
-"If enabled, GNOME Software automatically refreshes in the background even "
-"when using a metered connection (eventually downloading some metadata, "
-"checking for updates, etc., which may incur in costs for the user)."
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
 msgstr ""
 "ᱡᱩᱫᱤ ᱪᱟᱹᱞᱩ ᱠᱟᱱ ᱠᱷᱟᱱ, GNOME ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱫᱚ ᱢᱤᱴᱚᱨ ᱠᱚᱱᱮᱠᱥᱚᱱ ᱵᱮᱵᱚᱦᱟᱨ ᱠᱟᱛᱮ ᱦᱚᱸ "
 "ᱵᱮᱠᱜᱨᱟᱣᱩᱱᱰ ᱨᱮ ᱟᱡ ᱛᱮ ᱯᱷᱨᱮᱥ ᱠᱟᱱᱟ (ᱢᱩᱪᱟᱹᱫ ᱨᱮ ᱠᱤᱪᱷᱩ ᱢᱮᱴᱟᱰᱟᱴᱟ ᱰᱟᱩᱱᱞᱳᱰ, ᱟᱯᱰᱮᱴ ᱠᱚ "
 "ᱧᱮᱞ, ᱮᱢᱟᱱ, ᱡᱟᱦᱟᱸ ᱫᱚ ᱵᱮᱵᱷᱟᱨᱤᱭᱟᱹ ᱠᱚ ᱞᱟᱹᱜᱤᱫ ᱠᱷᱚᱨᱚᱪ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟᱜ-ᱟ)᱾"
 
 #: data/org.gnome.software.gschema.xml:30
-msgid "Whether it’s the very first run of GNOME Software"
+msgid "Whether it’s the very first run of Tare Store"
 msgstr "ᱪᱟᱦᱮ ᱱᱚᱣᱟ ᱫᱚ GNOME ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱨᱮᱭᱟᱜ ᱯᱩᱭᱞᱩ ᱪᱟᱹᱞᱩ ᱠᱟᱱᱟ"
 
 #: data/org.gnome.software.gschema.xml:34
@@ -372,7 +372,7 @@ msgstr "ᱞᱚᱜᱤᱱ ᱞᱟᱹᱜᱤᱫ ᱵᱮᱵᱷᱟᱨᱚᱜ ᱠᱟᱱ �
 
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
-msgid "GNOME Software AppStream system-wide installer"
+msgid "Tare Store AppStream system-wide installer"
 msgstr "GNOME ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱮᱯᱥᱴᱨᱤᱢ ᱥᱤᱥᱴᱚᱢ-ᱯᱟᱥᱱᱟᱣ ᱵᱚᱦᱟᱞᱟᱨ"
 
 #: gs-install-appstream/gs-install-appstream.c:187
@@ -2424,7 +2424,7 @@ msgstr "ᱵᱟᱹᱲᱛᱤ ᱯᱮᱠᱮᱡᱽ ᱞᱟᱹᱠᱛᱤᱜ ᱠᱟᱱᱟ
 
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
-msgid "Find in Software"
+msgid "Find in Tare Store"
 msgstr "ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱨᱮ ᱯᱟᱱᱛᱮ ᱢᱮ"
 
 #: src/gs-description-box.c:93 src/gs-description-box.c:355
@@ -2576,7 +2576,7 @@ msgstr ""
 #: src/gs-details-page.c:2027 src/gs-details-page.c:2044
 #, c-format
 msgid ""
-"Software failed to retrieve information for “%s” and is unable to show the "
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
 "ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱫᱚ “%s” ᱞᱟᱹᱜᱤᱫ ᱵᱟᱯᱟᱰᱟᱭ ᱧᱟᱢ ᱞᱟᱹᱜᱤᱫ ᱵᱟᱭ ᱥᱚᱫᱚᱨ ᱫᱟᱲᱮᱭᱟᱜ ᱠᱟᱱᱟ ᱟᱨ ᱱᱚᱶᱟ "
@@ -2585,21 +2585,21 @@ msgstr ""
 #: src/gs-details-page.c:2072
 #, c-format
 msgid ""
-"Software could not load the file ‘%s’, as it’s not in a format supported by "
-"this system."
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
 msgstr ""
 "ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱫᱚ ‘%s’ ᱨᱮᱫ ᱵᱟᱭ ᱞᱳᱰ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ, ᱪᱮᱫᱟᱜ ᱥᱮ ᱱᱚᱶᱟ ᱥᱤᱥᱴᱚᱢ ᱦᱚᱛᱮᱛᱮ ᱥᱟᱯᱚᱨᱴ "
 "ᱟᱠᱟᱱ ᱯᱨᱚᱨᱩᱢ ᱨᱮ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾"
 
 #: src/gs-details-page.c:2074
 #, c-format
-msgid "Software could not load the file ‘%s’."
+msgid "Tare Store could not load the file ‘%s’."
 msgstr "ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱨᱮᱫ ‘%s’ ᱵᱟᱭ ᱞᱳᱰ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾"
 
 #: src/gs-details-page.c:2103
 #, c-format
 msgid ""
-"Software could not load the URL ‘%s’, as it’s not in a format supported by "
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
 "ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱫᱚ URL ‘%s’ ᱵᱟᱭ ᱞᱳᱰ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ, ᱪᱮᱫᱟᱜ ᱥᱮ ᱱᱚᱶᱟ ᱥᱤᱥᱴᱚᱢ ᱦᱚᱛᱮᱛᱮ ᱥᱟᱯᱚᱨᱴ "
@@ -2607,7 +2607,7 @@ msgstr ""
 
 #: src/gs-details-page.c:2105
 #, c-format
-msgid "Software could not load the URL ‘%s’."
+msgid "Tare Store could not load the URL ‘%s’."
 msgstr "ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱫᱚ URL ‘%s’ ᱵᱟᱭ ᱞᱳᱰ ᱫᱟᱲᱮᱭᱟᱜ ᱠᱟᱱᱟ᱾"
 
 #: src/gs-details-page.c:2432
@@ -3540,7 +3540,7 @@ msgstr "ᱮᱦᱚᱵᱚᱜ ᱠᱟᱱᱟ"
 
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
-msgid "Software should be run as a non-root user. Exiting…"
+msgid "Tare Store should be run as a non-root user. Exiting…"
 msgstr "ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱫᱚ ᱱᱚᱱ-ᱨᱩᱴ ᱵᱮᱵᱷᱟᱨᱤᱭᱟᱹ ᱞᱮᱠᱟᱛᱮ ᱪᱟᱹᱞᱩ ᱞᱟᱹᱠᱛᱤᱭᱟ᱾ ᱚᱰᱚᱠᱚᱜ ᱠᱟᱱᱟ..."
 
 #: src/gs-origin-popover-row.c:105
@@ -5218,7 +5218,7 @@ msgstr "ᱰᱟᱩᱱᱞᱳᱰ ᱵᱟᱝ ᱥᱟᱹᱛ ᱟᱠᱟᱱᱟ"
 
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
-msgid "Restart Software to use new plugins"
+msgid "Restart Tare Store to use new plugins"
 msgstr "ᱱᱟᱶᱟ ᱯᱞᱟᱜᱤᱱ ᱵᱮᱵᱷᱟᱨ ᱞᱟᱹᱜᱤᱫ ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱫᱚᱦᱲᱟ ᱪᱟᱹᱞᱩᱭ ᱢᱮ"
 
 #. TRANSLATORS: need to be connected to the AC power
@@ -5244,7 +5244,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "ᱠᱟᱹᱴᱷᱤ ᱵᱚᱰ ᱠᱷᱟᱴᱚᱢᱟᱪᱷᱟᱠᱚ"
 
 #: src/gs-shell.ui:23
-msgid "_About Software"
+msgid "_About Tare Store"
 msgstr "_ᱥᱚᱯᱷᱴᱣᱮᱭᱟᱨ ᱵᱟᱨᱮᱛᱮ"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144

@@ -246,10 +246,10 @@ gs_application_ask_background_service (GsApplication *app)
 	    !gtk_widget_get_visible (GTK_WIDGET (app->shell)))
 		return;
 
-	/* TRANSLATORS: Heading of a dialog shown once by Software installed as a Flatpak */
-	dialog = adw_alert_dialog_new (_("Run Software in the Background?"),
+	/* TRANSLATORS: Heading of a dialog shown once by Tare Store installed as a Flatpak */
+	dialog = adw_alert_dialog_new (_("Run Tare Store in the Background?"),
 				       _("The Software of the system starts with every login to check for updates and to "
-					 "find apps in searches. This Software can do that in its place. Nothing of the "
+					 "find apps in searches. Tare Store can do that in its place. Nothing of the "
 					 "system is removed, and you can change this in Preferences."));
 	adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
 					/* TRANSLATORS: button to keep the Software of the system in the background */
