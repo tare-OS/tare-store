@@ -153,9 +153,6 @@ What made the difference:
 - **PackageKit:** works from the Flatpak sandbox, removes dependencies an app
   no longer needs, reads apt's catalogs.
 - **fwupd:** lists only this boot's results as installed.
-- **Shell extensions:** listed and installed from a signed registry, with
-  each release's license; works on a stock Shell; tiers renamed to
-  registry-reviewed.
 - Uses the host's GSettings overrides and Vendor.conf in the Flatpak.
 
 ## Fixes for upstream bugs

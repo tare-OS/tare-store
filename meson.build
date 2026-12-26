@@ -124,10 +124,6 @@ json_glib = dependency('json-glib-1.0', version : '>= 1.6.0')
 libm = cc.find_library('m', required: false)
 libsoup = dependency('libsoup-3.0', version : '>= 3.0')
 libadwaita = dependency('libadwaita-1', version : '>= 1.8.alpha')
-libglib_testing = dependency('glib-testing-0',
-  version: '>= 0.2.0',
-  required: get_option('shell_extensions'),
-)
 
 libsysprof_capture_dep = dependency('sysprof-capture-4', required : get_option('sysprof'))
 conf.set('HAVE_SYSPROF', libsysprof_capture_dep.found())

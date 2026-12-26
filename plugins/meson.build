@@ -26,6 +26,3 @@ endif
 if get_option('packagekit')
   subdir('packagekit')
 endif
-if get_option('shell_extensions')
-  subdir('shell-extensions')
-endif
