@@ -751,7 +751,6 @@ gs_plugin_sample_class_init (GsPluginSampleClass *klass)
     <xi:include href="xml/gs-icon.xml"/>
     <xi:include href="xml/gs-ioprio.xml"/>
     <xi:include href="xml/gs-key-colors.xml"/>
-    <xi:include href="xml/gs-metered.xml"/>
     <xi:include href="xml/gs-odrs-provider.xml"/>
     <xi:include href="xml/gs-os-release.xml"/>
     <xi:include href="xml/gs-plugin.xml"/>

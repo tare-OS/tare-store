@@ -20,7 +20,6 @@
 #include <gnome-software.h>
 
 #include "gs-fwupd-app.h"
-#include "gs-metered.h"
 
 #include "gs-plugin-fwupd.h"
 
@@ -1179,15 +1178,11 @@ gs_plugin_fwupd_refresh_metadata_finish (GsPlugin      *plugin,
 typedef struct {
 	GsApp *app;  /* (owned) (not nullable) */
 	GFile *local_file;  /* (owned) (not nullable) */
-	gpointer schedule_entry_handle;  /* (nullable) (owned) */
 } DownloadData;
 
 static void
 download_data_free (DownloadData *data)
 {
-	/* Should have been explicitly removed from the scheduler by now. */
-	g_assert (data->schedule_entry_handle == NULL);
-
 	g_clear_object (&data->app);
 	g_clear_object (&data->local_file);
 
@@ -1196,9 +1191,6 @@ download_data_free (DownloadData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (DownloadData, download_data_free)
 
-static void download_schedule_cb (GObject      *source_object,
-                                  GAsyncResult *result,
-                                  gpointer      user_data);
 static void download_download_cb (GObject      *source_object,
                                   GAsyncResult *result,
                                   gpointer      user_data);
@@ -1209,7 +1201,6 @@ static void download_replace_cb (GObject      *source_object,
 static void
 gs_plugin_fwupd_download_async (GsPluginFwupd       *self,
                                 GsApp               *app,
-                                gboolean             interactive,
                                 GCancellable        *cancellable,
                                 GAsyncReadyCallback  callback,
                                 gpointer             user_data)
@@ -1251,36 +1242,9 @@ gs_plugin_fwupd_download_async (GsPluginFwupd       *self,
 
 	gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
 
-	if (!interactive) {
-		gs_metered_block_on_download_scheduler_async (gs_metered_build_scheduler_parameters_for_app (app),
-							      cancellable, download_schedule_cb, g_steal_pointer (&task));
-	} else {
-		download_schedule_cb (NULL, NULL, g_steal_pointer (&task));
-	}
-}
-
-static void
-download_schedule_cb (GObject      *source_object,
-                      GAsyncResult *result,
-                      gpointer      user_data)
-{
-	g_autoptr(GTask) task = g_steal_pointer (&user_data);
-	GsPluginFwupd *self = g_task_get_source_object (task);
-	DownloadData *data = g_task_get_task_data (task);
-	GCancellable *cancellable = g_task_get_cancellable (task);
-	const gchar *uri = gs_fwupd_app_get_update_uri (data->app);
-	g_autoptr(GError) local_error = NULL;
-
-	if (result != NULL &&
-	    !gs_metered_block_on_download_scheduler_finish (result, &data->schedule_entry_handle, &local_error)) {
-		g_warning ("Failed to block on download scheduler: %s",
-			   local_error->message);
-		g_clear_error (&local_error);
-	}
-
 	/* Download the firmware contents. */
 	fwupd_client_download_bytes_async (self->client,
-					   uri,
+					   gs_fwupd_app_get_update_uri (app),
 					   FWUPD_CLIENT_DOWNLOAD_FLAG_NONE,
 					   cancellable,
 					   download_download_cb,
@@ -1327,11 +1291,6 @@ download_replace_cb (GObject      *source_object,
 	g_autoptr(GError) local_error = NULL;
 
 	download_success = g_file_replace_contents_finish (local_file, result, NULL, &local_error);
-
-	/* Fire this call off into the void, it’s not worth tracking it.
-	 * Don’t pass a cancellable in, as the download may have been cancelled. */
-	if (data->schedule_entry_handle != NULL)
-		gs_metered_remove_from_download_scheduler_async (data->schedule_entry_handle, NULL, NULL, NULL);
 
 	gs_app_set_state_recover (data->app);
 
@@ -1773,8 +1732,6 @@ install_or_update_apps_impl (GsPluginFwupd                      *self,
                              gpointer                            user_data)
 {
 	g_autoptr(GTask) task = NULL;
-	gboolean interactive = is_install_or_update_install_flag_set (install_flags, GS_PLUGIN_INSTALL_APPS_FLAGS_INTERACTIVE) ||
-	                       is_install_or_update_update_flag_set (update_flags, GS_PLUGIN_UPDATE_APPS_FLAGS_INTERACTIVE);
 	InstallOrUpdateAppsData *data;
 	g_autoptr(InstallOrUpdateAppsData) data_owned = NULL;
 	g_autoptr(GError) local_error = NULL;
@@ -1825,7 +1782,7 @@ install_or_update_apps_impl (GsPluginFwupd                      *self,
 		data->n_pending_ops++;
 		if (!is_install_or_update_install_flag_set (install_flags, GS_PLUGIN_INSTALL_APPS_FLAGS_NO_DOWNLOAD) &&
 		    !is_install_or_update_update_flag_set (update_flags, GS_PLUGIN_UPDATE_APPS_FLAGS_NO_DOWNLOAD)) {
-			gs_plugin_fwupd_download_async (self, app, interactive, cancellable, install_or_update_app_download_cb, g_steal_pointer (&app_data));
+			gs_plugin_fwupd_download_async (self, app, cancellable, install_or_update_app_download_cb, g_steal_pointer (&app_data));
 		} else {
 			install_or_update_app_download_cb (G_OBJECT (self), NULL, g_steal_pointer (&app_data));
 		}

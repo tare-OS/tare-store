@@ -181,11 +181,6 @@ libsysprof_capture_dep = dependency('sysprof-capture-4',
 )
 conf.set('HAVE_SYSPROF', libsysprof_capture_dep.found())
 
-if get_option('mogwai')
-  mogwai_schedule_client = dependency('mogwai-schedule-client-0', version : '>= 0.2.0')
-  conf.set('HAVE_MOGWAI', 1)
-endif
-
 if get_option('polkit')
   polkit = dependency('polkit-gobject-1')
   conf.set('HAVE_POLKIT', 1)

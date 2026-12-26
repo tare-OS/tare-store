@@ -4,10 +4,6 @@ deps = [
   fwupd,
 ]
 
-if get_option('mogwai')
-  deps += [mogwai_schedule_client]
-endif
-
 gs_plugin_fwupd = shared_module(
   'gs_plugin_fwupd',
   sources : [

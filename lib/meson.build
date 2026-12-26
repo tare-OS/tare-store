@@ -17,7 +17,6 @@ libgnomesoftware_public_headers = [
   'gs-icon-downloader.h',
   'gs-ioprio.h',
   'gs-key-colors.h',
-  'gs-metered.h',
   'gs-odrs-provider.h',
   'gs-os-release.h',
   'gs-plugin.h',
@@ -70,10 +69,6 @@ librarydeps = [
   libxmlb,
 ]
 
-if get_option('mogwai')
-  librarydeps += mogwai_schedule_client
-endif
-
 if get_option('polkit')
   librarydeps += polkit
 endif
@@ -125,7 +120,6 @@ libgnomesoftware = library(
     'gs-key-colors.c',
     'gs-key-diff.c',
     'gs-section-keys.c',
-    'gs-metered.c',
     'gs-odrs-provider.c',
     'gs-os-release.c',
     'gs-plugin.c',

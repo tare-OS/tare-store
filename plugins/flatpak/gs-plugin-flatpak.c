@@ -45,7 +45,6 @@
 #include "gs-flatpak.h"
 #include "gs-flatpak-transaction.h"
 #include "gs-flatpak-utils.h"
-#include "gs-metered.h"
 #include "gs-profiler.h"
 #include "gs-worker-thread.h"
 
@@ -1230,15 +1229,6 @@ _build_transaction (GsPluginFlatpak        *plugin,
 	return g_steal_pointer (&transaction);
 }
 
-static void
-remove_schedule_entry (gpointer schedule_entry_handle)
-{
-	g_autoptr(GError) error_local = NULL;
-
-	if (!gs_metered_remove_from_download_scheduler (schedule_entry_handle, NULL, &error_local))
-		g_warning ("Failed to remove schedule entry: %s", error_local->message);
-}
-
 static void update_apps_thread_cb (GTask        *task,
                                    gpointer      source_object,
                                    gpointer      task_data,
@@ -1317,19 +1307,10 @@ update_apps_thread_cb (GTask        *task,
 		GsFlatpak *flatpak = GS_FLATPAK (key);
 		GsAppList *list_tmp = GS_APP_LIST (value);
 		g_autoptr(FlatpakTransaction) transaction = NULL;
-		gpointer schedule_entry_handle = NULL;
 
 		g_assert (GS_IS_FLATPAK (flatpak));
 		g_assert (list_tmp != NULL);
 		g_assert (gs_app_list_length (list_tmp) > 0);
-
-		if (!interactive) {
-			if (!gs_metered_block_app_list_on_download_scheduler (list_tmp, &schedule_entry_handle, cancellable, &local_error)) {
-				g_warning ("Failed to block on download scheduler: %s",
-					   local_error->message);
-				g_clear_error (&local_error);
-			}
-		}
 
 		/* Now apply the updates. */
 		gs_flatpak_set_busy (flatpak, TRUE);
@@ -1378,7 +1359,6 @@ update_apps_thread_cb (GTask        *task,
 
 			g_clear_error (&local_error);
 
-			remove_schedule_entry (schedule_entry_handle);
 			gs_flatpak_set_busy (flatpak, FALSE);
 
 			continue;
@@ -1473,13 +1453,11 @@ update_apps_thread_cb (GTask        *task,
 
 			g_clear_error (&local_error);
 
-			remove_schedule_entry (schedule_entry_handle);
 			gs_flatpak_set_busy (flatpak, FALSE);
 
 			continue;
 		}
 
-		remove_schedule_entry (schedule_entry_handle);
 		gs_plugin_updates_changed (GS_PLUGIN (self));
 
 		/* Get any new state. Ignore failure and fall through to
@@ -2010,20 +1988,10 @@ install_apps_thread_cb (GTask        *task,
 		GsFlatpak *flatpak = GS_FLATPAK (key);
 		GsAppList *list_tmp = GS_APP_LIST (value);
 		g_autoptr(FlatpakTransaction) transaction = NULL;
-		gpointer schedule_entry_handle = NULL;
 
 		g_assert (GS_IS_FLATPAK (flatpak));
 		g_assert (list_tmp != NULL);
 		g_assert (gs_app_list_length (list_tmp) > 0);
-
-		if (!interactive) {
-			if (!(data->flags & GS_PLUGIN_INSTALL_APPS_FLAGS_NO_DOWNLOAD) &&
-			    !gs_metered_block_app_list_on_download_scheduler (list_tmp, &schedule_entry_handle, cancellable, &local_error)) {
-				g_warning ("Failed to block on download scheduler: %s",
-					   local_error->message);
-				g_clear_error (&local_error);
-			}
-		}
 
 		gs_flatpak_set_busy (flatpak, TRUE);
 
@@ -2055,7 +2023,6 @@ install_apps_thread_cb (GTask        *task,
 
 			g_clear_error (&local_error);
 
-			remove_schedule_entry (schedule_entry_handle);
 			gs_flatpak_set_busy (flatpak, FALSE);
 
 			continue;
@@ -2231,14 +2198,12 @@ install_apps_thread_cb (GTask        *task,
 
 				g_clear_error (&local_error);
 
-				remove_schedule_entry (schedule_entry_handle);
 				gs_flatpak_set_busy (flatpak, FALSE);
 
 				continue;
 			}
 		}
 
-		remove_schedule_entry (schedule_entry_handle);
 
 		/* for the flow tests: with a real remote, the job goes on for
 		 * a while after the operations are done, as flatpak prunes the

@@ -13,7 +13,6 @@ option('apt', type : 'boolean', value : false, description : 'enable apt: URL ha
 option('gtk_doc', type : 'boolean', value : true, description : 'enable API reference')
 option('hardcoded_curated', type : 'boolean', value : false, description : 'enable installation of default curated apps list (for testing purpose only)')
 option('default_featured_apps', type : 'boolean', value : false, description : 'enable installation of default featured apps list (for testing purpose only)')
-option('mogwai', type : 'boolean', value : false, description : 'enable metered data support using Mogwai')
 option('sysprof', type : 'feature', value : 'auto', description : 'enable sysprof-capture support for profiling')
 option('profile', type : 'string', value : '', description : 'Build with specified application ID')
 option('ui_trace', type : 'boolean', value : false, description : 'enable the UI trace and flow scripts of tests/flows (for testing only)')

@@ -192,11 +192,7 @@ check_if_timestamp_more_than_days_ago (GsUpdateMonitor *monitor, const gchar *ti
 static gboolean
 should_download_updates (GsUpdateMonitor *monitor)
 {
-#ifdef HAVE_MOGWAI
-	return TRUE;
-#else
 	return g_settings_get_boolean (monitor->settings, "download-updates");
-#endif
 }
 
 /* The days below are discussed at https://gitlab.gnome.org/GNOME/gnome-software/-/issues/947
@@ -670,10 +666,7 @@ got_updates (DownloadUpdatesData *download_updates_data,
 		g_autoptr(GsPluginJob) plugin_job = NULL;
 		g_autoptr(UpdateAppsData) data = NULL;
 
-		/* download any updates; individual plugins are responsible for deciding
-		 * whether it’s appropriate to unconditionally download the updates, or
-		 * to schedule the download in accordance with the user’s metered data
-		 * preferences */
+		/* download any updates */
 		plugin_job = gs_plugin_job_update_apps_new (apps,
 							    GS_PLUGIN_UPDATE_APPS_FLAGS_NO_APPLY);
 
@@ -1215,12 +1208,8 @@ check_updates (GsUpdateMonitor *monitor)
 	if (can_download) {
 		gboolean refresh_on_metered;
 
-#ifdef HAVE_MOGWAI
-		refresh_on_metered = TRUE;
-#else
 		refresh_on_metered = g_settings_get_boolean (monitor->settings,
 							     "refresh-when-metered");
-#endif
 
 		if (!refresh_on_metered &&
 		    gs_plugin_loader_get_network_metered (monitor->plugin_loader)) {

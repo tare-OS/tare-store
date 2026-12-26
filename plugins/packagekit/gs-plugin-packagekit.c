@@ -4813,8 +4813,6 @@ gs_plugin_packagekit_disable_repository_finish (GsPlugin      *plugin,
 }
 
 typedef struct {
-	gpointer schedule_entry_handle;  /* (nullable) (owned) */
-
 	/* List of apps to download, which may include extra dependencies */
 	GsAppList *download_list;  /* (owned) */
 
@@ -4834,9 +4832,6 @@ typedef struct {
 static void
 download_data_free (DownloadData *data)
 {
-	/* Should have been explicitly removed from the scheduler by now. */
-	g_assert (data->schedule_entry_handle == NULL);
-
 	g_clear_object (&data->download_list);
 	g_clear_pointer (&data->prior_states, g_array_unref);
 	g_clear_object (&data->helper);
@@ -4846,9 +4841,6 @@ download_data_free (DownloadData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (DownloadData, download_data_free)
 
-static void download_schedule_cb (GObject      *source_object,
-                                  GAsyncResult *result,
-                                  gpointer      user_data);
 static void download_get_updates_cb (GObject      *source_object,
                                      GAsyncResult *result,
                                      gpointer      user_data);
@@ -4877,6 +4869,7 @@ gs_plugin_packagekit_download_async (GsPluginPackagekit    *self,
 	g_autoptr(GTask) task = NULL;
 	g_autoptr(DownloadData) data_owned = NULL;
 	DownloadData *data;
+	g_autoptr(PkTask) task_update = NULL;
 
 	task = g_task_new (self, cancellable, callback, user_data);
 	g_task_set_source_tag (task, gs_plugin_packagekit_download_async);
@@ -4916,46 +4909,12 @@ gs_plugin_packagekit_download_async (GsPluginPackagekit    *self,
 		return;
 	}
 
-	/* Wait for permission to download, if needed. */
-	if (!data->interactive) {
-		g_auto(GVariantDict) parameters_dict = G_VARIANT_DICT_INIT (NULL);
-
-		g_variant_dict_insert (&parameters_dict, "resumable", "b", FALSE);
-
-		gs_metered_block_on_download_scheduler_async (g_variant_dict_end (&parameters_dict),
-							      cancellable,
-							      download_schedule_cb,
-							      g_steal_pointer (&task));
-	} else {
-		download_schedule_cb (NULL, NULL, g_steal_pointer (&task));
-	}
-}
-
-static void
-download_schedule_cb (GObject      *source_object,
-                      GAsyncResult *result,
-                      gpointer      user_data)
-{
-	g_autoptr(GTask) task = g_steal_pointer (&user_data);
-	GsPluginPackagekit *self = g_task_get_source_object (task);
-	DownloadData *data = g_task_get_task_data (task);
-	GCancellable *cancellable = g_task_get_cancellable (task);
-	g_autoptr(PkTask) task_update = NULL;
-	g_autoptr(GError) local_error = NULL;
-
-	if (result != NULL &&
-	    !gs_metered_block_on_download_scheduler_finish (result, &data->schedule_entry_handle, &local_error)) {
-		g_warning ("Failed to block on download scheduler: %s",
-			   local_error->message);
-		g_clear_error (&local_error);
-	}
-
 	/* get the list of packages to update */
 
 	/* never refresh the metadata here as this can surprise the frontend if
 	 * we end up downloading a different set of packages than what was
 	 * shown to the user */
-	task_update = gs_packagekit_task_new (GS_PLUGIN (self));
+	task_update = gs_packagekit_task_new (plugin);
 	pk_task_set_only_download (task_update, TRUE);
 	gs_packagekit_task_setup (GS_PACKAGEKIT_TASK (task_update),
 				  GS_PACKAGEKIT_TASK_QUESTION_TYPE_DOWNLOAD,
@@ -5115,11 +5074,6 @@ finish_download (GTask  *task,
 	GsPluginPackagekit *self = g_task_get_source_object (task);
 	DownloadData *data = g_task_get_task_data (task);
 	g_autoptr(GError) error_owned = g_steal_pointer (&error);
-
-	/* Fire this call off into the void, it’s not worth tracking it.
-	 * Don’t pass a cancellable in, as the download may have been cancelled. */
-	if (data->schedule_entry_handle != NULL)
-		gs_metered_remove_from_download_scheduler_async (data->schedule_entry_handle, NULL, NULL, NULL);
 
 	/* the apps leave the download state: a failed or cancelled download
 	 * recovers the state they had, as a failed upgrade download does */

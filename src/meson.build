@@ -138,10 +138,6 @@ if get_option('packagekit')
   gnome_software_dependencies += [packagekit]
 endif
 
-if get_option('mogwai')
-  gnome_software_dependencies += [mogwai_schedule_client]
-endif
-
 gnome_software_sources += gnome.gdbus_codegen(
   'gs-software-offline-updates-generated',
   'org.gnome.Software.OfflineUpdates.xml',

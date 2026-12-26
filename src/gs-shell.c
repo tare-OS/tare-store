@@ -14,9 +14,6 @@
 #include <string.h>
 #include <glib/gi18n.h>
 
-#ifdef HAVE_MOGWAI
-#include <libmogwai-schedule-client/scheduler.h>
-#endif
 
 #include "gs-common.h"
 #include "gs-shell.h"
@@ -97,11 +94,6 @@ struct _GsShell
 
 	GBinding		*sub_page_header_title_binding;
 
-#ifdef HAVE_MOGWAI
-	MwscScheduler		*scheduler;
-	gboolean		 scheduler_held;
-	gulong			 scheduler_invalidated_handler;
-#endif  /* HAVE_MOGWAI */
 
 	GtkWidget		*main_header;
 	GtkWidget		*details_header;
@@ -404,13 +396,8 @@ gs_shell_refresh_auto_updates_ui (GsShell *shell)
 	if (!automatic_updates_enabled || gs_shell_get_mode (shell) == GS_SHELL_MODE_LOADING)
 		return;
 
-#ifdef HAVE_MOGWAI
-	if (shell->scheduler == NULL || !mwsc_scheduler_get_allow_downloads (shell->scheduler))
-		flags |= GS_UPDATES_PAUSED_BANNER_FLAGS_NO_LARGE_DOWNLOADS;
-#else
 	if (gs_plugin_loader_get_network_metered (shell->plugin_loader))
 		flags |= GS_UPDATES_PAUSED_BANNER_FLAGS_METERED;
-#endif
 	if (gs_plugin_loader_get_power_saver (shell->plugin_loader))
 		flags |= GS_UPDATES_PAUSED_BANNER_FLAGS_POWER_SAVER;
 	if (gs_plugin_loader_get_game_mode (shell->plugin_loader))
@@ -447,114 +434,10 @@ gs_shell_network_metered_notify_cb (GsPluginLoader *plugin_loader,
 				    GParamSpec     *pspec,
 				    gpointer        user_data)
 {
-#ifndef HAVE_MOGWAI
 	GsShell *shell = user_data;
 
-	/* @automatic_updates_paused only depends on network-metered if we’re
-	 * compiled without Mogwai. */
-	gs_shell_refresh_auto_updates_ui (shell);
-#endif
-}
-
-#ifdef HAVE_MOGWAI
-static void
-scheduler_invalidated_cb (GsShell *shell)
-{
-	/* The scheduler shouldn’t normally be invalidated, since we Hold() it
-	 * until we’re done with it. However, if the scheduler is stopped by
-	 * systemd (`systemctl stop mogwai-scheduled`) this signal will be
-	 * emitted. It may also be invalidated while our main window is hidden,
-	 * as we release our Hold() then. */
-	g_signal_handler_disconnect (shell->scheduler,
-				     shell->scheduler_invalidated_handler);
-	shell->scheduler_invalidated_handler = 0;
-	shell->scheduler_held = FALSE;
-
-	g_clear_object (&shell->scheduler);
-}
-
-static void
-scheduler_allow_downloads_changed_cb (GsShell *shell)
-{
 	gs_shell_refresh_auto_updates_ui (shell);
 }
-
-static void
-scheduler_hold_cb (GObject *source_object,
-		   GAsyncResult *result,
-		   gpointer data)
-{
-	g_autoptr(GError) error_local = NULL;
-	MwscScheduler *scheduler = (MwscScheduler *) source_object;
-	g_autoptr(GsShell) shell = data;  /* reference added when starting the async operation */
-
-	if (mwsc_scheduler_hold_finish (scheduler, result, &error_local)) {
-		shell->scheduler_held = TRUE;
-	} else if (!g_error_matches (error_local, G_DBUS_ERROR, G_DBUS_ERROR_FAILED)) {
-		g_warning ("Couldn't hold the Mogwai Scheduler daemon: %s",
-			   error_local->message);
-	}
-
-	g_clear_error (&error_local);
-
-	shell->scheduler_invalidated_handler =
-		g_signal_connect_swapped (scheduler, "invalidated",
-					  (GCallback) scheduler_invalidated_cb,
-					  shell);
-
-	g_signal_connect_object (scheduler, "notify::allow-downloads",
-				 (GCallback) scheduler_allow_downloads_changed_cb,
-				 shell,
-				 G_CONNECT_SWAPPED);
-
-	g_assert (shell->scheduler == NULL);
-	shell->scheduler = scheduler;
-
-	/* Update the UI accordingly. */
-	gs_shell_refresh_auto_updates_ui (shell);
-}
-
-static void
-scheduler_release_cb (GObject *source_object,
-		      GAsyncResult *result,
-		      gpointer data)
-{
-	MwscScheduler *scheduler = (MwscScheduler *) source_object;
-	g_autoptr(GsShell) shell = data;  /* reference added when starting the async operation */
-	g_autoptr(GError) error_local = NULL;
-
-	if (!mwsc_scheduler_release_finish (scheduler, result, &error_local))
-		g_warning ("Couldn't release the Mogwai Scheduler daemon: %s",
-			   error_local->message);
-
-	shell->scheduler_held = FALSE;
-	g_clear_object (&shell->scheduler);
-}
-
-static void
-scheduler_ready_cb (GObject *source_object,
-		    GAsyncResult *result,
-		    gpointer data)
-{
-	MwscScheduler *scheduler;
-	g_autoptr(GError) error_local = NULL;
-	g_autoptr(GsShell) shell = data;  /* reference added when starting the async operation */
-
-	scheduler = mwsc_scheduler_new_finish (result, &error_local);
-
-	if (scheduler == NULL) {
-		g_warning ("%s: Error getting Mogwai Scheduler: %s", G_STRFUNC,
-			   error_local->message);
-		return;
-	}
-
-	mwsc_scheduler_hold_async (scheduler,
-				   "monitoring allow-downloads property",
-				   NULL,
-				   scheduler_hold_cb,
-				   g_object_ref (shell));
-}
-#endif  /* HAVE_MOGWAI */
 
 static void
 gs_shell_basic_auth_start_cb (GsPluginLoader *plugin_loader,
@@ -714,15 +597,8 @@ gs_shell_switch_page (GsShell *shell)
 								       shell->sub_page_header_title, "label",
 								       G_BINDING_SYNC_CREATE);
 
-	/* refresh the updates bar when moving out of the loading mode, but only
-	 * if the Mogwai scheduler state is already known, to avoid spuriously
-	 * showing the updates bar */
-#ifdef HAVE_MOGWAI
-	if (shell->scheduler != NULL)
-#else
-	if (TRUE)
-#endif
-		gs_shell_refresh_auto_updates_ui (shell);
+	/* refresh the updates bar when moving out of the loading mode */
+	gs_shell_refresh_auto_updates_ui (shell);
 }
 
 static void
@@ -1228,22 +1104,6 @@ main_window_closed_cb (GtkWidget *dialog, gpointer user_data)
 					     "install-resources");
 
 	/* release our hold on the download scheduler */
-#ifdef HAVE_MOGWAI
-	if (shell->scheduler != NULL) {
-		if (shell->scheduler_invalidated_handler > 0)
-			g_signal_handler_disconnect (shell->scheduler,
-						     shell->scheduler_invalidated_handler);
-		shell->scheduler_invalidated_handler = 0;
-
-		if (shell->scheduler_held)
-			mwsc_scheduler_release_async (shell->scheduler,
-						      NULL,
-						      scheduler_release_cb,
-						      g_object_ref (shell));
-		else
-			g_clear_object (&shell->scheduler);
-	}
-#endif  /* HAVE_MOGWAI */
 
 	gs_shell_clean_back_entry_stack (shell);
 	gtk_widget_set_visible (dialog, FALSE);
@@ -1266,14 +1126,7 @@ gs_shell_main_window_mapped_cb (GtkWidget *widget, GsShell *shell)
 	/* Set up the updates bar. Do this here rather than in gs_shell_setup()
 	 * since we only want to hold the scheduler open while the gnome-software
 	 * main window is visible, and not while we’re running in the background. */
-#ifdef HAVE_MOGWAI
-	if (shell->scheduler == NULL)
-		mwsc_scheduler_new_async (shell->cancellable,
-					  (GAsyncReadyCallback) scheduler_ready_cb,
-					  g_object_ref (shell));
-#else
 	gs_shell_refresh_auto_updates_ui (shell);
-#endif  /* HAVE_MOGWAI */
 }
 
 /* Whether the compositor suspended the window: one the user cannot see,
@@ -2498,7 +2351,7 @@ gs_shell_setup (GsShell *shell, GsPluginLoader *plugin_loader, GCancellable *can
 	/* set up pages */
 	gs_shell_setup_pages (shell);
 
-	/* set up the metered data info bar and mogwai */
+	/* set up the metered data info bar */
 	shell->settings_changed_download_updates_id =
 		g_signal_connect (shell->settings, "changed::download-updates",
 				  (GCallback) gs_shell_download_updates_changed_cb, shell);
@@ -2942,21 +2795,6 @@ gs_shell_dispose (GObject *object)
 
 	g_clear_handle_id (&shell->save_window_state_id, g_source_remove);
 
-#ifdef HAVE_MOGWAI
-	if (shell->scheduler != NULL) {
-		if (shell->scheduler_invalidated_handler > 0)
-			g_signal_handler_disconnect (shell->scheduler,
-						     shell->scheduler_invalidated_handler);
-
-		if (shell->scheduler_held)
-			mwsc_scheduler_release_async (shell->scheduler,
-						      NULL,
-						      scheduler_release_cb,
-						      g_object_ref (shell));
-		else
-			g_clear_object (&shell->scheduler);
-	}
-#endif  /* HAVE_MOGWAI */
 
 	G_OBJECT_CLASS (gs_shell_parent_class)->dispose (object);
 }
