@@ -119,66 +119,24 @@ add_project_arguments('-D_GNU_SOURCE', language : 'c')
 
 conf.set('HAVE_LINUX_UNISTD_H', cc.has_header('linux/unistd.h'))
 
-appstream = dependency('appstream',
-  version : '>= 0.16.4',
-  fallback : ['appstream', 'appstream_dep'],
-  default_options : [
-    'docs=false',
-    'apidocs=false',
-    'install-docs=false'
-  ]
-)
-
+appstream = dependency('appstream', version : '>= 0.16.4')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0', version : '>= 2.32.0')
-libxmlb = dependency('xmlb', version : '>= 0.3.22', fallback : ['libxmlb', 'libxmlb_dep'])
+libxmlb = dependency('xmlb', version : '>= 0.3.22')
 gio_unix = dependency('gio-unix-2.0', version : '>= 2.56.0')
 gmodule = dependency('gmodule-2.0')
-gtk = dependency('gtk4',
-  version : '>= 4.17.5',
-  fallback: ['gtk', 'gtk_dep'],
-  default_options: [
-      'build-demos=false',
-      'build-examples=false',
-      'build-tests=false',
-      'build-testsuite=false',
-      'introspection=disabled',
-      'vulkan=disabled',
-    ]
-  )
+gtk = dependency('gtk4', version : '>= 4.17.5')
 glib = dependency('glib-2.0', version : '>= 2.76.0')
 gsettings_desktop_schemas = dependency('gsettings-desktop-schemas', version : '>= 3.18.0')
 json_glib = dependency('json-glib-1.0', version : '>= 1.6.0')
 libm = cc.find_library('m', required: false)
 libsoup = dependency('libsoup-3.0', version : '>= 3.0')
-libadwaita = dependency('libadwaita-1',
-  version: '>=1.8.alpha',
-  fallback: ['libadwaita', 'libadwaita_dep'],
-  default_options: [
-    'examples=false',
-    'introspection=disabled',
-    'tests=false',
-    'vapi=false',
-  ]
-)
+libadwaita = dependency('libadwaita-1', version : '>= 1.8.alpha')
 libglib_testing = dependency('glib-testing-0',
   version: '>= 0.2.0',
-  fallback: ['libglib-testing', 'libglib_testing_dep'],
   required: get_option('webapps'),
 )
 
-libsysprof_capture_dep = dependency('sysprof-capture-4',
-  required: get_option('sysprof'),
-  default_options: [
-    'enable_examples=false',
-    'enable_gtk=false',
-    'enable_tests=false',
-    'enable_tools=false',
-    'libsysprof=false',
-    'with_sysprofd=none',
-    'help=false',
-  ],
-  fallback: ['sysprof', 'libsysprof_capture_dep'],
-)
+libsysprof_capture_dep = dependency('sysprof-capture-4', required : get_option('sysprof'))
 conf.set('HAVE_SYSPROF', libsysprof_capture_dep.found())
 
 if get_option('polkit')
@@ -226,7 +184,7 @@ You can either:
 endif
 
 if get_option('malcontent')
-  malcontent = dependency('malcontent-0', version: '>= 0.5.0', fallback: ['malcontent', 'libmalcontent_dep'], default_options: ['ui=disabled'])
+  malcontent = dependency('malcontent-0', version: '>= 0.5.0')
 endif
 
 if get_option('gudev')
