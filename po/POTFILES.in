@@ -110,8 +110,6 @@ src/gs-utils-error-dialog-simple.ui
 lib/gs-utils.c
 src/org.gnome.Software.desktop.in
 plugins/core/gs-plugin-generic-updates.c
-plugins/epiphany/gs-plugin-epiphany.c
-plugins/epiphany/org.gnome.Software.Plugin.Epiphany.metainfo.xml.in
 plugins/flatpak/org.gnome.Software.Plugin.Flatpak.metainfo.xml.in
 plugins/flatpak/gs-flatpak.c
 plugins/flatpak/gs-flatpak-utils.c

@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2024 Sid <sidtosh4@gmail.com>
 
 help_files = [
-  'how-to-reinstall-a-web-app.page',
   'index.page',
   'legal.xml',
   'software-licensing.page',
@@ -13,7 +12,6 @@ help_media = [
   'figures/app-context-bar.png',
   'figures/app-screenshot.png',
   'figures/carousel.png',
-  'figures/install-webapp-from-gnome-web.png',
   'figures/scalable/license-community-built.svg',
   'figures/scalable/license-proprietary-and-special.svg',
   'figures/scalable/license-unknown.svg',

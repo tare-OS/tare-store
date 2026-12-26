@@ -20,8 +20,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - Removed the Fedora third-party repositories helper, with its prompt on the
   overview and its section in the Software Repositories dialog. Apt sources
   are listed and switched through PackageKit, as before.
-- Removed the bundled list of web apps, its submodule and its build options.
-  Web apps installed with GNOME Web are still listed.
+- Removed the bundled list of web apps, its submodule and its build options,
+  and the plugin that listed, installed and removed web apps through GNOME
+  Web. Tare ships Firefox, and GNOME Web manages its own web apps.
 - Removed the recipes that built the store as a Flatpak, with the fuse
   patches and the fusermount relay they needed. Tare installs the store as
   a Debian package.
