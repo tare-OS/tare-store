@@ -29,7 +29,6 @@ override_dh_auto_configure:
 		-Dfwupd=$(if $(filter %-fwupd,$(shell dh_listpackages)),true,false) \
 		-Dflatpak=$(if $(filter %-flatpak,$(shell dh_listpackages)),true,false) \
 		-Dgudev=$(if $(filter linux,$(DEB_HOST_ARCH_OS)),true,false) \
-		-Dmalcontent=$(if $(filter %-flatpak,$(shell dh_listpackages)),true,false) \
 		-Dpackagekit=true \
 		-Dpackagekit_autoremove=true \
 		-Dsysprof=$(if $(filter linux,$(DEB_HOST_ARCH_OS)),enabled,disabled)

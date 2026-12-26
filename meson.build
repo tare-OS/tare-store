@@ -172,10 +172,6 @@ You can either:
   summary('Flatpak http backend', '@0@'.format(flatpak_summary), section : 'Misc')
 endif
 
-if get_option('malcontent')
-  malcontent = dependency('malcontent-0', version: '>= 0.5.0')
-endif
-
 if get_option('gudev')
   gudev = dependency('gudev-1.0')
 endif

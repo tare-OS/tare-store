@@ -6,7 +6,6 @@ option('packagekit_autoremove', type : 'boolean', value : false, description : '
 option('polkit', type : 'boolean', value : true, description : 'enable PolKit support')
 option('fwupd', type : 'boolean', value : true, description : 'enable fwupd support')
 option('flatpak', type : 'boolean', value : true, description : 'enable Flatpak support')
-option('malcontent', type : 'boolean', value : true, description : 'enable parental controls support using libmalcontent')
 option('gudev', type : 'boolean', value : true, description : 'enable GUdev support')
 option('apt', type : 'boolean', value : false, description : 'enable apt: URL handler in the .desktop file')
 option('gtk_doc', type : 'boolean', value : true, description : 'enable API reference')

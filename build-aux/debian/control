@@ -17,7 +17,6 @@ Build-Depends:
  libgtk-4-dev (>= 4.17.5),
  libgudev-1.0-dev [linux-any],
  libjson-glib-dev,
- libmalcontent-0-dev [amd64 arm64 armhf i386 loong64 ppc64el riscv64 s390x hppa m68k powerpc ppc64 sh4 sparc64 x32],
  libostree-dev [linux-any],
  libpackagekit-glib2-dev,
  libpolkit-gobject-1-dev,
