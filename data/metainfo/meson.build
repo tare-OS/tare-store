@@ -7,7 +7,7 @@ i18n.merge_file(
   install_dir: join_paths(get_option('datadir'), 'metainfo')
 )
 
-if get_option('tests') and appstream.version().version_compare('>=0.15.5')
+if get_option('tests')
     ascli_exe = find_program('appstreamcli')
     test('gs-validate-metainfo',
         ascli_exe,

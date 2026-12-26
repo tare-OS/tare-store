@@ -1384,8 +1384,7 @@ gs_utils_invoke_reboot_finish (GObject *source_object,
  * @out_is_markup: (out) (not nullable): stores whther the returned string is a markup
  *
  * Similar to `g_format_size`, only splits the value and the unit into
- * separate parts and draws the unit with a smaller font, in case
- * the relevant code is available in GLib while compiling.
+ * separate parts and draws the unit with a smaller font.
  *
  * The @out_is_markup is always set, providing the information about
  * used format of the returned string.
@@ -1398,7 +1397,6 @@ gchar *
 gs_utils_format_size (guint64 size_bytes,
 		      gboolean *out_is_markup)
 {
-#ifdef HAVE_G_FORMAT_SIZE_ONLY_VALUE
 	g_autofree gchar *value_str = g_format_size_full (size_bytes, G_FORMAT_SIZE_ONLY_VALUE);
 	g_autofree gchar *unit_str = g_format_size_full (size_bytes, G_FORMAT_SIZE_ONLY_UNIT);
 	g_autofree gchar *value_escaped = g_markup_escape_text (value_str, -1);
@@ -1410,11 +1408,6 @@ gs_utils_format_size (guint64 size_bytes,
 	 * Make sure you'll preserve the no break space between the values.
 	 * Example result: "13.0 MB" */
 	return g_strdup_printf (C_("format-size", "%s\302\240%s"), value_escaped, unit_escaped);
-#else /* HAVE_G_FORMAT_SIZE_ONLY_VALUE */
-	g_return_val_if_fail (out_is_markup != NULL, NULL);
-	*out_is_markup = FALSE;
-	return g_format_size (size_bytes);
-#endif /* HAVE_G_FORMAT_SIZE_ONLY_VALUE */
 }
 
 /**

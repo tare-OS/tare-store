@@ -166,11 +166,6 @@ libglib_testing = dependency('glib-testing-0',
   required: get_option('webapps'),
 )
 
-# This should be available in GLib 2.74
-if meson.get_compiler('c').has_header_symbol('glib.h', 'G_FORMAT_SIZE_ONLY_VALUE', dependencies: glib)
-  conf.set('HAVE_G_FORMAT_SIZE_ONLY_VALUE', '1')
-endif
-
 libsysprof_capture_dep = dependency('sysprof-capture-4',
   required: get_option('sysprof'),
   default_options: [
@@ -261,9 +256,6 @@ conf.set_quoted('DATADIR', datadir)
 conf.set_quoted('LIBDIR',
                 join_paths(get_option('prefix'),
                            get_option('libdir')))
-conf.set_quoted('BINDIR',
-                join_paths(get_option('prefix'),
-                           get_option('bindir')))
 conf.set_quoted('SYSCONFDIR',
                 join_paths(get_option('prefix'),
                            get_option('sysconfdir')))
