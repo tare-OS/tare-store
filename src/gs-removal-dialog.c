@@ -92,7 +92,7 @@ gs_removal_dialog_show_upgrade_removals (GsRemovalDialog *self,
 	                                gs_app_get_name (upgrade),
 	                                gs_app_get_version (upgrade));
 	/* TRANSLATORS: This is a text displayed during a distro upgrade. %s
-	   will be replaced by the name and version of distro, e.g. 'Fedora 23'. */
+	   will be replaced by the name and version of distro, e.g. 'Debian 13'. */
 	text = g_strdup_printf (_("Installed software is incompatible with %s, "
 				  "and will be automatically removed during upgrade."),
 				  name_version);

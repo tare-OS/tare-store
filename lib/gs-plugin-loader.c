@@ -2119,7 +2119,7 @@ gs_plugin_loader_init (GsPluginLoader *plugin_loader)
 			g_autoptr(GsOsRelease) os_release = NULL;
 			g_autoptr(SoupSession) odrs_soup_session = NULL;
 
-			/* get the distro name (e.g. 'Fedora') but allow a fallback */
+			/* get the distro name (e.g. 'Debian') but allow a fallback */
 			os_release = gs_os_release_new (&local_error);
 			if (os_release != NULL) {
 				distro = gs_os_release_get_name (os_release);

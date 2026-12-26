@@ -2278,8 +2278,8 @@ gs_utils_spawn_on_host (const gchar * const  *argv,
  *    the directory to remove with gs_utils_remove_stage_dir() when done
  * @error: a #GError, or %NULL
  *
- * Gets a path of the file which the root daemons of the host (like dnf5daemon,
- * PackageKit or rpm-ostreed) can read. The path of the host, as returned by
+ * Gets a path of the file which the root daemons of the host (like
+ * PackageKit) can read. The path of the host, as returned by
  * gs_utils_get_host_path(), is used when possible. Files of the document
  * portal (as passed to a Flatpak by an open request) and files only visible
  * in the sandbox are copied into a new private directory under `/var/tmp`,

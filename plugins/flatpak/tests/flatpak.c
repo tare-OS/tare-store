@@ -104,7 +104,7 @@ gs_flatpak_test_write_ref_file (const gchar *filename, const gchar *url, const g
 	g_string_append (str, "IsRuntime=false\n");
 	g_string_append (str, "Comment=Single line synopsis\n");
 	g_string_append (str, "Description=A Testing Application\n");
-	g_string_append (str, "Icon=https://getfedora.org/static/images/fedora-logotext.png\n");
+	g_string_append (str, "Icon=https://www.debian.org/logos/openlogo-nd-100.png\n");
 	g_string_append_printf (str, "RuntimeRepo=%s\n", runtimerepo);
 
 	path = g_build_filename (g_getenv ("GS_TEST_FLATPAK_DATADIR"), filename, NULL);

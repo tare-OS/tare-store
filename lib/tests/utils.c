@@ -120,11 +120,11 @@ gs_os_release_func (void)
 	os_release = gs_os_release_new (&error);
 	g_assert_no_error (error);
 	g_assert (os_release != NULL);
-	g_assert_cmpstr (gs_os_release_get_id (os_release), ==, "fedora");
-	g_assert_cmpstr (gs_os_release_get_name (os_release), ==, "Fedora");
-	g_assert_cmpstr (gs_os_release_get_version (os_release), ==, "25 (Workstation Edition)");
-	g_assert_cmpstr (gs_os_release_get_version_id (os_release), ==, "25");
-	g_assert_cmpstr (gs_os_release_get_pretty_name (os_release), ==, "Fedora 25 (Workstation Edition)");
+	g_assert_cmpstr (gs_os_release_get_id (os_release), ==, "debian");
+	g_assert_cmpstr (gs_os_release_get_name (os_release), ==, "Debian GNU/Linux");
+	g_assert_cmpstr (gs_os_release_get_version (os_release), ==, "13 (trixie)");
+	g_assert_cmpstr (gs_os_release_get_version_id (os_release), ==, "13");
+	g_assert_cmpstr (gs_os_release_get_pretty_name (os_release), ==, "Debian GNU/Linux 13 (trixie)");
 }
 
 static void
@@ -441,7 +441,7 @@ gs_plugin_func (void)
 	/* use the provides ID to dedupe */
 	list = gs_app_list_new ();
 	app = gs_app_new ("gimp.desktop");
-	gs_app_set_unique_id (app, "user/fedora/*/gimp.desktop/*");
+	gs_app_set_unique_id (app, "user/debian/*/gimp.desktop/*");
 	gs_app_set_priority (app, 0);
 	gs_app_list_add (list, app);
 	g_object_unref (app);
@@ -684,8 +684,8 @@ gs_app_func (void)
 	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_INSTALLED);
 
 	/* correctly parse URL */
-	gs_app_set_origin_hostname (app, "https://mirrors.fedoraproject.org/metalink");
-	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "fedoraproject.org");
+	gs_app_set_origin_hostname (app, "https://download.docker.com/linux/debian");
+	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "docker.com");
 	gs_app_set_origin_hostname (app, "file:///home/hughsie");
 	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "localhost");
 
@@ -908,7 +908,7 @@ gs_app_list_add_list_dedupe_func (void)
 		gboolean wildcard;
 	} dest_apps[] = {
 		{ "system/flatpak/flathub/org.a/stable", FALSE },
-		{ "system/package/fedora/org.b/*", FALSE },
+		{ "system/package/debian/org.b/*", FALSE },
 		{ "*/*/*/org.c/*", TRUE },
 		{ "user/flatpak/*/*/stable", FALSE },
 		{ "system/flatpak/flathub/org.d/stable", TRUE },
@@ -917,12 +917,12 @@ gs_app_list_add_list_dedupe_func (void)
 		/* exactly the same */
 		{ "system/flatpak/flathub/org.a/stable", FALSE },
 		/* matches a wildcard part in the list */
-		{ "system/package/fedora/org.b/1", FALSE },
+		{ "system/package/debian/org.b/1", FALSE },
 		/* has a wildcard part matching the list */
 		{ "*/flatpak/flathub/org.a/*", FALSE },
 		/* different ID part */
 		{ "system/flatpak/flathub/org.e/stable", FALSE },
-		{ "system/package/fedora/org.f/*", FALSE },
+		{ "system/package/debian/org.f/*", FALSE },
 		/* only matches a wildcard, so is not a duplicate */
 		{ "system/flatpak/flathub/org.c/stable", FALSE },
 		/* matches the list entry without an ID part */

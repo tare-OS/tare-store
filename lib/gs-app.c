@@ -1667,7 +1667,7 @@ gs_app_get_unique_id (GsApp *app)
 /**
  * gs_app_set_unique_id:
  * @app: a #GsApp
- * @unique_id: a unique application ID, e.g. `user/fedora/\*\/gimp.desktop/\*`
+ * @unique_id: a unique application ID, e.g. `user/debian/\*\/gimp.desktop/\*`
  *
  * Sets the unique application ID used for de-duplication. See
  * gs_app_get_unique_id() for information about the format. Normally you should
@@ -1948,7 +1948,7 @@ gs_app_clear_source_ids (GsApp *app)
 /**
  * gs_app_add_source_id:
  * @app: a #GsApp
- * @source_id: a source ID, e.g. "gnome-calculator;0.134;fedora"
+ * @source_id: a source ID, e.g. "gnome-calculator;0.134;debian"
  *
  * Adds a source ID to the application.
  *
@@ -3034,7 +3034,7 @@ gs_app_set_summary_missing (GsApp *app, const gchar *summary_missing)
  * gs_app_get_origin:
  * @app: a #GsApp
  *
- * Gets the origin for the application, e.g. "fedora".
+ * Gets the origin for the application, e.g. "debian".
  *
  * See the documentation for #GsApp for an overview of what origins are.
  *
@@ -3055,7 +3055,7 @@ gs_app_get_origin (GsApp *app)
  * @app: a #GsApp
  * @origin: a string, or %NULL
  *
- * The origin is the original source of the application e.g. "fedora-updates"
+ * The origin is the original source of the application e.g. "debian-forky-updates"
  *
  * Since: 3.22
  **/
@@ -3092,7 +3092,7 @@ gs_app_set_origin (GsApp *app, const gchar *origin)
  * gs_app_get_origin_appstream:
  * @app: a #GsApp
  *
- * Gets the appstream origin for the application, e.g. "fedora".
+ * Gets the appstream origin for the application, e.g. "debian".
  *
  * Returns: a string, or %NULL for unset
  *
@@ -3111,7 +3111,7 @@ gs_app_get_origin_appstream (GsApp *app)
  * @app: a #GsApp
  * @origin_appstream: a string, or %NULL
  *
- * The appstream origin is the appstream source of the application e.g. "fedora"
+ * The appstream origin is the appstream source of the application e.g. "debian"
  *
  * Since: 3.28
  **/
@@ -3137,7 +3137,7 @@ gs_app_set_origin_appstream (GsApp *app, const gchar *origin_appstream)
  * @app: a #GsApp
  *
  * Gets the hostname of the origin used to install the application, e.g.
- * "fedoraproject.org" or "sdk.gnome.org".
+ * "debian.org" or "sdk.gnome.org".
  *
  * Returns: a string, or %NULL for unset
  *
@@ -3157,7 +3157,7 @@ gs_app_get_origin_hostname (GsApp *app)
  * @origin_hostname: a string, or %NULL
  *
  * The origin is the hostname of the source used to install the application
- * e.g. "fedoraproject.org"
+ * e.g. "debian.org"
  *
  * You can also use a full URL as @origin_hostname and this will be parsed and
  * the hostname extracted. This process will also remove any unnecessary DNS

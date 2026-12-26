@@ -100,7 +100,7 @@ gs_upgrade_banner_refresh (GsUpgradeBanner *self)
 	if (version != NULL && *version != '\0') {
 		/* TRANSLATORS: This is the text displayed when a distro
 		 * upgrade is available. The first %s is the distro name
-		 * and the 2nd %s is the version, e.g. "Fedora 35 Available" */
+		 * and the 2nd %s is the version, e.g. "Debian 13 Available" */
 		str = g_strdup_printf (_("%s %s Available"), gs_app_get_name (priv->app), version);
 	} else {
 		/* TRANSLATORS: This is the text displayed when a distro

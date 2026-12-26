@@ -43,7 +43,7 @@ Two kinds of test check every change:
   CI runs five of them on each push; the others run locally.
 - A performance gate, in the fork's tooling, measures the start, opening
   a category, the details page, search, scrolling and swipes against a
-  baseline before each COPR build. A change that makes one of them slower
+  baseline before each published build. A change that makes one of them slower
   is not merged.
 
 ## How to use this fork
@@ -58,7 +58,7 @@ and every commit explains what it does and why.
 
 ### As a Flatpak, on any distribution
 
-This needs no change to the system and works on releases older than Fedora 45
+This needs no change to the system and works on releases with an older GNOME
 too, as the Flatpak brings its own GNOME 51 runtime:
 
 ```
@@ -79,12 +79,8 @@ Preferences turns this off again.
 
 It is not sandboxed in any meaningful way: to manage your system, it reads the
 host's `/usr` and `/etc`, talks to the services that install software
-(Flatpak, fwupd, rpm-ostreed, dnf5daemon, PackageKit, snapd) and starts
-programs on the host. It has been tried on Fedora Silverblue 45, where it
-downloads the system update and updates Flatpaks, and on Ubuntu 26.04 (see
-[below](#ubuntu-2604)); the system packages of Fedora Workstation (dnf5) and
-Debian (PackageKit) are built in but untried there. On a system without snapd
-the snap plugin turns itself off.
+(Flatpak, fwupd, PackageKit) and starts programs on the host. The system
+packages of Debian are handled through PackageKit.
 
 To go back, first turn off "Run in the Background" in Preferences, which
 removes those files, then:
@@ -118,67 +114,6 @@ FlatPark repackages a build of this project, so it gets new versions some
 time after the project's own repository above. Running in the background and
 going back work as described above, except that it is removed with
 `flatpak uninstall org.gnome.Software`. Install it from only one of the two.
-
-### Fedora 45 Workstation
-
-This is barely tested: the fork is used on Silverblue. On Workstation, RPMs
-are handled by the dnf5 plugin, which is not part of GNOME Software but of
-Fedora's package, and the COPR includes it. It has only been tested in a
-toolbox, with dnf5daemon on a private system bus, never on a real
-Workstation: searching and installing an app work there, the Updates page
-and offline updates have not been tried. The installing itself is done by
-dnf5daemon; if Software misbehaves, use `dnf`.
-
-The COPR [user2f81ca72f/gnome-software-next](https://copr.fedorainfracloud.org/coprs/user2f81ca72f/gnome-software-next/)
-has Fedora's gnome-software 51.0 with the changes of this fork on top,
-including the new core from 51.0-31.next on. It shows up as 51.0-next in the
-About window, and new builds come with your normal updates.
-
-```
-sudo dnf copr enable user2f81ca72f/gnome-software-next
-sudo dnf upgrade gnome-software
-```
-
-To go back:
-
-```
-sudo dnf copr remove user2f81ca72f/gnome-software-next
-sudo dnf distro-sync gnome-software
-```
-
-### Fedora 45 Silverblue
-
-```
-sudo curl -fLo /etc/yum.repos.d/gnome-software-next.repo \
-  https://gnome-software-next-855abc.pages.gitlab.gnome.org/gnome-software-next.repo
-sudo rpm-ostree override replace --experimental --from repo=gnome-software-next \
-  gnome-software gnome-software-rpm-ostree
-```
-
-The first command adds the COPR as a repository
-([contrib/gnome-software-next.repo](contrib/gnome-software-next.repo), published
-on this project's GitLab Pages), so new builds come with your normal updates;
-the second replaces Software with the COPR's. The change takes effect the next time you restart. To go back:
-
-```
-sudo rpm-ostree override reset gnome-software gnome-software-rpm-ostree
-sudo rm /etc/yum.repos.d/gnome-software-next.repo
-```
-
-### Ubuntu 26.04
-
-Use the [Flatpak](#as-a-flatpak-on-any-distribution). The apt repository below
-is built against Debian testing's libraries, and is not for Ubuntu.
-
-This is lightly tested, in a virtual machine. There, the Flatpak lists installed
-snaps, finds snaps in searches, installs and removes snaps, and installs and
-removes `.deb` packages. Removing a `.deb` package also removes the dependencies
-it brought in, but not packages that were already unneeded, and Software does
-not show the list first. Updating system packages from the Updates page has not
-been tried.
-
-If snapd's socket is replaced while Software runs, for example when the `snapd`
-package is upgraded, Software can't reach snapd until it is restarted.
 
 ### Debian testing
 
@@ -469,8 +404,8 @@ The specific use cases that Software covers are [documented in more detail](./do
 
 A plugin system is used to access software from different sources.
 Plugins are provided for:
- - Traditional package installation via PackageKit (e.g. Debian package, RPM).
- - Next generation packages: [Flatpak](https://flatpak.org/) and [Snap](https://snapcraft.io/).
+ - Debian package installation via PackageKit.
+ - [Flatpak](https://flatpak.org/) apps.
  - Firmware updates.
  - Ratings and reviews using [ODRS](https://odrs.gnome.org/).
 
@@ -516,19 +451,16 @@ who wish to customise how GNOME Software appears in their distribution:
 # Building locally
 
 Software uses a number of plugins and depending on your operating system you
-may want to disable or enable certain ones. For example on Fedora Silverblue
-you'd want to disable the packagekit plugin as it wouldn't work. See the list
-in `meson_options.txt` and use e.g. `-Dpackagekit=false` in the `meson` command
-below.
+may want to disable or enable certain ones. For example on a system without
+PackageKit you'd want to disable the packagekit plugin as it wouldn't work.
+See the list in `meson_options.txt` and use e.g. `-Dpackagekit=false` in the
+`meson` command below.
 
 Build locally with:
 ```
 $ meson --prefix $PWD/install build/
 $ ninja -C build/ all install
 $ killall gnome-software
-# On Fedora, RHEL, etc:
-$ XDG_DATA_DIRS=install/share:$XDG_DATA_DIRS LD_LIBRARY_PATH=install/lib64/:$LD_LIBRARY_PATH ./install/bin/gnome-software
-# On Debian, Ubuntu, etc:
 $ XDG_DATA_DIRS=install/share:$XDG_DATA_DIRS LD_LIBRARY_PATH=install/lib/x86_64-linux-gnu/:$LD_LIBRARY_PATH ./install/bin/gnome-software
 ```
 

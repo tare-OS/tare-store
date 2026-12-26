@@ -68,9 +68,8 @@ how something was made.
   are bugs that are in upstream too, each with a proposed fix.
 - Section 15 of [ARCHITECTURE.md](./ARCHITECTURE.md), the open questions,
   and section 13 for what each stage of the new core left out.
-- The plugins most people don't run: the fork is tested mostly on Silverblue
-  and in toolboxes. Reports and fixes from real Fedora Workstation and Debian
-  systems are especially useful.
+- The PackageKit plugin, which has been tested far less than the Flatpak
+  one. Reports and fixes from real Debian systems are especially useful.
 
 ## How to send a change
 

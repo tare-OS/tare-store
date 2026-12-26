@@ -4159,8 +4159,9 @@ file_to_app_get_files_cb (GObject      *source_object,
 		const char * const *fns = (const char * const *) pk_files_get_files (item);
 
 		for (guint j = 0; fns[j] != NULL; j++) {
-			if (g_str_has_prefix (fns[j], "/etc/yum.repos.d/") &&
-			    g_str_has_suffix (fns[j], ".repo")) {
+			if (g_str_has_prefix (fns[j], "/etc/apt/sources.list.d/") &&
+			    (g_str_has_suffix (fns[j], ".list") ||
+			     g_str_has_suffix (fns[j], ".sources"))) {
 				gs_app_add_quirk (data->app, GS_APP_QUIRK_LOCAL_HAS_REPOSITORY);
 			}
 			if (g_str_has_prefix (fns[j], "/usr/share/applications/") &&

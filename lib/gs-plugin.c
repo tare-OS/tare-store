@@ -623,7 +623,7 @@ gs_plugin_shutdown_finish (GsPlugin      *plugin,
 /**
  * gs_plugin_check_distro_id:
  * @plugin: a #GsPlugin
- * @distro_id: a distro ID, e.g. "fedora"
+ * @distro_id: a distro ID, e.g. "debian"
  *
  * Checks if the distro is compatible.
  *
@@ -645,7 +645,7 @@ gs_plugin_check_distro_id (GsPlugin *plugin, const gchar *distro_id)
 		return FALSE;
 	}
 
-	/* check that we are running on Fedora */
+	/* check the ID of the distro */
 	id = gs_os_release_get_id (os_release);
 	if (id == NULL) {
 		g_debug ("could not get distro ID");

@@ -15,8 +15,8 @@
  * #GsPluginJobListDistroUpgrades is a #GsPluginJob representing an operation to
  * list available upgrades for the distro, from all #GsPlugins.
  *
- * Upgrades for the distro are large upgrades, such as from Fedora 34 to
- * Fedora 35. They are not small package updates.
+ * Upgrades for the distro are large upgrades, such as from Debian 12 to
+ * Debian 13. They are not small package updates.
  *
  * This job will list the available upgrades, but will not download them or
  * install them. Due to the typical size of an upgrade, these should not be

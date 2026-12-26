@@ -135,7 +135,6 @@ gs_plugin_flatpak_init (GsPluginFlatpak *self)
 
 	/* prioritize over packages */
 	gs_plugin_add_rule (plugin, GS_PLUGIN_RULE_BETTER_THAN, "packagekit");
-	gs_plugin_add_rule (plugin, GS_PLUGIN_RULE_BETTER_THAN, "rpm-ostree");
 
 	/* used for tests */
 	self->destdir_for_tests = g_getenv ("GS_TEST_FLATPAK_DATADIR");

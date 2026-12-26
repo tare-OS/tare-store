@@ -197,8 +197,8 @@ cp libgs_plugin_example.so $(pkg-config gnome-software --variable=plugindir)
         <title>Distribution Specific Functionality</title>
         <para>
           Some plugins should only run on specific distributions, for instance
-          the <code>fedora-pkgdb-collections</code> plugin should only be used on
-          Fedora systems.
+          a plugin that reads Debian's list of releases should only be used on
+          Debian systems.
           This can be achieved with a simple runtime check using the helper
           <code>gs_plugin_check_distro_id()</code> method or the <code>GsOsRelease</code>
           object where more complicated rules are required.
@@ -335,7 +335,7 @@ gs_plugin_custom_list_apps_finish (GsPlugin      *plugin,
           <listitem>
             <para>
               The origin is where the application originated from — usually
-              this will be something like <emphasis>Fedora Updates</emphasis>.
+              this will be something like <emphasis>Debian Security</emphasis>.
             </para>
           </listitem>
           <listitem>

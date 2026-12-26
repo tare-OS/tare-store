@@ -198,7 +198,7 @@ gs_page_handle_removed (GsPageHelper   *helper,
 	if (helper->remove_app_data_dir)
 		gs_utils_remove_app_data_dir (helper->app, plugin_loader);
 
-	/* the app removal needs system reboot, e.g. for rpm-ostree */
+	/* the app removal needs system reboot */
 	if (gs_app_has_quirk (helper->app, GS_APP_QUIRK_NEEDS_REBOOT)) {
 		g_autoptr(GsAppList) list = gs_app_list_new ();
 		gs_app_list_add (list, helper->app);

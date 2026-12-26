@@ -32,16 +32,10 @@
         "--filesystem=/var/cache/app-info:ro",
         "--filesystem=/var/lib/apt/lists:ro",
         "--filesystem=/var/lib/PackageKit:ro",
-        "--filesystem=/run/snapd.socket",
-        "--filesystem=~/.snap:ro",
-        "--filesystem=~/snap:ro",
         "--system-talk-name=org.freedesktop.fwupd",
         "--system-talk-name=org.freedesktop.login1",
         "--system-talk-name=org.freedesktop.UPower",
         "--system-talk-name=org.freedesktop.locale1",
-        "--system-talk-name=org.rpm.dnf.v0",
-        "--system-talk-name=org.rpm.announce",
-        "--system-talk-name=org.projectatomic.rpmostree1",
         "--system-talk-name=org.freedesktop.PackageKit",
         "--talk-name=org.gnome.SessionManager",
         "--talk-name=org.freedesktop.systemd1",
@@ -403,32 +397,6 @@
             ]
         },
         {
-            "name": "snapd-glib",
-            "buildsystem": "meson",
-            "builddir": true,
-            "config-opts": [
-                "-Dintrospection=false",
-                "-Ddocs=false",
-                "-Dvala-bindings=false",
-                "-Dqt5=false",
-                "-Dqt6=false",
-                "-Dqml-bindings=false",
-                "-Dexamples=false",
-                "-Dtests=false"
-            ],
-            "cleanup": [
-                "/include",
-                "/lib/pkgconfig"
-            ],
-            "sources": [
-                {
-                    "type": "git",
-                    "url": "https://github.com/canonical/snapd-glib.git",
-                    "tag": "1.72"
-                }
-            ]
-        },
-        {
             "buildsystem": "meson",
             "builddir": true,
             "name": "gnome-software",
@@ -436,14 +404,10 @@
                 "--libdir=/app/lib",
                 "--buildtype=release",
                 "-Dpackagekit=true",
-                "-Ddnf5=true",
-                "-Drpm_ostree=true",
-                "-Drpm_ostree_libs=false",
                 "-Dpackagekit_autoremove=true",
                 "-Dpolkit=true",
                 "-Dfwupd=true",
                 "-Dflatpak=true",
-                "-Dsnap=true",
                 "-Dmalcontent=false",
                 "-Dgudev=false",
                 "-Dgtk_doc=false",
@@ -453,10 +417,6 @@
                 {
                     "type": "dir",
                     "path": "../"
-                },
-                {
-                    "type": "patch",
-                    "path": "flatpak/dnf5-plugin.patch"
                 }
             ],
             "cleanup": [

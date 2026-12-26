@@ -49,11 +49,9 @@ gs_packagekit_helper_cb (PkProgress *progress, PkProgressType type, gpointer use
 		 * packages.
 		 *
 		 * FIXME: We can’t currently emit a more specific signal on the
-		 * OS upgrade’s #GsApp, because it’s built by the
-		 * fedora-pkgdb-collections plugin rather than the PackageKit
-		 * plugin. The functionality from fedora-pkgdb-collections would
-		 * have to be merged into PackageKit so the right #GsApp is
-		 * accessible to modify its download state.
+		 * OS upgrade’s #GsApp, because it is not
+		 * built by the PackageKit plugin, which therefore cannot reach
+		 * the right #GsApp to modify its download state.
 		 * */
 		if ((self->allow_emit_updates_changed) &&
 		    (status == PK_STATUS_ENUM_INSTALL ||
@@ -121,8 +119,8 @@ gs_packagekit_helper_set_progress_app (GsPackagekitHelper *self, GsApp *progress
  * or whether to block it.
  *
  * FIXME: This is only needed to work around a signal emission loop caused by interaction
- * between the fedora-pkgdb-collections and PackageKit plugins. When the fedora-pkgdb-collections
- * plugin is removed, this API should be removed.
+ * between a distro upgrades plugin and the PackageKit plugin. No such plugin is left in this
+ * fork, so this API can be removed.
  * See !1817 and #2462.
  */
 void

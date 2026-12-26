@@ -117,18 +117,18 @@ gs_plugins_core_os_release_func (GsPluginLoader *plugin_loader)
 	g_assert_true (ret);
 
 	/* make sure there is valid content */
-	g_assert_cmpstr (gs_app_get_id (app), ==, "org.fedoraproject.fedora-25");
+	g_assert_cmpstr (gs_app_get_id (app), ==, "debian.www.debian-13");
 	g_assert_cmpint (gs_app_get_kind (app), ==, AS_COMPONENT_KIND_OPERATING_SYSTEM);
 	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_INSTALLED);
-	g_assert_cmpstr (gs_app_get_name (app), ==, "Fedora");
-	g_assert_cmpstr (gs_app_get_version (app), ==, "25");
+	g_assert_cmpstr (gs_app_get_name (app), ==, "Debian GNU/Linux");
+	g_assert_cmpstr (gs_app_get_version (app), ==, "13");
 	g_assert_cmpstr (gs_app_get_url (app, AS_URL_KIND_HOMEPAGE), ==,
-			 "https://fedoraproject.org/");
+			 "https://www.debian.org/");
 	g_assert_cmpstr (gs_app_get_metadata_item (app, "GnomeSoftware::CpeName"), ==,
-			 "cpe:/o:fedoraproject:fedora:25");
+			 "cpe:/o:debian:debian_linux:13");
 
 	/* this comes from appstream */
-	g_assert_cmpstr (gs_app_get_summary (app), ==, "Fedora Workstation");
+	g_assert_cmpstr (gs_app_get_summary (app), ==, "The universal operating system");
 
 	/* check we can get this by the old name too */
 	app3 = app_create (plugin_loader, "*/*/*/system/*", &error);
@@ -262,10 +262,10 @@ main (int argc, char **argv)
 		"    <pkgname>arachne</pkgname>\n"
 		"  </component>\n"
 		"  <component type=\"os-upgrade\">\n"
-		"    <id>org.fedoraproject.fedora-25</id>\n"
-		"    <name>Fedora</name>\n"
-		"    <summary>Fedora Workstation</summary>\n"
-		"    <pkgname>fedora-release</pkgname>\n"
+		"    <id>debian.www.debian-13</id>\n"
+		"    <name>Debian GNU/Linux</name>\n"
+		"    <summary>The universal operating system</summary>\n"
+		"    <pkgname>base-files</pkgname>\n"
 		"  </component>\n"
 		"  <info>\n"
 		"    <scope>user</scope>\n"

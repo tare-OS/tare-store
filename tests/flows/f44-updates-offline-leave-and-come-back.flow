@@ -1,6 +1,6 @@
 # F44: as F43, for the updates of Requires Restart: a package updated
 # offline, as PackageKit's, and the update of the operating system, which
-# needs a reboot, as rpm-ostree's. They leave and come back while their rows
+# needs a reboot, as a new kernel's. They leave and come back while their rows
 # slide shut and while the page is left, and stay in Requires Restart,
 # never in the live section. Then they are downloaded, and the section
 # offers Restart & Update.

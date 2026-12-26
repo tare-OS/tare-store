@@ -1111,7 +1111,7 @@ list_apps_finish (GsPluginDummy *self,
 
 		/* add a offline OS update */
 		app = gs_app_new (NULL);
-		gs_app_set_name (app, GS_APP_QUALITY_NORMAL, "libvirt-glib-devel");
+		gs_app_set_name (app, GS_APP_QUALITY_NORMAL, "libvirt-glib-dev");
 		gs_app_set_summary (app, GS_APP_QUALITY_NORMAL, "Development files for libvirt");
 		gs_app_set_update_details_text (app, "Fix several memory leaks.");
 		gs_app_set_update_urgency (app, AS_URGENCY_KIND_LOW);
@@ -1119,8 +1119,8 @@ list_apps_finish (GsPluginDummy *self,
 		gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_PACKAGE);
 		gs_app_set_scope (app, AS_COMPONENT_SCOPE_SYSTEM);
 		gs_app_set_state (app, GS_APP_STATE_UPDATABLE);
-		gs_app_add_source (app, "libvirt-glib-devel");
-		gs_app_add_source_id (app, "libvirt-glib-devel;0.0.1;noarch;fedora");
+		gs_app_add_source (app, "libvirt-glib-dev");
+		gs_app_add_source_id (app, "libvirt-glib-dev;0.0.1;all;debian");
 		gs_app_set_management_plugin (app, plugin);
 		gs_app_list_add (list, app);
 		g_object_unref (app);
@@ -1224,7 +1224,7 @@ gs_plugin_dummy_list_distro_upgrades_async (GsPlugin                        *plu
 	ic = g_themed_icon_new ("system-component-addon");
 
 	/* get existing item from the cache */
-	app = gs_plugin_cache_lookup (plugin, "user/*/os-upgrade/org.fedoraproject.release-rawhide.upgrade/*");
+	app = gs_plugin_cache_lookup (plugin, "user/*/os-upgrade/org.debian.release-sid.upgrade/*");
 	if (app != NULL) {
 		gs_app_list_add (list, app);
 
@@ -1232,16 +1232,16 @@ gs_plugin_dummy_list_distro_upgrades_async (GsPlugin                        *plu
 		return;
 	}
 
-	app = gs_app_new ("org.fedoraproject.release-rawhide.upgrade");
+	app = gs_app_new ("org.debian.release-sid.upgrade");
 	gs_app_set_scope (app, AS_COMPONENT_SCOPE_USER);
 	gs_app_set_kind (app, AS_COMPONENT_KIND_OPERATING_SYSTEM);
 	gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_PACKAGE);
 	gs_app_set_state (app, GS_APP_STATE_AVAILABLE);
-	gs_app_set_name (app, GS_APP_QUALITY_LOWEST, "Fedora");
+	gs_app_set_name (app, GS_APP_QUALITY_LOWEST, "Debian");
 	gs_app_set_summary (app, GS_APP_QUALITY_NORMAL,
 			    "A major upgrade, with new features and added polish.");
 	gs_app_set_url (app, AS_URL_KIND_HOMEPAGE,
-			"https://fedoraproject.org/wiki/Releases/24/Schedule");
+			"https://wiki.debian.org/DebianReleases");
 	gs_app_add_quirk (app, GS_APP_QUIRK_NEEDS_REBOOT);
 	gs_app_add_quirk (app, GS_APP_QUIRK_PROVENANCE);
 	gs_app_add_quirk (app, GS_APP_QUIRK_NOT_REVIEWABLE);

@@ -14,7 +14,7 @@ Primary goals
     - Encourage people to engage with that ecosystem, both as users and as contributors
     - When browsing, present and promote the best apps that are available
     - Facilitate accidental discovery of great apps
- * Handle software updates. Make software updates as little work for users as possible. To include: apps,  OS updates (PackageKit, eos, rpm-ostree), firmware
+ * Handle software updates. Make software updates as little work for users as possible. To include: apps,  OS updates (PackageKit), firmware
  * Support multiple software repositories, defined by both the distributor and users.
     - Show which repos are configured. Allow them to be added/removed.
     - Handle cases where the same app can be installed from multiple sources.

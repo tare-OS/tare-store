@@ -90,7 +90,7 @@ A `.flow` file has three parts: the steps, then `[expect]`, then
 `[catalog]` and one `[app <id>]` group per app, or a `[flatpak]` group.
 Lines starting with `#` are comments. An optional `[settings]` group before
 `[catalog]` sets keys of `org.gnome.software` for the flow, in the GVariant
-text format, such as `packaging-format-preference=['flatpak:fedora']`.
+text format, such as `packaging-format-preference=['flatpak:flatpark']`.
 
 Steps:
 
@@ -104,7 +104,7 @@ Steps:
 | `extras <mode> <resource>…` | open the extras page for what provides the resources, as another application asks over D-Bus: `extras install-mime-types text/x-flow` |
 | `details <id>` | open the details page of an app: from its row or tile when the search or category page shows one, else from a search for the ID |
 | `back` | go back, as the back button does |
-| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `updates.upgrade-download` and `updates.upgrade-cancel` (the Download and Cancel of the upgrade banner), `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:fedora:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
+| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `updates.upgrade-download` and `updates.upgrade-cancel` (the Download and Cancel of the upgrade banner), `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
 | `auto-confirm on\|off`, `confirm` | answer every (or the next) uninstall dialog |
 | `wait <predicate> [seconds]` | wait until the predicate holds (default 10 s) |
 | `sleep <ms>` | wait for a while |
@@ -244,7 +244,7 @@ App groups take `name`, `summary`, `state=available|installed|updatable`,
 `offline=true` (an update installed offline, under Requires Restart, whose
 download leaves it with nothing more to download),
 `needs_reboot=true` (its update needs a reboot),
-`kind=desktop|addon|runtime|os-update|os-upgrade|package` (`os-update`: the operating system, whose update is listed as any other, as rpm-ostree's with `offline=true` and `needs_reboot=true`; `os-upgrade`: a distro upgrade, which only the Updates page lists, with its `version=`; `package`: a plain package of the system, a generic component with no desktop file, which the generic-updates plugin groups under its System Updates proxy when it is updatable, as it does PackageKit's; the plugins update the proxy's packages one after the other), `desktop=false` (no desktop file, so no Open
+`kind=desktop|addon|runtime|os-update|os-upgrade|package` (`os-update`: the operating system, whose update is listed as any other, as one with `offline=true` and `needs_reboot=true`; `os-upgrade`: a distro upgrade, which only the Updates page lists, with its `version=`; `package`: a plain package of the system, a generic component with no desktop file, which the generic-updates plugin groups under its System Updates proxy when it is updatable, as it does PackageKit's; the plugins update the proxy's packages one after the other), `desktop=false` (no desktop file, so no Open
 button), `launchers=<list>` (more launchers, exported as
 `<id>.<launcher>.desktop` with `X-Flatpak=<id>`, which the app's data does
 not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop categories, such as
@@ -261,7 +261,7 @@ source image with no size, and the caption `<name>-<n>`). The overview shows the
 curated section with 6 apps or more and the recent one with 12. A group
 `[app <id>@<origin>]` is the same app from another source: an alternate
 with that origin and the packaging format `flatpak`, as an app offered by
-both Flathub and Fedora's Flatpaks (the catalogue's own source is
+both Flathub and FlatPark (the catalogue's own source is
 `dummy-catalog`).
 
 Flatpak keys (`[flatpak]`, instead of `[catalog]`): `remote=<name>` (a test

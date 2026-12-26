@@ -1407,12 +1407,12 @@ gs_shell_get_title_from_origin (GsApp *app)
 	if (gs_app_get_origin_hostname (app) != NULL) {
 		/* TRANSLATORS: this is part of the in-app notification,
 		 * where the %s is the truncated hostname, e.g.
-		 * 'alt.fedoraproject.org' */
+		 * 'deb.debian.org' */
 		return g_strdup_printf (_("“%s”"), gs_app_get_origin_hostname (app));
 	}
 	if (gs_app_get_origin (app) != NULL) {
 		/* TRANSLATORS: this is part of the in-app notification,
-		 * where the %s is the origin id, e.g. 'fedora' */
+		 * where the %s is the origin id, e.g. 'debian' */
 		return g_strdup_printf (_("“%s”"), gs_app_get_origin (app));
 	}
 	return g_strdup_printf ("“%s”", gs_app_get_id (app));
@@ -1493,12 +1493,12 @@ gs_shell_show_event_refresh (GsShell *shell, GsPluginEvent *event)
 				/* TRANSLATORS: failure text for the in-app notification */
 				toast_text = _("Unable to download firmware updates");
 				/* TRANSLATORS: failure text for the in-app notification,
-				 * where the %s is the source (e.g. "alt.fedoraproject.org") */
+				 * where the %s is the source (e.g. "deb.debian.org") */
 				suggested_details_message = g_strdup_printf (_("Unable to download firmware updates from %s"),
 									     str_origin);
 			} else {
 				/* TRANSLATORS: failure text for the in-app notification,
-				 * where the %s is the source (e.g. "alt.fedoraproject.org") */
+				 * where the %s is the source (e.g. "deb.debian.org") */
 				suggested_details_message = g_strdup_printf (_("Unable to download updates from %s"),
 									     str_origin);
 			}
@@ -1513,7 +1513,7 @@ gs_shell_show_event_refresh (GsShell *shell, GsPluginEvent *event)
 		if (origin != NULL) {
 			str_origin = gs_shell_get_title_from_origin (origin);
 			/* TRANSLATORS: failure text for the in-app notification,
-			 * where the %s is the source (e.g. "alt.fedoraproject.org") */
+			 * where the %s is the source (e.g. "deb.debian.org") */
 			suggested_details_message = g_strdup_printf (_("Unable to download updates from %s: not enough disk space"),
 								     str_origin);
 		}
@@ -1581,7 +1581,7 @@ gs_shell_show_event_install (GsShell *shell, GsPluginEvent *event)
 			str_origin = gs_shell_get_title_from_origin (origin);
 			/* TRANSLATORS: failure text for the in-app notification,
 			 * where the first %s is the app name (e.g. "GIMP") and
-			 * the second %s is the origin, e.g. "Fedora Project [fedoraproject.org]"  */
+			 * the second %s is the origin, e.g. "Debian [debian.org]"  */
 			suggested_details_message = g_strdup_printf (_("Unable to install %s: failed download from %s"),
 								     str_app, str_origin);
 		} else {
@@ -1701,8 +1701,8 @@ gs_shell_show_event_update (GsShell *shell, GsPluginEvent *event)
 			str_origin = gs_shell_get_title_from_origin (origin);
 			/* TRANSLATORS: failure text for the in-app notification,
 			 * where the first %s is the app name (e.g. "GIMP") and
-			 * the second %s is the origin, e.g. "Fedora" or
-			 * "Fedora Project [fedoraproject.org]" */
+			 * the second %s is the origin, e.g. "Debian" or
+			 * "Debian [debian.org]" */
 			suggested_details_message = g_strdup_printf (_("Unable to update %s from %s: download failed"),
 								     str_app, str_origin);
 		} else if (app != NULL) {
@@ -1714,8 +1714,8 @@ gs_shell_show_event_update (GsShell *shell, GsPluginEvent *event)
 		} else if (origin != NULL) {
 			str_origin = gs_shell_get_title_from_origin (origin);
 			/* TRANSLATORS: failure text for the in-app notification,
-			 * where the %s is the origin, e.g. "Fedora" or
-			 * "Fedora Project [fedoraproject.org]" */
+			 * where the %s is the origin, e.g. "Debian" or
+			 * "Debian [debian.org]" */
 			suggested_details_message = g_strdup_printf (_("Unable to install updates from %s: download failed"),
 								     str_origin);
 		}
@@ -1840,8 +1840,8 @@ gs_shell_show_event_upgrade (GsShell *shell, GsPluginEvent *event)
 			/* TRANSLATORS: failure text for the in-app notification */
 			toast_text = _("Unable to upgrade");
 			/* TRANSLATORS: failure text for the in-app notification,
-			 * where the first %s is the distro name (e.g. "Fedora 25") and
-			 * the second %s is the origin, e.g. "Fedora Project [fedoraproject.org]" */
+			 * where the first %s is the distro name (e.g. "Debian 13") and
+			 * the second %s is the origin, e.g. "Debian [debian.org]" */
 			suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s from %s"),
 								     str_app, str_origin);
 		} else {
@@ -1857,14 +1857,14 @@ gs_shell_show_event_upgrade (GsShell *shell, GsPluginEvent *event)
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to upgrade: internet access required");
 		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Fedora 25") */
+		 * where the %s is the distro name (e.g. "Debian 13") */
 		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: internet access required"),
 							     str_app);
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NO_SPACE)) {
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to upgrade: not enough disk space");
 		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Fedora 25") */
+		 * where the %s is the distro name (e.g. "Debian 13") */
 		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: not enough disk space"),
 							     str_app);
 		button = GS_TOAST_BUTTON_NO_SPACE;
@@ -1872,7 +1872,7 @@ gs_shell_show_event_upgrade (GsShell *shell, GsPluginEvent *event)
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to upgrade: authentication required");
 		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Fedora 25") */
+		 * where the %s is the distro name (e.g. "Debian 13") */
 		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: authentication required"),
 							     str_app);
 		suggested_details_text = error->message;
@@ -1880,7 +1880,7 @@ gs_shell_show_event_upgrade (GsShell *shell, GsPluginEvent *event)
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to upgrade: invalid authentication");
 		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Fedora 25") */
+		 * where the %s is the distro name (e.g. "Debian 13") */
 		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: invalid authentication"),
 							     str_app);
 		suggested_details_text = error->message;
@@ -1888,7 +1888,7 @@ gs_shell_show_event_upgrade (GsShell *shell, GsPluginEvent *event)
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to upgrade: permission required");
 		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Fedora 25") */
+		 * where the %s is the distro name (e.g. "Debian 13") */
 		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: permission required"),
 							     str_app);
 		suggested_details_text = error->message;
@@ -1896,14 +1896,14 @@ gs_shell_show_event_upgrade (GsShell *shell, GsPluginEvent *event)
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to upgrade: device must be plugged in");
 		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Fedora 25") */
+		 * where the %s is the distro name (e.g. "Debian 13") */
 		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: device must be plugged in"),
 							     str_app);
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_BATTERY_LEVEL_TOO_LOW)) {
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to upgrade: low battery");
 		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Fedora 25") */
+		 * where the %s is the distro name (e.g. "Debian 13") */
 		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: low battery"),
 							     str_app);
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) ||
@@ -1913,7 +1913,7 @@ gs_shell_show_event_upgrade (GsShell *shell, GsPluginEvent *event)
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to upgrade");
 		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Fedora 25") */
+		 * where the %s is the distro name (e.g. "Debian 13") */
 		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s"), str_app);
 		suggested_details_text = error->message;
 	}
@@ -2184,8 +2184,8 @@ gs_shell_show_event_fallback (GsShell *shell, GsPluginEvent *event)
 		if (origin != NULL) {
 			str_origin = gs_shell_get_title_from_origin (origin);
 			/* TRANSLATORS: failure text for the in-app notification,
-			 * the %s is the origin, e.g. "Fedora" or
-			 * "Fedora Project [fedoraproject.org]" */
+			 * the %s is the origin, e.g. "Debian" or
+			 * "Debian [debian.org]" */
 			tmp_toast_text = g_strdup_printf (_("Unable to contact %s"),
 							  str_origin);
 			toast_text = tmp_toast_text;

@@ -377,8 +377,8 @@ proxy_member_cb (GsApp      *app,
 			group->progress_known = TRUE;
 
 		/* one report per change of the average, not one per member:
-		 * rpm-ostree sets each download progress on every package of
-		 * the update, hundreds of them, and each report is a commit */
+		 * a plugin may set each download progress on every package of
+		 * an update, hundreds of them, and each report is a commit */
 		group_progress = proxy_group_get_progress_unlocked (group);
 		if (group->progress_posted &&
 		    group->posted_progress == group_progress &&

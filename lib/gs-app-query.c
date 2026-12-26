@@ -925,7 +925,7 @@ gs_app_query_class_init (GsAppQueryClass *klass)
 	 * Get the kinds of apps to include in the results.
 	 *
 	 * If set, it’s a zero-terminated array of #AsComponentKinds. To query
-	 * for the list of repositories listed in `/etc/yum.repos.d` or remotes
+	 * for the list of repositories listed in `/etc/apt/sources.list.d` or remotes
 	 * configured in flatpak, for example, the array
 	 * `{ AS_COMPONENT_KIND_REPOSITORY, AS_COMPONENT_KIND_UNKNOWN }` would
 	 * be used.

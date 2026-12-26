@@ -77,7 +77,7 @@
  *
  * An updatable app with needs_reboot=true needs a reboot for its update, and
  * kind=os-update makes it the operating system: together, the update of an
- * rpm-ostree deployment, under Requires Restart with Restart & Update.
+ * operating system image, under Requires Restart with Restart & Update.
  *
  * An app with kind=os-upgrade is a distro upgrade: no list of apps has it,
  * the Updates page lists it as an upgrade (with its version=), and its
@@ -91,7 +91,7 @@
  *
  * The group [app <id>@<origin>] is the app <id> from another source: an
  * alternate of the app with the origin <origin> and the packaging format
- * flatpak, as the same app from Flathub and from Fedora's Flatpaks.
+ * flatpak, as the same app from Flathub and from FlatPark.
  *
  * A link catalog://<id> opens the app <id> of the catalogue's own source,
  * as a new object rather than the one the lists of apps return, as the snap

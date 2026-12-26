@@ -1084,7 +1084,7 @@ gs_overview_page_read_deployment_featured_keys (gchar **out_label,
 			*out_label = g_strdup (_("Available for your operating system"));
 		} else {
 			/* Translators: the '%s' is replaced with the distribution name, constructing
-			   for example: "Available for Fedora Linux" */
+			   for example: "Available for Debian" */
 			*out_label = g_strdup_printf (_("Available for %s"), name);
 		}
 	}

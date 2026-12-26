@@ -104,14 +104,8 @@ What made the difference:
   remotes without a summary no longer break other operations, launches of
   system and user Flatpak apps from inside the sandbox, the system
   installations refreshed from the sandbox too ([#86](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/86)).
-- **rpm-ostree:** no window freeze when cancelling, pages don't wait for the
-  daemon or for an OS update, a staged update is listed from the
-  deployments' diff, download progress once the size is known, no hang
-  when rpm-ostreed crashes ([#69](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/69)).
 - **PackageKit:** works from the Flatpak sandbox, removes dependencies an app
   no longer needs, reads apt's catalogs.
-- **dnf5:** the Fedora dnf5 plugin is built into the Flatpak and the COPR.
-- **snap:** runs in the Flatpak sandbox and reads snap data folders.
 - **fwupd:** lists only this boot's results as installed.
 - **Web apps (Epiphany):** build-time icon overrides for broken catalog
   entries ([#77](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/77)).
@@ -144,7 +138,6 @@ example:
   system's Software (user unit, autostart before GNOME 49) and gives the
   system's Software back after a failure or when it is removed.
 - **FlatPark** listing built from a CI tarball of `/app`.
-- **COPR** for Fedora 45 Workstation and Silverblue.
 - **apt repository** for Debian testing, signed and pinned.
 - A development Flatpak bundle that installs next to the normal Software.
 - Publishing the apt repository no longer re-signs the Flatpak summary, which
@@ -157,4 +150,4 @@ example:
 - A dummy catalogue plugin that can behave like Flatpak and like plain
   system packages, for the flows.
 - A performance gate measures start, categories, details, search, scrolling
-  and swipes before each COPR build.
+  and swipes before each published build.

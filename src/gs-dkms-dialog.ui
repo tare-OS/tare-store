@@ -241,7 +241,7 @@
                     </child>
                     <child>
                       <object class="GtkLabel">
-                        <property name="label" translatable="yes">Further guidance can be found on the &lt;a href=&quot;https://docs.fedoraproject.org/en-US/quick-docs/mok-enrollment/&quot;&gt;docs page&lt;/a&gt;.</property>
+                        <property name="label" translatable="yes">Further guidance can be found on the &lt;a href=&quot;https://wiki.debian.org/SecureBoot#MOK_-_Machine_Owner_Key&quot;&gt;docs page&lt;/a&gt;.</property>
                         <property name="hexpand">False</property>
                         <property name="halign">start</property>
                         <property name="use-markup">True</property>

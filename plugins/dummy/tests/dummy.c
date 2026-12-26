@@ -725,7 +725,7 @@ gs_plugins_dummy_distro_upgrades_func (GsPluginLoader *plugin_loader)
 	/* make sure there is one entry */
 	g_assert_cmpint (gs_app_list_length (list), ==, 1);
 	app = gs_app_list_index (list, 0);
-	g_assert_cmpstr (gs_app_get_id (app), ==, "org.fedoraproject.release-rawhide.upgrade");
+	g_assert_cmpstr (gs_app_get_id (app), ==, "org.debian.release-sid.upgrade");
 	g_assert_cmpint (gs_app_get_kind (app), ==, AS_COMPONENT_KIND_OPERATING_SYSTEM);
 	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_AVAILABLE);
 
@@ -1043,7 +1043,7 @@ gs_plugins_dummy_limit_parallel_ops_func (GsPluginLoader *plugin_loader)
 	g_assert_nonnull (list);
 	g_assert_cmpint (gs_app_list_length (list), ==, 1);
 	app1 = gs_app_list_index (list, 0);
-	g_assert_cmpstr (gs_app_get_id (app1), ==, "org.fedoraproject.release-rawhide.upgrade");
+	g_assert_cmpstr (gs_app_get_id (app1), ==, "org.debian.release-sid.upgrade");
 	g_assert_cmpint (gs_app_get_kind (app1), ==, AS_COMPONENT_KIND_OPERATING_SYSTEM);
 	g_assert_cmpint (gs_app_get_state (app1), ==, GS_APP_STATE_AVAILABLE);
 
@@ -1282,10 +1282,10 @@ main (int argc, char **argv)
 		"    <icon type=\"stock\">org.gnome.Software.Dummy</icon>\n"
 		"  </component>\n"
 		"  <component type=\"os-upgrade\">\n"
-		"    <id>org.fedoraproject.release-rawhide.upgrade</id>\n"
-		"    <name>Fedora Rawhide</name>\n"
+		"    <id>org.debian.release-sid.upgrade</id>\n"
+		"    <name>Debian sid</name>\n"
 		"    <summary>Release specific tagline</summary>\n"
-		"    <pkgname>fedora-release</pkgname>\n"
+		"    <pkgname>base-files</pkgname>\n"
 		"  </component>\n"
 		"  <info>\n"
 		"    <scope>user</scope>\n"

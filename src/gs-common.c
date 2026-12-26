@@ -283,7 +283,7 @@ gs_app_notify_unavailable (GsApp     *app,
 		g_string_append_printf (body,
 					/* TRANSLATORS: the replacements are as follows:
 					 * 1. App name, e.g. "Firefox"
-					 * 2. Software repository name, e.g. fedora-optional
+					 * 2. Software repository name, e.g. debian-backports
 					 */
 					_("%s is not <a href=\"https://en.wikipedia.org/wiki/Free_and_open-source_software\">"
 					  "free and open source software</a>, "
@@ -294,7 +294,7 @@ gs_app_notify_unavailable (GsApp     *app,
 		g_string_append_printf (body,
 					/* TRANSLATORS: the replacements are as follows:
 					 * 1. App name, e.g. "Firefox"
-					 * 2. Software repository name, e.g. fedora-optional */
+					 * 2. Software repository name, e.g. debian-backports */
 					_("%s is provided by “%s”."),
 					gs_app_get_name (app),
 					origin_ui);

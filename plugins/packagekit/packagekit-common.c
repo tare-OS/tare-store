@@ -548,16 +548,9 @@ gs_plugin_packagekit_refine_details_app (GsPlugin *plugin,
 void
 gs_plugin_packagekit_set_packaging_format (GsPlugin *plugin, GsApp *app)
 {
-	if (gs_plugin_check_distro_id (plugin, "fedora") ||
-	    gs_plugin_check_distro_id (plugin, "rhel")) {
-		gs_app_set_metadata (app, "GnomeSoftware::PackagingFormat", "RPM");
-	} else if (gs_plugin_check_distro_id (plugin, "debian") ||
-	           gs_plugin_check_distro_id (plugin, "ubuntu")) {
-		gs_app_set_metadata (app, "GnomeSoftware::PackagingFormat", "deb");
-	} else {
-		return;
-	}
-
+	/* this fork is for Debian and its derivatives, where PackageKit's
+	 * packages are always debs, whatever ID the os-release file has */
+	gs_app_set_metadata (app, "GnomeSoftware::PackagingFormat", "deb");
 	gs_app_set_metadata (app, "GnomeSoftware::PackagingBaseCssColor", "error_color");
 }
 

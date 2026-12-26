@@ -47,7 +47,7 @@ its work never goes upstream:
 
 - Build: `meson setup -Dui_trace=true --prefix $PWD/install build` then
   `ninja -C build install`. Turn off plugins the machine can't run
-  (`-Dpackagekit=false` on Silverblue, for example).
+  (`-Dpackagekit=false` where PackageKit is missing, for example).
 - Unit tests: `meson test -C build`.
 - Flow tests, headless (needs `mutter`):
   `tests/flows/run.sh --headless --log <dir> --all`, or name flows such as

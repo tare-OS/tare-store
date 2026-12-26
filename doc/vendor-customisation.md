@@ -52,7 +52,7 @@ background image is shown below:
 
 If your distribution has a specific GNOME Software plugin providing its upgrade
 information, that plugin can provide CSS for rendering the background. See the
-`fedora-pkgdb-collections` plugin for an example of this.
+`dummy` plugin for an example of this.
 
 Otherwise, the background image is looked up from several well-known locations,
 in order:

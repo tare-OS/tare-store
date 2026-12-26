@@ -315,7 +315,7 @@ remove_confirm_repo (GsReposDialog *dialog,
 	remove_data->repo = g_object_ref (repo);
 	g_weak_ref_init (&remove_data->row_weakref, row);
 
-	/* TRANSLATORS: The '%s' is replaced with a repository name, like "Fedora Modular - x86_64" */
+	/* TRANSLATORS: The '%s' is replaced with a repository name, like "Debian Forky - main" */
 	message = g_strdup_printf (_("Software that has been installed from “%s” will cease to receive updates."),
 			gs_app_get_name (repo));
 
@@ -722,7 +722,7 @@ gs_repos_dialog_init (GsReposDialog *dialog)
 	os_name = get_os_name ();
 
 	/* TRANSLATORS: This is the description text displayed in the Software Repositories dialog.
-	   %s gets replaced by the name of the actual distro, e.g. Fedora. */
+	   %s gets replaced by the name of the actual distro, e.g. Debian. */
 	label_empty_text = g_markup_printf_escaped (_("These repositories supplement the default software provided by %s."),
 						    os_name);
 	adw_status_page_set_description (ADW_STATUS_PAGE (dialog->status_empty), label_empty_text);

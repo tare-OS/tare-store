@@ -1,5 +1,5 @@
 # F34: an app offered by two sources, with the packaging format of the
-# other one preferred (Fedora's packaging-format-preference): the details
+# other one preferred (the packaging-format-preference setting): the details
 # page opens on the preferred source; install the app from the catalogue's
 # own source instead, go back to the search while it installs and open the
 # app again from its result, which has the object of the preferred source.
@@ -38,28 +38,28 @@ wait jobs=0 10
 sleep 1500
 
 mark pick-preferred
-click details.source:fedora
-wait details.source=fedora:user
+click details.source:flatpark
+wait details.source=flatpark:user
 sleep 1500
 quit
 
 [expect]
-sequence details.source @open-first ^fedora:user
-never details.source=fedora:user&details.buttons~install @open-again
-never details.source=fedora:user&details.buttons~install @installed
+sequence details.source @open-first ^flatpark:user
+never details.source=flatpark:user&details.buttons~install @open-again
+never details.source=flatpark:user&details.buttons~install @installed
 eventually details.source=dummy-catalog:user&details.buttons=cancel @open-again
 eventually details.source=dummy-catalog:user&details.buttons~trash @installed
-eventually details.source=fedora:user&details.buttons=install @pick-preferred
+eventually details.source=flatpark:user&details.buttons=install @pick-preferred
 
 [settings]
-packaging-format-preference=['flatpak:fedora']
+packaging-format-preference=['flatpak:flatpark']
 
 [catalog]
 profile=flatpak
 install_ms=3000
 job_tail_ms=1000
 
-[app org.flows.Dual@fedora]
+[app org.flows.Dual@flatpark]
 name=Dual
 state=available
 

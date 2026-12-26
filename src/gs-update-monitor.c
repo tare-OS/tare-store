@@ -884,7 +884,7 @@ get_upgrades_finished_cb (GObject *object,
 	app = gs_app_list_index (apps, gs_app_list_length (apps) - 1);
 
 	/* TRANSLATORS: this is a distro upgrade, the replacement would be the
-	 * distro name, e.g. 'Fedora' */
+	 * distro name, e.g. 'Debian' */
 	body = g_strdup_printf (_("A new version of %s is available to install"),
 				gs_app_get_name (app));
 
@@ -1494,7 +1494,7 @@ get_updates_historical_cb (GObject *object, GAsyncResult *res, gpointer data)
 
 		/* TRANSLATORS: This is the notification body when we've done a
 		 * distro upgrade. First %s is the distro name and the 2nd %s
-		 * is the version, e.g. "Welcome to Fedora 28!" */
+		 * is the version, e.g. "Welcome to Debian 13!" */
 		message = g_strdup_printf (_("Welcome to %s %s!"),
 		                           gs_app_get_name (os_upgrade_app),
 		                           gs_app_get_version (os_upgrade_app));

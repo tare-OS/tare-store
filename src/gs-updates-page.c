@@ -816,7 +816,7 @@ gs_updates_page_show_end_of_life (GsUpdatesPage *self,
 
 	/* construct a sufficiently scary message */
 	if (gs_app_get_name (app) != NULL) {
-		/* TRANSLATORS:  the first %s is the distro name, e.g. 'Fedora'
+		/* TRANSLATORS:  the first %s is the distro name, e.g. 'Debian'
 		 * and the second %s is the distro version, e.g. '25' */
 		str = g_strdup_printf (_("%s %s has stopped receiving critical software updates"),
 				       gs_app_get_name (app),

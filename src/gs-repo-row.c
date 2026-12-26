@@ -439,8 +439,8 @@ gs_repo_row_class_init (GsRepoRowClass *klass)
  * regardless of the other heuristics, which can avoid the repo enable/disable.
  *
  * With @allow_remove %FALSE the row offers no removal, whatever the plugin
- * supports, as for the Fedora third party repositories, which the user
- * turns on and off as a set.
+ * supports, as for repositories which the user turns on and off as
+ * a set.
  *
  * Returns: (transfer full): a newly created #GsRepoRow
  */
