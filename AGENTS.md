@@ -14,9 +14,8 @@ its work never goes upstream:
   push there. The fork's project is
   `gitlab.gnome.org/user_c1a5830a/gnome-software-next`.
 - Branches: `main` follows upstream's `main`; `next` is the fork, based on
-  upstream's latest stable release, which it takes in as
-  [UPSTREAM-SYNC.md](./UPSTREAM-SYNC.md) says. Work on a `wip/<topic>`
-  branch from `next`.
+  upstream's latest stable release. Work on a `wip/<topic>` branch from
+  `next`.
 
 ## Read first
 
@@ -74,5 +73,5 @@ its work never goes upstream:
 ## Elsewhere
 
 - Upstream bugs found here go in a fork issue labelled `upstream-main`, not
-  upstream; [UPSTREAM-BUGS.md](./UPSTREAM-BUGS.md) states the policy.
+  upstream.
 - Don't post about the fork on GNOME's Discourse, Matrix or GitLab.

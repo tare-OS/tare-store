@@ -21,7 +21,7 @@ Everything for this fork goes to
   Software developers have nothing to do with it.
 - Don't copy code, issues or analysis from here into an upstream report. If
   you want to take something upstream, check it yourself and write it in your
-  own words, as [UPSTREAM-BUGS.md](./UPSTREAM-BUGS.md) explains.
+  own words.
 
 ## What a contribution needs
 

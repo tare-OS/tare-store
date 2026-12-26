@@ -116,8 +116,7 @@ What made the difference:
 
 ## Fixes for upstream bugs
 
-Each has an issue with the fix ([UPSTREAM-BUGS.md](./UPSTREAM-BUGS.md)), for
-example:
+Each has an issue with the fix, for example:
 
 - Remove button comes back after uninstalling a Flatpak app ([#1](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/1)).
 - Details page jumps to the top after installing ([#2](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/2)).
