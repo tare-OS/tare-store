@@ -40,7 +40,7 @@ Two kinds of test check every change:
 - 45 flow tests ([tests/flows](./tests/flows/README.md)) drive the real
   application through short scenarios, such as installing an app while
   its details page loads, record what every frame shows, and check it.
-  CI runs five of them on each push; the others run locally.
+  They run locally.
 - A performance gate, in the fork's tooling, measures the start, opening
   a category, the details page, search, scrolling and swipes against a
   baseline before each published build. A change that makes one of them slower
@@ -123,9 +123,9 @@ searching, and installing and removing an app work there; the Updates page
 has not been tried. Only Debian testing is supported: the packages are built
 against its libraries.
 
-The CI pipeline builds Debian's gnome-software packages from `next`, with
+Software Next's pipeline builds Debian's gnome-software packages from its `next`, with
 Debian's packaging ([build-aux/debian](build-aux/debian)). Builds which passed
-the tests are published as a signed apt repository on this project's
+the tests are published as a signed apt repository on its
 [GitLab Pages](https://gnome-software-next-855abc.pages.gitlab.gnome.org/).
 
 ```
@@ -156,7 +156,7 @@ installed.
 
 ### Any distribution, next to your normal Software
 
-The CI pipeline builds a Flatpak bundle of `next` which installs as
+Software Next's pipeline builds a Flatpak bundle of its `next` which installs as
 "Software (Development)" and leaves your normal Software app alone. It needs
 the GNOME nightly runtime:
 

@@ -438,5 +438,5 @@ from 7 runs (2026-09-25), and 46 of them had no frame over 60 ms. The
 slowest frames come when a page is first built (the details page in F1,
 the category page in F10). The budget of 250 ms leaves twice that margin
 and still fails any blocking call of a quarter second or more; with
-`FLOW_TIME_SCALE=3`, as in CI, it is 750 ms. If a slower machine fails I5
+`FLOW_TIME_SCALE=3` it is 750 ms. If a slower machine fails I5
 alone, raise the time scale rather than the budget.

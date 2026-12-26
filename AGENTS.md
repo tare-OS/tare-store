@@ -51,8 +51,8 @@ its work never goes upstream:
 - Unit tests: `meson test -C build`.
 - Flow tests, headless (needs `mutter`):
   `tests/flows/run.sh --headless --log <dir> --all`, or name flows such as
-  `f3 f7`. CI runs only f1, f3, f7, f8 and f9; run the ones your change
-  touches yourself. A user-visible fix gets a new flow that fails without it.
+  `f3 f7`. No pipeline runs them; run the ones your change touches
+  yourself. A user-visible fix gets a new flow that fails without it.
 - Report what you ran and its result. If a test fails, say so with the
   output; if you skipped one, say that. Don't call something fixed that you
   haven't seen fixed.
@@ -68,8 +68,6 @@ its work never goes upstream:
   with a merge commit, `Merge wip/<topic>`.
 - No `Co-Authored-By` or "Generated with" lines in commits or merge
   requests. Use the git identity the person you work for set up.
-- Push with `git push -o ci.skip` unless a pipeline is needed. The fork
-  runs on GNOME's shared runners.
 - Don't force-push, rewrite published history, or delete branches without
   the go-ahead of the person you work for.
 

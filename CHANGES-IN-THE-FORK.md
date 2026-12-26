@@ -146,7 +146,7 @@ example:
 ## Testing
 
 - A UI trace and flow runner: 64 flow tests drive the real app through
-  scenarios and check what every frame shows; CI runs some on each push.
+  scenarios and check what every frame shows.
 - A dummy catalogue plugin that can behave like Flatpak and like plain
   system packages, for the flows.
 - A performance gate measures start, categories, details, search, scrolling

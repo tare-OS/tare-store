@@ -88,9 +88,7 @@ how something was made.
    `plugin loader: Load the lists again once the network is back`), and a
    body in plain sentences that says what was wrong, what the user saw, and
    what changes. One change per commit.
-4. Push with `git push -o ci.skip` unless you need a pipeline. The fork runs
-   on GNOME's shared CI runners, and they are not ours to waste.
-5. Open a merge request against `next`. Say what you ran and what you
+4. Open a merge request against `next`. Say what you ran and what you
    saw.
 
 ## Code of conduct

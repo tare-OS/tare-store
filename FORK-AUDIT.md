@@ -263,12 +263,7 @@ versions. The COPR builds carry the same series again on 51.0.
   had no test coverage in CI.
 - The job manager, the install queue and the app state machine have one
   test between them (`dummy/install-queue`, added by the fork).
-- CI gaps. CI is upstream's `.gitlab-ci.yml` with one variable added.
-  The Fedora job skips the `packagekit`, `fwupd`, `gtk`, `libglib-testing`
-  and `malcontent` suites; the Debian job skips `packagekit`, `fwupd`,
-  `gtk`, `fedora-langpacks` and `libxmlb`. There is no compositor in the CI
-  image, so nothing graphical can run there. The performance numbers are
-  only gated locally, on one machine's GPU.
+- The performance numbers are only gated locally, on one machine's GPU.
 
 ## Measurement caveat
 
