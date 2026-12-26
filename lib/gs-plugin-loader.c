@@ -24,7 +24,6 @@
 #include "gs-app-list-private.h"
 #include "gs-category-manager.h"
 #include "gs-category-private.h"
-#include "gs-external-appstream-utils.h"
 #include "gs-icon-downloader.h"
 #include "gs-ioprio.h"
 #include "gs-os-release.h"

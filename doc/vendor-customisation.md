@@ -148,7 +148,7 @@ There are several ways to modify the metainfo for apps so that they are
 highlighted as required, all of which involve providing an additional appstream
 file which sets the additional metainfo for those apps.
 
-There are 3 main approaches to providing these additional appstream files:
+There are 2 main approaches to providing these additional appstream files:
 
 ### 1. AppStream files via `gnome-app-list` package:
 
@@ -168,24 +168,7 @@ Distributions should not patch the app list provided by `gnome-app-list`,
 as that app list has been curated and endorsed by GNOME. Alternative
 lists of promoted apps should be labelled with their curator, not GNOME.
 
-### 2. AppStream files downloadable via remote URL:
-
-For distributions which can’t do regular updates of individual files – such as
-image-based distributions – GNOME Software can download distro-specific
-appstream files from the internet. List them in the `external-appstream-urls`
-GSetting in `/org/gnome/software`, typically via a distribution-provided
-GSettings override. Each URL must be HTTPS, and must point to a valid appstream
-file. GNOME Software must be configured with `-Dexternal_appstream=true` for
-this to work.
-
-GNOME Software will periodically check and download any updates to these
-files, and will cache them locally. Ensure the `If-Modified-Since` HTTP header
-functions correctly on your server, or GNOME Software’s caching will be
-ineffective.
-
-The `external-appstream-urls` mechanism may change in future.
-
-### 3. AppStream files shipped with GNOME Software: (for testing purposes only)
+### 2. AppStream files shipped with GNOME Software: (for testing purposes only)
 
 GNOME Software ships a default list of featured apps, chosen to match
 the [GNOME Circle](https://circle.gnome.org/). See

@@ -46,7 +46,6 @@
 #endif
 
 #include "gs-enums.h"
-#include "gs-external-appstream-utils.h"
 #include "gs-plugin-job-private.h"
 #include "gs-plugin-job-refresh-metadata.h"
 #include "gs-plugin-types.h"
@@ -72,9 +71,6 @@ struct _GsPluginJobRefreshMetadata
 	/* In-progress data. */
 	GError *saved_error;  /* (owned) (nullable) */
 	guint n_pending_ops;
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-	ProgressTuple external_appstream_progress;
-#endif
 	ProgressTuple odrs_progress;
 	struct {
 		guint n_plugins;
@@ -182,11 +178,6 @@ static gboolean progress_cb (gpointer user_data);
 static void plugin_event_cb (GsPlugin      *plugin,
                              GsPluginEvent *event,
                              void          *user_data);
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-static void external_appstream_refresh_cb (GObject      *source_object,
-                                           GAsyncResult *result,
-                                           gpointer      user_data);
-#endif
 static void odrs_provider_refresh_ratings_cb (GObject      *source_object,
                                               GAsyncResult *result,
                                               gpointer      user_data);
@@ -234,26 +225,6 @@ gs_plugin_job_refresh_metadata_run_async (GsPluginJob         *job,
 	plugins = gs_plugin_loader_get_plugins (plugin_loader);
 	odrs_provider = gs_plugin_loader_get_odrs_provider (plugin_loader);
 
-	/* Start downloading updated external appstream before anything else */
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-	if (!g_cancellable_is_cancelled (cancellable)) {
-		g_autoptr(GSettings) settings = NULL;
-		g_auto(GStrv) appstream_urls = NULL;
-
-		self->n_pending_ops++;
-		settings = g_settings_new ("org.gnome.software");
-		appstream_urls = g_settings_get_strv (settings,
-						      "external-appstream-urls");
-		gs_external_appstream_refresh_async (NULL,
-						     appstream_urls,
-						     self->cache_age_secs,
-						     refresh_progress_tuple_cb,
-						     &self->external_appstream_progress,
-						     cancellable,
-						     external_appstream_refresh_cb,
-						     g_object_ref (task));
-	}
-#endif
 
 #ifdef HAVE_SYSPROF
 	self->begin_time_nsec = SYSPROF_CAPTURE_CURRENT_TIME;
@@ -331,33 +302,19 @@ static gboolean
 progress_cb (gpointer user_data)
 {
 	GsPluginJobRefreshMetadata *self = GS_PLUGIN_JOB_REFRESH_METADATA (user_data);
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-	gdouble external_appstream_completion = 0.0;
-#endif
 	gdouble odrs_completion = 0.0;
 	gdouble progress;
 	guint n_portions;
 
 	/* Sum up the progress for all parallel operations. This is complicated
-	 * by the fact that external-appstream and ODRS operations report their
-	 * progress in terms of bytes downloaded, but the other operations are
-	 * just a counter.
-	 *
-	 * There is further complication from the fact that external-appstream
-	 * support can be compiled out.
+	 * by the fact that the ODRS operation reports its progress in terms of
+	 * bytes downloaded, but the other operations are just a counter.
 	 *
 	 * Allocate each operation an equal portion of 100 percentage points. In
 	 * this context, an operation is either a call to a plugin’s
-	 * refresh_metadata_async() vfunc, or an external-appstream or ODRS
-	 * refresh. */
+	 * refresh_metadata_async() vfunc, or the ODRS refresh. */
 	n_portions = self->plugins_progress.n_plugins;
 
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-	if (self->external_appstream_progress.total_download_size > 0)
-		external_appstream_completion = (self->external_appstream_progress.bytes_downloaded /
-						 self->external_appstream_progress.total_download_size);
-	n_portions++;
-#endif
 
 	if (self->odrs_progress.total_download_size > 0)
 		odrs_completion = (self->odrs_progress.bytes_downloaded /
@@ -366,9 +323,6 @@ progress_cb (gpointer user_data)
 
 	/* Report progress via signal emission. */
 	progress = (100.0 / n_portions) * (self->plugins_progress.n_plugins_complete + odrs_completion);
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-	progress += (100.0 / n_portions) * external_appstream_completion;
-#endif
 
 	if ((guint) progress != self->last_reported_progress) {
 		g_signal_emit (self, signals[SIGNAL_PROGRESS], 0, (guint) progress);
@@ -389,21 +343,6 @@ plugin_event_cb (GsPlugin      *plugin,
 	gs_plugin_job_emit_event (plugin_job, plugin, event);
 }
 
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-static void
-external_appstream_refresh_cb (GObject      *source_object,
-                               GAsyncResult *result,
-                               gpointer      user_data)
-{
-	g_autoptr(GTask) task = G_TASK (user_data);
-	g_autoptr(GError) local_error = NULL;
-
-	if (!gs_external_appstream_refresh_finish (result, NULL, &local_error))
-		g_debug ("Failed to refresh external appstream: %s", local_error->message);
-	/* Intentionally ignore errors, to not block other plugins */
-	finish_op (task, NULL);
-}
-#endif  /* ENABLE_EXTERNAL_APPSTREAM */
 
 static void
 odrs_provider_refresh_ratings_cb (GObject      *source_object,

@@ -1,7 +1,5 @@
 data/metainfo/org.gnome.Software.metainfo.xml.in
-data/org.gnome.software.external-appstream.policy.in.in
 data/org.gnome.software.gschema.xml
-gs-install-appstream/gs-install-appstream.c
 src/gnome-software-local-file-flatpak.desktop.in
 src/gnome-software-local-file-fwupd.desktop.in
 src/gnome-software-local-file-packagekit.desktop.in
@@ -41,7 +39,6 @@ src/gs-dbus-helper.c
 src/gs-description-box.c
 src/gs-details-page.c
 src/gs-details-page.ui
-lib/gs-external-appstream-utils.c
 src/gs-extras-page.c
 src/gs-extras-page.ui
 src/gs-feature-tile.c

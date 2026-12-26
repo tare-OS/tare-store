@@ -263,7 +263,6 @@ conf.set_quoted('LOCALSTATEDIR',
                 join_paths(get_option('prefix'),
                            get_option('localstatedir')))
 conf.set_quoted('LIBEXECDIR', libexecdir)
-conf.set('ENABLE_EXTERNAL_APPSTREAM', get_option('external_appstream'))
 conf.set('ENABLE_UI_TRACE', get_option('ui_trace'))
 configure_file(
   output : 'config.h',
@@ -303,9 +302,6 @@ if get_option('ui_trace')
 endif
 subdir('src')
 subdir('plugins')
-if get_option('external_appstream')
-  subdir('gs-install-appstream')
-endif
 subdir('po')
 subdir('doc')
 subdir('help')
