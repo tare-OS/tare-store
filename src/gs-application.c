@@ -475,17 +475,17 @@ about_activated (GSimpleAction *action,
 	g_autofree gchar *copyright_text = g_strdup_printf (_("Copyright \xc2\xa9 2016–%d GNOME Software contributors"), CODE_COPYRIGHT_YEAR);
 	AdwAboutDialog *dialog = ADW_ABOUT_DIALOG (adw_about_dialog_new ());
 
-	/* The desktop calls the app "Software", like the Software it takes
-	 * the place of; this dialog is where people see which one they run.
-	 * No developer name, as the fork is not made by the GNOME project. */
+	/* No developer name, as the store is not made by the GNOME project.
+	 * The name is a brand and is not translated. */
 	g_object_set (dialog,
-		      "application-name", "Software Next",
+		      "application-name", "Tare Store",
 		      "application-icon", APPLICATION_ID,
 		      "version", get_version(),
-		      "comments", "Software Next is an unofficial, independently maintained fork of GNOME Software. "
-		                  "Please report problems to this project, not to the GNOME Software developers.",
-		      "website", "https://gitlab.gnome.org/user_c1a5830a/gnome-software-next",
-		      "issue-url", "https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues",
+		      "comments", "Tare Store is the software store of Tare. It is a fork of Software Next, "
+		                  "which is a fork of GNOME Software, and neither project makes or supports it. "
+		                  "Please report problems to this project, not to them.",
+		      "website", "https://github.com/mordilloSan/tare-store",
+		      "issue-url", "https://github.com/mordilloSan/tare-store/issues",
 		      "developers", developers,
 		      "designers", designers,
 		      "copyright", copyright_text,

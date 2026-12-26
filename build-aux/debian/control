@@ -1,6 +1,6 @@
 Source: gnome-software
 Standards-Version: 4.7.4
-Maintainer: Jake White <84597-user_c1a5830a@users.noreply.gitlab.gnome.org>
+Maintainer: Miguel Mariz <mordilloSan@users.noreply.github.com>
 Section: gnome
 Build-Depends:
  debhelper-compat (= 14),
@@ -36,9 +36,9 @@ Build-Depends-Indep:
  libgtk-3-doc <!nodoc>,
  libjson-glib-doc <!nodoc>,
  libsoup-3.0-doc <!nodoc>,
-Vcs-Browser: https://gitlab.gnome.org/user_c1a5830a/gnome-software-next
-Vcs-Git: https://gitlab.gnome.org/user_c1a5830a/gnome-software-next.git
-Homepage: https://apps.gnome.org/Software/
+Vcs-Browser: https://github.com/mordilloSan/tare-store
+Vcs-Git: https://github.com/mordilloSan/tare-store.git
+Homepage: https://github.com/mordilloSan/tare-store
 
 Package: gnome-software
 Architecture: any
@@ -53,24 +53,24 @@ Suggests:
  gnome-software-plugin-flatpak [amd64 arm64 armhf i386 loong64 ppc64el riscv64 s390x hppa m68k powerpc ppc64 sh4 sparc64 x32],
 Conflicts:
  sessioninstaller,
-Description: Software Center for GNOME
- Software lets you install and update applications and system extensions.
+Description: Tare Store, the software store of Tare
+ Tare Store lets you install and update applications and system extensions.
  .
- Software uses a plugin architecture to separate the frontend from the
+ Tare Store uses a plugin architecture to separate the frontend from the
  technologies that are used underneath. Currently, a PackageKit plugin provides
- data from a number of traditional packaging systems, such as rpm or apt. An
+ Debian's packages through apt. An
  appdata plugin provides additional metadata from locally installed data in the
  appdata format.
 
 Package: gnome-software-common
 Architecture: all
 Multi-Arch: foreign
-Description: Software Center for GNOME (common files)
- Software lets you install and update applications and system extensions.
+Description: Tare Store, the software store of Tare (common files)
+ Tare Store lets you install and update applications and system extensions.
  .
- Software uses a plugin architecture to separate the frontend from the
+ Tare Store uses a plugin architecture to separate the frontend from the
  technologies that are used underneath. Currently, a PackageKit plugin provides
- data from a number of traditional packaging systems, such as rpm or apt. An
+ Debian's packages through apt. An
  appdata plugin provides additional metadata from locally installed data in the
  appdata format.
  .
@@ -92,12 +92,12 @@ Provides:
  gnome-software-plugin (= ${binary:Version}),
 Replaces:
  gnome-software (<< 46.0-2~),
-Description: .deb support for GNOME Software
- Software lets you install and update applications and system extensions.
+Description: .deb support for Tare Store
+ Tare Store lets you install and update applications and system extensions.
  .
- Software uses a plugin architecture to separate the frontend from the
+ Tare Store uses a plugin architecture to separate the frontend from the
  technologies that are used underneath. Currently, a PackageKit plugin provides
- data from a number of traditional packaging systems, such as rpm or apt. An
+ Debian's packages through apt. An
  appdata plugin provides additional metadata from locally installed data in the
  appdata format.
  .
@@ -115,12 +115,12 @@ Provides:
  gnome-software-plugin (= ${binary:Version}),
 Replaces:
  gnome-software (<< 46.0-2~),
-Description: Flatpak support for GNOME Software
- Software lets you install and update applications and system extensions.
+Description: Flatpak support for Tare Store
+ Tare Store lets you install and update applications and system extensions.
  .
- Software uses a plugin architecture to separate the frontend from the
+ Tare Store uses a plugin architecture to separate the frontend from the
  technologies that are used underneath. Currently, a PackageKit plugin provides
- data from a number of traditional packaging systems, such as rpm or apt. An
+ Debian's packages through apt. An
  appdata plugin provides additional metadata from locally installed data in the
  appdata format.
  .
@@ -135,12 +135,12 @@ Breaks:
  gnome-software (<< 46.0-2~),
 Replaces:
  gnome-software (<< 46.0-2~),
-Description: Firmware updater support for GNOME Software
- Software lets you install and update applications and system extensions.
+Description: Firmware updater support for Tare Store
+ Tare Store lets you install and update applications and system extensions.
  .
- Software uses a plugin architecture to separate the frontend from the
+ Tare Store uses a plugin architecture to separate the frontend from the
  technologies that are used underneath. Currently, a PackageKit plugin provides
- data from a number of traditional packaging systems, such as rpm or apt. An
+ Debian's packages through apt. An
  appdata plugin provides additional metadata from locally installed data in the
  appdata format.
  .
@@ -161,8 +161,8 @@ Depends:
  libxmlb-dev,
 Suggests:
  gnome-software-doc,
-Description: Software Center for GNOME - development files
- Software lets you install and update applications and system extensions.
+Description: Tare Store, the software store of Tare - development files
+ Tare Store lets you install and update applications and system extensions.
  .
  This package contains headers and other files required when compiling external
  plugins for use with Software.
@@ -172,8 +172,8 @@ Architecture: all
 Build-Profiles: <!nodoc>
 Multi-Arch: foreign
 Section: doc
-Description: Software Center for GNOME - documentation
- Software lets you install and update applications and system extensions.
+Description: Tare Store, the software store of Tare - documentation
+ Tare Store lets you install and update applications and system extensions.
  .
  This package contains documentation for use when developing plugins for
  Software.

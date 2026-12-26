@@ -4,36 +4,31 @@
   <id>org.gnome.Software.desktop</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-or-later</project_license>
-  <name>Software Next</name>
-  <summary>A faster GNOME Software, with full-screen screenshots (unofficial fork)</summary>
+  <name>Tare Store</name>
+  <summary>Install and update Debian packages and Flatpak apps on Tare</summary>
   <description>
     <p>
-      Software Next is an unofficial, independently maintained fork of GNOME
-      Software that
-      puts speed first. It finds, installs and updates the same software as
-      GNOME Software (Flatpak apps, your distribution's packages through
-      PackageKit, dnf5 or rpm-ostree, snaps and firmware), but its pages open
-      almost at once.
+      Tare Store is the software store of Tare, a GNOME desktop distribution
+      built on Debian. It finds, installs, updates and removes Debian packages
+      and Flatpak apps, and installs firmware updates.
     </p>
-    <p>Why use it instead of GNOME Software:</p>
+    <p>What it offers:</p>
     <ul>
-      <li>Pages open much faster. In the fork's measurements the overview shows
-        its apps in about 0.6 s instead of 3 s, a category's apps and icons
-        appear in a fraction of a second instead of several seconds, and an
-        app's details page is ready right away instead of after 2–3 s.</li>
-      <li>Search results appear as you type, in about 0.15 s.</li>
-      <li>Screenshots open full screen. Click a screenshot to see it over the
-        whole window, zoom in on the details and move to the previous or next
-        one.</li>
-      <li>It stays smooth. Long category lists scroll without stutter, and
-        swiping back from a details page lands where you came from.</li>
-      <li>It is consistent. Every page shows the same state and progress of an
-        app, and lists update in place instead of reloading.</li>
+      <li>Debian's packages and the packages of any other apt source, next to
+        Flatpak apps from Flathub and other remotes.</li>
+      <li>Pages that open quickly, and search results that appear as you
+        type.</li>
+      <li>Screenshots that open full screen. Click a screenshot to see it over
+        the whole window, zoom in on the details and move to the previous or
+        next one.</li>
+      <li>The same state and progress of an app on every page, in lists that
+        update in place instead of reloading.</li>
     </ul>
     <p>
-      It is not made or supported by the GNOME Software developers or the
-      GNOME project, and its changes were developed with the help of
-      generative AI. Please report problems to the fork.
+      Tare Store is a fork of Software Next, which is a fork of GNOME Software.
+      It is not made or supported by either project or by the GNOME project,
+      and it was developed with the help of generative AI. Please report
+      problems to Tare Store.
     </p>
   </description>
   <screenshots>
@@ -3164,18 +3159,16 @@
     <color type="primary" scheme_preference="light">#90dbff</color>
     <color type="primary" scheme_preference="dark">#00699c</color>
   </branding>
-  <url type="bugtracker">https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues</url>
+  <url type="bugtracker">https://github.com/mordilloSan/tare-store/issues</url>
   <url type="donation">https://www.gnome.org/donate/</url>
-  <url type="homepage">https://gitlab.gnome.org/user_c1a5830a/gnome-software-next</url>
-  <url type="vcs-browser">https://gitlab.gnome.org/user_c1a5830a/gnome-software-next</url>
-  <update_contact>richard_at_hughsie.com</update_contact>
+  <url type="homepage">https://github.com/mordilloSan/tare-store</url>
+  <url type="vcs-browser">https://github.com/mordilloSan/tare-store</url>
   <compulsory_for_desktop>GNOME</compulsory_for_desktop>
-  <project_group>GNOME</project_group>
   <translation type="gettext">gnome-software</translation>
   <!-- developer_name tag deprecated with Appstream 1.0 -->
-  <developer_name>The GNOME Project</developer_name>
-  <developer id="org.gnome">
-    <name>The GNOME Project</name>
+  <developer_name>Tare</developer_name>
+  <developer id="io.github.tare-os">
+    <name>Tare</name>
   </developer>
   <content_rating type="oars-1.1">
     <content_attribute id="social-chat">moderate</content_attribute>

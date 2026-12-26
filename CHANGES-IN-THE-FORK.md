@@ -10,6 +10,15 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 2026-12-26. Every commit explains what it does and why:
 `git log c00c21e5c..fork/software-next`.
 
+## Name
+
+- Called **Tare Store** in the launcher, the window title, the About dialog,
+  the metainfo, the background service and the polkit prompts of the DKMS
+  helper. Links point to this project.
+- The Debian packaging names this project and its maintainer. The package
+  names stay those of Debian's GNOME Software, which they replace.
+- The app ID stays `org.gnome.Software` and the program `gnome-software`.
+
 ## Only Debian and Tare
 
 - Removed the plugins for other distributions and package formats:
@@ -62,7 +71,7 @@ longer here.
 - The metainfo says what Software Next does better and that it is unofficial
   and AI-assisted.
 - Marked as an unofficial, experimental build; links point to Software Next's
-  project and issue tracker, not to GNOME. Tare has not changed these yet.
+  project and issue tracker, not to GNOME.
 
 ## A new core
 

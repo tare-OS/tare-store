@@ -5,8 +5,8 @@
   SPDX-FileCopyrightText: 2024 Red Hat
 -->
 <policyconfig>
-  <vendor>GNOME Software</vendor>
-  <vendor_url>https://apps.gnome.org/Software</vendor_url>
+  <vendor>Tare Store</vendor>
+  <vendor_url>https://github.com/mordilloSan/tare-store</vendor_url>
   <action id="org.gnome.software.akmods-test">
     <description>Test akmods key in Shim UEFI</description>
     <message>Authentication is required to test akmods key in Shim UEFI</message>

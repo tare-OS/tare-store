@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 [Unit]
-Description=GNOME Software
+Description=Tare Store
 PartOf=graphical-session.target
 After=graphical-session.target
 

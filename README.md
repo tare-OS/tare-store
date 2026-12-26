@@ -17,10 +17,12 @@ Flatpak apps, and installs firmware updates.
 In development, and not yet part of Tare. Tare still ships Debian's GNOME
 Software.
 
-The app is still called **Software** on the desktop and keeps the ID
-`org.gnome.Software`, as in the two projects it comes from. Its About dialog,
-its metainfo and its Debian packaging still say Software Next and link to
-Software Next's project; that has yet to be changed.
+The app is called **Tare Store** in the launcher, its window title, its
+About dialog and its metainfo. It keeps the ID `org.gnome.Software`, the
+program name `gnome-software` and the package names of Debian's GNOME
+Software, because the desktop opens that ID for app details and search, and
+the packages take the place of Debian's. Sentences inside the app and its
+help pages still say "Software".
 
 The code is on the branch `fork/software-next`. It left Software Next's
 `next` branch at commit `c00c21e5c` (version 51.1) and no longer follows it

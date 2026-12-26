@@ -44,7 +44,7 @@ static const gchar unit_contents[] =
 	"# Software of the system again.\n"
 	"\n"
 	"[Unit]\n"
-	"Description=GNOME Software (Flatpak)\n"
+	"Description=Tare Store (Flatpak)\n"
 	"PartOf=graphical-session.target\n"
 	"After=graphical-session.target\n"
 	"StartLimitIntervalSec=3m\n"
@@ -68,7 +68,7 @@ static const gchar unit_contents[] =
 static const gchar autostart_contents[] =
 	"[Desktop Entry]\n"
 	"Type=Application\n"
-	"Name=GNOME Software\n"
+	"Name=Tare Store\n"
 	"Comment=" UNIT_MARKER "\n"
 	"Exec=/usr/bin/systemctl --user start " UNIT_NAME "\n"
 	"OnlyShowIn=GNOME;Unity;\n"

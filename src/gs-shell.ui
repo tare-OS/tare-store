@@ -32,7 +32,7 @@
     <property name="height-request">400</property>
     <property name="default-width">1200</property>
     <property name="default-height">800</property>
-    <property name="title" translatable="yes">Software</property>
+    <property name="title">Tare Store</property>
     <property name="icon_name">org.gnome.Software</property>
     <signal name="map" handler="gs_shell_main_window_mapped_cb"/>
     <signal name="realize" handler="gs_shell_main_window_realized_cb"/>
