@@ -228,7 +228,6 @@ gs_installed_page_is_actual_app (const GsAppRecord *record)
 	case AS_COMPONENT_KIND_OPERATING_SYSTEM:
 	case AS_COMPONENT_KIND_CODEC:
 	case AS_COMPONENT_KIND_FONT:
-		/* an OS upgrade is scheduled and cancelled in GsUpgradeBanner */
 		return FALSE;
 	default:
 		break;

@@ -66,7 +66,6 @@ gnome_software_sources = [
   'gs-page.c',
   'gs-prefs-dialog.c',
   'gs-progress-button.c',
-  'gs-removal-dialog.c',
   'gs-repos-dialog.c',
   'gs-repos-section.c',
   'gs-repo-row.c',
@@ -92,7 +91,6 @@ gnome_software_sources = [
   'gs-updates-page.c',
   'gs-updates-paused-banner.c',
   'gs-updates-section.c',
-  'gs-upgrade-banner.c',
   'gs-vendor.c'
 ]
 

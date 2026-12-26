@@ -20,9 +20,6 @@ struct _GsState {
 	GHashTable	*op_ends;	/* (owned) GsSourceId → the last change request of any
 					 * plugin when an operation job of the source whose
 					 * operation started ended (reduce_job_finished()) */
-	GHashTable	*upgrades;	/* (owned) (element-type GRefString) the keys of the distro
-					 * upgrades downloaded (reduce_job_op_done()), until their
-					 * presence changed otherwise (patch_replace_record()) */
 	guint64		 next_job_id;
 	guint64		 next_use;	/* the next GsRequest.last_used */
 	guint64		 next_need_serial;	/* the next GsNeedRefine.serial */
@@ -45,7 +42,6 @@ struct _GsPatch {
 					 * committed: a second ask merges into it
 					 * (patch_find_asked()) */
 	GHashTable	*op_ends;	/* (owned) GsSourceId → change request, or NULL to remove it */
-	GHashTable	*upgrades;	/* (owned) GRefString key → whether its upgrade is downloaded */
 	guint64		 next_job_id;	/* 0 if unchanged */
 	guint64		 next_use;	/* 0 if unchanged */
 	guint64		 next_need_serial;	/* 0 if unchanged */
@@ -505,8 +501,6 @@ gs_state_new (void)
 		state->requests[i] = g_hash_table_new_full (g_str_hash, g_str_equal, NULL,
 							    (GDestroyNotify) gs_request_unref);
 	state->op_ends = g_hash_table_new (g_direct_hash, g_direct_equal);
-	state->upgrades = g_hash_table_new_full (g_direct_hash, g_direct_equal,
-						 (GDestroyNotify) g_ref_string_release, NULL);
 	state->next_job_id = 1;
 	state->next_use = 1;
 	state->next_need_serial = 1;
@@ -524,7 +518,6 @@ gs_state_free (GsState *state)
 	for (guint i = 0; i < GS_REQUEST_KIND_LAST; i++)
 		g_hash_table_unref (state->requests[i]);
 	g_hash_table_unref (state->op_ends);
-	g_hash_table_unref (state->upgrades);
 	g_free (state);
 }
 
@@ -1010,16 +1003,6 @@ gs_state_apply (GsState *state,
 	}
 	g_hash_table_remove_all (patch->op_ends);
 
-	/* and neither does the mark of a downloaded upgrade */
-	g_hash_table_iter_init (&iter, patch->upgrades);
-	while (g_hash_table_iter_next (&iter, &k, &v)) {
-		if (GPOINTER_TO_INT (v))
-			g_hash_table_add (state->upgrades, g_ref_string_acquire (k));
-		else
-			g_hash_table_remove (state->upgrades, k);
-	}
-	g_hash_table_remove_all (patch->upgrades);
-
 	if (patch->next_job_id != 0)
 		state->next_job_id = patch->next_job_id;
 	patch->next_job_id = 0;
@@ -1127,8 +1110,6 @@ gs_patch_new (void)
 							 (GDestroyNotify) g_ref_string_release, NULL);
 	}
 	patch->op_ends = g_hash_table_new (g_direct_hash, g_direct_equal);
-	patch->upgrades = g_hash_table_new_full (g_direct_hash, g_direct_equal,
-						 (GDestroyNotify) g_ref_string_release, NULL);
 	patch->online = -1;
 	patch->metered = -1;
 	patch->shown = -1;
@@ -1152,7 +1133,6 @@ gs_patch_free (GsPatch *patch)
 		g_hash_table_unref (patch->asked[i]);
 	}
 	g_hash_table_unref (patch->op_ends);
-	g_hash_table_unref (patch->upgrades);
 	g_ptr_array_unref (patch->icons);
 	g_clear_pointer (&patch->ended, g_ptr_array_unref);
 	g_clear_pointer (&patch->refused, g_array_unref);
@@ -1264,31 +1244,6 @@ static void rechoose_duplicates_of (const GsState *state,
 
 /* Replaces @old, the record of its key, with @record (transfer full): the
  * results listing a duplicate of it follow a change of its install state */
-/* Whether @key holds a distro upgrade whose download ended, as the patch
- * leaves it (ARCHITECTURE.md, 8.4) */
-static gboolean
-patch_upgrade_is_downloaded (const GsPatch *patch,
-			     const GsState *state,
-			     GRefString    *key)
-{
-	gpointer value;
-
-	if (g_hash_table_lookup_extended (patch->upgrades, key, NULL, &value))
-		return GPOINTER_TO_INT (value);
-	return g_hash_table_contains (state->upgrades, key);
-}
-
-static void
-patch_set_upgrade_downloaded (GsPatch       *patch,
-			      const GsState *state,
-			      GRefString    *key,
-			      gboolean       downloaded)
-{
-	if (patch_upgrade_is_downloaded (patch, state, key) == downloaded)
-		return;
-	g_hash_table_replace (patch->upgrades, g_ref_string_acquire (key), GINT_TO_POINTER (downloaded));
-}
-
 static void
 patch_replace_record (const GsState     *state,
 		      GsPatch           *patch,
@@ -1298,10 +1253,6 @@ patch_replace_record (const GsState     *state,
 	gboolean was_installed = record_is_installed (old);
 	GRefString *key = record->key;
 
-	/* a downloaded upgrade is one while it is updatable: a trigger, a
-	 * reset or a lookup which found it available ends it */
-	if (record->install == NULL || record->install->presence != GS_APP_STATE_UPDATABLE)
-		patch_set_upgrade_downloaded (patch, state, key, FALSE);
 	patch_set_record (patch, record);
 	if (record_is_installed (record) != was_installed)
 		rechoose_duplicates_of (state, patch, key);
@@ -1573,14 +1524,8 @@ reduce_operation_intent (const GsState *state,
 	case GS_INTENT_UNINSTALL:
 		kind = GS_JOB_KIND_UNINSTALL;
 		break;
-	case GS_INTENT_DOWNLOAD_UPGRADE:
-		kind = GS_JOB_KIND_UPGRADE_DOWNLOAD;
-		break;
 	case GS_INTENT_DOWNLOAD_UPDATES:
 		kind = GS_JOB_KIND_UPDATE_DOWNLOAD;
-		break;
-	case GS_INTENT_TRIGGER_UPGRADE:
-		kind = GS_JOB_KIND_UPGRADE_TRIGGER;
 		break;
 	case GS_INTENT_UPDATE:
 	case GS_INTENT_CANCEL:
@@ -1801,17 +1746,6 @@ reduce_job_op_done (const GsState *state,
 	if (job == NULL)
 		return;
 
-	/* the end of a download is what makes a distro upgrade downloaded,
-	 * and the end of the preparation of its install what makes it no
-	 * longer a download to reset (8.4); a cancelled one changes neither,
-	 * the presence it reports decides */
-	if (job->status != GS_JOB_CANCELLING) {
-		if (job->kind == GS_JOB_KIND_UPGRADE_DOWNLOAD)
-			patch_set_upgrade_downloaded (patch, state, msg->job.key, TRUE);
-		else if (job->kind == GS_JOB_KIND_UPGRADE_TRIGGER)
-			patch_set_upgrade_downloaded (patch, state, msg->job.key, FALSE);
-	}
-
 	/* the operation changed the installation */
 	patch_sum_gens (patch, state, &before);
 	gens = patch_bump_gens (patch, state, job->source, GS_SOURCE_CHANGED_INSTALL);
@@ -1823,10 +1757,8 @@ reduce_job_op_done (const GsState *state,
 		patch_report_install (state, patch, old, msg->job.key, facts->kind, job->source,
 				      facts->install, facts->install->presence, gens);
 		op.status = GS_OP_DONE;
-		/* a download, or anything done to a distro upgrade, which is
-		 * no app of the installation, changes no app's membership:
-		 * the results hold what they held, and stay current if they
-		 * were */
+		/* a download changes no app's membership: the results hold
+		 * what they held, and stay current if they were */
 		if (gs_job_kind_changes_installation (job->kind))
 			update_live_results (state, patch, msg->job.key, facts->install->presence, &before);
 		else
@@ -2075,8 +2007,8 @@ add_request_keys (const GsRequest *request,
 }
 
 /* Drops the records of the keys the store found nothing to name while no
- * window is shown (gs_store_flush()): unless a request, a job or a
- * downloaded upgrade names one by now, or this batch wrote it. A list
+ * window is shown (gs_store_flush()): unless a request or a job names
+ * one by now, or this batch wrote it. A list
  * makes the record again, with the facts it posts with its result, once a
  * view shows it. */
 static void
@@ -2102,8 +2034,6 @@ reduce_forget (const GsState *state,
 
 		if (g_hash_table_contains (named, key) ||
 		    g_hash_table_contains (patch->records, key) ||
-		    g_hash_table_contains (state->upgrades, key) ||
-		    g_hash_table_contains (patch->upgrades, key) ||
 		    patch_lookup_job_for_key (patch, state, key, NULL) != NULL ||
 		    gs_state_lookup_record (state, key) == NULL)
 			continue;
@@ -2696,13 +2626,6 @@ reduce_facts (const GsState *state,
 		 * are dropped by the merge too */
 		if (facts->install != NULL && facts->install->gen >= current.install)
 			settle_awaiting_ops (state, facts, patch);
-		/* a distro upgrade its list reports updatable is downloaded,
-		 * also by a previous run of the application (8.4); unless the
-		 * record keeps another presence, as after a reset */
-		if (msg->facts.upgrades &&
-		    facts->install != NULL && facts->install->presence == GS_APP_STATE_UPDATABLE &&
-		    merged->install != NULL && merged->install->presence == GS_APP_STATE_UPDATABLE)
-			patch_set_upgrade_downloaded (patch, state, facts->key, TRUE);
 		if (merged == old)
 			continue;
 
@@ -2725,77 +2648,6 @@ key_set (GPtrArray *keys)
 	for (guint i = 0; i < keys->len; i++)
 		g_hash_table_add (set, g_ptr_array_index (keys, i));
 	return set;
-}
-
-/* Whether @a and @b hold the same keys, in any order */
-static gboolean
-same_key_set (GPtrArray *a,
-	      GPtrArray *b)
-{
-	g_autoptr(GHashTable) set = NULL;
-
-	if (a == b)
-		return TRUE;
-	if (a->len != b->len)
-		return FALSE;
-	set = key_set (a);
-	for (guint i = 0; i < b->len; i++) {
-		if (!g_hash_table_contains (set, g_ptr_array_index (b, i)))
-			return FALSE;
-	}
-	return TRUE;
-}
-
-/* The updates changed: a downloaded distro upgrade may lack what the new
- * updates bring, so it is available to be downloaded again (ARCHITECTURE.md,
- * 8.4), as an operation would report. One on which a job runs is left to
- * the job's end. The plugin's object is told too (GS_COMMAND_RESET_UPGRADE):
- * a plugin which recovers the object's state after a failed or cancelled
- * download would otherwise recover the stale download, and a lookup would
- * read it. */
-static void
-invalidate_downloaded_upgrades (const GsState *state,
-				GsPatch       *patch)
-{
-	g_autoptr(GPtrArray) upgrades = NULL;
-	GHashTableIter iter;
-	gpointer key, value;
-
-	if (g_hash_table_size (state->upgrades) == 0 && g_hash_table_size (patch->upgrades) == 0)
-		return;
-
-	/* collected first: the resets change the patch's marks */
-	upgrades = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ref_string_release);
-	g_hash_table_iter_init (&iter, state->upgrades);
-	while (g_hash_table_iter_next (&iter, &key, NULL)) {
-		if (patch_upgrade_is_downloaded (patch, state, key))
-			g_ptr_array_add (upgrades, g_ref_string_acquire (key));
-	}
-	g_hash_table_iter_init (&iter, patch->upgrades);
-	while (g_hash_table_iter_next (&iter, &key, &value)) {
-		if (GPOINTER_TO_INT (value) && !g_hash_table_contains (state->upgrades, key))
-			g_ptr_array_add (upgrades, g_ref_string_acquire (key));
-	}
-
-	for (guint i = 0; i < upgrades->len; i++) {
-		GRefString *upgrade = g_ptr_array_index (upgrades, i);
-		const GsAppRecord *record = gs_patch_lookup_record (patch, state, upgrade);
-		g_autoptr(GsAppRecord) old = NULL;
-		GsGens gens;
-
-		if (patch_lookup_job_for_key (patch, state, upgrade, NULL) != NULL)
-			continue;
-		patch_set_upgrade_downloaded (patch, state, upgrade, FALSE);
-		patch_add_command (patch, GS_COMMAND_RESET_UPGRADE, upgrade, 0);
-		if (record == NULL || record->install == NULL)
-			continue;
-
-		/* kept: the report replaces it in the patch */
-		old = gs_app_record_ref ((GsAppRecord *) record);
-		gs_patch_get_gens (patch, state, old->source, &gens);
-		patch_report_install (state, patch, old, upgrade, old->kind, old->source,
-				      old->install, GS_APP_STATE_AVAILABLE, &gens);
-	}
 }
 
 /* A key which enters or leaves an installed result at a newer generation
@@ -3167,7 +3019,6 @@ reduce_result (const GsState *state,
 	       GsPatch       *patch)
 {
 	const GsResultSet *old = patch_lookup_request (patch, state, GS_REQUEST_QUERY, msg->result.query);
-	g_autoptr(GPtrArray) old_updates = NULL;
 	GsResultSet *result;
 	gboolean out_of_date = FALSE;
 	GsGens sums;
@@ -3184,9 +3035,6 @@ reduce_result (const GsState *state,
 	if (!out_of_date && old != NULL && old->loaded &&
 	    msg->result.installed && msg->gens.install > old->gens.install)
 		add_lookups_for_moved_keys (patch, old, msg);
-	/* the updates the user saw before, as the edit below may free @old */
-	if (!out_of_date && old != NULL && old->loaded && g_str_equal (msg->result.query, GS_QUERY_FOR_UPDATE))
-		old_updates = g_ptr_array_ref (old->keys);
 
 	result = patch_edit_result (patch, state, msg->result.query, msg->result.installed);
 	if (result->n_running > 0)
@@ -3216,8 +3064,6 @@ reduce_result (const GsState *state,
 			}
 		}
 	}
-	if (old_updates != NULL && !same_key_set (old_updates, result->keys))
-		invalidate_downloaded_upgrades (state, patch);
 	request_ended (state, patch, result, TRUE);
 	request_use (patch, state, result);
 	patch->prune = TRUE;
@@ -3321,8 +3167,6 @@ set_live_membership (const GsState *state,
 	if (keys != NULL) {
 		g_ptr_array_unref (result->keys);
 		result->keys = g_steal_pointer (&keys);
-		if (g_str_equal (query, GS_QUERY_FOR_UPDATE))
-			invalidate_downloaded_upgrades (state, patch);
 	}
 	if (current)
 		result->gens.install = patch_sum_install (patch, state);

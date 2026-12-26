@@ -166,12 +166,10 @@ gs_op_type_for_job_kind (GsJobKind kind)
 	switch (kind) {
 	case GS_JOB_KIND_UNINSTALL:
 		return GS_OP_TYPE_REMOVE;
-	case GS_JOB_KIND_UPGRADE_DOWNLOAD:
 	case GS_JOB_KIND_UPDATE_DOWNLOAD:
 		return GS_OP_TYPE_DOWNLOAD;
 	case GS_JOB_KIND_INSTALL:
 	case GS_JOB_KIND_UPDATE:
-	case GS_JOB_KIND_UPGRADE_TRIGGER:
 	default:
 		return GS_OP_TYPE_INSTALL;
 	}
@@ -183,8 +181,7 @@ gs_op_type_for_job_kind (GsJobKind kind)
  *
  * Whether a job of @kind changes what the installation holds, so that its
  * end changes the live results (ARCHITECTURE.md, 9.1). A download only
- * prepares a later change, and a distro upgrade is no app of the
- * installation: neither installs, removes nor updates an app.
+ * prepares a later change: it neither installs, removes nor updates an app.
  *
  * Returns: %TRUE if a job of @kind installs, removes or updates apps
  */
@@ -196,9 +193,7 @@ gs_job_kind_changes_installation (GsJobKind kind)
 	case GS_JOB_KIND_UNINSTALL:
 	case GS_JOB_KIND_UPDATE:
 		return TRUE;
-	case GS_JOB_KIND_UPGRADE_DOWNLOAD:
 	case GS_JOB_KIND_UPDATE_DOWNLOAD:
-	case GS_JOB_KIND_UPGRADE_TRIGGER:
 	case GS_JOB_KIND_LAST:
 	default:
 		return FALSE;

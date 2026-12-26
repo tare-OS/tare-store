@@ -379,12 +379,6 @@ star-image > image.non-starred {
 	border-radius: 8px;
 }
 
-.upgrade-banner {
-	padding: 0px;
-	border-radius: 8px;
-	border: none;
-}
-
 .installed-badge {
 	background: @blue_4;
 	color: white;
@@ -393,16 +387,6 @@ star-image > image.non-starred {
 	padding: 4px 12px;
 	font-size: smaller;
 	font-weight: bold;
-}
-
-.upgrade-banner-background {
-	background: linear-gradient(to bottom, @green_3, @blue_3);
-	color: white;
-}
-
-.upgrade-buttons #button_upgrades_install, .upgrade-buttons #button_upgrades_install_cancel {
-	padding-left: 16px;
-	padding-right: 16px;
 }
 
 /* The following style are taken from libhandy's AdwPreferencesPage style, which
@@ -633,10 +617,6 @@ spinner.fade-in:checked {
 
 @media (prefers-color-scheme: dark) {
   @define-color flatpak_packaging_color @blue_2;
-
-  .upgrade-banner-background {
-    background: linear-gradient(to bottom, @green_5, @blue_5);
-  }
 
   .context-tile-lozenge.green,
   .context-tile-lozenge.details-rating-0 {

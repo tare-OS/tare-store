@@ -153,9 +153,8 @@ sequenceDiagram
 ### Installing an app
 
 An install is an intent. The reducer puts it in the job table, and the
-state the button shows is derived from that table. Uninstalls, updates,
-the download of updates and the download and preparation of a distro
-upgrade are jobs the same way (8.1). The change the plugin
+state the button shows is derived from that table. Uninstalls, updates
+and the download of updates are jobs the same way (8.1). The change the plugin
 reports after the job ended is recognised as the operation's own by its
 serial, so the Installed and Updates lists are kept current and not loaded
 again, and its metadata part is no change. See 5.3, 7.3 and 8.1 to 8.4.
@@ -620,7 +619,6 @@ struct _GsState {
 	GHashTable	*requests[GS_REQUEST_KIND_LAST];	/* per kind, key → GsRequest:
 					 * result sets, needs, loads (6.7) */
 	GHashTable	*op_ends;	/* source → the change serial at its last operation's end (5.3) */
-	GHashTable	*upgrades;	/* the keys of downloaded distro upgrades (8.4) */
 	gboolean	 online;
 	gboolean	 metered;
 	guint64		 version;	/* increases with every commit */
@@ -857,7 +855,7 @@ set's status does (9.5).
 A view asks the store for three kinds of thing: the result set of a
 query (9.1), the fields of an app (6.6) and a watched load, something it
 loads itself which is not a list, as the overview's categories, the
-distro upgrades or the repositories (9.5). Each is a request
+system app or the repositories (9.5). Each is a request
 (`GsRequest`), and the state keeps one table of them, found by kind and
 key. The table has a part per kind, so that a pass over the queries or
 the loads never walks the needs, of which there is one per app shown:
@@ -979,8 +977,7 @@ for this (15.3 says why the first version's copies were dropped).
 
 ### 7.3 Operations are observed, on their own thread
 
-An operation job (install, update, uninstall, the downloads of updates
-and of a distro upgrade, the preparation of an upgrade's install) runs
+An operation job (install, update, uninstall, the download of updates) runs
 on the plugin's objects as before, so the plugin's
 caches stay updated by the operation, as they are now. Before calling the
 plugin, the job registers an observer on each of its objects:
@@ -1021,8 +1018,8 @@ Signatures stay. What changes:
 | Vfunc or signal | After |
 |---|---|
 | `refine_async` | unchanged; honours `LOOKUP_STATE` where the plugin had the "only when unknown" rule |
-| `list_apps_async`, `file_to_app_async`, `url_to_app_async`, `list_distro_upgrades_async` | unchanged; the job's end posts `FACTS` and `RESULT` |
-| install, update, uninstall and upgrade operations | unchanged; observed as in 7.3 |
+| `list_apps_async`, `file_to_app_async`, `url_to_app_async` | unchanged; the job's end posts `FACTS` and `RESULT` |
+| install, update and uninstall operations | unchanged; observed as in 7.3 |
 | repository operations | unchanged; page jobs, not store jobs: the repository row refreshes when its job ends (stage 6) |
 | `refresh_metadata_async` | unchanged; its end reaches the store through the plugin's `reload` |
 | `reload` signal | posts `SOURCE_CHANGED (meta, install)` instead of fanning out to pages |
@@ -1070,8 +1067,7 @@ typedef enum {
 typedef struct {
 	gatomicrefcount	 ref_count;
 	guint64		 id;
-	GsJobKind	 kind;		/* install, uninstall, update, upgrade download,
-					 * update download, upgrade trigger */
+	GsJobKind	 kind;		/* install, uninstall, update, update download */
 	GsJobStatus	 status;
 	guint		 source;	/* the source it runs on; 0 if unknown */
 	gboolean	 finished;	/* the loader job ended; kept while a lookup is on its way */
@@ -1092,10 +1088,8 @@ had to guess which ones meant "busy".
 What a kind does is a property of the kind, next to the operation type
 it shows (`gs_op_type_for_job_kind()`): `gs_job_kind_changes_installation()`
 says whether its end changes the membership of the live results (9.1).
-Install, uninstall and update do; a download of updates or of a distro
-upgrade, and the preparation of an upgrade's install, only prepare a later
-change, and a distro upgrade is no app of the installation: their end
-keeps the live results as they were, and current.
+Install, uninstall and update do; a download of updates only prepares a
+later change: its end keeps the live results as they were, and current.
 
 How a job ended reaches the views with the commit of its `JOB_FINISHED`,
 as the job may be gone from the table by then: the changeset lists a
@@ -1103,7 +1097,7 @@ as the job may be gone from the table by then: the changeset lists a
 keys, the outcome (ok, cancelled, failed), the error and the loader's job,
 which the error is claimed with. A page which shows the end of an
 operation, as the updates section does for its Update All and its
-download and the updates page for the upgrade's jobs, reads it from
+download, reads it from
 `committed`; none sniffs the loader's `operation-finished` by job type.
 
 ### 8.2 Intents
@@ -1133,7 +1127,6 @@ have a job already makes none: the commit lists its id in
 | `UNINSTALL (keys)` | a `QUEUED_OFFLINE` or `WAITING` job for the key is removed (R2); otherwise a new job as above |
 | `UPDATE (keys or all)` | keys already in an active job are left out |
 | `DOWNLOAD_UPDATES (keys)` | as `UPDATE`; the job downloads the updates for a later install (`GS_JOB_KIND_UPDATE_DOWNLOAD`) |
-| `DOWNLOAD_UPGRADE (key)`, `TRIGGER_UPGRADE (key)` | the download of a distro upgrade, and the preparation of a downloaded one's install, which the reboot does (`GS_JOB_KIND_UPGRADE_DOWNLOAD`, `GS_JOB_KIND_UPGRADE_TRIGGER`) |
 | `CANCEL (job id)` | `QUEUED_OFFLINE` or `WAITING`: removed. `RUNNING`: `CANCELLING` and a command to cancel the job's `GCancellable`. By job id, so it works whatever object a page shows (the unfixed case in the races notes) |
 | environment: network back | each `QUEUED_OFFLINE` job moves to `WAITING` once; there is no second path that could start it again (R3) |
 
@@ -1193,32 +1186,6 @@ the frame the lookup is applied. The pending action, the offered buttons,
 whether Cancel is sensitive and the progress value are computed the same
 way. Nothing writes `INSTALLING` or `REMOVING`, nothing can be left in a
 helper state, and there is nothing to recover.
-
-An upgrade whose install is being prepared shows `PENDING_INSTALL` while
-its job runs, whatever state the plugin passes through meanwhile: the
-banner shows it pending, with Cancel, as the plugins set it for that time.
-The page needs no flag of its own for it.
-
-A downloaded distro upgrade is out of date once the updates change, as it
-may lack what they bring: when the keys of the live result of the updates
-change, the reducer reports every downloaded upgrade available again, as
-an operation would (provenance `OPERATION`, so a later list carrying the
-plugin's stale presence does not undo it). The reducer does not guess
-which records are downloaded upgrades from their shape: the state keeps
-the keys whose `GS_JOB_KIND_UPGRADE_DOWNLOAD` job reported its operation
-done, and the keys the list of the distro upgrades reports updatable, as
-it reports an upgrade a previous run of the application downloaded (the
-loader flags the `FACTS` of that job, `facts.upgrades`; not while the
-record keeps another presence, as after a reset). It drops a key when the
-preparation of its install is done, when the reset or anything else gives
-it a presence other than updatable (a lookup which finds it available),
-or when the updates reset it. The keys
-sit beside the records, so the records stay shared. One on which a job
-runs is left to the job's end. The page is not involved. The reducer also
-asks the runner to set the plugin's object available
-(`GS_COMMAND_RESET_UPGRADE`): a plugin recovers the object's state after
-a failed or cancelled download, and must not recover the stale one, which
-its observer would report as the download's end.
 
 An uninstall which is done keeps showing until its job ends, whether or
 not the lookup landed (`gs_job_record_op_shows()`). Flatpak reports the
@@ -1417,7 +1384,7 @@ function, `waiting`, `action_cnt`, `loading_*` flags or stamps.
 |---|---|---|
 | Details | one handle; watched queries for the alternates and the developer apps (a result model for the latter); the addons and reviews read from the store's object of its key when its needs arrive; derived header actions and context bars; watched needs. It shows as soon as the record has what a tile shows, which the clicked tile already had | stage 1 and 2 loads, the slow refine and its cancellable, the remembered unique ID (9aa3735b5), switching to another GsApp from the alternates callback, the per-notify `refresh_all()` idles (02-S12), the full reload on "back" (02-S11), the reload after an install (02-S14) |
 | Installed | `is-installed` model, sections by stable facts; sort keys memoised | clearing rows and the spinner on reload (02-S1), unrevealed rows (02-S2), `waiting` (02-S5), the keep-row-while-unknown and reload-after-invalidation fixes, the per-row sort key qdata |
-| Updates | `is-for-update` model, sections by kind and live or offline; distro upgrade and OS update from their result sets | both reload paths, the 6 s rule, `action_cnt`, the ignore-reload-during-update fix, section rebuilds (02-S6, S8) |
+| Updates | `is-for-update` model, sections by kind and live or offline; the OS update from its result set | both reload paths, the 6 s rule, `action_cnt`, the ignore-reload-during-update fix, section rebuilds (02-S6, S8) |
 | Search | model of the `keywords` query, sorted by match value; "more results" from the result's truncated flag | re-searching on every reload, list rebuilds (02-S15), stale results while hidden (01, cache 15) |
 | Category | models for the featured subcategory and the category | `CachedCategory` and its invalidation rules, `same_apps()`, tiles bound to old objects (01, cache 14) |
 | Overview | models for the featured, curated, recent and deployment-featured queries; the carousel is a view of the featured model | five list jobs per reload, `loading_*`, the `empty` reset (02-S17), rebuilt sections |
@@ -1779,7 +1746,7 @@ closed, B6 has its structural fix, and the riskiest fork chain is gone.
   invalidation during a load, ignore reloads during an update),
   `gs_updates_section_remove_all()` rebuilds, the per-row sort key qdata,
   the monitor's own `is-for-update` list.
-- **Untouched:** `GsUpdatesSection`'s layout, the upgrade banner, the
+- **Untouched:** `GsUpdatesSection`'s layout, the
   update monitor's timing and notifications, `GsAppRow`'s drawing.
 - **Status:** both pages are views of their result sets, and result sets
   have the status of 9.5 (the loader posts `RESULT_STARTED` and
@@ -1848,22 +1815,17 @@ closed, B6 has its structural fix, and the riskiest fork chain is gone.
   `gs_app_queue_notify()`, its idle and its lock are gone, its property
   specs are `G_PARAM_EXPLICIT_NOTIFY`, and so are `GsAppList`'s watch
   flags and its `app-state-changed` signal. What listened to an app before
-  reads the store: the download of a distro upgrade is a job
-  (`GS_JOB_KIND_UPGRADE_DOWNLOAD`, `GS_INTENT_DOWNLOAD_UPGRADE`), and the
-  upgrade banner shows its handle; the firmware dialog follows the
+  reads the store: the firmware dialog follows the
   handle's quirk; the tiles hear of their icons through `ICON_READY`; the
   record holds the relations, the content rating, the URLs and the rating
   for the context dialogs, the license tile and the search rows; the
   tiles and rows have no fallback to the object any more. The operations
   the store does not run report their end to their page: the repository
-  row refreshes when its job ends. The download of updates and the
-  preparation of an upgrade's install are jobs too
-  (`GS_JOB_KIND_UPDATE_DOWNLOAD`, `GS_JOB_KIND_UPGRADE_TRIGGER`): the
-  updates section shows the download's progress from the handles, the
-  banner shows the preparation as pending from its handle, and Cancel is
-  always the `CANCEL` intent. The pages follow the end of these jobs from
-  the changeset (`GsJobEnd`, 8.1), and the reducer resets a downloaded
-  upgrade when the updates change (8.4).
+  row refreshes when its job ends. The download of updates is a job too
+  (`GS_JOB_KIND_UPDATE_DOWNLOAD`): the
+  updates section shows the download's progress from the handles, and
+  Cancel is always the `CANCEL` intent. The pages follow the end of these
+  jobs from the changeset (`GsJobEnd`, 8.1).
 - **Status (6.1 to 6.3):** a change of a source's
   installation which no operation of the application made, such as a
   disabled repository, looks up the state of the keys of that source
@@ -2176,7 +2138,7 @@ stage 7.
 | `RESULT (query, gens, keys[], truncated)` | list, file-to-app, url-to-app job ends | store the result set; status `READY`; lookups for keys entering or leaving installed results |
 | `RESULT_STARTED (query)`, `RESULT_FAILED (query)` | loader, when a list job for a query is dispatched or fails | status `LOADING` or `REFRESHING`; `FAILED`, keeping the keys (9.5) |
 | `SOURCE_CHANGED (source, what, cause, serial)` | plugin `reload`, `updates-changed`, `repository-changed` | bump generations; mark parts and results stale; re-run shown queries, but keep the live results current for an operation's change (5.3) |
-| `INTENT (kind, keys, job id)` | UI | job table (8.2); the id of the job it makes, or the job to cancel; the kinds are install, uninstall, update, download of updates, download of a distro upgrade, preparation of its install, and cancel |
+| `INTENT (kind, keys, job id)` | UI | job table (8.2); the id of the job it makes, or the job to cancel; the kinds are install, uninstall, update, download of updates, and cancel |
 | `NEED (watch or unwatch, key, flags)` | details page | count the watches; a refine command unless fresh or in flight, one per key and batch; asked for again when stale |
 | `NEED (done, key, serial, ok)` | loader, at the end of a refine for a need; runner, with no object | the refine leaves the entry; what it read answers the need if nothing went stale since |
 | `WATCH (query, priority)`, `UNWATCH` | views of result sets | count the watchers; a load (`RUN_QUERY`) if stale and none runs; the keys stay on unwatch |
@@ -2190,4 +2152,4 @@ stage 7.
 | `ICON_READY (key)` | icon downloader | nothing of the state; the changeset lists the key, and its handle notifies `icons` |
 | `ENVIRONMENT (online, metered)` | runner, when the loader's network state changes | environment; jobs waiting for the network may move on (8.2) |
 | `SHOWN (shown)` | application, when the window is shown or hidden | while hidden no unwatched result set is kept (6.7) |
-| `FORGET (keys[])` | store, after a commit while hidden that removed result sets | drops the records of keys no request, job or upgrade names by then (11.1) |
+| `FORGET (keys[])` | store, after a commit while hidden that removed result sets | drops the records of keys no request or job names by then (11.1) |

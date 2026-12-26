@@ -28,6 +28,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   a Debian package.
 - Removed Software Next's GitLab pipeline and issue template, and its
   documents about following GNOME Software's releases.
+- Removed the distribution upgrade banner of the Updates page, with the
+  dialog listing what an upgrade removes, the notification of a finished
+  upgrade, and the plugin interface and store jobs behind them. No plugin
+  left in the store lists a distribution upgrade.
 
 ## Debian packages
 
@@ -40,8 +44,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 
 ## Tests and documents
 
-- The test data is Debian's: the `os-release` file, the dummy plugin's
-  distribution upgrade, and the second source of flow F34.
+- The test data is Debian's: the `os-release` file and the second source
+  of flow F34.
 - The documents are written for Tare.
 
 # Inherited from Software Next
@@ -73,7 +77,7 @@ longer here.
   what they found goes to the store as a message.
 - Pages are views of the store: lists follow it by keyed diffs and keep
   their rows instead of reloading.
-- Installs, updates, removals, update downloads and distro upgrades are jobs
+- Installs, updates, removals and update downloads are jobs
   of the store, so every page shows the same state and progress of an app.
 - The page reload, the loader's 5 s reload delay, the install queue and
   `GsJobManager` are gone; pages watch the queries they show.

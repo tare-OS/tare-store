@@ -61,10 +61,6 @@ G_DECLARE_DERIVABLE_TYPE (GsPlugin, gs_plugin, GS, PLUGIN, GObject)
  * @refresh_metadata_finish: (nullable): Finish method for
  *   @refresh_metadata_async. Must be implemented if @refresh_metadata_async is
  *   implemented. (Since: 43)
- * @list_distro_upgrades_async: (nullable): List available distro upgrades. (Since: 43)
- * @list_distro_upgrades_finish: (nullable): Finish method for
- *   @list_distro_upgrades_async. Must be implemented if
- *   @list_distro_upgrades_async is implemented. (Since: 43)
  * @install_repository_async: (nullable): Install repository. (Since: 49)
  * @install_repository_finish: (nullable): Finish method for
  *   @install_repository_async. Must be implemented if
@@ -105,16 +101,6 @@ G_DECLARE_DERIVABLE_TYPE (GsPlugin, gs_plugin, GS, PLUGIN, GObject)
  * @cancel_offline_update_finish: (nullable): Finish method for
  *   @cancel_offline_update_async. Must be implemented if
  *   @cancel_offline_update_async is implemented. (Since: 47)
- * @download_upgrade_async: (nullable): Start download of a distribution upgrade
- *   in the background. (Since: 49)
- * @download_upgrade_finish: (nullable): Finish method for
- *   @download_upgrade_async. Must be implemented if
- *   @download_upgrade_async is implemented. (Since: 47)
- * @trigger_upgrade_async: (nullable): Triggers the distribution upgrade to be
- *   installed on next boot. (Since: 47)
- * @trigger_upgrade_finish: (nullable): Finish method for
- *   @trigger_upgrade_async. Must be implemented if
- *   @trigger_upgrade_async is implemented. (Since: 47)
  * @launch_async: (nullable): Launch the specified app using a plugin-specific method. (Since: 47)
  * @launch_finish: (nullable): Finish method for
  *   @launch_async. Must be implemented if
@@ -214,15 +200,6 @@ struct _GsPluginClass
 								 GAsyncReadyCallback	 callback,
 								 gpointer		 user_data);
 	gboolean		(*refresh_metadata_finish)	(GsPlugin		*plugin,
-								 GAsyncResult		*result,
-								 GError			**error);
-
-	void			(*list_distro_upgrades_async)	(GsPlugin		*plugin,
-								 GsPluginListDistroUpgradesFlags flags,
-								 GCancellable		*cancellable,
-								 GAsyncReadyCallback	 callback,
-								 gpointer		 user_data);
-	GsAppList *		(*list_distro_upgrades_finish)	(GsPlugin		*plugin,
 								 GAsyncResult		*result,
 								 GError			**error);
 
@@ -337,28 +314,6 @@ struct _GsPluginClass
 								 GAsyncReadyCallback		 callback,
 								 gpointer			 user_data);
 	gboolean		(*cancel_offline_update_finish)	(GsPlugin			*plugin,
-								 GAsyncResult			*result,
-								 GError				**error);
-
-	void			(*download_upgrade_async)	(GsPlugin			*plugin,
-								 GsApp				*app,
-								 GsPluginDownloadUpgradeFlags	 flags,
-								 GsPluginEventCallback		 event_callback,
-								 void				*event_user_data,
-								 GCancellable			*cancellable,
-								 GAsyncReadyCallback		 callback,
-								 gpointer			 user_data);
-	gboolean		(*download_upgrade_finish)	(GsPlugin			*plugin,
-								 GAsyncResult			*result,
-								 GError				**error);
-
-	void			(*trigger_upgrade_async)	(GsPlugin			*plugin,
-								 GsApp				*app,
-								 GsPluginTriggerUpgradeFlags	 flags,
-								 GCancellable			*cancellable,
-								 GAsyncReadyCallback		 callback,
-								 gpointer			 user_data);
-	gboolean		(*trigger_upgrade_finish)	(GsPlugin			*plugin,
 								 GAsyncResult			*result,
 								 GError				**error);
 

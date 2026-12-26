@@ -79,10 +79,6 @@
  * kind=os-update makes it the operating system: together, the update of an
  * operating system image, under Requires Restart with Restart & Update.
  *
- * An app with kind=os-upgrade is a distro upgrade: no list of apps has it,
- * the Updates page lists it as an upgrade (with its version=), and its
- * download takes upgrade_ms and leaves it ready to install.
- *
  * An app with kind=package is a plain package of the system, as PackageKit
  * lists them: no desktop app, but a generic component of the system scope.
  * The generic-updates plugin groups the updatable ones under its System
@@ -131,7 +127,6 @@ typedef struct {
 	gboolean	 offline;  /* its update is installed offline */
 	gboolean	 needs_reboot;  /* its update needs a reboot (GS_APP_QUIRK_NEEDS_REBOOT) */
 	gboolean	 critical;  /* its update is critical (AS_URGENCY_KIND_CRITICAL) */
-	gboolean	 upgrade;  /* a distro upgrade, which no list of apps has */
 	gboolean	 downloaded;  /* the offline update was downloaded */
 } CatalogEntry;
 
@@ -145,7 +140,6 @@ struct _GsPluginDummyCatalog {
 	guint			 install_ms;
 	guint			 uninstall_ms;
 	guint			 update_ms;
-	guint			 upgrade_ms;
 	guint			 refine_ms;
 	guint			 slow_refine_ms;
 	guint			 list_updates_ms;
@@ -167,7 +161,6 @@ struct _GsPluginDummyCatalog {
 	gboolean		 fail_next_install;
 	gboolean		 fail_next_uninstall;
 	gboolean		 fail_next_update;
-	gboolean		 fail_next_upgrade;
 	gboolean		 fail_list_updates;
 	gboolean		 lookup_ignores_updates;
 	gboolean		 updates_need_network;
@@ -270,7 +263,7 @@ catalog_kind_from_string (const gchar *kind)
 		return AS_COMPONENT_KIND_ADDON;
 	if (g_strcmp0 (kind, "runtime") == 0)
 		return AS_COMPONENT_KIND_RUNTIME;
-	if (g_strcmp0 (kind, "os-upgrade") == 0 || g_strcmp0 (kind, "os-update") == 0)
+	if (g_strcmp0 (kind, "os-update") == 0)
 		return AS_COMPONENT_KIND_OPERATING_SYSTEM;
 	if (g_strcmp0 (kind, "package") == 0)
 		return AS_COMPONENT_KIND_GENERIC;
@@ -431,7 +424,6 @@ catalog_load (GsPluginDummyCatalog  *self,
 	self->install_ms = get_ms (key_file, "install_ms", 1000);
 	self->uninstall_ms = get_ms (key_file, "uninstall_ms", 1000);
 	self->update_ms = get_ms (key_file, "update_ms", 1000);
-	self->upgrade_ms = get_ms (key_file, "upgrade_ms", 2000);
 	self->refine_ms = get_ms (key_file, "refine_ms", 0);
 	self->slow_refine_ms = get_ms (key_file, "slow_refine_ms", 0);
 	self->list_updates_ms = get_ms (key_file, "list_updates_ms", 0);
@@ -481,7 +473,6 @@ catalog_load (GsPluginDummyCatalog  *self,
 		entry->state = catalog_state_from_string (state);
 		kind = g_key_file_get_string (key_file, groups[i], "kind", NULL);
 		entry->kind = catalog_kind_from_string (kind);
-		entry->upgrade = g_strcmp0 (kind, "os-upgrade") == 0;
 		entry->desktop = entry->kind == AS_COMPONENT_KIND_DESKTOP_APP &&
 				 !g_key_file_has_key (key_file, groups[i], "desktop", NULL);
 		if (g_key_file_has_key (key_file, groups[i], "desktop", NULL))
@@ -1002,9 +993,6 @@ list_apps (GsPluginDummyCatalog *self,
 		CatalogEntry *entry = g_hash_table_lookup (self->entries, g_ptr_array_index (self->order, i));
 		g_autoptr(GsApp) app = NULL;
 
-		/* a distro upgrade is listed by list_distro_upgrades() only */
-		if (entry->upgrade)
-			continue;
 		if (keywords != NULL && !entry_matches_keywords (entry, keywords))
 			continue;
 		if (alternate_of != NULL && g_strcmp0 (gs_app_get_id (alternate_of), entry->id) != 0)
@@ -1108,7 +1096,6 @@ typedef enum {
 	OPERATION_INSTALL,
 	OPERATION_UNINSTALL,
 	OPERATION_UPDATE,
-	OPERATION_DOWNLOAD_UPGRADE,
 } OperationKind;
 
 typedef struct {
@@ -1144,8 +1131,6 @@ operation_duration (Operation *op)
 		return op->self->install_ms;
 	case OPERATION_UNINSTALL:
 		return op->self->uninstall_ms;
-	case OPERATION_DOWNLOAD_UPGRADE:
-		return op->self->upgrade_ms;
 	case OPERATION_UPDATE:
 	default:
 		return op->self->update_ms;
@@ -1160,8 +1145,6 @@ operation_running_state (Operation *op)
 		return GS_APP_STATE_INSTALLING;
 	case OPERATION_UNINSTALL:
 		return GS_APP_STATE_REMOVING;
-	case OPERATION_DOWNLOAD_UPGRADE:
-		return GS_APP_STATE_DOWNLOADING;
 	case OPERATION_UPDATE:
 	default:
 		return op->download_only ? GS_APP_STATE_DOWNLOADING : GS_APP_STATE_INSTALLING;
@@ -1180,9 +1163,6 @@ operation_take_failure (Operation *op)
 		break;
 	case OPERATION_UNINSTALL:
 		fail = &self->fail_next_uninstall;
-		break;
-	case OPERATION_DOWNLOAD_UPGRADE:
-		fail = &self->fail_next_upgrade;
 		break;
 	case OPERATION_UPDATE:
 	default:
@@ -1269,13 +1249,6 @@ operation_app_done (Operation *op,
 	}
 	if (op->download_only) {
 		gs_app_set_state (app, GS_APP_STATE_UPDATABLE_LIVE);
-		return;
-	}
-
-	/* a downloaded upgrade is ready to install */
-	if (op->kind == OPERATION_DOWNLOAD_UPGRADE) {
-		gs_app_set_progress (app, GS_APP_PROGRESS_UNKNOWN);
-		gs_app_set_state (app, GS_APP_STATE_UPDATABLE);
 		return;
 	}
 
@@ -1403,7 +1376,7 @@ operation_step_cb (gpointer user_data)
 	}
 
 	/* the desktop file is exported before the operation is done */
-	if (op->kind != OPERATION_UNINSTALL && op->kind != OPERATION_DOWNLOAD_UPGRADE &&
+	if (op->kind != OPERATION_UNINSTALL &&
 	    !op->download_only && !op->exported &&
 	    self->export_desktop_ms >= 0 && remaining_ms <= (guint) self->export_desktop_ms) {
 		export_desktop_file (entry);
@@ -1603,73 +1576,6 @@ gs_plugin_dummy_catalog_update_apps_finish (GsPlugin      *plugin,
 	return g_task_propagate_boolean (G_TASK (result), error);
 }
 
-/* The distro upgrades are the apps of kind=os-upgrade */
-static void
-gs_plugin_dummy_catalog_list_distro_upgrades_async (GsPlugin                        *plugin,
-                                                    GsPluginListDistroUpgradesFlags  flags,
-                                                    GCancellable                    *cancellable,
-                                                    GAsyncReadyCallback              callback,
-                                                    gpointer                         user_data)
-{
-	GsPluginDummyCatalog *self = GS_PLUGIN_DUMMY_CATALOG (plugin);
-	g_autoptr(GTask) task = g_task_new (plugin, cancellable, callback, user_data);
-	g_autoptr(GsAppList) list = gs_app_list_new ();
-
-	g_task_set_source_tag (task, gs_plugin_dummy_catalog_list_distro_upgrades_async);
-
-	for (guint i = 0; i < self->order->len; i++) {
-		CatalogEntry *entry = g_hash_table_lookup (self->entries, g_ptr_array_index (self->order, i));
-		g_autoptr(GsApp) app = NULL;
-
-		if (!entry->upgrade)
-			continue;
-		app = get_app (self, entry);
-		gs_app_list_add (list, app);
-	}
-
-	g_task_return_pointer (task, g_steal_pointer (&list), g_object_unref);
-}
-
-static GsAppList *
-gs_plugin_dummy_catalog_list_distro_upgrades_finish (GsPlugin      *plugin,
-                                                     GAsyncResult  *result,
-                                                     GError       **error)
-{
-	return g_task_propagate_pointer (G_TASK (result), error);
-}
-
-static void
-gs_plugin_dummy_catalog_download_upgrade_async (GsPlugin                     *plugin,
-                                                GsApp                        *app,
-                                                GsPluginDownloadUpgradeFlags  flags,
-                                                GsPluginEventCallback         event_callback,
-                                                void                         *event_user_data,
-                                                GCancellable                 *cancellable,
-                                                GAsyncReadyCallback           callback,
-                                                gpointer                      user_data)
-{
-	GsPluginDummyCatalog *self = GS_PLUGIN_DUMMY_CATALOG (plugin);
-	g_autoptr(GTask) task = g_task_new (plugin, cancellable, callback, user_data);
-	g_autoptr(GsAppList) apps = gs_app_list_new ();
-	GTask *op_task;
-
-	g_task_set_source_tag (task, gs_plugin_dummy_catalog_download_upgrade_async);
-	gs_app_list_add (apps, app);
-	op_task = g_task_new (plugin, cancellable, operation_task_done_cb, g_steal_pointer (&task));
-	operation_run (self, OPERATION_DOWNLOAD_UPGRADE, apps, FALSE,
-		       (flags & GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_INTERACTIVE) != 0,
-		       NULL, NULL, event_callback, event_user_data, op_task);
-	g_object_unref (op_task);
-}
-
-static gboolean
-gs_plugin_dummy_catalog_download_upgrade_finish (GsPlugin      *plugin,
-                                                 GAsyncResult  *result,
-                                                 GError       **error)
-{
-	return g_task_propagate_boolean (G_TASK (result), error);
-}
-
 /* A background check for updates: after refresh_ms, the app named by
  * refresh_makes_updatable gets an update, and the plugin says that the
  * updates changed */
@@ -1802,7 +1708,7 @@ set_repository (GsPluginDummyCatalog *self,
 	gs_plugin_reload (plugin);
 }
 
-/* The "fake" action: "fail next install|uninstall|update|upgrade",
+/* The "fake" action: "fail next install|uninstall|update",
  * "fail list-updates on|off", "invalidate-cache", "updatable <id>",
  * "installed <id>", "uninstalled <id>", "reinstalled <id>", "icon <id>",
  * "source-changed" or "repository <name> off|on" */
@@ -1824,10 +1730,6 @@ fake_activate_cb (GSimpleAction *action,
 	}
 	if (g_str_equal (what, "fail next update")) {
 		self->fail_next_update = TRUE;
-		return;
-	}
-	if (g_str_equal (what, "fail next upgrade")) {
-		self->fail_next_upgrade = TRUE;
 		return;
 	}
 	/* every list of updates fails, including the update monitor's */
@@ -1932,7 +1834,7 @@ gs_plugin_dummy_catalog_url_to_app_async (GsPlugin              *plugin,
 		g_autofree gchar *id = gs_utils_get_url_path (url);
 		CatalogEntry *entry = g_hash_table_lookup (self->entries, id);
 
-		if (entry != NULL && !entry->upgrade) {
+		if (entry != NULL) {
 			g_autoptr(GsApp) app = new_app (self, entry);
 			gs_app_list_add (list, app);
 		}
@@ -1973,10 +1875,6 @@ gs_plugin_dummy_catalog_class_init (GsPluginDummyCatalogClass *klass)
 	plugin_class->update_apps_finish = gs_plugin_dummy_catalog_update_apps_finish;
 	plugin_class->url_to_app_async = gs_plugin_dummy_catalog_url_to_app_async;
 	plugin_class->url_to_app_finish = gs_plugin_dummy_catalog_url_to_app_finish;
-	plugin_class->list_distro_upgrades_async = gs_plugin_dummy_catalog_list_distro_upgrades_async;
-	plugin_class->list_distro_upgrades_finish = gs_plugin_dummy_catalog_list_distro_upgrades_finish;
-	plugin_class->download_upgrade_async = gs_plugin_dummy_catalog_download_upgrade_async;
-	plugin_class->download_upgrade_finish = gs_plugin_dummy_catalog_download_upgrade_finish;
 	plugin_class->refresh_metadata_async = gs_plugin_dummy_catalog_refresh_metadata_async;
 	plugin_class->refresh_metadata_finish = gs_plugin_dummy_catalog_refresh_metadata_finish;
 }

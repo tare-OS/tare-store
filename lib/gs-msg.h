@@ -69,9 +69,7 @@ typedef enum {
 	GS_INTENT_UNINSTALL,
 	GS_INTENT_UPDATE,
 	GS_INTENT_CANCEL,
-	GS_INTENT_DOWNLOAD_UPGRADE,	/* download a distro upgrade, for a later install */
 	GS_INTENT_DOWNLOAD_UPDATES,	/* download updates, for a later install */
-	GS_INTENT_TRIGGER_UPGRADE,	/* prepare the install of a downloaded distro upgrade */
 } GsIntentKind;
 
 /* What changed in a source; a bitfield. */
@@ -97,8 +95,6 @@ typedef struct {
 	union {
 		struct {
 			GPtrArray *facts;	/* (element-type GsAppFacts) (owned) */
-			gboolean upgrades;	/* the facts are of the distro upgrades
-						 * a list of them returned */
 		} facts;
 		struct {
 			GRefString *query;	/* (owned), the query's canonical description, interned */

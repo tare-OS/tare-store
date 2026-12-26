@@ -2099,7 +2099,6 @@ typedef struct {
 	/* Input data for operations. */
 	GsAppList *full_list;  /* (nullable) (owned) */
 	GsAppList *resolve_list;  /* (nullable) (owned) */
-	GsApp *app_operating_system;  /* (nullable) (owned) */
 	GsAppList *update_details_list;  /* (nullable) (owned) */
 	GsAppList *details_list;  /* (nullable) (owned) */
 	GsAppList *lookup_list;  /* (not nullable) (owned), of @resolve_list */
@@ -2117,7 +2116,6 @@ refine_data_free (RefineData *data)
 	g_clear_object (&data->client_refine);
 	g_clear_object (&data->full_list);
 	g_clear_object (&data->resolve_list);
-	g_clear_object (&data->app_operating_system);
 	g_clear_object (&data->update_details_list);
 	g_clear_object (&data->details_list);
 	g_clear_object (&data->lookup_list);
@@ -2250,9 +2248,6 @@ sources_related_data_new_operation (GTask       *refine_task,
 	return g_steal_pointer (&data);
 }
 
-static void upgrade_system_cb (GObject      *source_object,
-                               GAsyncResult *result,
-                               gpointer      user_data);
 static void resolve_all_packages_with_filter_cb (GObject      *source_object,
                                                  GAsyncResult *result,
                                                  gpointer      user_data);
@@ -2410,45 +2405,6 @@ gs_plugin_packagekit_refine_async (GsPlugin                   *plugin,
 	    !gs_plugin_systemd_update_cache (self, cancellable, &local_error)) {
 		refine_task_complete_operation_with_error (task, g_steal_pointer (&local_error));
 		return;
-	}
-
-	/* when we need the cannot-be-upgraded applications, we implement this
-	 * by doing a UpgradeSystem(SIMULATE) which adds the removed packages
-	 * to the related-apps list with a state of %GS_APP_STATE_UNAVAILABLE */
-	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_UPGRADE_REMOVED) != 0) {
-		for (guint i = 0; i < gs_app_list_length (list); i++) {
-			GsApp *app = gs_app_list_index (list, i);
-			g_autoptr(GsPackagekitHelper) helper = gs_packagekit_helper_new (plugin);
-			guint cache_age_save;
-
-			if (gs_app_get_kind (app) != AS_COMPONENT_KIND_OPERATING_SYSTEM)
-				continue;
-
-			gs_packagekit_helper_add_app (helper, app);
-
-			/* Expose the @app to the callback functions so that
-			 * upgrade packages can be added as related. This only
-			 * supports one OS. */
-			g_assert (data_unowned->app_operating_system == NULL);
-			data_unowned->app_operating_system = g_object_ref (app);
-
-			/* ask PK to simulate upgrading the system */
-			cache_age_save = pk_client_get_cache_age (data_unowned->client_refine);
-			pk_client_set_cache_age (data_unowned->client_refine, 60 * 60 * 24 * 7); /* once per week */
-			pk_client_set_interactive (data_unowned->client_refine, (job_flags & GS_PLUGIN_REFINE_FLAGS_INTERACTIVE) != 0);
-			pk_client_upgrade_system_async (data_unowned->client_refine,
-							pk_bitfield_from_enums (PK_TRANSACTION_FLAG_ENUM_SIMULATE, -1),
-							gs_app_get_version (app),
-							PK_UPGRADE_KIND_ENUM_COMPLETE,
-							cancellable,
-							gs_packagekit_helper_cb, refine_task_add_progress_data (task, helper),
-							upgrade_system_cb,
-							refine_task_add_operation (task));
-			pk_client_set_cache_age (data_unowned->client_refine, cache_age_save);
-
-			/* Only support one operating system. */
-			break;
-		}
 	}
 
 	/* can we resolve in one go? */
@@ -2668,43 +2624,6 @@ gs_plugin_packagekit_refine_async (GsPlugin                   *plugin,
 	 * The @refine_task will now be completed once all the async operations
 	 * have completed, and the task callback invoked. */
 	refine_task_complete_operation (task);
-}
-
-static void
-upgrade_system_cb (GObject      *source_object,
-                   GAsyncResult *result,
-                   gpointer      user_data)
-{
-	PkClient *client = PK_CLIENT (source_object);
-	g_autoptr(GTask) refine_task = g_steal_pointer (&user_data);
-	GsPluginPackagekit *self = GS_PLUGIN_PACKAGEKIT (g_task_get_source_object (refine_task));
-	RefineData *data = g_task_get_task_data (refine_task);
-	g_autoptr(PkResults) results = NULL;
-	g_autoptr(GsAppList) results_list = NULL;
-	g_autoptr(GError) local_error = NULL;
-
-	results = pk_client_generic_finish (client, result, &local_error);
-	if (!gs_plugin_packagekit_results_valid (results, g_task_get_cancellable (refine_task), &local_error)) {
-		g_prefix_error (&local_error, "failed to refine distro upgrade: ");
-		refine_task_complete_operation_with_error (refine_task, g_steal_pointer (&local_error));
-		return;
-	}
-
-	results_list = gs_app_list_new ();
-	if (!gs_plugin_packagekit_add_results (GS_PLUGIN (self), results_list, results, &local_error)) {
-		refine_task_complete_operation_with_error (refine_task, g_steal_pointer (&local_error));
-		return;
-	}
-
-	/* add each of these as related applications */
-	for (guint j = 0; j < gs_app_list_length (results_list); j++) {
-		GsApp *app2 = gs_app_list_index (results_list, j);
-		if (gs_app_get_state (app2) != GS_APP_STATE_UNAVAILABLE)
-			continue;
-		gs_app_add_related (data->app_operating_system, app2);
-	}
-
-	refine_task_complete_operation (refine_task);
 }
 
 static void
@@ -4467,90 +4386,6 @@ proxy_changed_reload_proxy_settings_cb (GObject      *source_object,
 		g_warning ("Failed to set proxies: %s", local_error->message);
 }
 
-static void
-gs_packagekit_upgrade_system_cb (GObject *source_object,
-				 GAsyncResult *result,
-				 gpointer user_data)
-{
-	g_autoptr(GTask) task = user_data;
-	g_autoptr(PkResults) results = NULL;
-	g_autoptr(GError) local_error = NULL;
-	GsPluginDownloadUpgradeData *data = g_task_get_task_data (task);
-
-	results = pk_task_generic_finish (PK_TASK (source_object), result, &local_error);
-
-	if (local_error != NULL || !gs_plugin_packagekit_results_valid (results, g_task_get_cancellable (task), &local_error)) {
-		gs_app_set_state_recover (data->app);
-		gs_plugin_packagekit_error_convert (&local_error, g_task_get_cancellable (task));
-		g_task_return_error (task, g_steal_pointer (&local_error));
-		return;
-	}
-
-	/* state is known */
-	gs_app_set_state (data->app, GS_APP_STATE_UPDATABLE);
-
-	g_task_return_boolean (task, TRUE);
-}
-
-static void
-gs_plugin_packagekit_download_upgrade_async (GsPlugin                     *plugin,
-                                             GsApp                        *app,
-                                             GsPluginDownloadUpgradeFlags  flags,
-                                             GsPluginEventCallback         event_callback,
-                                             void                         *event_user_data,
-                                             GCancellable                 *cancellable,
-                                             GAsyncReadyCallback           callback,
-                                             gpointer                      user_data)
-{
-	g_autoptr(GsPackagekitHelper) helper = NULL;
-	g_autoptr(PkTask) task_upgrade = NULL;
-	g_autoptr(GTask) task = NULL;
-	gboolean interactive = (flags & GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_INTERACTIVE) != 0;
-
-	task = gs_plugin_download_upgrade_data_new_task (plugin, app, flags, event_callback, event_user_data, cancellable, callback, user_data);
-	g_task_set_source_tag (task, gs_plugin_packagekit_download_upgrade_async);
-
-	/* only process this app if was created by this plugin */
-	if (!gs_app_has_management_plugin (app, plugin)) {
-		g_task_return_boolean (task, TRUE);
-		return;
-	}
-
-	/* check is distro-upgrade */
-	if (gs_app_get_kind (app) != AS_COMPONENT_KIND_OPERATING_SYSTEM) {
-		g_task_return_boolean (task, TRUE);
-		return;
-	}
-
-	helper = gs_packagekit_helper_new (plugin);
-
-	/* ask PK to download enough packages to upgrade the system */
-	gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
-	gs_packagekit_helper_set_progress_app (helper, app);
-
-	task_upgrade = gs_packagekit_task_new (plugin);
-	pk_task_set_only_download (task_upgrade, TRUE);
-	pk_client_set_cache_age (PK_CLIENT (task_upgrade), 60 * 60 * 24);
-	gs_packagekit_task_setup (GS_PACKAGEKIT_TASK (task_upgrade), GS_PACKAGEKIT_TASK_QUESTION_TYPE_DOWNLOAD, interactive);
-	gs_packagekit_task_take_helper (GS_PACKAGEKIT_TASK (task_upgrade), helper);
-
-	pk_task_upgrade_system_async (task_upgrade,
-				      gs_app_get_version (app),
-				      PK_UPGRADE_KIND_ENUM_COMPLETE,
-				      cancellable,
-				      gs_packagekit_helper_cb, g_steal_pointer (&helper),
-				      gs_packagekit_upgrade_system_cb,
-				      g_steal_pointer (&task));
-}
-
-static gboolean
-gs_plugin_packagekit_download_upgrade_finish (GsPlugin      *plugin,
-                                              GAsyncResult  *result,
-                                              GError       **error)
-{
-	return g_task_propagate_boolean (G_TASK (result), error);
-}
-
 static void gs_plugin_packagekit_refresh_metadata_async (GsPlugin                     *plugin,
                                                          guint64                       cache_age_secs,
                                                          GsPluginRefreshMetadataFlags  flags,
@@ -4949,8 +4784,7 @@ download_get_updates_cb (GObject      *source_object,
 		if (data->prior_states == NULL)
 			continue;
 
-		/* as for an upgrade download, so the progress is reported as
-		 * that of an operation */
+		/* so the progress is reported as that of an operation */
 		g_array_append_val (data->prior_states, state);
 		gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
 	}
@@ -5026,7 +4860,7 @@ finish_download (GTask  *task,
 	g_autoptr(GError) error_owned = g_steal_pointer (&error);
 
 	/* the apps leave the download state: a failed or cancelled download
-	 * recovers the state they had, as a failed upgrade download does */
+	 * recovers the state they had */
 	for (guint i = 0; data->prior_states != NULL && i < data->prior_states->len; i++) {
 		GsApp *app = gs_app_list_index (data->download_list, i);
 
@@ -5342,63 +5176,6 @@ gs_plugin_packagekit_cancel_offline_update_finish (GsPlugin      *plugin,
 	return g_task_propagate_boolean (G_TASK (result), error);
 }
 
-static void
-gs_packagekit_trigger_upgrade_thread (GTask *task,
-				      gpointer source_object,
-				      gpointer task_data,
-				      GCancellable *cancellable)
-{
-	GsPluginTriggerUpgradeData *data = task_data;
-	gboolean interactive = (data->flags & GS_PLUGIN_TRIGGER_UPGRADE_FLAGS_INTERACTIVE) != 0;
-	g_autoptr(GError) local_error = NULL;
-
-	if (!pk_offline_trigger_upgrade_with_flags (PK_OFFLINE_ACTION_REBOOT,
-						    interactive ? PK_OFFLINE_FLAGS_INTERACTIVE : PK_OFFLINE_FLAGS_NONE,
-						    cancellable, &local_error)) {
-		gs_app_set_state (data->app, GS_APP_STATE_UPDATABLE);
-		gs_plugin_packagekit_error_convert (&local_error, cancellable);
-		g_task_return_error (task, g_steal_pointer (&local_error));
-		return;
-	}
-
-	gs_app_set_state (data->app, GS_APP_STATE_UPDATABLE);
-
-	g_task_return_boolean (task, TRUE);
-}
-
-static void
-gs_plugin_packagekit_trigger_upgrade_async (GsPlugin                    *plugin,
-                                            GsApp                       *app,
-                                            GsPluginTriggerUpgradeFlags  flags,
-                                            GCancellable                *cancellable,
-                                            GAsyncReadyCallback          callback,
-                                            gpointer                     user_data)
-{
-	g_autoptr(GTask) task = NULL;
-
-	task = gs_plugin_trigger_upgrade_data_new_task (plugin, app, flags, cancellable, callback, user_data);
-	g_task_set_source_tag (task, gs_plugin_packagekit_trigger_upgrade_async);
-
-	/* only process this app if was created by this plugin */
-	if (!gs_app_has_management_plugin (app, plugin)) {
-		g_task_return_boolean (task, TRUE);
-		return;
-	}
-
-	gs_app_set_state (app, GS_APP_STATE_PENDING_INSTALL);
-
-	/* There is no async API in the pk-offline, thus run in a thread */
-	g_task_run_in_thread (task, gs_packagekit_trigger_upgrade_thread);
-}
-
-static gboolean
-gs_plugin_packagekit_trigger_upgrade_finish (GsPlugin      *plugin,
-                                             GAsyncResult  *result,
-                                             GError       **error)
-{
-	return g_task_propagate_boolean (G_TASK (result), error);
-}
-
 static void gs_packagekit_get_offline_update_state_ready_cb (GObject      *source_object,
                                                              GAsyncResult *result,
                                                              gpointer      user_data);
@@ -5579,10 +5356,6 @@ gs_plugin_packagekit_class_init (GsPluginPackagekitClass *klass)
 	plugin_class->update_apps_finish = gs_plugin_packagekit_update_apps_finish;
 	plugin_class->cancel_offline_update_async = gs_plugin_packagekit_cancel_offline_update_async;
 	plugin_class->cancel_offline_update_finish = gs_plugin_packagekit_cancel_offline_update_finish;
-	plugin_class->download_upgrade_async = gs_plugin_packagekit_download_upgrade_async;
-	plugin_class->download_upgrade_finish = gs_plugin_packagekit_download_upgrade_finish;
-	plugin_class->trigger_upgrade_async = gs_plugin_packagekit_trigger_upgrade_async;
-	plugin_class->trigger_upgrade_finish = gs_plugin_packagekit_trigger_upgrade_finish;
 	plugin_class->launch_async = gs_plugin_packagekit_launch_async;
 	plugin_class->launch_finish = gs_plugin_packagekit_launch_finish;
 	plugin_class->file_to_app_async = gs_plugin_packagekit_file_to_app_async;

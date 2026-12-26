@@ -1671,118 +1671,6 @@ gs_shell_show_event_update (GsShell *shell, GsPluginEvent *event)
 }
 
 static gboolean
-gs_shell_show_event_upgrade (GsShell *shell, GsPluginEvent *event)
-{
-	GsApp *app = gs_plugin_event_get_app (event);
-	GsApp *origin = gs_plugin_event_get_origin (event);
-	GsToastButton button = GS_TOAST_BUTTON_NONE;
-	const GError *error = gs_plugin_event_get_error (event);
-	const gchar *toast_text = NULL;
-	const gchar *details_text = NULL;
-	const gchar *details_message = NULL;
-	const gchar *suggested_details_text = NULL;
-	g_autofree gchar *suggested_details_message = NULL;
-	g_autofree gchar *str_app = NULL;
-	g_autofree gchar *str_origin = NULL;
-
-	str_app = g_strdup_printf ("%s %s", gs_app_get_name (app), gs_app_get_version (app));
-
-	if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_DOWNLOAD_FAILED)) {
-		if (origin != NULL) {
-			str_origin = gs_shell_get_title_from_origin (origin);
-			/* TRANSLATORS: failure text for the in-app notification */
-			toast_text = _("Unable to upgrade");
-			/* TRANSLATORS: failure text for the in-app notification,
-			 * where the first %s is the distro name (e.g. "Debian 13") and
-			 * the second %s is the origin, e.g. "Debian [debian.org]" */
-			suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s from %s"),
-								     str_app, str_origin);
-		} else {
-			/* TRANSLATORS: failure text for the in-app notification */
-			toast_text = _("Unable to upgrade: download failed");
-			/* TRANSLATORS: failure text for the in-app notification,
-			 * where the %s is the app name (e.g. "GIMP") */
-			suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: download failed"),
-								     str_app);
-		}
-		suggested_details_text = error->message;
-	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NO_NETWORK)) {
-		/* TRANSLATORS: failure text for the in-app notification */
-		toast_text = _("Unable to upgrade: internet access required");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Debian 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: internet access required"),
-							     str_app);
-	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NO_SPACE)) {
-		/* TRANSLATORS: failure text for the in-app notification */
-		toast_text = _("Unable to upgrade: not enough disk space");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Debian 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: not enough disk space"),
-							     str_app);
-		button = GS_TOAST_BUTTON_NO_SPACE;
-	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AUTH_REQUIRED)) {
-		/* TRANSLATORS: failure text for the in-app notification */
-		toast_text = _("Unable to upgrade: authentication required");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Debian 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: authentication required"),
-							     str_app);
-		suggested_details_text = error->message;
-	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AUTH_INVALID)) {
-		/* TRANSLATORS: failure text for the in-app notification */
-		toast_text = _("Unable to upgrade: invalid authentication");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Debian 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: invalid authentication"),
-							     str_app);
-		suggested_details_text = error->message;
-	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NO_SECURITY)) {
-		/* TRANSLATORS: failure text for the in-app notification */
-		toast_text = _("Unable to upgrade: permission required");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Debian 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: permission required"),
-							     str_app);
-		suggested_details_text = error->message;
-	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AC_POWER_REQUIRED)) {
-		/* TRANSLATORS: failure text for the in-app notification */
-		toast_text = _("Unable to upgrade: device must be plugged in");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Debian 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: device must be plugged in"),
-							     str_app);
-	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_BATTERY_LEVEL_TOO_LOW)) {
-		/* TRANSLATORS: failure text for the in-app notification */
-		toast_text = _("Unable to upgrade: low battery");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Debian 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s: low battery"),
-							     str_app);
-	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) ||
-		   g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
-		/* Do nothing. */
-	} else {
-		/* TRANSLATORS: failure text for the in-app notification */
-		toast_text = _("Unable to upgrade");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the distro name (e.g. "Debian 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to upgrade to %s"), str_app);
-		suggested_details_text = error->message;
-	}
-
-	if (toast_text == NULL)
-		return FALSE;
-
-	if (gs_shell_handle_events_more_info (shell, origin, suggested_details_text, suggested_details_message, &details_text, &details_message))
-		button = GS_TOAST_BUTTON_DETAILS_URI;
-
-	/* show in-app notification */
-	gs_shell_show_event_app_notify (shell, toast_text, button, details_text, details_message);
-	return TRUE;
-}
-
-static gboolean
 gs_shell_show_event_remove (GsShell *shell, GsPluginEvent *event)
 {
 	GsApp *app = gs_plugin_event_get_app (event);
@@ -2114,8 +2002,6 @@ gs_shell_show_event (GsShell *shell, GsPluginEvent *event)
 		return gs_shell_show_event_install (shell, event);
 	else if (GS_IS_PLUGIN_JOB_UNINSTALL_APPS (job))
 		return gs_shell_show_event_remove (shell, event);
-	else if (GS_IS_PLUGIN_JOB_DOWNLOAD_UPGRADE (job))
-		return gs_shell_show_event_upgrade (shell, event);
 	else if (GS_IS_PLUGIN_JOB_MANAGE_REPOSITORY (job)) {
 		GsPluginManageRepositoryFlags repo_flags = gs_plugin_job_manage_repository_get_flags (GS_PLUGIN_JOB_MANAGE_REPOSITORY (job));
 

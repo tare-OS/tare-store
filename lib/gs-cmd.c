@@ -110,8 +110,6 @@ gs_cmd_refine_require_flag_from_string (const gchar *flag, GError **error)
 	if (g_strcmp0 (flag, "menu-path") == 0)
 		/* no longer supported by itself; categories are largely equivalent */
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_CATEGORIES;
-	if (g_strcmp0 (flag, "upgrade-removed") == 0)
-		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_UPGRADE_REMOVED;
 	if (g_strcmp0 (flag, "provenance") == 0)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE;
 	if (g_strcmp0 (flag, "reviews") == 0)
@@ -468,121 +466,6 @@ main (int argc, char **argv)
 		ret = gs_cmd_install_remove_exec (self, TRUE, argv[2], &error);
 	} else if (argc == 3 && g_strcmp0 (argv[1], "remove") == 0) {
 		ret = gs_cmd_install_remove_exec (self, FALSE, argv[2], &error);
-	} else if (argc == 3 && g_strcmp0 (argv[1], "action-upgrade-download") == 0) {
-		g_autoptr(GsPluginJob) plugin_job = NULL;
-		app = gs_app_new (argv[2]);
-		gs_app_set_kind (app, AS_COMPONENT_KIND_OPERATING_SYSTEM);
-		plugin_job = gs_plugin_job_download_upgrade_new (app,
-								 self->interactive ? GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_INTERACTIVE :
-								 GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_NONE);
-		ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-						    NULL, &error);
-
-		if (show_results && ret) {
-			g_autoptr(GsAppList) list = gs_app_list_new ();
-			gs_app_list_add (list, app);
-			gs_cmd_show_results_apps (list);
-		}
-	} else if (argc == 3 && g_strcmp0 (argv[1], "refine") == 0) {
-		app = gs_app_new (argv[2]);
-		for (i = 0; i < repeat; i++) {
-			g_autoptr(GsPluginJob) plugin_job = NULL;
-			plugin_job = gs_plugin_job_refine_new_for_app (app,
-								       self->interactive ? GS_PLUGIN_REFINE_FLAGS_INTERACTIVE :
-								       GS_PLUGIN_REFINE_FLAGS_NONE,
-								       self->require_flags);
-			ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-							    NULL, &error);
-			if (!ret)
-				break;
-		}
-
-		if (show_results) {
-			g_autoptr(GsAppList) list = gs_app_list_new ();
-			gs_app_list_add (list, app);
-			gs_cmd_show_results_apps (list);
-		}
-	} else if (argc == 3 && g_strcmp0 (argv[1], "launch") == 0) {
-		app = gs_app_new (argv[2]);
-		for (i = 0; i < repeat; i++) {
-			g_autoptr(GsPluginJob) plugin_job = NULL;
-			plugin_job = gs_plugin_job_launch_new (app,
-							       self->interactive ? GS_PLUGIN_LAUNCH_FLAGS_INTERACTIVE :
-							       GS_PLUGIN_LAUNCH_FLAGS_NONE);
-			ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-							    NULL, &error);
-			if (!ret)
-				break;
-		}
-	} else if (argc == 3 && g_strcmp0 (argv[1], "filename-to-app") == 0) {
-		g_autoptr(GsPluginJob) plugin_job = NULL;
-		GsAppList *list;
-
-		file = g_file_new_for_path (argv[2]);
-		plugin_job = gs_plugin_job_file_to_app_new (file,
-							    self->interactive ? GS_PLUGIN_FILE_TO_APP_FLAGS_INTERACTIVE :
-							    GS_PLUGIN_FILE_TO_APP_FLAGS_NONE,
-							    self->require_flags);
-		ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job, NULL, &error);
-		list = gs_plugin_job_file_to_app_get_result_list (GS_PLUGIN_JOB_FILE_TO_APP (plugin_job));
-
-		if (show_results && list != NULL)
-			gs_cmd_show_results_apps (list);
-	} else if (argc == 3 && g_strcmp0 (argv[1], "url-to-app") == 0) {
-		g_autoptr(GsPluginJob) plugin_job = NULL;
-		GsAppList *list;
-
-		plugin_job = gs_plugin_job_url_to_app_new (argv[2],
-							   self->interactive ? GS_PLUGIN_URL_TO_APP_FLAGS_INTERACTIVE :
-							   GS_PLUGIN_URL_TO_APP_FLAGS_NONE,
-							   self->require_flags);
-		ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-						    NULL, &error);
-		list = gs_plugin_job_url_to_app_get_result_list (GS_PLUGIN_JOB_URL_TO_APP (plugin_job));
-
-		if (show_results && list != NULL)
-			gs_cmd_show_results_apps (list);
-	} else if (argc == 2 && g_strcmp0 (argv[1], "updates") == 0) {
-		for (i = 0; i < repeat; i++) {
-			g_autoptr(GsAppQuery) query = NULL;
-			g_autoptr(GsPluginJob) plugin_job = NULL;
-			GsAppList *list;
-
-			query = gs_app_query_new ("is-for-update", GS_APP_QUERY_TRISTATE_TRUE,
-						  "refine-require-flags", self->require_flags,
-						  "max-results", self->max_results,
-						  NULL);
-			plugin_job = gs_plugin_job_list_apps_new (query, self->interactive ?
-								  GS_PLUGIN_LIST_APPS_FLAGS_INTERACTIVE :
-								  GS_PLUGIN_LIST_APPS_FLAGS_NONE);
-			ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-							     NULL, &error);
-			if (!ret)
-				break;
-
-			list = gs_plugin_job_list_apps_get_result_list (GS_PLUGIN_JOB_LIST_APPS (plugin_job));
-			if (show_results && i == repeat - 1 && list != NULL)
-				gs_cmd_show_results_apps (list);
-		}
-	} else if (argc == 2 && g_strcmp0 (argv[1], "upgrades") == 0) {
-		for (i = 0; i < repeat; i++) {
-			g_autoptr(GsPluginJob) plugin_job = NULL;
-			GsPluginListDistroUpgradesFlags upgrades_flags = GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_NONE;
-			GsAppList *list;
-
-			if (self->interactive)
-				upgrades_flags |= GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_INTERACTIVE;
-
-			plugin_job = gs_plugin_job_list_distro_upgrades_new (upgrades_flags, self->require_flags);
-			ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-							    NULL, &error);
-			if (!ret)
-				break;
-
-			list = gs_plugin_job_list_distro_upgrades_get_result_list (GS_PLUGIN_JOB_LIST_DISTRO_UPGRADES (plugin_job));
-			if (show_results && i == repeat - 1 && list != NULL)
-				gs_cmd_show_results_apps (list);
-		}
 	} else if (argc == 2 && g_strcmp0 (argv[1], "sources") == 0) {
 		g_autoptr(GsAppQuery) query = NULL;
 		g_autoptr(GsPluginJob) plugin_job = NULL;

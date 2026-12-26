@@ -22,7 +22,6 @@ Primary goals
 Secondary goals
 ===============
 
- * OS upgrades
  * Hardware driver installation
  * Input method installation
  * Respond to application queries for software (apps, codecs, languages)
