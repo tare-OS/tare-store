@@ -148,9 +148,9 @@ There are several ways to modify the metainfo for apps so that they are
 highlighted as required, all of which involve providing an additional appstream
 file which sets the additional metainfo for those apps.
 
-There are 2 main approaches to providing these additional appstream files:
+The way to provide these additional appstream files:
 
-### 1. AppStream files via `gnome-app-list` package:
+### AppStream files via `gnome-app-list` package:
 
 In this approach, a distro-specific appstream file is installed in
 `${DATADIR}/swcatalog/xml` via `gnome-app-list` package, providing and
@@ -168,30 +168,6 @@ Distributions should not patch the app list provided by `gnome-app-list`,
 as that app list has been curated and endorsed by GNOME. Alternative
 lists of promoted apps should be labelled with their curator, not GNOME.
 
-### 2. AppStream files shipped with GNOME Software: (for testing purposes only)
-
-GNOME Software ships a default list of featured apps, chosen to match
-the [GNOME Circle](https://circle.gnome.org/). See
-`data/assets/org.gnome.Software.Featured.xml` for this list, and for an example
-of the metainfo XML needed to feature or highlight apps. See
-`data/assets/org.gnome.Software.Curated.xml` for a default hard-coded list of
-curated high quality apps, which is displayed in the “Editor’s Choice”
-section of the Explore page.
-
-Since GNOME 47, `gnome-app-list` is the recommended way to ship the
-additional appstream files. AppStream files shipped with GNOME
-Software should be used as an interim solution until `gnome-app-list`
-or your distribution provided app list package (<a
-href="#1-appstream-files-via-gnome-app-list-package">as explained
-above</a>) is available in your distribution.
-
-Pass `-Ddefault_featured_apps=true` when configuring GNOME Software to
-enable the default list of featured apps. Pass
-`-Dhardcoded_curated=true` to enable the default list of “Editor’s
-Choice” apps. These options are enabled by default until GNOME 46, and
-disabled by default from GNOME 47 onwards to actively discourage their
-usage.
-
 Deployment Featured Apps
 ------------------------
 
@@ -201,8 +177,7 @@ The number of deployment-featured apps is limited in the UI, and if not enough
 deployment-featured apps are found, then the section will not be shown at all.
 
 The first file is `org.gnome.Software.DeploymentFeatured.xml`, which works similarly
-to `org.gnome.Software.Featured.xml` and should be saved beside it in an appstream
-directory. It sets the `GnomeSoftware::DeploymentFeatured` key on apps which should
+to the file of `gnome-app-list` and should be saved in an appstream directory. It sets the `GnomeSoftware::DeploymentFeatured` key on apps which should
 be featured for this distribution or deployment. The value of this key is a string
 containing the deployment name as an identifier.
 
@@ -222,5 +197,3 @@ it will be used. The relevant file names are `/etc/xdg/gnome-software/deployment
 
 Any changes to these files, including adding or removing them, will only be noticed
 when GNOME Software is restarted.
-
-Example files can be found in the `contrib/` directory.

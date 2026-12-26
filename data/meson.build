@@ -1,6 +1,5 @@
 subdir('metainfo')
 subdir('icons')
-subdir('assets')
 
 compiled_schemas = gnome.compile_schemas(
   depend_files: 'org.gnome.software.gschema.xml')
