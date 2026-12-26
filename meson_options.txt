@@ -7,6 +7,5 @@ option('polkit', type : 'boolean', value : true, description : 'enable PolKit su
 option('fwupd', type : 'boolean', value : true, description : 'enable fwupd support')
 option('flatpak', type : 'boolean', value : true, description : 'enable Flatpak support')
 option('apt', type : 'boolean', value : false, description : 'enable apt: URL handler in the .desktop file')
-option('gtk_doc', type : 'boolean', value : true, description : 'enable API reference')
 option('sysprof', type : 'feature', value : 'auto', description : 'enable sysprof-capture support for profiling')
 option('ui_trace', type : 'boolean', value : false, description : 'enable the UI trace and flow scripts of tests/flows (for testing only)')

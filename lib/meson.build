@@ -52,10 +52,6 @@ libgnomesoftware_public_headers = [
   'gs-worker-thread.h',
 ]
 
-install_headers(libgnomesoftware_public_headers,
-  subdir : 'gnome-software'
-)
-
 librarydeps = [
   appstream,
   gio_unix,
@@ -81,8 +77,6 @@ gs_build_ident_h = vcs_tag(
 
 libgnomesoftware_enums = gnome.mkenums_simple('gs-enums',
   sources : libgnomesoftware_public_headers,
-  install_header : true,
-  install_dir : join_paths(get_option('includedir'), 'gnome-software'),
 )
 
 libgnomesoftware_include_directories = [
@@ -170,24 +164,6 @@ libgnomesoftware_dep = declare_dependency(link_with : libgnomesoftware,
   sources : libgnomesoftware_generated_sources,
   include_directories : libgnomesoftware_include_directories,
   dependencies: librarydeps,
-)
-
-pkg = import('pkgconfig')
-
-pkg.generate(
-    libgnomesoftware,
-    description : 'GNOME Software is a software center for GNOME',
-    filebase : 'gnome-software',
-    name : 'gnome-software',
-    subdirs : 'gnome-software',
-    variables : [
-      'gs_private_libdir=${libdir}/gnome-software',
-      'plugindir=${gs_private_libdir}/plugins-' + gs_plugin_api_version,
-      'soupapiversion=3.0' # This is here for any out-of-tree plugins
-                           # depending on it, and should be removed in
-                           # future.
-    ],
-    install_dir : join_paths(get_option('prefix'), get_option('libdir'), 'pkgconfig'),  # or it defaults to gs_private_libdir, which is wrong
 )
 
 executable(

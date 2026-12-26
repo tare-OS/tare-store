@@ -7,7 +7,6 @@ Build-Depends:
  appstream,
  docbook-xsl,
  gsettings-desktop-schemas-dev,
- gtk-doc-tools,
  itstool,
  libadwaita-1-dev (>= 1.8~alpha),
  libappstream-dev (>= 1.0.0),
@@ -27,12 +26,6 @@ Build-Depends:
  pkgconf,
  polkitd,
  xsltproc,
-Build-Depends-Indep:
- libgdk-pixbuf2.0-doc <!nodoc>,
- libglib2.0-doc <!nodoc>,
- libgtk-3-doc <!nodoc>,
- libjson-glib-doc <!nodoc>,
- libsoup-3.0-doc <!nodoc>,
 Vcs-Browser: https://gitlab.gnome.org/user_c1a5830a/gnome-software-next
 Vcs-Git: https://gitlab.gnome.org/user_c1a5830a/gnome-software-next.git
 Homepage: https://apps.gnome.org/Software/
@@ -142,35 +135,3 @@ Description: Firmware updater support for GNOME Software
  appdata format.
  .
  This package contains the fwupd plugin to update firmware.
-
-Package: gnome-software-dev
-Architecture: any
-Multi-Arch: same
-Section: libdevel
-Depends:
- libappstream-dev,
- libglib2.0-dev (>= 2.76.0),
- libgtk-4-dev (>= 4.13.4),
- libjson-glib-dev,
- libpolkit-gobject-1-dev,
- libsoup-3.0-dev,
- libsysprof-capture-4-dev [linux-any],
- libxmlb-dev,
-Suggests:
- gnome-software-doc,
-Description: Software Center for GNOME - development files
- Software lets you install and update applications and system extensions.
- .
- This package contains headers and other files required when compiling external
- plugins for use with Software.
-
-Package: gnome-software-doc
-Architecture: all
-Build-Profiles: <!nodoc>
-Multi-Arch: foreign
-Section: doc
-Description: Software Center for GNOME - documentation
- Software lets you install and update applications and system extensions.
- .
- This package contains documentation for use when developing plugins for
- Software.

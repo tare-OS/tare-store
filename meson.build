@@ -237,7 +237,6 @@ endif
 subdir('src')
 subdir('plugins')
 subdir('po')
-subdir('doc')
 subdir('help')
 
 # FIXME: remove when https://github.com/mesonbuild/meson/issues/837 fixed
