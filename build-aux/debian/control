@@ -15,7 +15,6 @@ Build-Depends:
  libfwupd-dev [linux-any],
  libglib2.0-dev (>= 2.76.0),
  libgtk-4-dev (>= 4.17.5),
- libgudev-1.0-dev [linux-any],
  libjson-glib-dev,
  libostree-dev [linux-any],
  libpackagekit-glib2-dev,

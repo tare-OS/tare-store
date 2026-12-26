@@ -17,9 +17,6 @@ endif
 if get_option('fwupd')
   subdir('fwupd')
 endif
-if get_option('gudev')
-  subdir('modalias')
-endif
 if get_option('packagekit')
   subdir('packagekit')
 endif

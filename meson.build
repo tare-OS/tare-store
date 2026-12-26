@@ -172,10 +172,6 @@ You can either:
   summary('Flatpak http backend', '@0@'.format(flatpak_summary), section : 'Misc')
 endif
 
-if get_option('gudev')
-  gudev = dependency('gudev-1.0')
-endif
-
 systemd = dependency('systemd', required : false)
 systemd_user_unit_dir = systemd.get_variable(
     'systemd_user_unit_dir',

@@ -28,7 +28,6 @@ override_dh_auto_configure:
 		-Ddefault_featured_apps=true \
 		-Dfwupd=$(if $(filter %-fwupd,$(shell dh_listpackages)),true,false) \
 		-Dflatpak=$(if $(filter %-flatpak,$(shell dh_listpackages)),true,false) \
-		-Dgudev=$(if $(filter linux,$(DEB_HOST_ARCH_OS)),true,false) \
 		-Dpackagekit=true \
 		-Dpackagekit_autoremove=true \
 		-Dsysprof=$(if $(filter linux,$(DEB_HOST_ARCH_OS)),enabled,disabled)
