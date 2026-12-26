@@ -1,9 +1,9 @@
 Flow tests
 ==========
 
-The commit hashes in this document refer to the history of `wip/next`
-before it was streamlined on 2026-09-25. That history is kept under the tag
-`archive/wip-next-pre-streamline`, so the links still work.
+The commit hashes in this document refer to Software Next's history: its
+branch `wip/next` before it was streamlined on 2026-09-25, which Software
+Next keeps under the tag `archive/wip-next-pre-streamline`.
 
 A flow test drives the real application through a short scenario, such as
 "open the Updates page, press Update All, go to the Installed page", records
@@ -54,9 +54,6 @@ are kept as `<flow>.try1.*`. Set `FLOW_NO_RETRY=1` to run each flow once.
 A flow which keeps coming up `FLAKY` is worth a look. The log directory gets, per flow, the trace (`.jsonl`), the
 application's stdout and stderr, and the checker's report, plus a
 `results.tsv` summary.
-
-In the fork's tooling, `ui-tests.sh` runs them after the smoke test, each
-flow under its own `dbus-run-session` and headless mutter.
 
 How it works
 ------------

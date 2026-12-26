@@ -1,5 +1,10 @@
 # A new core for GNOME Software (fork design)
 
+> Tare Store inherited this design and its code from Software Next. "The
+> fork", `next` and the issue numbers in it are Software Next's. It still
+> describes the core as it is, but it names plugins that Tare Store has
+> removed, such as rpm-ostree.
+
 > The commit hashes in this document refer to the history of `wip/next`,
 > the fork's branch before the new core, as it was before it was
 > streamlined on 2026-09-25. That history is kept under the tag

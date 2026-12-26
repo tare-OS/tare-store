@@ -1,11 +1,57 @@
 # Changes in the fork
 
-What Software Next changes compared with upstream GNOME Software, as of
-2026-11-19 (`next` compared with `main`, about 700 commits since
-2026-09-24). Every commit explains what it does and why: `git log main..next`.
-Issue numbers link to the fork's tracker; the ones labelled
+Tare Store is a fork of Software Next, which is a fork of GNOME Software.
+This document lists first what Tare changed in Software Next, then what
+Software Next had changed in GNOME Software.
+
+# Changed for Tare
+
+Since the split from Software Next's `next` branch at `c00c21e5c`, on
+2026-12-26. Every commit explains what it does and why:
+`git log c00c21e5c..fork/software-next`.
+
+## Only Debian and Tare
+
+- Removed the plugins for other distributions and package formats:
+  rpm-ostree, Fedora's language packs, Fedora's release list
+  (`fedora-pkgdb-collections`), Endless's updater (`eos-updater`), openSUSE's
+  release list, Snap and systemd-sysupdate, with their build options, tests
+  and packaging.
+- Removed the Fedora third-party repositories helper, with its prompt on the
+  overview and its section in the Software Repositories dialog. Apt sources
+  are listed and switched through PackageKit, as before.
+- Removed the bundled list of web apps, its submodule and its build options.
+  Web apps installed with GNOME Web are still listed.
+- Removed the dnf5 plugin, the Snap module and the rpm, rpm-ostree and snapd
+  permissions from the Flatpak recipe.
+- Removed Software Next's GitLab pipeline and issue template, and its
+  documents about following GNOME Software's releases.
+
+## Debian packages
+
+- A package from PackageKit is always labelled as a `deb`. Before, the label
+  depended on the system's ID being `debian` or `ubuntu`, so Tare, whose ID
+  is `tare`, got none.
+- A local package is taken to bring its own source when it ships a `.list`
+  or `.sources` file in `/etc/apt/sources.list.d`, instead of a `.repo` file
+  in `/etc/yum.repos.d`.
+- The DKMS dialog links to Debian's page about Secure Boot keys.
+
+## Tests and documents
+
+- The test data is Debian's: the `os-release` file, the dummy plugin's
+  distribution upgrade, and the second source of flow F34.
+- The documents are written for Tare.
+
+# Inherited from Software Next
+
+What Software Next changed compared with GNOME Software, as of 2026-11-19
+(its `next` compared with its `main`, about 700 commits since 2026-09-24).
+Issue numbers link to Software Next's tracker; the ones labelled
 [upstream-main](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/?label_name%5B%5D=upstream-main)
-are bugs that upstream has too.
+are bugs that GNOME Software has too. What it changed for other
+distributions, and how it published its builds, is left out, as that is no
+longer here.
 
 ## Name and project
 
@@ -13,11 +59,10 @@ are bugs that upstream has too.
   **Software Next** in its About dialog and on FlatPark; its own icon is a
   light, rounded bag. The app ID stays `org.gnome.Software`, because the
   desktop opens that ID for app details and search ([#72](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/72)).
-- The metainfo says what the fork does better and that it is unofficial and
-  AI-assisted.
-- Marked as an unofficial, experimental build; links point to the fork's
-  project and issue tracker, not to GNOME.
-- Branch `next` holds the fork, `main` mirrors upstream.
+- The metainfo says what Software Next does better and that it is unofficial
+  and AI-assisted.
+- Marked as an unofficial, experimental build; links point to Software Next's
+  project and issue tracker, not to GNOME. Tare has not changed these yet.
 
 ## A new core
 
@@ -40,7 +85,7 @@ are bugs that upstream has too.
 ## Speed
 
 Measured on one laptop, median of ten runs, upstream main of 2026-09-29
-compared with the fork (full table in the [README](./README.md#performance-in-this-fork)):
+compared with Software Next (full table in [its README](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next)):
 
 - Start until the overview shows its apps: 3.11 s → 0.63 s.
 - Open Games right after the start, icons shown: 3.29 s → 0.32 s.
@@ -107,8 +152,6 @@ What made the difference:
 - **PackageKit:** works from the Flatpak sandbox, removes dependencies an app
   no longer needs, reads apt's catalogs.
 - **fwupd:** lists only this boot's results as installed.
-- **Web apps (Epiphany):** build-time icon overrides for broken catalog
-  entries ([#77](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/77)).
 - **Shell extensions:** listed and installed from a signed registry, with
   each release's license; works on a stock Shell; tiers renamed to
   registry-reviewed.
@@ -130,17 +173,11 @@ Each has an issue with the fix, for example:
   Install, such as the Firefox snap as the Flathub Firefox ([#82](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/82)).
 - 61 such issues in all.
 
-## Packaging and distribution
+## The Flatpak build
 
-- **Flatpak repository** of its own on GitLab Pages, signed, with the GNOME 51
-  runtime from Flathub; it can run in the background in place of the
-  system's Software (user unit, autostart before GNOME 49) and gives the
-  system's Software back after a failure or when it is removed.
-- **FlatPark** listing built from a CI tarball of `/app`.
-- **apt repository** for Debian testing, signed and pinned.
-- A development Flatpak bundle that installs next to the normal Software.
-- Publishing the apt repository no longer re-signs the Flatpak summary, which
-  caused a short "BAD signature" after each publish.
+- Built as a Flatpak, it can run in the background in place of the system's
+  Software (user unit, autostart before GNOME 49) and gives the system's
+  Software back after a failure or when it is removed.
 
 ## Testing
 
@@ -148,5 +185,3 @@ Each has an issue with the fix, for example:
   scenarios and check what every frame shows.
 - A dummy catalogue plugin that can behave like Flatpak and like plain
   system packages, for the flows.
-- A performance gate measures start, categories, details, search, scrolling
-  and swipes before each published build.

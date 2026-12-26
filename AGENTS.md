@@ -1,28 +1,35 @@
 # Notes for coding agents
 
-You are welcome to work on this fork. This file is for you, whichever model
+You are welcome to work on this store. This file is for you, whichever model
 or tool you are; people should start with [CONTRIBUTING.md](./CONTRIBUTING.md),
 which applies to you too.
 
 ## Where you are
 
-This is gnome-software-next, an unofficial fork of GNOME Software, in C with
-GLib, GTK 4 and libadwaita, built with Meson. It is not GNOME Software, and
-its work never goes upstream:
+This is Tare Store, the software store of [Tare](https://github.com/tare-OS/tare),
+a GNOME distribution built on Debian testing. It is written in C with GLib,
+GTK 4 and libadwaita, and built with Meson. It is a fork of Software Next,
+which is a fork of GNOME Software, and it follows neither:
 
-- Never open issues or merge requests on `GNOME/gnome-software`, and never
-  push there. The fork's project is
-  `gitlab.gnome.org/user_c1a5830a/gnome-software-next`.
-- Branches: `main` follows upstream's `main`; `next` is the fork, based on
-  upstream's latest stable release. Work on a `wip/<topic>` branch from
-  `next`.
+- It is for Debian and distributions made from it, and for nothing else.
+  Don't add code, tests or documentation for another distribution or package
+  format, and don't bring back what was removed for that reason (the README
+  lists it).
+- Its work goes nowhere else. Never open issues or merge requests on
+  `GNOME/gnome-software` or on Software Next's project, and never push
+  there. The project is `github.com/mordilloSan/tare-store`.
+- The code is on the branch `fork/software-next`. `main` holds only the
+  repository's defaults and shares no history with it. Work on a topic
+  branch from `fork/software-next`.
 
 ## Read first
 
-- [README.md](./README.md): what the fork changes and how it is measured.
-- [ARCHITECTURE.md](./ARCHITECTURE.md): the store, before you touch `lib/`
+- [README.md](./README.md): what the store is, what was removed, and what it
+  is meant to do.
+- [ARCHITECTURE.md](./ARCHITECTURE.md): the core, before you touch `lib/`
   or a page. [doc/store-views.md](./doc/store-views.md) says which piece a
-  page uses.
+  page uses. It was written for Software Next and still names plugins that
+  are gone.
 - [tests/flows/README.md](./tests/flows/README.md): the flow tests.
 
 ## Rules of the code
@@ -33,21 +40,27 @@ its work never goes upstream:
   job. A page reads the store through `GsQueryView`, `GsResultModel` and
   handles, and never changes a `GsApp` itself.
 - Never call something that blocks on the main thread: file or network I/O,
-  parsing large files, loading certificates. The README lists the cases the
-  fork already moved off it; don't bring one back.
+  parsing large files, loading certificates.
+  [CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md) lists, under Speed, the
+  cases already moved off it; don't bring one back.
 - Speed comes first. Don't trade it for memory or tidiness. If a change
-  touches startup, categories, the details page, search or scrolling, say so,
-  so the maintainer can run the performance gate.
+  touches startup, categories, the details page, search or scrolling, say so
+  in its description. Nothing measures speed automatically here.
 - Match the file you are in: GNOME C style with tabs, its names, its
   comment density. Comments explain why. No commented-out code, no TODOs you
   could do now.
 
 ## Checking your work
 
+- What the build needs, on Tare or Debian testing:
+  `ln -s build-aux/debian debian && sudo apt build-dep . ; rm debian`.
 - Build: `meson setup -Dui_trace=true --prefix $PWD/install build` then
   `ninja -C build install`. Turn off plugins the machine can't run
   (`-Dpackagekit=false` where PackageKit is missing, for example).
-- Unit tests: `meson test -C build`.
+- Unit tests: `meson test -C build`. On a Tare installation
+  `remote-icon/cache`, `dummy/key-colors`, `flatpak/ref` and `flatpak/repo`
+  fail before any change; compare with a build of the commit you started
+  from.
 - Flow tests, headless (needs `mutter`):
   `tests/flows/run.sh --headless --log <dir> --all`, or name flows such as
   `f3 f7`. No pipeline runs them; run the ones your change touches
@@ -60,18 +73,19 @@ its work never goes upstream:
 
 ## Commits and pushes
 
-- Subject: `area: What the commit does`, e.g.
-  `store: Let only an operation or the list of updates take an update away`.
+- Conventional Commits, as the commits since the split from Software Next:
+  `type(scope): subject`, with an imperative subject of at most 72
+  characters, e.g. `refactor: remove plugins for distros other than Debian`.
   Body: plain sentences on what was wrong, what the user saw, and what
-  changes. One change per commit; a topic branch is merged into `next`
-  with a merge commit, `Merge wip/<topic>`.
-- No `Co-Authored-By` or "Generated with" lines in commits or merge
+  changes. One change per commit.
+- No `Co-Authored-By` or "Generated with" lines in commits or pull
   requests. Use the git identity the person you work for set up.
+- Commit and push only when the person you work for asks.
 - Don't force-push, rewrite published history, or delete branches without
   the go-ahead of the person you work for.
 
 ## Elsewhere
 
-- Upstream bugs found here go in a fork issue labelled `upstream-main`, not
-  upstream.
-- Don't post about the fork on GNOME's Discourse, Matrix or GitLab.
+- A bug found here that GNOME Software or Software Next has too is fixed
+  here and goes in an issue of this project. Don't report it to them.
+- Don't post about the store on GNOME's Discourse, Matrix or GitLab.

@@ -1,4 +1,8 @@
-# Audit of this fork
+# Audit of Software Next
+
+> This is Software Next's audit of itself, kept as the record of why the
+> new core was built. "The fork" in it is Software Next, not Tare Store, and
+> it names plugins and a pipeline that Tare Store has removed.
 
 > The commit hashes in this document refer to the history of `wip/next`
 > before it was streamlined on 2026-09-25. That history is kept under the tag
@@ -361,5 +365,6 @@ ARCHITECTURE.md, section 15. The owner decided:
   migrates to.
 - [Issues of this fork](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues),
   including [the upstream bugs with proposed fixes](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/?label_name%5B%5D=upstream-main).
-- [Performance in this fork](./README.md#performance-in-this-fork), the
-  README table this audit refers to.
+- The performance table of
+  [Software Next's README](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next),
+  which this audit refers to.
