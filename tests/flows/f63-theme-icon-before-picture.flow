@@ -1,0 +1,42 @@
+# F63: the store asks the icon theme for an app's icon before it takes the
+# picture of the catalogue, so that an app looks in the store as it does in
+# the rest of the desktop. Both apps have a picture large enough for the
+# details page. The catalogue entry of the first also names an icon the
+# theme has, and the page shows that one; the theme has no icon of the name
+# the second gives, and its picture stays.
+
+mark themed
+details org.flows.Drawn
+wait details.stack=ready
+wait jobs=0
+sleep 300
+
+mark open-plain
+details org.flows.Plain
+wait details.stack=ready
+wait details.icon=application-x-executable
+wait jobs=0
+
+mark plain
+sleep 300
+quit
+
+[expect]
+eventually details.icon=folder @themed
+eventually details.icon=application-x-executable @open-plain
+never details.icon=folder @plain
+
+[catalog]
+slow_refine_ms=0
+
+[app org.flows.Drawn]
+name=Drawn
+state=available
+featured=true
+theme_icon=folder
+
+[app org.flows.Plain]
+name=Plain
+state=available
+featured=true
+theme_icon=org.flows.NoSuchIcon

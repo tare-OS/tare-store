@@ -4,6 +4,7 @@
 
 libgnomesoftware_tests = {
   'app-handle': {},
+  'app-icon': {},
   'app-permissions': {},
   'app-query-key': {},
   'app-record': {},

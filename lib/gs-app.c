@@ -2077,6 +2077,72 @@ get_icon_theme (void)
 	return theme;
 }
 
+/* Whether @theme has the icon @name in a size which is drawn @size px wide
+ * without being enlarged: an icon found only smaller would be blurred, and
+ * a catalogue picture of the right size is better then */
+static gboolean
+theme_has_icon_for_size (GtkIconTheme *theme,
+			 const gchar  *name,
+			 guint         size)
+{
+	g_autofree gint *sizes = NULL;
+
+	if (!gtk_icon_theme_has_icon (theme, name))
+		return FALSE;
+
+	sizes = gtk_icon_theme_get_icon_sizes (theme, name);
+	for (guint i = 0; sizes != NULL && sizes[i] != 0; i++) {
+		/* -1 is a drawing of any size */
+		if (sizes[i] == -1 || (guint) sizes[i] >= size)
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+/* Gets the icon the theme has for @app, for drawing at @size px: the first
+ * of the names its catalogue entry gives which the theme knows, or else its
+ * ID, which is how a Flatpak app's icon is named. Called with the app's
+ * lock held. */
+static GIcon *
+dup_theme_icon (GsAppPrivate *priv,
+		GtkIconTheme *theme,
+		guint         size)
+{
+	const gchar *id = priv->id;
+	g_autofree gchar *id_name = NULL;
+
+	for (guint i = 0; priv->icons != NULL && i < priv->icons->len; i++) {
+		GIcon *icon = priv->icons->pdata[i];
+		const gchar * const *names;
+
+		if (gs_icon_get_width (icon) != 0 || !G_IS_THEMED_ICON (icon))
+			continue;
+
+		/* the theme draws the first name it knows, so that one
+		 * decides */
+		names = g_themed_icon_get_names (G_THEMED_ICON (icon));
+		for (guint j = 0; names != NULL && names[j] != NULL; j++) {
+			if (!gtk_icon_theme_has_icon (theme, names[j]))
+				continue;
+			if (theme_has_icon_for_size (theme, names[j], size))
+				return g_object_ref (icon);
+			break;
+		}
+	}
+
+	if (id == NULL || *id == '\0')
+		return NULL;
+	if (g_str_has_suffix (id, ".desktop")) {
+		id_name = g_strndup (id, strlen (id) - strlen (".desktop"));
+		id = id_name;
+	}
+	if (theme_has_icon_for_size (theme, id, size))
+		return g_themed_icon_new (id);
+
+	return NULL;
+}
+
 /**
  * gs_app_get_icon_for_size:
  * @app: a #GsApp
@@ -2085,8 +2151,15 @@ get_icon_theme (void)
  * @fallback_icon_name: (nullable): name of an icon to load as a fallback if
  *    no other suitable one is found, or %NULL for no fallback
  *
- * Finds the most appropriate icon in the @app’s set of icons to be loaded at
- * the given @size×@scale to represent the application. This might be provided
+ * Finds the most appropriate icon to be loaded at the given @size×@scale to
+ * represent the application.
+ *
+ * The icon theme is asked first, so that the store shows an app as the rest
+ * of the desktop does: by the icon name the app’s catalogue entry gives, and
+ * else by the app’s ID. The theme’s icon is taken if it can be drawn at
+ * @size×@scale without being enlarged.
+ *
+ * Otherwise the icon comes from the @app’s set of icons. This might be provided
  * by the backend at the given @size, or downsized from a larger icon provided
  * by the backend. The return value is guaranteed to be suitable for loading as
  * a pixbuf at @size, if it’s not %NULL.
@@ -2116,6 +2189,8 @@ gs_app_get_icon_for_size (GsApp       *app,
 {
 	GsAppPrivate *priv = gs_app_get_instance_private (app);
 	g_autoptr(GMutexLocker) locker = NULL;
+	g_autoptr(GtkIconTheme) theme = NULL;
+	g_autoptr(GIcon) theme_icon = NULL;
 
 	g_return_val_if_fail (GS_IS_APP (app), NULL);
 	g_return_val_if_fail (size > 0, NULL);
@@ -2125,6 +2200,15 @@ gs_app_get_icon_for_size (GsApp       *app,
 		 gs_app_get_id (app), size, scale, fallback_icon_name);
 
 	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* The icon theme first, so that the store shows an app as the rest
+	 * of the desktop does. */
+	theme = get_icon_theme ();
+	theme_icon = dup_theme_icon (priv, theme, size * scale);
+	if (theme_icon != NULL) {
+		g_debug ("Found icon in the theme");
+		return g_steal_pointer (&theme_icon);
+	}
 
 	/* See if there’s an icon of the right size, or the first one which is too
 	 * big which could be scaled down. Note that the icons array may be
@@ -2162,12 +2246,10 @@ gs_app_get_icon_for_size (GsApp       *app,
 		GIcon *icon = priv->icons->pdata[i];
 		guint icon_width = gs_icon_get_width (icon);
 
-		if (icon_width == 0 && G_IS_THEMED_ICON (icon)) {
-			g_autoptr(GtkIconTheme) theme = get_icon_theme ();
-			if (gtk_icon_theme_has_gicon (theme, icon)) {
-				g_debug ("Found themed icon");
-				return g_object_ref (icon);
-			}
+		if (icon_width == 0 && G_IS_THEMED_ICON (icon) &&
+		    gtk_icon_theme_has_gicon (theme, icon)) {
+			g_debug ("Found themed icon");
+			return g_object_ref (icon);
 		}
 	}
 

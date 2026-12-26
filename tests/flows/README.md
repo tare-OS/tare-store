@@ -247,7 +247,8 @@ button), `launchers=<list>` (more launchers, exported as
 not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop categories, such as
 `Game;ActionGame`), `featured=true` and `curated=true` (found by the
 overview's featured and curated queries; a featured app has a 128 px icon,
-which the carousel needs), `released_days_ago=<n>` (its release date,
+which the carousel needs), `theme_icon=<name>` (the icon name its catalogue
+entry gives besides that picture, as a Debian package's does), `released_days_ago=<n>` (its release date,
 found by the overview's recent query for up to 30 days), `provides=<list>`
 (tags such as MIME types, found by the extras page) and
 `repository=<name>` (for `fake repository`), `addons=<list>` (the IDs
@@ -331,6 +332,7 @@ The flows
 | F59 details icon arrives | the icon of an app, downloaded after its details page was opened, never replaced the generic one (`fake icon <id>` gives the app another icon and says it is ready, as the icon downloader does; `details.icon`, the name of the icon the header shows) |
 | F60 details title shows no text cursor | the selectable title of the details page took the focus when the page was opened, and drew a text cursor after the app name (`details.title_focus`, whether the title holds the focus) |
 | F61 details of an installed app from a link | the page of an installed app opened from a link switched to another source of the app with the preferred packaging format, and offered to install it: the Firefox snap shown as the Flathub Firefox (#82); a link `catalog://<id>` gives a new object for the app, as the snap plugin does |
+| F63 the icon theme before the catalogue's picture | an app drawn with its catalogue picture although the icon theme has an icon for it, so that the store showed another icon than the rest of the desktop; the second app guards that the picture stays when the theme has none (`theme_icon=<name>`, the icon name of the app's catalogue entry) |
 
 Proof: each flow against the fix it guards
 ------------------------------------------

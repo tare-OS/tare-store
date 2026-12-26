@@ -58,6 +58,10 @@
  * desktop categories of generate_categories, for flows which need many
  * apps, such as a category page.
  *
+ * An app's catalogue entry can name an icon of the icon theme
+ * (theme_icon=<name>), as a Debian package's does, besides the picture
+ * every app has.
+ *
  * An app can be featured and curated (featured=true, curated=true), have
  * been released some days ago (released_days_ago=<n>), have more launchers
  * than its own (launchers=<list>, exported as <id>.<launcher>.desktop with
@@ -117,6 +121,7 @@ typedef struct {
 	gchar		**categories;  /* (nullable), desktop categories */
 	gboolean	 featured;
 	gboolean	 curated;
+	gchar		*theme_icon;  /* (nullable), the icon name its catalogue entry gives */
 	gint		 released_days_ago;  /* < 0 when unset */
 	gchar		**provides;  /* (nullable), such as MIME types */
 	gchar		*repository;  /* (nullable) */
@@ -185,6 +190,7 @@ catalog_entry_free (CatalogEntry *entry)
 	g_strfreev (entry->addons);
 	g_strfreev (entry->screenshots);
 	g_free (entry->version);
+	g_free (entry->theme_icon);
 	g_free (entry);
 }
 
@@ -481,6 +487,7 @@ catalog_load (GsPluginDummyCatalog  *self,
 		entry->categories = g_key_file_get_string_list (key_file, groups[i], "categories", NULL, NULL);
 		entry->featured = g_key_file_get_boolean (key_file, groups[i], "featured", NULL);
 		entry->curated = g_key_file_get_boolean (key_file, groups[i], "curated", NULL);
+		entry->theme_icon = g_key_file_get_string (key_file, groups[i], "theme_icon", NULL);
 		entry->released_days_ago = -1;
 		if (g_key_file_has_key (key_file, groups[i], "released_days_ago", NULL))
 			entry->released_days_ago = MAX (0, g_key_file_get_integer (key_file, groups[i], "released_days_ago", NULL));
@@ -615,6 +622,10 @@ new_app (GsPluginDummyCatalog *self,
 	if (entry->featured)
 		gs_icon_set_width (icon, 128);
 	gs_app_add_icon (app, icon);
+	if (entry->theme_icon != NULL) {
+		g_autoptr(GIcon) theme_icon = g_themed_icon_new (entry->theme_icon);
+		gs_app_add_icon (app, theme_icon);
+	}
 	add_screenshots (app, entry);
 	if (entry->released_days_ago >= 0)
 		gs_app_set_release_date (app, (guint64) (g_get_real_time () / G_USEC_PER_SEC) -

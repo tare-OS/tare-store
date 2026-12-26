@@ -54,6 +54,14 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   or `.sources` file in `/etc/apt/sources.list.d`, instead of a `.repo` file
   in `/etc/yum.repos.d`.
 
+## Icons
+
+- An app is drawn with the icon the icon theme has for it, found by the
+  icon name its catalogue entry gives or else by its ID, when the theme has
+  it large enough for the place. The catalogue's picture is used otherwise.
+  Before, the picture came first, so the store showed another icon than the
+  rest of the desktop, and never one of Tare's own drawings.
+
 ## Tests and documents
 
 - The test data is Debian's: the `os-release` file and the second source
