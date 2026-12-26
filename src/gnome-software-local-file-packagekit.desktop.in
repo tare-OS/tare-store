@@ -8,4 +8,4 @@ Type=Application
 Icon=@application_id@
 StartupNotify=true
 NoDisplay=true
-MimeType=application/x-rpm;application/x-redhat-package-manager;application/x-deb;application/vnd.debian.binary-package;application/x-app-package;
+MimeType=application/x-deb;application/vnd.debian.binary-package;application/x-app-package;

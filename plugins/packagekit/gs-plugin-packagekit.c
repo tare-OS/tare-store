@@ -3782,8 +3782,6 @@ file_to_app_get_content_type_cb (GObject      *source_object,
 		"application/x-app-package",
 		"application/x-deb",
 		"application/vnd.debian.binary-package",
-		"application/x-redhat-package-manager",
-		"application/x-rpm",
 		NULL };
 
 	/* does this match any of the mimetypes we support */
