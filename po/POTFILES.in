@@ -121,7 +121,6 @@ plugins/core/gs-plugin-generic-updates.c
 plugins/eos-updater/gs-plugin-eos-updater.c
 plugins/epiphany/gs-plugin-epiphany.c
 plugins/epiphany/org.gnome.Software.Plugin.Epiphany.metainfo.xml.in
-plugins/fedora-pkgdb-collections/gs-plugin-fedora-pkgdb-collections.c
 plugins/flatpak/org.gnome.Software.Plugin.Flatpak.metainfo.xml.in
 plugins/flatpak/gs-flatpak.c
 plugins/flatpak/gs-flatpak-utils.c
@@ -132,7 +131,6 @@ plugins/fwupd/org.gnome.Software.Plugin.Fwupd.metainfo.xml.in
 plugins/opensuse-distro-upgrade/gs-plugin-opensuse-distro-upgrade.c
 plugins/packagekit/gs-packagekit-task.c
 plugins/packagekit/gs-plugin-packagekit.c
-plugins/rpm-ostree/gs-plugin-rpm-ostree.c
 plugins/shell-extensions/gs-plugin-shell-extensions.c
 plugins/snap/gs-plugin-snap.c
 plugins/snap/org.gnome.Software.Plugin.Snap.metainfo.xml.in

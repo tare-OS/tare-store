@@ -10,8 +10,6 @@ plugin_libs = [
 subdir('core')
 subdir('dpkg')
 subdir('dummy')
-subdir('fedora-langpacks')
-subdir('fedora-pkgdb-collections')
 
 if get_option('dkms')
   subdir('dkms')
@@ -38,9 +36,6 @@ if get_option('packagekit')
   subdir('packagekit')
 endif
 subdir('repos')
-if get_option('rpm_ostree')
-  subdir('rpm-ostree')
-endif
 if get_option('snap')
   subdir('snap')
 endif

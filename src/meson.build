@@ -263,7 +263,7 @@ if get_option('fwupd')
   )
 endif
 
-if get_option('packagekit') or get_option('rpm_ostree')
+if get_option('packagekit')
   i18n.merge_file(
     input:
      configure_file(

@@ -243,12 +243,6 @@ if get_option('malcontent')
   malcontent = dependency('malcontent-0', version: '>= 0.5.0', fallback: ['malcontent', 'libmalcontent_dep'], default_options: ['ui=disabled'])
 endif
 
-if get_option('rpm_ostree') and get_option('rpm_ostree_libs')
-  ostree = dependency('ostree-1')
-  rpm = dependency('rpm')
-  rpm_ostree = dependency('rpm-ostree-1', version : '>= 2019.3')
-endif
-
 if get_option('gudev')
   gudev = dependency('gudev-1.0')
 endif
