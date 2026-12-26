@@ -182,11 +182,6 @@ if (get_option('apt'))
 else
   cdata.set('apthandler', '')
 endif
-if (get_option('snap'))
-  cdata.set('snaphandler', 'x-scheme-handler/snap;')
-else
-  cdata.set('snaphandler', '')
-endif
 if (get_option('flatpak'))
   cdata.set('flatpakhandler', 'x-scheme-handler/flatpak+https;')
 else
@@ -272,22 +267,6 @@ if get_option('packagekit')
        configuration: cdata
      ),
     output: 'gnome-software-local-file-packagekit.desktop',
-    type: 'desktop',
-    po_dir: join_paths(meson.project_source_root(), 'po'),
-    install: true,
-    install_dir: join_paths(get_option('datadir'), 'applications')
-  )
-endif
-
-if get_option('snap')
-  i18n.merge_file(
-    input:
-     configure_file(
-       input: 'gnome-software-local-file-snap.desktop.in',
-       output: 'gnome-software-local-file-snap.desktop.tmp',
-       configuration: cdata
-     ),
-    output: 'gnome-software-local-file-snap.desktop',
     type: 'desktop',
     po_dir: join_paths(meson.project_source_root(), 'po'),
     install: true,

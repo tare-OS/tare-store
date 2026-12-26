@@ -6,7 +6,6 @@ gs-install-appstream/gs-install-appstream.c
 src/gnome-software-local-file-flatpak.desktop.in
 src/gnome-software-local-file-fwupd.desktop.in
 src/gnome-software-local-file-packagekit.desktop.in
-src/gnome-software-local-file-snap.desktop.in
 src/gs-age-rating-context-dialog.c
 src/gs-age-rating-context-dialog.ui
 lib/gs-app.c
@@ -118,7 +117,6 @@ lib/gs-utils.c
 src/org.gnome.Software.desktop.in
 plugins/dkms/gs-plugin-dkms.c
 plugins/core/gs-plugin-generic-updates.c
-plugins/eos-updater/gs-plugin-eos-updater.c
 plugins/epiphany/gs-plugin-epiphany.c
 plugins/epiphany/org.gnome.Software.Plugin.Epiphany.metainfo.xml.in
 plugins/flatpak/org.gnome.Software.Plugin.Flatpak.metainfo.xml.in
@@ -128,10 +126,6 @@ plugins/flatpak/gs-plugin-flatpak.c
 plugins/fwupd/gs-fwupd-app.c
 plugins/fwupd/gs-plugin-fwupd.c
 plugins/fwupd/org.gnome.Software.Plugin.Fwupd.metainfo.xml.in
-plugins/opensuse-distro-upgrade/gs-plugin-opensuse-distro-upgrade.c
 plugins/packagekit/gs-packagekit-task.c
 plugins/packagekit/gs-plugin-packagekit.c
 plugins/shell-extensions/gs-plugin-shell-extensions.c
-plugins/snap/gs-plugin-snap.c
-plugins/snap/org.gnome.Software.Plugin.Snap.metainfo.xml.in
-plugins/systemd-sysupdate/gs-plugin-systemd-sysupdate.c

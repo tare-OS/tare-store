@@ -32,7 +32,6 @@ override_dh_auto_configure:
 		-Dmalcontent=$(if $(filter %-flatpak,$(shell dh_listpackages)),true,false) \
 		-Dpackagekit=true \
 		-Dpackagekit_autoremove=true \
-		-Dsnap=$(if $(filter %-snap,$(shell dh_listpackages)),true,false) \
 		-Dsysprof=$(if $(filter linux,$(DEB_HOST_ARCH_OS)),enabled,disabled)
 
 execute_before_dh_installgsettings:
@@ -46,9 +45,7 @@ execute_after_dh_missing:
 	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_flatpak*
 	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_fwupd*
 	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_packagekit*
-	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_snap*
 	rm -f debian/gnome-software/usr/share/metainfo/org.gnome.Software.Plugin.Flatpak.metainfo.xml
-	rm -f debian/gnome-software/usr/share/metainfo/org.gnome.Software.Plugin.Snap.metainfo.xml
 	rm -f debian/gnome-software/usr/share/applications/gnome-software-local-file-fwupd.desktop
 # Ubuntu doesn't need the autostart file
 ifeq ($(shell dpkg-vendor --query vendor),Ubuntu)

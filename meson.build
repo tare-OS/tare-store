@@ -163,7 +163,7 @@ libadwaita = dependency('libadwaita-1',
 libglib_testing = dependency('glib-testing-0',
   version: '>= 0.2.0',
   fallback: ['libglib-testing', 'libglib_testing_dep'],
-  required: get_option('webapps') or get_option('systemd-sysupdate'),
+  required: get_option('webapps'),
 )
 
 # This should be available in GLib 2.74
@@ -208,10 +208,6 @@ if get_option('packagekit')
   endif
 endif
 
-if get_option('eos_updater')
-  ostree = dependency('ostree-1')
-endif
-
 if get_option('fwupd')
   fwupd = dependency('fwupd', version : '>= 1.6.2')
 endif
@@ -245,10 +241,6 @@ endif
 
 if get_option('gudev')
   gudev = dependency('gudev-1.0')
-endif
-
-if get_option('snap')
-    snap = dependency('snapd-glib-2', version : '>= 1.64')
 endif
 
 if get_option('hardcoded_foss_webapps') or get_option('hardcoded_proprietary_webapps')
