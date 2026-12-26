@@ -22,8 +22,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   are listed and switched through PackageKit, as before.
 - Removed the bundled list of web apps, its submodule and its build options.
   Web apps installed with GNOME Web are still listed.
-- Removed the dnf5 plugin, the Snap module and the rpm, rpm-ostree and snapd
-  permissions from the Flatpak recipe.
+- Removed the recipes that built the store as a Flatpak, with the fuse
+  patches and the fusermount relay they needed. Tare installs the store as
+  a Debian package.
 - Removed Software Next's GitLab pipeline and issue template, and its
   documents about following GNOME Software's releases.
 
@@ -173,6 +174,8 @@ Each has an issue with the fix, for example:
 - 61 such issues in all.
 
 ## The Flatpak build
+
+The recipes are gone (see above); the code is still in the tree.
 
 - Built as a Flatpak, it can run in the background in place of the system's
   Software (user unit, autostart before GNOME 49) and gives the system's
