@@ -68,11 +68,8 @@ struct _GsOverviewPage
 	GPtrArray		*categories;		/* (element-type CategoryEntry), the tiles shown */
 	guint			 categories_serial;	/* increases when the categories are shown again */
 	gboolean		 gathers_apps;		/* the categories' apps are gathered into the page */
-	GsFedoraThirdParty	*third_party;
-	gboolean		 third_party_needs_question;
 	gchar		       **deployment_featured;
 
-	AdwDialog		*dialog_third_party;
 	GtkWidget		*featured_carousel;
 	GtkWidget		*box_curated;
 	GtkWidget		*box_recent;
@@ -102,11 +99,6 @@ enum {
 };
 
 static guint signals [SIGNAL_LAST] = { 0 };
-
-static void
-third_party_response_cb (AdwAlertDialog *dialog,
-			 const gchar *response,
-			 GsOverviewPage *self);
 
 /* The categories are not a result set: they are the page's watched load,
  * which the store asks for again when the metadata changed since it was
@@ -996,154 +988,6 @@ gs_overview_page_get_categories_list_cb (GObject *source_object,
 	gs_overview_page_categories_done (self);
 }
 
-static void
-third_party_destroy_cb (GtkWindow *window,
-			GsOverviewPage *self)
-{
-	self->dialog_third_party = NULL;
-}
-
-static void
-refresh_third_party_repo (GsOverviewPage *self)
-{
-	if (!gtk_widget_get_mapped (GTK_WIDGET (self)))
-		return;
-
-	if (self->third_party_needs_question && !self->dialog_third_party) {
-		AdwDialog *dialog;
-		g_autofree gchar *link = NULL;
-		g_autofree gchar *body = NULL;
-
-		link = g_strdup_printf ("<a href=\"%s\">%s</a>",
-					"https://docs.fedoraproject.org/en-US/workstation-working-group/third-party-repos/",
-					/* Translators: This is a clickable link on the third party repositories message dialog. It's
-					   part of a constructed sentence: "Provides access to additional software from [selected external sources].
-					   Some proprietary software is included." */
-					_("selected external sources"));
-		/* Translators: This is the third party repositories message dialog.
-		   The %s is replaced with "selected external sources" link.
-		   Repositories Preferences is an item from Software's main menu. */
-		body = g_strdup_printf (_("Provides access to additional software from %s. Some proprietary software is included.\n\nYou can enable those repositories later in Software Repositories preferences."),
-					link);
-
-		/* TRANSLATORS: Heading asking whether to turn third party software repositories on of off. */
-		dialog = adw_alert_dialog_new (_("Enable Third Party Software Repositories?"),
-					       body);
-		adw_alert_dialog_set_body_use_markup (ADW_ALERT_DIALOG (dialog), TRUE);
-		adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-						/* TRANSLATORS: button to keep the third party software repositories off */
-						"ignore", _("_Ignore"),
-						/* TRANSLATORS: button to turn on third party software repositories */
-						"enable", _("_Enable"),
-						NULL);
-		g_signal_connect (dialog, "response",
-				  G_CALLBACK (third_party_response_cb), self);
-		adw_dialog_present (dialog, GTK_WIDGET (self->shell));
-		g_signal_connect (dialog, "destroy",
-				  G_CALLBACK (third_party_destroy_cb), self);
-
-		self->dialog_third_party = dialog;
-	} else if (!self->third_party_needs_question && self->dialog_third_party) {
-		adw_dialog_force_close (self->dialog_third_party);
-	}
-}
-
-static gboolean
-is_fedora (void)
-{
-	const gchar *id = NULL;
-	g_autoptr(GsOsRelease) os_release = NULL;
-
-	os_release = gs_os_release_new (NULL);
-	if (os_release == NULL)
-		return FALSE;
-
-	id = gs_os_release_get_id (os_release);
-	if (g_strcmp0 (id, "fedora") == 0)
-		return TRUE;
-
-	return FALSE;
-}
-
-static void
-fedora_third_party_query_done_cb (GObject *source_object,
-				  GAsyncResult *result,
-				  gpointer user_data)
-{
-	GsFedoraThirdPartyState state = GS_FEDORA_THIRD_PARTY_STATE_UNKNOWN;
-	g_autoptr(GsOverviewPage) self = user_data;
-	g_autoptr(GError) error = NULL;
-
-	if (!gs_fedora_third_party_query_finish (GS_FEDORA_THIRD_PARTY (source_object), result, &state, &error)) {
-		if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			return;
-		g_warning ("Failed to query 'fedora-third-party': %s", error->message);
-	} else {
-		self->third_party_needs_question = state == GS_FEDORA_THIRD_PARTY_STATE_ASK;
-	}
-
-	refresh_third_party_repo (self);
-}
-
-static void
-reload_third_party_repo (GsOverviewPage *self)
-{
-	/* Fedora-specific functionality */
-	if (!is_fedora ())
-		return;
-
-	if (!gs_fedora_third_party_is_available (self->third_party))
-		return;
-
-	gs_fedora_third_party_query (self->third_party, self->cancellable, fedora_third_party_query_done_cb, g_object_ref (self));
-}
-
-static void
-fedora_third_party_enable_done_cb (GObject *source_object,
-				   GAsyncResult *result,
-				   gpointer user_data)
-{
-	g_autoptr(GsOverviewPage) self = user_data;
-	g_autoptr(GError) error = NULL;
-
-	if (!gs_fedora_third_party_switch_finish (GS_FEDORA_THIRD_PARTY (source_object), result, &error)) {
-		if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			return;
-		g_warning ("Failed to enable 'fedora-third-party': %s", error->message);
-	}
-
-	refresh_third_party_repo (self);
-}
-
-static void
-fedora_third_party_enable (GsOverviewPage *self)
-{
-	gs_fedora_third_party_switch (self->third_party, TRUE, FALSE, self->cancellable, fedora_third_party_enable_done_cb, g_object_ref (self));
-}
-
-static void
-fedora_third_party_disable_done_cb (GObject *source_object,
-				    GAsyncResult *result,
-				    gpointer user_data)
-{
-	g_autoptr(GsOverviewPage) self = user_data;
-	g_autoptr(GError) error = NULL;
-
-	if (!gs_fedora_third_party_opt_out_finish (GS_FEDORA_THIRD_PARTY (source_object), result, &error)) {
-		if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			return;
-		g_warning ("Failed to disable 'fedora-third-party': %s", error->message);
-	}
-
-	refresh_third_party_repo (self);
-}
-
-static void
-fedora_third_party_disable (GsOverviewPage *self)
-{
-	gs_fedora_third_party_opt_out (self->third_party, self->cancellable, fedora_third_party_disable_done_cb, g_object_ref (self));
-}
-
 static gchar *
 gs_overview_page_dup_deployment_featured_filename (void)
 {
@@ -1288,7 +1132,6 @@ static void
 gs_overview_page_switch_to (GsPage *page)
 {
 	GsOverviewPage *self = GS_OVERVIEW_PAGE (page);
-	gboolean first;
 
 	if (gs_shell_get_mode (self->shell) != GS_SHELL_MODE_OVERVIEW) {
 		g_warning ("Called switch_to(overview) when in mode %s",
@@ -1298,13 +1141,10 @@ gs_overview_page_switch_to (GsPage *page)
 
 	gs_grab_focus_when_mapped (self->scrolledwindow_overview);
 
-	first = gs_query_view_get_key (self->views[SECTION_FEATURED]) == NULL;
 	/* the store loads the sections and the categories again if a source
 	 * changed while the page was hidden, keeping their keys meanwhile */
 	if (!gs_overview_page_is_watching (self))
 		gs_overview_page_watch (self);
-	if (first)
-		reload_third_party_repo (self);
 }
 
 /* Only what is shown is loaded again when a source changes: the sections'
@@ -1313,45 +1153,6 @@ static void
 gs_overview_page_switch_from (GsPage *page)
 {
 	gs_overview_page_unwatch (GS_OVERVIEW_PAGE (page));
-}
-
-static void
-gs_overview_page_refresh_cb (GsPluginLoader *plugin_loader,
-			     GAsyncResult *result,
-			     GsOverviewPage *self)
-{
-	gboolean success;
-	g_autoptr(GError) error = NULL;
-
-	success = gs_plugin_loader_job_process_finish (plugin_loader, result, NULL, &error);
-	/* the plugins whose metadata the refresh changed say so themselves,
-	 * and the store loads what the page watches again */
-	if (!success &&
-	    !g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) &&
-	    !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-		g_warning ("failed to refresh: %s", error->message);
-}
-
-static void
-third_party_response_cb (AdwAlertDialog *dialog,
-                         const gchar *response,
-                         GsOverviewPage *self)
-{
-	g_autoptr(GsPluginJob) plugin_job = NULL;
-
-	if (g_strcmp0 (response, "enable") == 0)
-		fedora_third_party_enable (self);
-	else  /* "ignore" or "close" */
-		fedora_third_party_disable (self);
-
-	self->third_party_needs_question = FALSE;
-
-	plugin_job = gs_plugin_job_refresh_metadata_new (1,
-							 GS_PLUGIN_REFRESH_METADATA_FLAGS_NONE);
-	gs_plugin_loader_job_process_async (self->plugin_loader, plugin_job,
-					    self->cancellable,
-					    (GAsyncReadyCallback) gs_overview_page_refresh_cb,
-					    self);
 }
 
 static gboolean
@@ -1383,16 +1184,10 @@ gs_overview_page_setup (GsPage *page,
 		g_signal_connect (self->views[i], "changed",
 				  G_CALLBACK (gs_overview_page_view_changed_cb), self);
 	}
-	self->third_party = gs_fedora_third_party_new (plugin_loader);
 	self->cancellable = g_object_ref (cancellable);
 	self->category_hash = g_hash_table_new_full (g_str_hash, g_str_equal,
 						     g_free, (GDestroyNotify) g_object_unref);
 	self->categories = g_ptr_array_new_with_free_func ((GDestroyNotify) category_entry_free);
-
-	/* create message dialog if not already dismissed in initial-setup */
-	g_signal_connect (self, "map",
-			  G_CALLBACK (refresh_third_party_repo), NULL);
-	reload_third_party_repo (self);
 
 	/* avoid a ref cycle */
 	self->shell = shell;
@@ -1483,12 +1278,9 @@ gs_overview_page_dispose (GObject *object)
 	g_clear_object (&self->store);
 	g_clear_object (&self->plugin_loader);
 	g_clear_object (&self->cancellable);
-	g_clear_object (&self->third_party);
 	g_clear_pointer (&self->category_hash, g_hash_table_unref);
 	g_clear_pointer (&self->categories, g_ptr_array_unref);
 	g_clear_pointer (&self->deployment_featured, g_strfreev);
-	if (self->dialog_third_party)
-		adw_dialog_force_close (self->dialog_third_party);
 
 	G_OBJECT_CLASS (gs_overview_page_parent_class)->dispose (object);
 }

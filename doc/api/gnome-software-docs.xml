@@ -749,7 +749,6 @@ gs_plugin_sample_class_init (GsPluginSampleClass *klass)
     <xi:include href="xml/gs-desktop-data.xml"/>
     <xi:include href="xml/gs-download-utils.xml"/>
     <xi:include href="xml/gs-external-appstream-utils.xml"/>
-    <xi:include href="xml/gs-fedora-third-party.xml"/>
     <xi:include href="xml/gs-icon.xml"/>
     <xi:include href="xml/gs-ioprio.xml"/>
     <xi:include href="xml/gs-key-colors.xml"/>

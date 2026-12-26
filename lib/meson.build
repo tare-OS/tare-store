@@ -125,7 +125,6 @@ libgnomesoftware = library(
     'gs-desktop-data.c',
     'gs-download-utils.c',
     'gs-external-appstream-utils.c',
-    'gs-fedora-third-party.c',
     'gs-icon.c',
     'gs-icon-downloader.c',
     'gs-ioprio.c',

@@ -26,9 +26,6 @@ struct _GsReposDialog
 {
 	AdwDialog	 parent_instance;
 	GSettings	*settings;
-	GsFedoraThirdParty *third_party;
-	gboolean	 third_party_enabled;
-	GHashTable	*third_party_repos; /* (nullable) (owned), mapping from owned repo ID → owned plugin name */
 	GHashTable	*sections; /* gchar * ~> GsReposSection * */
 
 	GCancellable	*cancellable;
@@ -382,61 +379,8 @@ repo_section_remove_clicked_cb (GsReposSection *section,
 }
 
 static void
-fedora_third_party_switch_done_cb (GObject *source_object,
-				   GAsyncResult *result,
-				   gpointer user_data)
-{
-	g_autoptr(GsReposDialog) self = user_data;
-	g_autoptr(GError) error = NULL;
-
-	if (!gs_fedora_third_party_switch_finish (GS_FEDORA_THIRD_PARTY (source_object), result, &error)) {
-		if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			return;
-
-		gs_repos_dialog_show_error (self,
-					    _("Unable to change Fedora third party repositories configuration"),
-					    error);
-		return;
-	}
-
-	/* Reload the state, because the user could dismiss the authentication prompt
-	   or the repos could change their state. */
-	if (self->plugin_loader != NULL)
-		gs_store_invalidate_load (gs_plugin_loader_get_store (self->plugin_loader), self->load_key, FALSE);
-}
-
-static void
-fedora_third_party_repos_switch_notify_cb (GObject *object,
-					   GParamSpec *param,
-					   gpointer user_data)
-{
-	GsReposDialog *self = user_data;
-
-	gs_fedora_third_party_switch (self->third_party,
-				      adw_switch_row_get_active (ADW_SWITCH_ROW (object)),
-				      TRUE,
-				      self->cancellable,
-				      fedora_third_party_switch_done_cb,
-				      g_object_ref (self));
-}
-
-static gboolean
-is_third_party_repo (GsReposDialog *dialog,
-		     GsApp *repo)
-{
-	g_autoptr(GsPlugin) plugin = gs_app_dup_management_plugin (repo);
-	const gchar *plugin_name = (plugin != NULL) ? gs_plugin_get_name (plugin) : NULL;
-
-	return gs_app_get_scope (repo) == AS_COMPONENT_SCOPE_SYSTEM &&
-	       gs_fedora_third_party_util_is_third_party_repo (dialog->third_party_repos,
-							       gs_app_get_id (repo),
-							       plugin_name);
-}
-
-static void
 add_repo (GsReposDialog *dialog,
-	  GsApp *repo,
-	  GSList **third_party_repos)
+	  GsApp *repo)
 {
 	GsAppState state;
 	GtkWidget *section;
@@ -452,12 +396,6 @@ add_repo (GsReposDialog *dialog,
 		g_warning ("repo %s in invalid state %s",
 		           gs_app_get_id (repo),
 		           gs_app_state_to_string (state));
-		return;
-	}
-
-	if (third_party_repos && is_third_party_repo (dialog, repo)) {
-		/* their section offers no removal */
-		*third_party_repos = g_slist_prepend (*third_party_repos, repo);
 		return;
 	}
 
@@ -626,7 +564,6 @@ get_sources_cb (GsPluginLoader *plugin_loader,
 	g_autoptr(GsPluginJobListApps) list_apps_job = NULL;
 	GsAppList *list;
 	g_autoptr(GsAppList) refine_list = NULL;
-	g_autoptr(GSList) other_repos = NULL;
 	g_autoptr(GList) sections = NULL;
 	g_autoptr(GsPluginJob) plugin_job = NULL;
 	AdwPreferencesGroup *added_section;
@@ -672,7 +609,7 @@ get_sources_cb (GsPluginLoader *plugin_loader,
 	gtk_stack_set_visible_child_name (GTK_STACK (dialog->stack), "sources");
 	for (guint i = 0; i < gs_app_list_length (list); i++) {
 		app = gs_app_list_index (list, i);
-		add_repo (dialog, app, &other_repos);
+		add_repo (dialog, app);
 		gs_app_list_add (refine_list, app);
 	}
 
@@ -684,73 +621,6 @@ get_sources_cb (GsPluginLoader *plugin_loader,
 	}
 
 	gtk_widget_set_visible (dialog->content_page, sections != NULL);
-
-	if (other_repos) {
-		GsReposSection *section;
-		GtkWidget *widget;
-		GtkWidget *row;
-		g_autofree gchar *anchor = NULL;
-		g_autofree gchar *hint = NULL;
-		g_autofree gchar *section_id = NULL;
-
-		row = adw_switch_row_new ();
-		adw_switch_row_set_active (ADW_SWITCH_ROW (row), dialog->third_party_enabled);
-		g_signal_connect_object (row, "notify::active",
-					 G_CALLBACK (fedora_third_party_repos_switch_notify_cb), dialog, 0);
-		adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
-		adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), _("Enable New Repositories"));
-		adw_action_row_set_subtitle (ADW_ACTION_ROW (row), _("Turn on new repositories when they are added"));
-		gtk_widget_set_visible (row, TRUE);
-
-		anchor = g_strdup_printf ("<a href=\"%s\">%s</a>",
-	                        "https://docs.fedoraproject.org/en-US/workstation-working-group/third-party-repos/",
-	                        /* TRANSLATORS: this is the clickable
-	                         * link on the third party repositories info bar */
-	                        _("more information"));
-		hint = g_strdup_printf (
-				/* TRANSLATORS: this is the third party repositories info bar. The '%s' is replaced
-				   with a link consisting a text "more information", which constructs a sentence:
-				   "Additional repositories from selected third parties - more information."*/
-				_("Additional repositories from selected third parties — %s."),
-				anchor);
-
-		widget = adw_preferences_group_new ();
-		adw_preferences_group_set_title (ADW_PREFERENCES_GROUP (widget),
-						 _("Fedora Third Party Repositories"));
-
-		adw_preferences_group_set_description (ADW_PREFERENCES_GROUP (widget), hint);
-
-		gtk_widget_set_visible (widget, TRUE);
-		adw_preferences_group_add (ADW_PREFERENCES_GROUP (widget), row);
-		adw_preferences_page_add (ADW_PREFERENCES_PAGE (dialog->content_page),
-					  ADW_PREFERENCES_GROUP (widget));
-
-		/* use something unique, not clashing with the other section names */
-		section_id = g_strdup_printf ("fedora-third-party::1::%p", widget);
-		g_hash_table_insert (dialog->sections, g_steal_pointer (&section_id), widget);
-
-		/* the third party repositories are turned on and off as a
-		 * set, and are never removed one by one */
-		section = GS_REPOS_SECTION (gs_repos_section_new (TRUE, FALSE));
-		gs_repos_section_set_sort_key (section, "900");
-		gs_repos_section_set_related_loaded (section, FALSE);
-		g_signal_connect_object (section, "switch-clicked",
-					 G_CALLBACK (repo_section_switch_clicked_cb), dialog, 0);
-		gtk_widget_set_visible (GTK_WIDGET (section), TRUE);
-
-		for (GSList *link = other_repos; link; link = g_slist_next (link)) {
-			GsApp *repo = link->data;
-			gs_repos_section_add_repo (section, repo);
-			gs_app_list_add (refine_list, repo);
-		}
-
-		/* use something unique, not clashing with the other section names */
-		section_id = g_strdup_printf ("fedora-third-party::2::%p", section);
-		g_hash_table_insert (dialog->sections, g_steal_pointer (&section_id), section);
-
-		adw_preferences_page_add (ADW_PREFERENCES_PAGE (dialog->content_page),
-					  ADW_PREFERENCES_GROUP (section));
-	}
 
 	plugin_job = gs_plugin_job_refine_new (refine_list, GS_PLUGIN_REFINE_FLAGS_ALLOW_REPOSITORIES,
 					    GS_PLUGIN_REFINE_REQUIRE_FLAGS_RELATED);
@@ -779,91 +649,6 @@ reload_sources (GsReposDialog *dialog)
 					    dialog);
 }
 
-static void
-fedora_third_party_list_repos_done_cb (GObject *source_object,
-				       GAsyncResult *result,
-				       gpointer user_data)
-{
-	g_autoptr(GsReposDialog) self = user_data;
-	g_autoptr(GHashTable) repos = NULL;
-	g_autoptr(GError) error = NULL;
-
-	if (!gs_fedora_third_party_list_finish (GS_FEDORA_THIRD_PARTY (source_object), result, &repos, &error)) {
-		if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			return;
-
-		gs_repos_dialog_show_error (self,
-					    _("Unable to load Fedora third party repositories"),
-					    error);
-	} else {
-		self->third_party_repos = g_steal_pointer (&repos);
-	}
-
-	reload_sources (self);
-}
-
-static void
-fedora_third_party_query_done_cb (GObject *source_object,
-				  GAsyncResult *result,
-				  gpointer user_data)
-{
-	GsFedoraThirdPartyState state = GS_FEDORA_THIRD_PARTY_STATE_UNKNOWN;
-	g_autoptr(GsReposDialog) self = user_data;
-	g_autoptr(GError) error = NULL;
-
-	if (!gs_fedora_third_party_query_finish (GS_FEDORA_THIRD_PARTY (source_object), result, &state, &error)) {
-		if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			return;
-
-		gs_repos_dialog_show_error (self,
-					    _("Unable to load Fedora third party repositories"),
-					    error);
-	} else {
-		self->third_party_enabled = state == GS_FEDORA_THIRD_PARTY_STATE_ENABLED;
-	}
-
-	gs_fedora_third_party_list (self->third_party, self->cancellable,
-				    fedora_third_party_list_repos_done_cb, g_object_ref (self));
-}
-
-static gboolean
-is_fedora (void)
-{
-	const gchar *id = NULL;
-	g_autoptr(GsOsRelease) os_release = NULL;
-
-	os_release = gs_os_release_new (NULL);
-	if (os_release == NULL)
-		return FALSE;
-
-	id = gs_os_release_get_id (os_release);
-	if (g_strcmp0 (id, "fedora") == 0)
-		return TRUE;
-
-	return FALSE;
-}
-
-static void
-reload_third_party_repos (GsReposDialog *dialog)
-{
-	/* Fedora-specific functionality */
-	if (!is_fedora ()) {
-		reload_sources (dialog);
-		return;
-	}
-
-	gs_fedora_third_party_invalidate (dialog->third_party);
-
-	if (!gs_fedora_third_party_is_available (dialog->third_party)) {
-		reload_sources (dialog);
-		return;
-	}
-
-	g_clear_pointer (&dialog->third_party_repos, g_hash_table_unref);
-
-	gs_fedora_third_party_query (dialog->third_party, dialog->cancellable, fedora_third_party_query_done_cb, g_object_ref (dialog));
-}
-
 static gchar *
 get_os_name (void)
 {
@@ -888,7 +673,7 @@ load_repos_cb (GsStore     *store,
 	       const gchar *key,
 	       gpointer     user_data)
 {
-	reload_third_party_repos (GS_REPOS_DIALOG (user_data));
+	reload_sources (GS_REPOS_DIALOG (user_data));
 }
 
 /* The dialog watches the list for its whole life: the store loads it now,
@@ -915,9 +700,7 @@ gs_repos_dialog_dispose (GObject *object)
 	g_clear_pointer (&dialog->load_key, g_free);
 
 	g_cancellable_cancel (dialog->cancellable);
-	g_clear_pointer (&dialog->third_party_repos, g_hash_table_unref);
 	g_clear_pointer (&dialog->sections, g_hash_table_unref);
-	g_clear_object (&dialog->third_party);
 	g_clear_object (&dialog->cancellable);
 	g_clear_object (&dialog->settings);
 
@@ -968,7 +751,6 @@ gs_repos_dialog_new (GsPluginLoader *plugin_loader)
 
 	dialog = g_object_new (GS_TYPE_REPOS_DIALOG,
 			       NULL);
-	dialog->third_party = gs_fedora_third_party_new (plugin_loader);
 	gtk_stack_set_visible_child_name (GTK_STACK (dialog->stack), "waiting");
 	set_plugin_loader (dialog, plugin_loader);
 
