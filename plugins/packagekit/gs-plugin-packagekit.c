@@ -19,7 +19,6 @@
 #include <string.h>
 
 #include "packagekit-common.h"
-#include "gs-markdown.h"
 #include "gs-packagekit-helper.h"
 #include "gs-packagekit-task.h"
 #include "gs-plugin-private.h"
@@ -1961,31 +1960,6 @@ gs_plugin_packagekit_resolve_packages_with_filter_finish (GsPluginPackagekit  *s
 	return g_task_propagate_boolean (G_TASK (result), error);
 }
 
-/*
- * markdown_to_pango:
- *
- * Converts markdown text to pango markup which can be used in a
- * GtkLabel etc. This function assumes @text is valid markdown.
- *
- * Returns: pango markup, or %NULL on failure
- *
- */
-static gchar *
-markdown_to_pango (const gchar *text)
-{
-	g_autoptr(GsMarkdown) markdown = NULL;
-
-	g_return_val_if_fail (text != NULL, NULL);
-
-	/* try to parse */
-	markdown = gs_markdown_new (GS_MARKDOWN_OUTPUT_PANGO);
-	gs_markdown_set_smart_quoting (markdown, FALSE);
-	gs_markdown_set_autocode (markdown, FALSE);
-	gs_markdown_set_autolinkify (markdown, FALSE);
-
-	return gs_markdown_parse (markdown, text);
-}
-
 static gboolean
 gs_plugin_refine_app_needs_details (GsPluginRefineRequireFlags  flags,
                                     GsApp                      *app)
@@ -2953,12 +2927,10 @@ get_update_detail_cb (GObject      *source_object,
 {
 	PkClient *client = PK_CLIENT (source_object);
 	g_autoptr(GTask) refine_task = g_steal_pointer (&user_data);
-	GsPlugin *plugin = GS_PLUGIN (g_task_get_source_object (refine_task));
 	RefineData *data = g_task_get_task_data (refine_task);
 	g_autoptr(PkResults) results = NULL;
 	g_autoptr(GPtrArray) array = NULL;
 	g_autoptr(GError) local_error = NULL;
-	gboolean is_markdown_desc;
 
 	results = pk_client_generic_finish (client, result, &local_error);
 	if (!gs_plugin_packagekit_results_valid (results, g_task_get_cancellable (refine_task), &local_error)) {
@@ -2966,19 +2938,6 @@ get_update_detail_cb (GObject      *source_object,
 		refine_task_complete_operation_with_error (refine_task, g_steal_pointer (&local_error));
 		return;
 	}
-
-	/*
-	 * Only Fedora and RHEL (PackageKit DNF backend) are known to
-	 * provide update descriptions in markdown format. Other
-	 * distros if any should be added below in future. For more
-	 * details, refer:
-	 *
-	 * - https://gitlab.gnome.org/GNOME/gnome-software/-/issues/2621
-	 * - https://github.com/PackageKit/PackageKit/issues/828
-	 *
-	 */
-	is_markdown_desc = (gs_plugin_check_distro_id (plugin, "fedora") ||
-			    gs_plugin_check_distro_id (plugin, "rhel"));
 
 	/* set the update details for the update */
 	array = pk_results_get_update_detail_array (results);
@@ -2989,7 +2948,6 @@ get_update_detail_cb (GObject      *source_object,
 		for (guint i = 0; i < array->len; i++) {
 			const gchar *tmp;
 			PkUpdateDetail *update_detail;
-			g_autofree gchar *pango_desc = NULL;
 
 			/* right package? */
 			update_detail = g_ptr_array_index (array, i);
@@ -2999,13 +2957,7 @@ get_update_detail_cb (GObject      *source_object,
 			if (tmp == NULL || *tmp == '\0')
 				break;
 
-			if (is_markdown_desc)
-				pango_desc = markdown_to_pango (tmp);
-
-			if (pango_desc != NULL && *pango_desc != '\0')
-				gs_app_set_update_details_markup (app, pango_desc);
-			else
-				gs_app_set_update_details_text (app, tmp);
+			gs_app_set_update_details_text (app, tmp);
 		}
 	}
 

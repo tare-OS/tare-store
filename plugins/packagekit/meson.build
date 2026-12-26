@@ -12,12 +12,9 @@ gs_plugin_packagekit = shared_module(
     'gs-packagekit-helper.c',
     'gs-packagekit-task.c',
     'packagekit-common.c',
-    'gs-markdown.c',
   ],
   install : true,
   install_dir: plugin_dir,
   c_args : cargs,
   dependencies : deps,
 )
-
-subdir('tests')
