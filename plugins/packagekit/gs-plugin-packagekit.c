@@ -58,7 +58,7 @@
  * individually; most fields in `GsPluginPackagekit` do not require a lock to
  * access.
  *
- * Requires:    | [source-id], [repos::repo-filename]
+ * Requires:    | [source-id]
  * Refines:     | [source-id], [source], [update-details], [management-plugin]
  */
 
@@ -207,9 +207,6 @@ gs_plugin_packagekit_init (GsPluginPackagekit *self)
 
 	/* we can return better results than dpkg directly */
 	gs_plugin_add_rule (plugin, GS_PLUGIN_RULE_CONFLICTS, "dpkg");
-
-	/* need repos::repo-filename */
-	gs_plugin_add_rule (plugin, GS_PLUGIN_RULE_RUN_AFTER, "repos");
 
 	/* generic updates happen after PackageKit offline updates */
 	gs_plugin_add_rule (plugin, GS_PLUGIN_RULE_RUN_BEFORE, "generic-updates");
@@ -2585,64 +2582,6 @@ gs_plugin_packagekit_refine_async (GsPlugin                   *plugin,
 		}
 		if (to_array->len > 0) {
 			g_ptr_array_add (to_array, NULL);
-			pk_client_search_files_async (data_unowned->client_refine,
-						      pk_bitfield_from_enums (PK_FILTER_ENUM_INSTALLED, -1),
-						      (gchar **) to_array->pdata,
-						      cancellable,
-						      gs_packagekit_helper_cb, refine_task_add_progress_data (task, helper),
-						      search_files_cb,
-						      search_files_data_new_operation (task, NULL, source_to_app, to_array->len - 1));
-		}
-	}
-
-	/* Refine repo package names */
-	if (gs_app_list_length (repos_list) > 0) {
-		g_autoptr(GPtrArray) to_array = g_ptr_array_new_full (gs_app_list_length (repos_list) + 1, g_free);
-		g_autoptr(GHashTable) source_to_app = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
-		g_autoptr(GsPackagekitHelper) helper = gs_packagekit_helper_new (plugin);
-		for (guint i = 0; i < gs_app_list_length (repos_list); i++) {
-			GsApp *app = gs_app_list_index (repos_list, i);
-			GPtrArray *sources;
-			const gchar *filename;
-
-			/* The information will be added within the resolve_list operation */
-			if (g_hash_table_contains (resolve_list_apps, app))
-				continue;
-
-			filename = gs_app_get_metadata_item (app, "repos::repo-filename");
-			if (filename == NULL)
-				continue;
-
-			sources = gs_app_get_sources (app);
-			if (!is_pk_apt_backend_broken && sources->len > 0) {
-				/* do a batch query and match by the source (aka package name), if available */
-				g_ptr_array_add (to_array, g_strdup (filename));
-				gs_packagekit_helper_add_app (helper, app);
-
-				for (guint jj = 0; jj < sources->len; jj++) {
-					const gchar *source = g_ptr_array_index (sources, jj);
-					g_hash_table_insert (source_to_app, g_strdup (source), g_object_ref (app));
-				}
-			} else {
-				/* otherwise do a query with a single file only */
-				const gchar *single_array[] = { NULL, NULL };
-				g_autoptr(GsPackagekitHelper) single_helper = NULL;
-				single_array[0] = filename;
-				single_helper = gs_packagekit_helper_new (plugin);
-				gs_packagekit_helper_add_app (single_helper, app);
-				pk_client_search_files_async (data_unowned->client_refine,
-							      pk_bitfield_from_enums (PK_FILTER_ENUM_INSTALLED, -1),
-							      (gchar **) single_array,
-							      cancellable,
-							      gs_packagekit_helper_cb, refine_task_add_progress_data (task, single_helper),
-							      search_files_cb,
-							      search_files_data_new_operation (task, app, NULL, 0));
-			}
-		}
-
-		if (to_array->len > 0) {
-			g_ptr_array_add (to_array, NULL);
-
 			pk_client_search_files_async (data_unowned->client_refine,
 						      pk_bitfield_from_enums (PK_FILTER_ENUM_INSTALLED, -1),
 						      (gchar **) to_array->pdata,

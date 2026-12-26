@@ -98,8 +98,9 @@ Seen on a Tare installation with Software Next's Flatpak build:
 - Removing a package shows no progress for a long time, although the removal
   itself takes about a second.
 - Package updates are held for the next restart.
-- Packages show "Unknown source". The plugin that names a package's source
-  reads `/etc/yum.repos.d`, which Debian does not have.
+- Packages show "Unknown source". Nothing names a package's apt source yet:
+  the plugin that did so read `/etc/yum.repos.d`, which Debian does not
+  have, and was removed.
 
 ## Building
 
