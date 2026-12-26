@@ -35,7 +35,6 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - A local package is taken to bring its own source when it ships a `.list`
   or `.sources` file in `/etc/apt/sources.list.d`, instead of a `.repo` file
   in `/etc/yum.repos.d`.
-- The DKMS dialog links to Debian's page about Secure Boot keys.
 
 ## Tests and documents
 

@@ -178,7 +178,6 @@ typedef struct
 	GdkRGBA			 key_color_for_light;
 	gboolean		 key_color_for_dark_set;
 	GdkRGBA			 key_color_for_dark;
-	gboolean		 mok_key_pending;
 	GPtrArray		*observers;  /* (nullable) (owned) (element-type OperationObserver), under mutex */
 	guint			 next_observer_id;  /* under mutex */
 	guint			 state_read_at;  /* atomic, gs_app_state_clock_now() */
@@ -5987,69 +5986,6 @@ gs_app_set_icons_state (GsApp           *app,
 		return;
 
 	priv->icons_state = icons_state;
-}
-
-/**
- * gs_app_get_mok_key_pending:
- * @app: a #GsApp
- *
- * Get the value of #GsApp:mok-key-pending.
- *
- * Note: It returns always %FALSE, when the project is not built with
- * enabled DKMS support.
- *
- * Returns: %TRUE, if the app requires restart to enroll a Machine
- *    Owner Key (MOK).
- *
- * Since: 47
- */
-gboolean
-gs_app_get_mok_key_pending (GsApp *app)
-{
-	#ifdef ENABLE_DKMS
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-
-	g_return_val_if_fail (GS_IS_APP (app), FALSE);
-
-	return priv->mok_key_pending;
-	#else
-	g_return_val_if_fail (GS_IS_APP (app), FALSE);
-	return FALSE;
-	#endif
-}
-
-/**
- * gs_app_set_mok_key_pending:
- * @app: a #GsApp
- * @mok_key_pending: value to set
- *
- * Set the value of #GsApp:mok-key-pending. Set to %TRUE, when the @app requires
- * restart to enroll a Machine Owner Key (MOK).
- *
- * Note: The value is ignored, when the project is not built with
- * enabled DKMS support.
- *
- * Since: 47
- */
-void
-gs_app_set_mok_key_pending (GsApp    *app,
-                            gboolean  mok_key_pending)
-{
-	#ifdef ENABLE_DKMS
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_autoptr(GMutexLocker) locker = NULL;
-
-	g_return_if_fail (GS_IS_APP (app));
-
-	locker = g_mutex_locker_new (&priv->mutex);
-
-	if (priv->mok_key_pending == mok_key_pending)
-		return;
-
-	priv->mok_key_pending = mok_key_pending;
-	#else
-	g_return_if_fail (GS_IS_APP (app));
-	#endif
 }
 
 /* References to the apps of @list; takes the list's lock, under which a

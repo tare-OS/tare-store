@@ -117,13 +117,6 @@ if get_option('ui_trace')
   ]
 endif
 
-if get_option('dkms')
-  gnome_software_sources += [
-    'gs-dkms-dialog.h',
-    'gs-dkms-dialog.c',
-  ]
-endif
-
 gnome_software_sources += [
   'gs-dbus-helper.c',
 ]

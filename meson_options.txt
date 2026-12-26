@@ -17,6 +17,5 @@ option('default_featured_apps', type : 'boolean', value : false, description : '
 option('mogwai', type : 'boolean', value : false, description : 'enable metered data support using Mogwai')
 option('sysprof', type : 'feature', value : 'auto', description : 'enable sysprof-capture support for profiling')
 option('profile', type : 'string', value : '', description : 'Build with specified application ID')
-option('dkms', type : 'boolean', value : false, description : 'enable DKMS plugin to help installing DKMS (and akmods) Secure Boot certificates to UEFI MOK')
 option('ui_trace', type : 'boolean', value : false, description : 'enable the UI trace and flow scripts of tests/flows (for testing only)')
 option('shell_extensions', type : 'boolean', value : false, description : 'enable GNOME Shell extensions from a signed extension repository')

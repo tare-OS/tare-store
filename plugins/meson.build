@@ -11,9 +11,6 @@ subdir('core')
 subdir('dpkg')
 subdir('dummy')
 
-if get_option('dkms')
-  subdir('dkms')
-endif
 if get_option('flatpak')
   subdir('flatpak')
 endif

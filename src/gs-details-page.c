@@ -46,11 +46,6 @@
 #include "gs-toast.h"
 #include "gs-ui-trace.h"
 
-#ifdef ENABLE_DKMS
-#include "gs-dkms-private.h"
-#include "gs-dkms-dialog.h"
-#endif
-
 /* How many other developer apps can be shown; should be divisible by 3 and 2,
    to catch full width and smaller width without bottom gap */
 #define N_DEVELOPER_APPS 18
@@ -1397,7 +1392,6 @@ gs_details_page_refresh_buttons (GsDetailsPage *self)
 	};
 	GtkWidget *highlighted_button = NULL;
 	gboolean remove_is_destructive = TRUE;
-	gboolean is_mok_key_related = FALSE;
 	LaunchState launch_state;
 
 	state = gs_details_page_get_app_state (self);
@@ -1427,14 +1421,6 @@ gs_details_page_refresh_buttons (GsDetailsPage *self)
 		if (gs_details_page_has_quirk (self, GS_APP_QUIRK_NEEDS_REBOOT)) {
 			gtk_widget_set_visible (self->button_install, TRUE);
 			gtk_button_set_label (GTK_BUTTON (self->button_install), _("_Restart"));
-			#ifdef ENABLE_DKMS
-			if (g_strcmp0 (gs_app_get_metadata_item (self->app, "GnomeSoftware::requires-akmods-key"), "True") == 0 ||
-			    g_strcmp0 (gs_app_get_metadata_item (self->app, "GnomeSoftware::requires-dkms-key"), "True") == 0) {
-				is_mok_key_related = TRUE;
-				if (!gs_app_get_mok_key_pending (self->app))
-					gtk_button_set_label (GTK_BUTTON (self->button_install), _("_Enable…"));
-			}
-			#endif
 		} else {
 			gtk_widget_set_visible (self->button_install, FALSE);
 		}
@@ -1499,9 +1485,6 @@ gs_details_page_refresh_buttons (GsDetailsPage *self)
 			gtk_widget_set_sensitive (self->button_remove, TRUE);
 			break;
 		case GS_APP_STATE_PENDING_INSTALL:
-			gtk_widget_set_visible (self->button_remove, is_mok_key_related);
-			gtk_widget_set_sensitive (self->button_remove, is_mok_key_related);
-			break;
 		case GS_APP_STATE_AVAILABLE_LOCAL:
 		case GS_APP_STATE_AVAILABLE:
 		case GS_APP_STATE_INSTALLING:
@@ -2875,20 +2858,6 @@ gs_details_page_app_install_button_cb (GtkWidget *widget, GsDetailsPage *self)
 {
 	switch (gs_details_page_get_app_state (self)) {
 	case GS_APP_STATE_PENDING_INSTALL:
-		#ifdef ENABLE_DKMS
-		if (gs_app_has_quirk (self->app, GS_APP_QUIRK_NEEDS_REBOOT) &&
-		    !gs_app_get_mok_key_pending (self->app)) {
-			if (g_strcmp0 (gs_app_get_metadata_item (self->app, "GnomeSoftware::requires-dkms-key"), "True") == 0) {
-				gs_dkms_dialog_run (GTK_WIDGET (self), GS_DKMS_KEY_KIND_DKMS);
-				return;
-			}
-			if (g_strcmp0 (gs_app_get_metadata_item (self->app, "GnomeSoftware::requires-akmods-key"), "True") == 0) {
-				gs_dkms_dialog_run (GTK_WIDGET (self), GS_DKMS_KEY_KIND_AKMODS);
-				return;
-			}
-		}
-		#endif
-	/* falls through */
 	case GS_APP_STATE_PENDING_REMOVE:
 		g_return_if_fail (gs_app_has_quirk (self->app, GS_APP_QUIRK_NEEDS_REBOOT));
 		gs_utils_invoke_reboot_async (NULL, NULL, NULL);

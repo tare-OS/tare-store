@@ -47,7 +47,6 @@ What is left:
 | Flatpak apps, from Flathub, FlatPark or any other remote | `flatpak` | libflatpak |
 | Firmware | `fwupd` | fwupd |
 | Web apps installed with GNOME Web | `epiphany` | GNOME Web |
-| Secure Boot keys for DKMS modules (built with `-Ddkms=true`) | `dkms` | a privileged helper |
 
 Two things were corrected for Tare on the way:
 
