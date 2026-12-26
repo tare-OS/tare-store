@@ -14,6 +14,5 @@ option('gtk_doc', type : 'boolean', value : true, description : 'enable API refe
 option('hardcoded_curated', type : 'boolean', value : false, description : 'enable installation of default curated apps list (for testing purpose only)')
 option('default_featured_apps', type : 'boolean', value : false, description : 'enable installation of default featured apps list (for testing purpose only)')
 option('sysprof', type : 'feature', value : 'auto', description : 'enable sysprof-capture support for profiling')
-option('profile', type : 'string', value : '', description : 'Build with specified application ID')
 option('ui_trace', type : 'boolean', value : false, description : 'enable the UI trace and flow scripts of tests/flows (for testing only)')
 option('shell_extensions', type : 'boolean', value : false, description : 'enable GNOME Shell extensions from a signed extension repository')
