@@ -7,18 +7,14 @@ Build-Depends:
  appstream,
  docbook-xsl,
  gsettings-desktop-schemas-dev,
- gtk-doc-tools,
  itstool,
  libadwaita-1-dev (>= 1.8~alpha),
  libappstream-dev (>= 1.0.0),
  libflatpak-dev [amd64 arm64 armhf i386 loong64 ppc64el riscv64 s390x hppa m68k powerpc ppc64 sh4 sparc64 x32],
  libfwupd-dev [linux-any],
- libglib-testing-dev (>= 0.2),
  libglib2.0-dev (>= 2.76.0),
  libgtk-4-dev (>= 4.17.5),
- libgudev-1.0-dev [linux-any],
  libjson-glib-dev,
- libmalcontent-0-dev [amd64 arm64 armhf i386 loong64 ppc64el riscv64 s390x hppa m68k powerpc ppc64 sh4 sparc64 x32],
  libostree-dev [linux-any],
  libpackagekit-glib2-dev,
  libpolkit-gobject-1-dev,
@@ -30,12 +26,6 @@ Build-Depends:
  pkgconf,
  polkitd,
  xsltproc,
-Build-Depends-Indep:
- libgdk-pixbuf2.0-doc <!nodoc>,
- libglib2.0-doc <!nodoc>,
- libgtk-3-doc <!nodoc>,
- libjson-glib-doc <!nodoc>,
- libsoup-3.0-doc <!nodoc>,
 Vcs-Browser: https://github.com/mordilloSan/tare-store
 Vcs-Git: https://github.com/mordilloSan/tare-store.git
 Homepage: https://github.com/mordilloSan/tare-store
@@ -145,35 +135,3 @@ Description: Firmware updater support for Tare Store
  appdata format.
  .
  This package contains the fwupd plugin to update firmware.
-
-Package: gnome-software-dev
-Architecture: any
-Multi-Arch: same
-Section: libdevel
-Depends:
- libappstream-dev,
- libglib2.0-dev (>= 2.76.0),
- libgtk-4-dev (>= 4.13.4),
- libjson-glib-dev,
- libpolkit-gobject-1-dev,
- libsoup-3.0-dev,
- libsysprof-capture-4-dev [linux-any],
- libxmlb-dev,
-Suggests:
- gnome-software-doc,
-Description: Tare Store, the software store of Tare - development files
- Tare Store lets you install and update applications and system extensions.
- .
- This package contains headers and other files required when compiling external
- plugins for use with Software.
-
-Package: gnome-software-doc
-Architecture: all
-Build-Profiles: <!nodoc>
-Multi-Arch: foreign
-Section: doc
-Description: Tare Store, the software store of Tare - documentation
- Tare Store lets you install and update applications and system extensions.
- .
- This package contains documentation for use when developing plugins for
- Software.

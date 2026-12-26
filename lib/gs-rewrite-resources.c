@@ -84,7 +84,6 @@ static void finish_op (GTask  *task,
  *
  * This currently acts on the following app metadata keys:
  *  - `GnomeSoftware::FeatureTile-css`
- *  - `GnomeSoftware::UpgradeBanner-css`
  *
  * Since: 45
  */
@@ -115,7 +114,6 @@ gs_rewrite_resources_async (GsAppList           *list,
 		GsApp *app = gs_app_list_index (list, i);
 		const gchar *keys[] = {
 			"GnomeSoftware::FeatureTile-css",
-			"GnomeSoftware::UpgradeBanner-css",
 			NULL
 		};
 

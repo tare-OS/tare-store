@@ -31,7 +31,7 @@ struct _GsUpdateMonitor {
 	 *  - @shutdown_cancellable is cancelled only during shutdown/dispose of
 	 *    the #GsUpdateMonitor, to avoid long-running operations keeping the
 	 *    monitor alive.
-	 *  - @update_cancellable is for update/upgrade operations, and is
+	 *  - @update_cancellable is for update operations, and is
 	 *    cancelled if they should be cancelled, such as if the computer has
 	 *    to start trying to save power.
 	 *  - @refresh_cancellable is for refreshes and other inconsequential
@@ -192,11 +192,7 @@ check_if_timestamp_more_than_days_ago (GsUpdateMonitor *monitor, const gchar *ti
 static gboolean
 should_download_updates (GsUpdateMonitor *monitor)
 {
-#ifdef HAVE_MOGWAI
-	return TRUE;
-#else
 	return g_settings_get_boolean (monitor->settings, "download-updates");
-#endif
 }
 
 /* The days below are discussed at https://gitlab.gnome.org/GNOME/gnome-software/-/issues/947
@@ -670,10 +666,7 @@ got_updates (DownloadUpdatesData *download_updates_data,
 		g_autoptr(GsPluginJob) plugin_job = NULL;
 		g_autoptr(UpdateAppsData) data = NULL;
 
-		/* download any updates; individual plugins are responsible for deciding
-		 * whether it’s appropriate to unconditionally download the updates, or
-		 * to schedule the download in accordance with the user’s metered data
-		 * preferences */
+		/* download any updates */
 		plugin_job = gs_plugin_job_update_apps_new (apps,
 							    GS_PLUGIN_UPDATE_APPS_FLAGS_NO_APPLY);
 
@@ -788,12 +781,6 @@ dup_current_updates (GsUpdateMonitor *monitor)
 	return g_steal_pointer (&apps);
 }
 
-static gboolean
-should_show_upgrade_notification (GsUpdateMonitor *monitor)
-{
-	return check_if_timestamp_more_than_days_ago (monitor, "upgrade-notification-timestamp", 7);
-}
-
 static void
 get_system_finished_cb (GObject *object, GAsyncResult *res, gpointer data)
 {
@@ -829,70 +816,6 @@ get_system_finished_cb (GObject *object, GAsyncResult *res, gpointer data)
 	g_notification_set_body (n, _("Upgrade to continue receiving updates"));
 	g_notification_set_default_action_and_target (n, "app.set-mode", "s", "updates");
 	gs_application_send_notification (monitor->application, "eol", n, MINUTES_IN_A_DAY);
-}
-
-static void
-get_upgrades_finished_cb (GObject *object,
-			  GAsyncResult *res,
-			  gpointer data)
-{
-	GsUpdateMonitor *monitor = GS_UPDATE_MONITOR (data);
-	GsApp *app;
-	g_autofree gchar *body = NULL;
-	g_autoptr(GDateTime) now = NULL;
-	g_autoptr(GError) error = NULL;
-	g_autoptr(GNotification) n = NULL;
-	g_autoptr(GsPluginJobListDistroUpgrades) list_distro_upgrades_job = NULL;
-	GsAppList *apps;
-
-	/* get result */
-	if (!gs_plugin_loader_job_process_finish (GS_PLUGIN_LOADER (object), res, (GsPluginJob **) &list_distro_upgrades_job, &error)) {
-		if (!g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) &&
-		    !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
-			g_warning ("failed to get upgrades: %s",
-				   error->message);
-		}
-		return;
-	}
-
-	apps = gs_plugin_job_list_distro_upgrades_get_result_list (list_distro_upgrades_job);
-
-	/* no results */
-	if (gs_app_list_length (apps) == 0) {
-		g_debug ("no upgrades; withdrawing upgrades-available notification");
-		gs_application_withdraw_notification (monitor->application, "upgrades-available");
-		return;
-	}
-
-	/* do not show if gnome-software is already open */
-	if (gs_application_has_active_window (monitor->application))
-		return;
-
-	/* only nag about upgrades once per week */
-	if (!should_show_upgrade_notification (monitor))
-		return;
-
-	g_debug ("showing distro upgrade notification");
-	now = g_date_time_new_now_local ();
-	g_signal_handler_block (monitor->settings, monitor->settings_changed_handler);
-	g_settings_set (monitor->settings, "upgrade-notification-timestamp", "x",
-	                g_date_time_to_unix (now));
-	g_signal_handler_unblock (monitor->settings, monitor->settings_changed_handler);
-
-	/* rely on the app list already being sorted with the
-	 * chronologically newest release last */
-	app = gs_app_list_index (apps, gs_app_list_length (apps) - 1);
-
-	/* TRANSLATORS: this is a distro upgrade, the replacement would be the
-	 * distro name, e.g. 'Debian' */
-	body = g_strdup_printf (_("A new version of %s is available to install"),
-				gs_app_get_name (app));
-
-	/* TRANSLATORS: this is a distro upgrade */
-	n = g_notification_new (_("Software Upgrade Available"));
-	g_notification_set_body (n, body);
-	g_notification_set_default_action_and_target (n, "app.set-mode", "s", "updates");
-	gs_application_send_notification (monitor->application, "upgrades-available", n, MINUTES_IN_A_DAY);
 }
 
 static void
@@ -951,57 +874,6 @@ typedef enum {
 	UP_DEVICE_LEVEL_ACTION,
 	UP_DEVICE_LEVEL_LAST
 } UpDeviceLevel;
-
-static void
-get_upgrades (GsUpdateMonitor *monitor)
-{
-	g_autoptr(GsPluginJob) plugin_job = NULL;
-
-	/* disabled in gsettings or from a plugin */
-	if (!gs_plugin_loader_get_allow_updates (monitor->plugin_loader)) {
-		g_debug ("not getting upgrades as not enabled");
-		return;
-	}
-
-	/* never refresh when the battery is low */
-	if (monitor->proxy_upower != NULL) {
-		g_autoptr(GVariant) val = NULL;
-		val = g_dbus_proxy_get_cached_property (monitor->proxy_upower,
-							"WarningLevel");
-		if (val != NULL) {
-			guint32 level = g_variant_get_uint32 (val);
-			if (level >= UP_DEVICE_LEVEL_LOW) {
-				g_debug ("not getting upgrades on low power");
-				return;
-			}
-		}
-	} else {
-		g_debug ("no UPower support, so not doing power level checks");
-	}
-
-	/* do not run when in power saver mode */
-	if (gs_plugin_loader_get_power_saver (monitor->plugin_loader)) {
-		g_debug ("Not checking for upgrades with power saver enabled");
-		return;
-	}
-
-	if (gs_plugin_loader_get_game_mode (monitor->plugin_loader)) {
-		g_debug ("Not getting upgrades with enabled GameMode");
-		return;
-	}
-
-	/* NOTE: this doesn't actually do any network access, it relies on the
-	 * AppStream data being up to date, either by the appstream-data
-	 * package being up-to-date, or the metadata being auto-downloaded */
-	g_debug ("Getting upgrades");
-	plugin_job = gs_plugin_job_list_distro_upgrades_new (GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_NONE,
-							     GS_PLUGIN_REFINE_REQUIRE_FLAGS_NONE);
-	gs_plugin_loader_job_process_async (monitor->plugin_loader,
-					    plugin_job,
-					    monitor->update_cancellable,
-					    get_upgrades_finished_cb,
-					    monitor);
-}
 
 static void
 get_system (GsUpdateMonitor *monitor)
@@ -1215,12 +1087,8 @@ check_updates (GsUpdateMonitor *monitor)
 	if (can_download) {
 		gboolean refresh_on_metered;
 
-#ifdef HAVE_MOGWAI
-		refresh_on_metered = TRUE;
-#else
 		refresh_on_metered = g_settings_get_boolean (monitor->settings,
 							     "refresh-when-metered");
-#endif
 
 		if (!refresh_on_metered &&
 		    gs_plugin_loader_get_network_metered (monitor->plugin_loader)) {
@@ -1308,15 +1176,14 @@ check_thrice_daily_cb (gpointer data)
 {
 	GsUpdateMonitor *monitor = data;
 
-	g_debug ("Daily upgrades check");
-	get_upgrades (monitor);
+	g_debug ("Daily system check");
 	get_system (monitor);
 
 	return G_SOURCE_CONTINUE;
 }
 
 static void
-stop_upgrades_check (GsUpdateMonitor *monitor)
+stop_system_check (GsUpdateMonitor *monitor)
 {
 	if (monitor->check_daily_id == 0)
 		return;
@@ -1326,10 +1193,9 @@ stop_upgrades_check (GsUpdateMonitor *monitor)
 }
 
 static void
-restart_upgrades_check (GsUpdateMonitor *monitor)
+restart_system_check (GsUpdateMonitor *monitor)
 {
-	stop_upgrades_check (monitor);
-	get_upgrades (monitor);
+	stop_system_check (monitor);
 
 	monitor->check_daily_id = g_timeout_add_seconds (SECONDS_IN_A_DAY / 3,
 							 check_thrice_daily_cb,
@@ -1365,7 +1231,7 @@ check_updates_on_startup_cb (gpointer data)
 	restart_updates_check (monitor);
 
 	if (gs_plugin_loader_get_allow_updates (monitor->plugin_loader))
-		restart_upgrades_check (monitor);
+		restart_system_check (monitor);
 
 	monitor->check_startup_id = 0;
 	return G_SOURCE_REMOVE;
@@ -1414,7 +1280,6 @@ static void
 get_updates_historical_cb (GObject *object, GAsyncResult *res, gpointer data)
 {
 	GsUpdateMonitor *monitor = data;
-	GsApp *os_upgrade_app = NULL;
 	guint64 latest_install_date = 0, now;
 	guint64 time_last_notified;
 	gboolean did_clamp = FALSE;
@@ -1422,6 +1287,8 @@ get_updates_historical_cb (GObject *object, GAsyncResult *res, gpointer data)
 	g_autoptr(GsPluginJobListApps) list_apps_job = NULL;
 	GsAppList *apps;
 	g_autoptr(GNotification) notification = NULL;
+	const gchar *message;
+	const gchar *title;
 
 	/* get result */
 	if (!gs_plugin_loader_job_process_finish (GS_PLUGIN_LOADER (object), res, (GsPluginJob **) &list_apps_job, &error)) {
@@ -1460,8 +1327,6 @@ get_updates_historical_cb (GObject *object, GAsyncResult *res, gpointer data)
 		GsApp *app = gs_app_list_index (apps, i);
 		if (!latest_install_date || latest_install_date < gs_app_get_install_date (app))
 			latest_install_date = gs_app_get_install_date (app);
-		if (gs_app_get_kind (app) == AS_COMPONENT_KIND_OPERATING_SYSTEM)
-			os_upgrade_app = app;
 	}
 
 	/* have we notified about this before */
@@ -1486,42 +1351,24 @@ get_updates_historical_cb (GObject *object, GAsyncResult *res, gpointer data)
 		return;
 	}
 
-	if (os_upgrade_app != NULL) {
-		g_autofree gchar *message = NULL;
+	/* TRANSLATORS: title when we've done offline updates */
+	title = ngettext ("Software Update Installed",
+			  "Software Updates Installed",
+			  gs_app_list_length (apps));
+	/* TRANSLATORS: message when we've done offline updates */
+	message = ngettext ("An important operating system update has been installed.",
+			    "Important operating system updates have been installed.",
+			    gs_app_list_length (apps));
 
-		/* TRANSLATORS: Notification title when we've done a distro upgrade */
-		notification = g_notification_new (_("System Upgrade Complete"));
-
-		/* TRANSLATORS: This is the notification body when we've done a
-		 * distro upgrade. First %s is the distro name and the 2nd %s
-		 * is the version, e.g. "Welcome to Debian 13!" */
-		message = g_strdup_printf (_("Welcome to %s %s!"),
-		                           gs_app_get_name (os_upgrade_app),
-		                           gs_app_get_version (os_upgrade_app));
-		g_notification_set_body (notification, message);
-	} else {
-		const gchar *message;
-		const gchar *title;
-
-		/* TRANSLATORS: title when we've done offline updates */
-		title = ngettext ("Software Update Installed",
-				  "Software Updates Installed",
-				  gs_app_list_length (apps));
-		/* TRANSLATORS: message when we've done offline updates */
-		message = ngettext ("An important operating system update has been installed.",
-				    "Important operating system updates have been installed.",
-				    gs_app_list_length (apps));
-
-		notification = g_notification_new (title);
-		g_notification_set_body (notification, message);
-		/* TRANSLATORS: Button to look at the updates that were installed.
-		 * Note that it has nothing to do with the app reviews, the
-		 * users can't express their opinions here. In some languages
-		 * "Review (evaluate) something" is a different translation than
-		 * "Review (browse) something." */
-		g_notification_add_button_with_target (notification, C_("updates", "Review"), "app.set-mode", "s", "updated");
-		g_notification_set_default_action_and_target (notification, "app.set-mode", "s", "updated");
-	}
+	notification = g_notification_new (title);
+	g_notification_set_body (notification, message);
+	/* TRANSLATORS: Button to look at the updates that were installed.
+	 * Note that it has nothing to do with the app reviews, the
+	 * users can't express their opinions here. In some languages
+	 * "Review (evaluate) something" is a different translation than
+	 * "Review (browse) something." */
+	g_notification_add_button_with_target (notification, C_("updates", "Review"), "app.set-mode", "s", "updated");
+	g_notification_set_default_action_and_target (notification, "app.set-mode", "s", "updated");
 	gs_application_send_notification (monitor->application, "offline-updates", notification, MINUTES_IN_A_DAY);
 
 	/* update the timestamp so we don't show again */
@@ -1621,9 +1468,9 @@ allow_updates_notify_cb (GsPluginLoader *plugin_loader,
 		/* We restart the updates check here to avoid the user
 		 * potentially waiting for the hourly check */
 		restart_updates_check (monitor);
-		restart_upgrades_check (monitor);
+		restart_system_check (monitor);
 	} else {
-		stop_upgrades_check (monitor);
+		stop_system_check (monitor);
 	}
 }
 
@@ -1764,7 +1611,7 @@ gs_update_monitor_dispose (GObject *object)
 	g_clear_object (&monitor->shutdown_cancellable);
 
 	stop_updates_check (monitor);
-	stop_upgrades_check (monitor);
+	stop_system_check (monitor);
 
 	if (monitor->check_startup_id != 0) {
 		g_source_remove (monitor->check_startup_id);

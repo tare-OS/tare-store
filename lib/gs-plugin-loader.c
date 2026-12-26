@@ -24,7 +24,6 @@
 #include "gs-app-list-private.h"
 #include "gs-category-manager.h"
 #include "gs-category-private.h"
-#include "gs-external-appstream-utils.h"
 #include "gs-icon-downloader.h"
 #include "gs-ioprio.h"
 #include "gs-os-release.h"
@@ -2518,8 +2517,7 @@ post_app (GsStore                    *store,
  * source, stamped with the generations @gens the apps were read at, and,
  * with a @query, the result set they are, truncated from @truncated_peak
  * matches unless 0. The @extras are posted the same way and are not in the
- * result: they are the duplicates the store chooses among by @alternates.
- * The facts of @upgrades are of distro upgrades (ARCHITECTURE.md, 8.4). */
+ * result: they are the duplicates the store chooses among by @alternates. */
 static void
 post_facts (GsPluginLoader             *plugin_loader,
 	    GPtrArray                  *apps,
@@ -2531,8 +2529,7 @@ post_facts (GsPluginLoader             *plugin_loader,
 	    GArray                     *gens,
 	    const gchar                *query,
 	    gboolean                    installed,
-	    guint                       truncated_peak,
-	    gboolean                    upgrades)
+	    guint                       truncated_peak)
 {
 	GsStore *store = plugin_loader->store;
 	g_autoptr(GHashTable) facts_by_source = NULL;
@@ -2574,7 +2571,6 @@ post_facts (GsPluginLoader             *plugin_loader,
 		gs_gens_array_get (gens, GPOINTER_TO_UINT (source), &source_gens);
 		g_hash_table_iter_steal (&iter);
 		facts_msg = gs_msg_new_facts (GPOINTER_TO_UINT (source), &source_gens, facts);
-		facts_msg->facts.upgrades = upgrades;
 		gs_store_post (store, facts_msg);
 	}
 
@@ -2645,7 +2641,7 @@ post_addons (GsPluginLoader             *plugin_loader,
 	have &= ~(GS_PLUGIN_REFINE_REQUIRE_FLAGS_ADDONS |
 		  GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEWS |
 		  GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEW_RATINGS);
-	post_facts (plugin_loader, addon_apps, NULL, NULL, have, provenance, update_unknown, gens, NULL, FALSE, 0, FALSE);
+	post_facts (plugin_loader, addon_apps, NULL, NULL, have, provenance, update_unknown, gens, NULL, FALSE, 0);
 }
 
 /* Posts what a finished job returned to the store (ARCHITECTURE.md, 7.1):
@@ -2667,7 +2663,6 @@ post_job_facts (GsPluginLoader *plugin_loader,
 	g_autoptr(GHashTable) alternates = NULL;
 	GHashTable *groups = NULL;
 	guint truncated_peak = 0;
-	gboolean upgrades = FALSE;
 
 	/* its apps reach the store another way, or not at all (11.1) */
 	if (gs_plugin_job_get_store_posts_nothing (plugin_job))
@@ -2701,9 +2696,6 @@ post_job_facts (GsPluginLoader *plugin_loader,
 	} else if (GS_IS_PLUGIN_JOB_URL_TO_APP (plugin_job)) {
 		list = gs_plugin_job_url_to_app_get_result_list (GS_PLUGIN_JOB_URL_TO_APP (plugin_job));
 		g_object_get (plugin_job, "refine-require-flags", &have, NULL);
-	} else if (GS_IS_PLUGIN_JOB_LIST_DISTRO_UPGRADES (plugin_job)) {
-		list = gs_plugin_job_list_distro_upgrades_get_result_list (GS_PLUGIN_JOB_LIST_DISTRO_UPGRADES (plugin_job));
-		upgrades = TRUE;
 	} else if (GS_IS_PLUGIN_JOB_INSTALL_APPS (plugin_job) ||
 		   GS_IS_PLUGIN_JOB_UNINSTALL_APPS (plugin_job) ||
 		   GS_IS_PLUGIN_JOB_UPDATE_APPS (plugin_job)) {
@@ -2735,7 +2727,7 @@ post_job_facts (GsPluginLoader *plugin_loader,
 		collect_alternates (apps, groups, &extras, &alternates);
 
 	post_facts (plugin_loader, apps, extras, alternates, have, provenance, update_unknown, gens, query, installed,
-		    truncated_peak, upgrades);
+		    truncated_peak);
 
 	if ((have & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ADDONS) != 0)
 		post_addons (plugin_loader, apps, have, provenance, update_unknown, gens);

@@ -108,7 +108,6 @@ typedef enum {
  * @GS_PLUGIN_REFINE_REQUIRE_FLAGS_RELATED:		Require related packages
  * @GS_PLUGIN_REFINE_REQUIRE_FLAGS_ADDONS:		Require available addons
  * @GS_PLUGIN_REFINE_REQUIRE_FLAGS_UPDATE_SEVERITY:	Require update severity
- * @GS_PLUGIN_REFINE_REQUIRE_FLAGS_UPGRADE_REMOVED:	Require distro upgrades
  * @GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE:		Require the provenance
  * @GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEWS:		Require user-reviews
  * @GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEW_RATINGS:	Require user-ratings
@@ -150,7 +149,6 @@ typedef enum {
 	GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE_DATA	= 1U << 12,
 	GS_PLUGIN_REFINE_REQUIRE_FLAGS_ADDONS		= 1U << 13,
 	GS_PLUGIN_REFINE_REQUIRE_FLAGS_UPDATE_SEVERITY	= 1U << 14,
-	GS_PLUGIN_REFINE_REQUIRE_FLAGS_UPGRADE_REMOVED	= 1U << 15,
 	GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE	= 1U << 16,
 	GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEWS		= 1U << 17,
 	GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEW_RATINGS	= 1U << 18,
@@ -230,20 +228,6 @@ typedef enum {
 	GS_PLUGIN_REFRESH_METADATA_FLAGS_NONE = 0,
 	GS_PLUGIN_REFRESH_METADATA_FLAGS_INTERACTIVE = 1 << 0,
 } GsPluginRefreshMetadataFlags;
-
-/**
- * GsPluginListDistroUpgradesFlags:
- * @GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_NONE: No flags set.
- * @GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_INTERACTIVE: User initiated the job.
- *
- * Flags for an operation to list available distro upgrades.
- *
- * Since: 42
- */
-typedef enum {
-	GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_NONE = 0,
-	GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_INTERACTIVE = 1 << 0,
-} GsPluginListDistroUpgradesFlags;
 
 /**
  * GsPluginManageRepositoryFlags:
@@ -385,34 +369,6 @@ typedef enum {
 	GS_PLUGIN_SET_OFFLINE_UPDATE_ACTION_FLAGS_REBOOT	= 1 << 1,
 	GS_PLUGIN_SET_OFFLINE_UPDATE_ACTION_FLAGS_SHUTDOWN	= 1 << 2,
 } GsPluginSetOfflineUpdateActionFlags;
-
-/**
- * GsPluginDownloadUpgradeFlags:
- * @GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_NONE: No flags set.
- * @GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_INTERACTIVE: User initiated the job.
- *
- * Flags for an operation to download an upgrade.
- *
- * Since: 47
- */
-typedef enum {
-	GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_NONE		= 0,
-	GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_INTERACTIVE	= 1 << 0,
-} GsPluginDownloadUpgradeFlags;
-
-/**
- * GsPluginTriggerUpgradeFlags:
- * @GS_PLUGIN_TRIGGER_UPGRADE_FLAGS_NONE: No flags set.
- * @GS_PLUGIN_TRIGGER_UPGRADE_FLAGS_INTERACTIVE: User initiated the job.
- *
- * Flags for an operation to trigger an upgrade.
- *
- * Since: 47
- */
-typedef enum {
-	GS_PLUGIN_TRIGGER_UPGRADE_FLAGS_NONE		= 0,
-	GS_PLUGIN_TRIGGER_UPGRADE_FLAGS_INTERACTIVE	= 1 << 0,
-} GsPluginTriggerUpgradeFlags;
 
 /**
  * GsPluginLaunchFlags:

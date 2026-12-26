@@ -51,14 +51,6 @@
                           <object class="GtkBox" id="list_box_updates_box">
                             <property name="orientation">vertical</property>
                             <child>
-                              <object class="GsUpgradeBanner" id="upgrade_banner">
-                                <property name="visible">False</property>
-                                <property name="hexpand">True</property>
-                                <property name="vexpand">False</property>
-                                <property name="margin-top">12</property>
-                              </object>
-                            </child>
-                            <child>
                               <object class="GtkBox" id="updates_box">
                                 <property name="orientation">vertical</property>
                                 <property name="spacing">24</property>
@@ -94,13 +86,6 @@
                     <property name="spacing">48</property>
                     <property name="hexpand">True</property>
                     <property name="vexpand">True</property>
-                    <child>
-                      <object class="GsUpgradeBanner" id="upgrade_banner_uptodate">
-                        <property name="visible">False</property>
-                        <property name="hexpand">True</property>
-                        <property name="vexpand">True</property>
-                      </object>
-                    </child>
                     <child>
 
                       <!-- FIXME: This should be a AdwStatusPage but it doesn’t

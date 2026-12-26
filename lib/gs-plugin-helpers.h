@@ -242,46 +242,6 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (GsPluginCancelOfflineUpdateData, gs_plugin_cancel
 
 typedef struct {
 	GsApp *app;  /* (owned) (not nullable) */
-	GsPluginDownloadUpgradeFlags flags;
-	GsPluginEventCallback event_callback;
-	void *event_user_data;
-} GsPluginDownloadUpgradeData;
-
-GsPluginDownloadUpgradeData *
-		gs_plugin_download_upgrade_data_new	(GsApp			     *app,
-							 GsPluginDownloadUpgradeFlags flags,
-							 GsPluginEventCallback	      event_callback,
-							 void			     *event_user_data);
-GTask *		gs_plugin_download_upgrade_data_new_task(gpointer		      source_object,
-							 GsApp			     *app,
-							 GsPluginDownloadUpgradeFlags flags,
-							 GsPluginEventCallback	      event_callback,
-							 void			     *event_user_data,
-							 GCancellable		     *cancellable,
-							 GAsyncReadyCallback	      callback,
-							 gpointer		      user_data);
-void		gs_plugin_download_upgrade_data_free	(GsPluginDownloadUpgradeData *data);
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (GsPluginDownloadUpgradeData, gs_plugin_download_upgrade_data_free)
-
-typedef struct {
-	GsApp *app;  /* (owned) (not nullable) */
-	GsPluginTriggerUpgradeFlags flags;
-} GsPluginTriggerUpgradeData;
-
-GsPluginTriggerUpgradeData *
-		gs_plugin_trigger_upgrade_data_new	(GsApp			    *app,
-							 GsPluginTriggerUpgradeFlags flags);
-GTask *		gs_plugin_trigger_upgrade_data_new_task	(gpointer		     source_object,
-							 GsApp			    *app,
-							 GsPluginTriggerUpgradeFlags flags,
-							 GCancellable		    *cancellable,
-							 GAsyncReadyCallback	     callback,
-							 gpointer		     user_data);
-void		gs_plugin_trigger_upgrade_data_free	(GsPluginTriggerUpgradeData *data);
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (GsPluginTriggerUpgradeData, gs_plugin_trigger_upgrade_data_free)
-
-typedef struct {
-	GsApp *app;  /* (owned) (not nullable) */
 	GsPluginLaunchFlags flags;
 } GsPluginLaunchData;
 

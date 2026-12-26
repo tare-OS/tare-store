@@ -13,10 +13,6 @@ flatpak_enums = gnome.mkenums_simple('gs-flatpak-enums',
   install_header: false,
 )
 
-if get_option('mogwai')
-  deps += mogwai_schedule_client
-endif
-
 gs_plugin_flatpak = shared_module(
   'gs_plugin_flatpak',
   sources : [

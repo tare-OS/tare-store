@@ -588,8 +588,7 @@ job_is_operation (GsPluginJob *job)
 {
 	return GS_IS_PLUGIN_JOB_INSTALL_APPS (job) ||
 	       GS_IS_PLUGIN_JOB_UNINSTALL_APPS (job) ||
-	       GS_IS_PLUGIN_JOB_UPDATE_APPS (job) ||
-	       GS_IS_PLUGIN_JOB_DOWNLOAD_UPGRADE (job);
+	       GS_IS_PLUGIN_JOB_UPDATE_APPS (job);
 }
 
 static GsAppList *

@@ -11,14 +11,7 @@ conf.set_quoted('PACKAGE_NAME', meson.project_name())
 conf.set_quoted('PACKAGE_VERSION', meson.project_version())
 conf.set_quoted('BUILD_TYPE', get_option('buildtype'))
 
-build_profile = get_option('profile')
-if get_option('buildtype') == 'release'
-  build_profile = ''
-endif
-
-conf.set_quoted('BUILD_PROFILE', build_profile)
-
-application_id = 'org.gnome.Software' + build_profile
+application_id = 'org.gnome.Software'
 conf.set_quoted('APPLICATION_ID', application_id)
 
 # this refers to the gnome-software plugin API version
@@ -119,72 +112,21 @@ add_project_arguments('-D_GNU_SOURCE', language : 'c')
 
 conf.set('HAVE_LINUX_UNISTD_H', cc.has_header('linux/unistd.h'))
 
-appstream = dependency('appstream',
-  version : '>= 0.16.4',
-  fallback : ['appstream', 'appstream_dep'],
-  default_options : [
-    'docs=false',
-    'apidocs=false',
-    'install-docs=false'
-  ]
-)
-
+appstream = dependency('appstream', version : '>= 0.16.4')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0', version : '>= 2.32.0')
-libxmlb = dependency('xmlb', version : '>= 0.3.22', fallback : ['libxmlb', 'libxmlb_dep'])
+libxmlb = dependency('xmlb', version : '>= 0.3.22')
 gio_unix = dependency('gio-unix-2.0', version : '>= 2.56.0')
 gmodule = dependency('gmodule-2.0')
-gtk = dependency('gtk4',
-  version : '>= 4.17.5',
-  fallback: ['gtk', 'gtk_dep'],
-  default_options: [
-      'build-demos=false',
-      'build-examples=false',
-      'build-tests=false',
-      'build-testsuite=false',
-      'introspection=disabled',
-      'vulkan=disabled',
-    ]
-  )
+gtk = dependency('gtk4', version : '>= 4.17.5')
 glib = dependency('glib-2.0', version : '>= 2.76.0')
 gsettings_desktop_schemas = dependency('gsettings-desktop-schemas', version : '>= 3.18.0')
 json_glib = dependency('json-glib-1.0', version : '>= 1.6.0')
 libm = cc.find_library('m', required: false)
 libsoup = dependency('libsoup-3.0', version : '>= 3.0')
-libadwaita = dependency('libadwaita-1',
-  version: '>=1.8.alpha',
-  fallback: ['libadwaita', 'libadwaita_dep'],
-  default_options: [
-    'examples=false',
-    'introspection=disabled',
-    'tests=false',
-    'vapi=false',
-  ]
-)
-libglib_testing = dependency('glib-testing-0',
-  version: '>= 0.2.0',
-  fallback: ['libglib-testing', 'libglib_testing_dep'],
-  required: get_option('webapps'),
-)
+libadwaita = dependency('libadwaita-1', version : '>= 1.8.alpha')
 
-libsysprof_capture_dep = dependency('sysprof-capture-4',
-  required: get_option('sysprof'),
-  default_options: [
-    'enable_examples=false',
-    'enable_gtk=false',
-    'enable_tests=false',
-    'enable_tools=false',
-    'libsysprof=false',
-    'with_sysprofd=none',
-    'help=false',
-  ],
-  fallback: ['sysprof', 'libsysprof_capture_dep'],
-)
+libsysprof_capture_dep = dependency('sysprof-capture-4', required : get_option('sysprof'))
 conf.set('HAVE_SYSPROF', libsysprof_capture_dep.found())
-
-if get_option('mogwai')
-  mogwai_schedule_client = dependency('mogwai-schedule-client-0', version : '>= 0.2.0')
-  conf.set('HAVE_MOGWAI', 1)
-endif
 
 if get_option('polkit')
   polkit = dependency('polkit-gobject-1')
@@ -230,14 +172,6 @@ You can either:
   summary('Flatpak http backend', '@0@'.format(flatpak_summary), section : 'Misc')
 endif
 
-if get_option('malcontent')
-  malcontent = dependency('malcontent-0', version: '>= 0.5.0', fallback: ['malcontent', 'libmalcontent_dep'], default_options: ['ui=disabled'])
-endif
-
-if get_option('gudev')
-  gudev = dependency('gudev-1.0')
-endif
-
 systemd = dependency('systemd', required : false)
 systemd_user_unit_dir = systemd.get_variable(
     'systemd_user_unit_dir',
@@ -263,8 +197,6 @@ conf.set_quoted('LOCALSTATEDIR',
                 join_paths(get_option('prefix'),
                            get_option('localstatedir')))
 conf.set_quoted('LIBEXECDIR', libexecdir)
-conf.set('ENABLE_EXTERNAL_APPSTREAM', get_option('external_appstream'))
-conf.set('ENABLE_DKMS', get_option('dkms'))
 conf.set('ENABLE_UI_TRACE', get_option('ui_trace'))
 configure_file(
   output : 'config.h',
@@ -304,11 +236,7 @@ if get_option('ui_trace')
 endif
 subdir('src')
 subdir('plugins')
-if get_option('external_appstream')
-  subdir('gs-install-appstream')
-endif
 subdir('po')
-subdir('doc')
 subdir('help')
 
 # FIXME: remove when https://github.com/mesonbuild/meson/issues/837 fixed

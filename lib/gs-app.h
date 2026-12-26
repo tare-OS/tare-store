@@ -532,8 +532,5 @@ void		 gs_app_set_has_translations	(GsApp		*app,
 gboolean	 gs_app_is_downloaded		(GsApp		*app);
 
 GsAppIconsState	 gs_app_get_icons_state		(GsApp		*app);
-void		 gs_app_set_mok_key_pending	(GsApp          *app,
-						 gboolean        mok_key_pending);
-gboolean	 gs_app_get_mok_key_pending	(GsApp          *app);
 
 G_END_DECLS

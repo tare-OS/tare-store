@@ -16,7 +16,6 @@
 #include <malloc.h>
 
 #include "gs-app-private.h"
-#include "gs-external-appstream-utils.h"
 #include "gs-appstream.h"
 
 static gboolean gs_appstream_origin_valid (const gchar *origin);
@@ -1193,8 +1192,8 @@ gs_appstream_refine_app (GsPlugin *plugin,
 							 * file or appdata. We now use a quirk for that.
 							 * This special case can be removed when all
 							 * appstream files no longer use the `Blacklisted`
-							 * category (including external-appstream files
-							 * put together by distributions). */
+							 * category (including the files distributions
+							 * put together). */
 							if (g_strcmp0 (tmp, "Blacklisted") == 0)
 								gs_app_add_quirk (app, GS_APP_QUIRK_HIDE_EVERYWHERE);
 
@@ -2879,9 +2878,6 @@ GPtrArray *
 gs_appstream_get_appstream_data_dirs (void)
 {
 	GPtrArray *appstream_data_dirs = g_ptr_array_new_with_free_func (g_free);
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-	g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
-#endif
 	g_autofree gchar *state_cache_dir = NULL;
 	g_autofree gchar *state_lib_dir = NULL;
 
@@ -2893,42 +2889,6 @@ gs_appstream_get_appstream_data_dirs (void)
 	state_lib_dir = g_build_filename (LOCALSTATEDIR, "lib", NULL);
 	gs_add_appstream_catalog_location (appstream_data_dirs, state_lib_dir);
 
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-	/* check for the corresponding setting */
-	if (!gs_external_appstream_utils_is_system_wide (settings)) {
-		g_autofree gchar *user_catalog_path = NULL;
-		g_autofree gchar *user_catalog_old_path = NULL;
-
-		/* migrate data paths */
-		user_catalog_path = g_build_filename (g_get_user_data_dir (), "swcatalog", NULL);
-		user_catalog_old_path = g_build_filename (g_get_user_data_dir (), "app-info", NULL);
-		if (g_file_test (user_catalog_old_path, G_FILE_TEST_IS_DIR) &&
-		    !g_file_test (user_catalog_path, G_FILE_TEST_IS_DIR)) {
-			g_debug ("Migrating external AppStream user location.");
-			if (g_rename (user_catalog_old_path, user_catalog_path) == 0) {
-				g_autofree gchar *user_catalog_xml_path = NULL;
-				g_autofree gchar *user_catalog_xml_old_path = NULL;
-
-				user_catalog_xml_path = g_build_filename (user_catalog_path, "xml", NULL);
-				user_catalog_xml_old_path = g_build_filename (user_catalog_path, "xmls", NULL);
-				if (g_file_test (user_catalog_xml_old_path, G_FILE_TEST_IS_DIR)) {
-					if (g_rename (user_catalog_xml_old_path, user_catalog_xml_path) != 0)
-						g_warning ("Unable to migrate external XML data location from '%s' to '%s': %s",
-							user_catalog_xml_old_path, user_catalog_xml_path, g_strerror (errno));
-				}
-			} else {
-				g_warning ("Unable to migrate external data location from '%s' to '%s': %s",
-					   user_catalog_old_path, user_catalog_path, g_strerror (errno));
-			}
-		}
-
-		/* add modern locations only */
-		g_ptr_array_add (appstream_data_dirs,
-				g_build_filename (user_catalog_path, "xml", NULL));
-		g_ptr_array_add (appstream_data_dirs,
-				g_build_filename (user_catalog_path, "yaml", NULL));
-	}
-#endif
 
 	/* Add the normal system directories if the installation prefix
 	 * is different from normal — typically this happens when doing
@@ -3087,23 +3047,11 @@ gs_appstream_load_appstream_dir (XbBuilder *builder,
 	const gchar *fn;
 	gboolean any_loaded = FALSE;
 	g_autoptr(GDir) dir = NULL;
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-	g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
-	gboolean external_appstream_system_wide = gs_external_appstream_utils_is_system_wide (settings);
-#endif
 
 	dir = g_dir_open (path, 0, NULL);
 	if (dir == NULL)
 		return FALSE;
 	while ((fn = g_dir_read_name (dir)) != NULL && !g_cancellable_is_cancelled (cancellable)) {
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-		/* Ignore our own system-installed files when
-		   external-appstream-system-wide is FALSE */
-		if (!external_appstream_system_wide &&
-		    g_strcmp0 (path, gs_external_appstream_utils_get_system_dir ()) == 0 &&
-		    g_str_has_prefix (fn, EXTERNAL_APPSTREAM_PREFIX))
-			continue;
-#endif
 		if (g_str_has_suffix (fn, ".xml") ||
 		    g_str_has_suffix (fn, ".yml") ||
 		    g_str_has_suffix (fn, ".yml.gz") ||

@@ -572,15 +572,6 @@ run_job (GsStoreRunner *runner,
 	case GS_JOB_KIND_UNINSTALL:
 		plugin_job = gs_plugin_job_uninstall_apps_new (apps, GS_PLUGIN_UNINSTALL_APPS_FLAGS_INTERACTIVE);
 		break;
-	case GS_JOB_KIND_UPGRADE_DOWNLOAD:
-		/* one upgrade per job: the intent names one */
-		plugin_job = gs_plugin_job_download_upgrade_new (gs_app_list_index (apps, 0),
-								 GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_INTERACTIVE);
-		break;
-	case GS_JOB_KIND_UPGRADE_TRIGGER:
-		plugin_job = gs_plugin_job_trigger_upgrade_new (gs_app_list_index (apps, 0),
-								GS_PLUGIN_TRIGGER_UPGRADE_FLAGS_INTERACTIVE);
-		break;
 	case GS_JOB_KIND_UPDATE_DOWNLOAD:
 		plugin_job = gs_plugin_job_update_apps_new (apps, GS_PLUGIN_UPDATE_APPS_FLAGS_NO_APPLY |
 								  GS_PLUGIN_UPDATE_APPS_FLAGS_INTERACTIVE);
@@ -1064,22 +1055,6 @@ gs_store_runner_load_offline_queue (GsStoreRunner *runner)
 					    load_offline_queue_refined_cb, g_steal_pointer (&load));
 }
 
-/* The reducer reset the downloaded upgrade of @key, which the updates made
- * stale: its object says so too, as a plugin recovers the state of the
- * object after a failed or cancelled download, and must not recover the
- * stale download. On the main thread, where no operation runs on it. */
-static void
-reset_upgrade (GsStoreRunner *runner,
-	       GRefString    *key)
-{
-	g_autoptr(GsApp) app = gs_store_dup_object (runner->store, key);
-
-	if (app == NULL || gs_app_get_state (app) != GS_APP_STATE_UPDATABLE)
-		return;
-	g_debug ("resetting %s to available as the updates have changed", key);
-	gs_app_set_state (app, GS_APP_STATE_AVAILABLE);
-}
-
 static void
 committed_cb (GsStore  *store,
 	      GsCommit *commit,
@@ -1111,9 +1086,6 @@ committed_cb (GsStore  *store,
 			break;
 		case GS_COMMAND_RUN_QUERY:
 			run_query (runner, command);
-			break;
-		case GS_COMMAND_RESET_UPGRADE:
-			reset_upgrade (runner, command->key);
 			break;
 		default:
 			break;

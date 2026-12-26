@@ -32,12 +32,18 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - Removed the Fedora third-party repositories helper, with its prompt on the
   overview and its section in the Software Repositories dialog. Apt sources
   are listed and switched through PackageKit, as before.
-- Removed the bundled list of web apps, its submodule and its build options.
-  Web apps installed with GNOME Web are still listed.
-- Removed the dnf5 plugin, the Snap module and the rpm, rpm-ostree and snapd
-  permissions from the Flatpak recipe.
+- Removed the bundled list of web apps, its submodule and its build options,
+  and the plugin that listed, installed and removed web apps through GNOME
+  Web. Tare ships Firefox, and GNOME Web manages its own web apps.
+- Removed the recipes that built the store as a Flatpak, with the fuse
+  patches and the fusermount relay they needed. Tare installs the store as
+  a Debian package.
 - Removed Software Next's GitLab pipeline and issue template, and its
   documents about following GNOME Software's releases.
+- Removed the distribution upgrade banner of the Updates page, with the
+  dialog listing what an upgrade removes, the notification of a finished
+  upgrade, and the plugin interface and store jobs behind them. No plugin
+  left in the store lists a distribution upgrade.
 
 ## Debian packages
 
@@ -47,12 +53,11 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - A local package is taken to bring its own source when it ships a `.list`
   or `.sources` file in `/etc/apt/sources.list.d`, instead of a `.repo` file
   in `/etc/yum.repos.d`.
-- The DKMS dialog links to Debian's page about Secure Boot keys.
 
 ## Tests and documents
 
-- The test data is Debian's: the `os-release` file, the dummy plugin's
-  distribution upgrade, and the second source of flow F34.
+- The test data is Debian's: the `os-release` file and the second source
+  of flow F34.
 - The documents are written for Tare.
 
 # Inherited from Software Next
@@ -84,7 +89,7 @@ longer here.
   what they found goes to the store as a message.
 - Pages are views of the store: lists follow it by keyed diffs and keep
   their rows instead of reloading.
-- Installs, updates, removals, update downloads and distro upgrades are jobs
+- Installs, updates, removals and update downloads are jobs
   of the store, so every page shows the same state and progress of an app.
 - The page reload, the loader's 5 s reload delay, the install queue and
   `GsJobManager` are gone; pages watch the queries they show.
@@ -164,9 +169,6 @@ What made the difference:
 - **PackageKit:** works from the Flatpak sandbox, removes dependencies an app
   no longer needs, reads apt's catalogs.
 - **fwupd:** lists only this boot's results as installed.
-- **Shell extensions:** listed and installed from a signed registry, with
-  each release's license; works on a stock Shell; tiers renamed to
-  registry-reviewed.
 - Uses the host's GSettings overrides and Vendor.conf in the Flatpak.
 
 ## Fixes for upstream bugs
@@ -186,6 +188,8 @@ Each has an issue with the fix, for example:
 - 61 such issues in all.
 
 ## The Flatpak build
+
+The recipes are gone (see above); the code is still in the tree.
 
 - Built as a Flatpak, it can run in the background in place of the system's
   Software (user unit, autostart before GNOME 49) and gives the system's

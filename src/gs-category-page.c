@@ -885,9 +885,8 @@ gs_category_page_refresh (GsCategoryPage *self)
 	replace_keys (&self->shown_featured_keys, featured_keys);
 
 	/* The featured apps are matched by ID: the featured subcategory
-	 * lists them from a separate AppStream file
-	 * (org.gnome.Software.Featured.xml), whose apps need not have the
-	 * keys of the category's */
+	 * lists them from a separate AppStream file, whose apps need not
+	 * have the keys of the category's */
 	featured_ids = g_hash_table_new (g_direct_hash, g_direct_equal);
 	for (guint i = 0; featured_keys != NULL && i < featured_keys->len; i++) {
 		const GsAppRecord *record = gs_state_lookup_record (state, g_ptr_array_index (featured_keys, i));
@@ -950,7 +949,7 @@ gs_category_page_refresh (GsCategoryPage *self)
  *
  * The list of featured apps has to be loaded separately (we can’t just
  * query each app for its featured status) since it’s provided by a
- * separate appstream file (org.gnome.Software.Featured.xml) and hence
+ * separate appstream file and hence
  * produces separate `GsApp` instances with stub data. In particular, they
  * don’t have enough category data to match the main category query.
  *

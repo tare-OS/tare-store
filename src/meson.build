@@ -66,7 +66,6 @@ gnome_software_sources = [
   'gs-page.c',
   'gs-prefs-dialog.c',
   'gs-progress-button.c',
-  'gs-removal-dialog.c',
   'gs-repos-dialog.c',
   'gs-repos-section.c',
   'gs-repo-row.c',
@@ -92,7 +91,6 @@ gnome_software_sources = [
   'gs-updates-page.c',
   'gs-updates-paused-banner.c',
   'gs-updates-section.c',
-  'gs-upgrade-banner.c',
   'gs-vendor.c'
 ]
 
@@ -117,13 +115,6 @@ if get_option('ui_trace')
   ]
 endif
 
-if get_option('dkms')
-  gnome_software_sources += [
-    'gs-dkms-dialog.h',
-    'gs-dkms-dialog.c',
-  ]
-endif
-
 gnome_software_sources += [
   'gs-dbus-helper.c',
 ]
@@ -143,10 +134,6 @@ gnome_software_sources += gnome.gdbus_codegen(
 )
 if get_option('packagekit')
   gnome_software_dependencies += [packagekit]
-endif
-
-if get_option('mogwai')
-  gnome_software_dependencies += [mogwai_schedule_client]
 endif
 
 gnome_software_sources += gnome.gdbus_codegen(

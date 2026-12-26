@@ -101,7 +101,7 @@ Steps:
 | `extras <mode> <resource>…` | open the extras page for what provides the resources, as another application asks over D-Bus: `extras install-mime-types text/x-flow` |
 | `details <id>` | open the details page of an app: from its row or tile when the search or category page shows one, else from a search for the ID |
 | `back` | go back, as the back button does |
-| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `updates.upgrade-download` and `updates.upgrade-cancel` (the Download and Cancel of the upgrade banner), `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
+| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
 | `auto-confirm on\|off`, `confirm` | answer every (or the next) uninstall dialog |
 | `wait <predicate> [seconds]` | wait until the predicate holds (default 10 s) |
 | `sleep <ms>` | wait for a while |
@@ -111,7 +111,7 @@ Steps:
 | `fake network off\|on` | take the network away or give it back |
 | `fake refresh` | run a background check for updates |
 | `fake invalidate-cache` | empty the plugin cache, as Flatpak does |
-| `fake fail next install\|uninstall\|update\|upgrade` | make the next operation fail (`upgrade`: the download of a distro upgrade) |
+| `fake fail next install\|uninstall\|update` | make the next operation fail |
 | `fake fail list-updates on\|off` | make every list of updates fail as cancelled by the plugin (a list job drops the other errors of a plugin), or stop doing so |
 | `fake updatable <id>` | give an installed app an update, silently |
 | `fake installed <id>` | take the update of an app away, silently, as if it was installed elsewhere |
@@ -148,11 +148,11 @@ in its place is hidden, `caption` and the members of a carousel), `dialog`
 `installed.stack`, `updates.n_rows`, `updates.sections` (the sections
 offline-firmware, offline, online and online-firmware, each with `kind`,
 `visible`, `button`, which is `update`, `download` or `cancel`, `progress`,
-that of its Cancel, and `rows`), `updates.upgrade` (the upgrade banner: `visible`, `box`, which is `download`, `downloading`, `install` or `pending`, and `progress`, `none`, `unknown` or a percentage), `search.ids`,
+that of its Cancel, and `rows`), `search.ids`,
 `category.tiles`, …; a list is compared as its items joined with commas,
 and in `[expect]` a number picks an item of a list, as in
 `extras.rows.0.app.state`)
-or `jobs`, `ops` (pending install, uninstall, update and upgrade jobs) or
+or `jobs`, `ops` (pending install, uninstall and update jobs) or
 `network`.
 
 The category page is described by counts rather than by its tiles, as it
@@ -205,7 +205,7 @@ Invariants checked in every flow:
 
 - every step ran and the application quit cleanly;
 - I1: the details page never shows Cancel without a pending install,
-  update, uninstall or upgrade download for its app (or the app queued for
+  update or uninstall for its app (or the app queued for
   install) for longer than 100 ms;
 - I2: the ready details page never shows an empty button area;
 - I3: at each checkpoint, all objects shown for one app ID have the same
@@ -225,7 +225,7 @@ behaviour of the switches below; `install_ms`, `uninstall_ms`, `update_ms`
 (duration of an operation), `refine_ms`, `slow_refine_ms` (added when the
 permissions or the data size are asked for), `list_updates_ms`,
 `refresh_ms`, `search_ms` (a search), `category_ms` (the apps of a
-category), `upgrade_ms` (the download of a distro upgrade), `job_tail_ms` (the job goes on after the operation),
+category), `job_tail_ms` (the job goes on after the operation),
 `state_at=op-done|job-end`, `uninstall_progress=none`,
 `new_object_after_op`, `installed_changed_after_op`, `serial_ops`,
 `refresh_cached_after_op`, `refine_state_at_start` (a refine sets the
@@ -241,7 +241,7 @@ App groups take `name`, `summary`, `state=available|installed|updatable`,
 `offline=true` (an update installed offline, under Requires Restart, whose
 download leaves it with nothing more to download),
 `needs_reboot=true` (its update needs a reboot),
-`kind=desktop|addon|runtime|os-update|os-upgrade|package` (`os-update`: the operating system, whose update is listed as any other, as one with `offline=true` and `needs_reboot=true`; `os-upgrade`: a distro upgrade, which only the Updates page lists, with its `version=`; `package`: a plain package of the system, a generic component with no desktop file, which the generic-updates plugin groups under its System Updates proxy when it is updatable, as it does PackageKit's; the plugins update the proxy's packages one after the other), `desktop=false` (no desktop file, so no Open
+`kind=desktop|addon|runtime|os-update|package` (`os-update`: the operating system, whose update is listed as any other, as one with `offline=true` and `needs_reboot=true`; `package`: a plain package of the system, a generic component with no desktop file, which the generic-updates plugin groups under its System Updates proxy when it is updatable, as it does PackageKit's; the plugins update the proxy's packages one after the other), `desktop=false` (no desktop file, so no Open
 button), `launchers=<list>` (more launchers, exported as
 `<id>.<launcher>.desktop` with `X-Flatpak=<id>`, which the app's data does
 not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop categories, such as
@@ -317,7 +317,6 @@ The flows
 | F35 details from a file and a link (real Flatpak) | the details page of a Flatpak bundle, or of an appstream:// link, not shown, shown as failed, or shown with Cancel, as the page loads the app first without a key |
 | F36 install an addon | the row of an addon on the details page not showing its install or its progress, or showing Install again after it |
 | F37 live updates never ask for a restart | a live update, such as every Flatpak update, shown under Requires Restart with Restart & Update while the store has its key but not yet its record; a reboot or a restart-required notification after updating live updates |
-| F38 download a distro upgrade | the upgrade banner not showing the download's progress, a Cancel which does not stop it, or the upgrade not ready to install after it; the download running outside the store's jobs |
 | F39 download offline updates | the rows not showing the download, a Cancel which does not stop it, or the section not offering Restart & Update after it; the download running outside the store's jobs |
 | F40 update the System Updates proxy | the proxy's row, whose packages the plugins update in its place, not showing the update, showing it again for each package, its progress going back with each package, or the row updatable again, with Update, when the last package is done; a Cancel which does not leave it updatable |
 | F41 Open after an install (real Flatpak) | Open insensitive after the install is done, as GLib's index of the desktop files has not seen the exported desktop file (#50) |

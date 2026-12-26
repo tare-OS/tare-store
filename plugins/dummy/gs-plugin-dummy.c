@@ -1203,78 +1203,6 @@ gs_plugin_dummy_list_apps_finish (GsPlugin      *plugin,
 	return g_task_propagate_pointer (G_TASK (result), error);
 }
 
-static void
-gs_plugin_dummy_list_distro_upgrades_async (GsPlugin                        *plugin,
-                                            GsPluginListDistroUpgradesFlags  flags,
-                                            GCancellable                    *cancellable,
-                                            GAsyncReadyCallback              callback,
-                                            gpointer                         user_data)
-{
-	g_autoptr(GsApp) app = NULL;
-	g_autoptr(GIcon) ic = NULL;
-	g_autofree gchar *background_filename = NULL;
-	g_autofree gchar *css = NULL;
-	g_autoptr(GTask) task = NULL;
-	g_autoptr(GsAppList) list = gs_app_list_new ();
-
-	task = g_task_new (plugin, cancellable, callback, user_data);
-	g_task_set_source_tag (task, gs_plugin_dummy_list_distro_upgrades_async);
-
-	/* use stock icon */
-	ic = g_themed_icon_new ("system-component-addon");
-
-	/* get existing item from the cache */
-	app = gs_plugin_cache_lookup (plugin, "user/*/os-upgrade/org.debian.release-sid.upgrade/*");
-	if (app != NULL) {
-		gs_app_list_add (list, app);
-
-		g_task_return_pointer (task, g_steal_pointer (&list), g_object_unref);
-		return;
-	}
-
-	app = gs_app_new ("org.debian.release-sid.upgrade");
-	gs_app_set_scope (app, AS_COMPONENT_SCOPE_USER);
-	gs_app_set_kind (app, AS_COMPONENT_KIND_OPERATING_SYSTEM);
-	gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_PACKAGE);
-	gs_app_set_state (app, GS_APP_STATE_AVAILABLE);
-	gs_app_set_name (app, GS_APP_QUALITY_LOWEST, "Debian");
-	gs_app_set_summary (app, GS_APP_QUALITY_NORMAL,
-			    "A major upgrade, with new features and added polish.");
-	gs_app_set_url (app, AS_URL_KIND_HOMEPAGE,
-			"https://wiki.debian.org/DebianReleases");
-	gs_app_add_quirk (app, GS_APP_QUIRK_NEEDS_REBOOT);
-	gs_app_add_quirk (app, GS_APP_QUIRK_PROVENANCE);
-	gs_app_add_quirk (app, GS_APP_QUIRK_NOT_REVIEWABLE);
-	gs_app_set_version (app, "34");
-	gs_app_set_size_installed (app, GS_SIZE_TYPE_VALID, 256 * 1024 * 1024);
-	gs_app_set_size_download (app, GS_SIZE_TYPE_VALID, 1024 * 1024 * 1024);
-	gs_app_set_license (app, GS_APP_QUALITY_LOWEST, "LicenseRef-free");
-	gs_app_set_management_plugin (app, plugin);
-
-	/* Check for a background image in the standard location. */
-	background_filename = gs_utils_get_upgrade_background ("34");
-
-	if (background_filename != NULL)
-		css = g_strconcat ("background: url('file://", background_filename, "');"
-				   "background-size: 100% 100%;", NULL);
-	gs_app_set_metadata (app, "GnomeSoftware::UpgradeBanner-css", css);
-
-	gs_app_add_icon (app, ic);
-	gs_app_list_add (list, app);
-
-	gs_plugin_cache_add (plugin, NULL, app);
-
-	g_task_return_pointer (task, g_steal_pointer (&list), g_object_unref);
-}
-
-static GsAppList *
-gs_plugin_dummy_list_distro_upgrades_finish (GsPlugin      *plugin,
-                                             GAsyncResult  *result,
-                                             GError       **error)
-{
-	return g_task_propagate_pointer (G_TASK (result), error);
-}
-
 static void update_apps_cb (GObject      *source_object,
                             GAsyncResult *result,
                             gpointer      user_data);
@@ -1436,90 +1364,6 @@ gs_plugin_dummy_refresh_metadata_finish (GsPlugin      *plugin,
 }
 
 static void
-download_upgrade_cb (GObject      *source_object,
-                     GAsyncResult *result,
-                     gpointer      user_data)
-{
-	GsPlugin *plugin = GS_PLUGIN (source_object);
-	g_autoptr(GTask) task = g_steal_pointer (&user_data);
-	g_autoptr(GError) local_error = NULL;
-	GsPluginDownloadUpgradeData *data = g_task_get_task_data (task);
-
-	if (!gs_plugin_dummy_delay_finish (plugin, result, &local_error)) {
-		gs_app_set_state_recover (data->app);
-		g_task_return_error (task, g_steal_pointer (&local_error));
-	} else {
-		gs_app_set_state (data->app, GS_APP_STATE_UPDATABLE);
-		g_task_return_boolean (task, TRUE);
-	}
-}
-
-static void
-gs_plugin_dummy_download_upgrade_async (GsPlugin                     *plugin,
-                                        GsApp                        *app,
-                                        GsPluginDownloadUpgradeFlags  flags,
-                                        GsPluginEventCallback         event_callback,
-                                        void                         *event_user_data,
-                                        GCancellable                 *cancellable,
-                                        GAsyncReadyCallback           callback,
-                                        gpointer                      user_data)
-{
-	g_autoptr(GTask) task = NULL;
-
-	task = gs_plugin_download_upgrade_data_new_task (plugin, app, flags, event_callback, event_user_data, cancellable, callback, user_data);
-	g_task_set_source_tag (task, gs_plugin_dummy_download_upgrade_async);
-
-	/* only process this app if was created by this plugin */
-	if (!gs_app_has_management_plugin (app, plugin)) {
-		g_task_return_boolean (task, TRUE);
-		return;
-	}
-
-	g_debug ("starting download");
-	gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
-	gs_plugin_dummy_delay_async (plugin, app, 5000, cancellable, download_upgrade_cb, g_steal_pointer (&task));
-}
-
-static gboolean
-gs_plugin_dummy_download_upgrade_finish (GsPlugin      *plugin,
-					 GAsyncResult  *result,
-					 GError       **error)
-{
-	return g_task_propagate_boolean (G_TASK (result), error);
-}
-
-static void
-gs_plugin_dummy_trigger_upgrade_async (GsPlugin                    *plugin,
-                                       GsApp                       *app,
-                                       GsPluginTriggerUpgradeFlags  flags,
-                                       GCancellable                *cancellable,
-                                       GAsyncReadyCallback          callback,
-                                       gpointer                     user_data)
-{
-	g_autoptr(GTask) task = NULL;
-
-	task = gs_plugin_trigger_upgrade_data_new_task (plugin, app, flags, cancellable, callback, user_data);
-	g_task_set_source_tag (task, gs_plugin_dummy_trigger_upgrade_async);
-
-	/* only process this app if was created by this plugin */
-	if (!gs_app_has_management_plugin (app, plugin)) {
-		g_task_return_boolean (task, TRUE);
-		return;
-	}
-
-	/* NOP */
-	g_task_return_boolean (task, TRUE);
-}
-
-static gboolean
-gs_plugin_dummy_trigger_upgrade_finish (GsPlugin      *plugin,
-					GAsyncResult  *result,
-					GError       **error)
-{
-	return g_task_propagate_boolean (G_TASK (result), error);
-}
-
-static void
 gs_plugin_dummy_cancel_offline_update_async (GsPlugin                         *plugin,
                                              GsPluginCancelOfflineUpdateFlags  flags,
                                              GCancellable                     *cancellable,
@@ -1560,8 +1404,6 @@ gs_plugin_dummy_class_init (GsPluginDummyClass *klass)
 	plugin_class->list_apps_finish = gs_plugin_dummy_list_apps_finish;
 	plugin_class->refresh_metadata_async = gs_plugin_dummy_refresh_metadata_async;
 	plugin_class->refresh_metadata_finish = gs_plugin_dummy_refresh_metadata_finish;
-	plugin_class->list_distro_upgrades_async = gs_plugin_dummy_list_distro_upgrades_async;
-	plugin_class->list_distro_upgrades_finish = gs_plugin_dummy_list_distro_upgrades_finish;
 	plugin_class->install_apps_async = gs_plugin_dummy_install_apps_async;
 	plugin_class->install_apps_finish = gs_plugin_dummy_install_apps_finish;
 	plugin_class->uninstall_apps_async = gs_plugin_dummy_uninstall_apps_async;
@@ -1570,10 +1412,6 @@ gs_plugin_dummy_class_init (GsPluginDummyClass *klass)
 	plugin_class->update_apps_finish = gs_plugin_dummy_update_apps_finish;
 	plugin_class->cancel_offline_update_async = gs_plugin_dummy_cancel_offline_update_async;
 	plugin_class->cancel_offline_update_finish = gs_plugin_dummy_cancel_offline_update_finish;
-	plugin_class->download_upgrade_async = gs_plugin_dummy_download_upgrade_async;
-	plugin_class->download_upgrade_finish = gs_plugin_dummy_download_upgrade_finish;
-	plugin_class->trigger_upgrade_async = gs_plugin_dummy_trigger_upgrade_async;
-	plugin_class->trigger_upgrade_finish = gs_plugin_dummy_trigger_upgrade_finish;
 	plugin_class->url_to_app_async = gs_plugin_dummy_url_to_app_async;
 	plugin_class->url_to_app_finish = gs_plugin_dummy_url_to_app_finish;
 }

@@ -2,4 +2,3 @@ debian/source_gnome-software.py usr/share/apport/package-hooks
 #usr/share/gnome-software/
 usr/share/icons/
 usr/share/locale/
-usr/share/swcatalog/xml

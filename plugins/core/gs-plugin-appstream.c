@@ -16,7 +16,6 @@
 #include <xmlb.h>
 
 #include "gs-appstream.h"
-#include "gs-external-appstream-utils.h"
 #include "gs-plugin-appstream.h"
 
 /*
@@ -489,14 +488,6 @@ gs_plugin_appstream_load_appstream (GsPluginAppstream  *self,
 		return FALSE;
 
 	while ((fn = g_dir_read_name (dir)) != NULL) {
-#ifdef ENABLE_EXTERNAL_APPSTREAM
-		/* Ignore our own system-installed files when
-		   external-appstream-system-wide is FALSE */
-		if (!gs_external_appstream_utils_is_system_wide (self->settings) &&
-		    g_strcmp0 (path, gs_external_appstream_utils_get_system_dir ()) == 0 &&
-		    g_str_has_prefix (fn, EXTERNAL_APPSTREAM_PREFIX))
-			continue;
-#endif
 		if (g_str_has_suffix (fn, ".xml") ||
 		    g_str_has_suffix (fn, ".yml") ||
 		    g_str_has_suffix (fn, ".yml.gz") ||

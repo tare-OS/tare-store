@@ -23,11 +23,6 @@
  * of this job downloads the app and any dependencies, ready to be installed or
  * updated.
  *
- * Plugins are expected to schedule downloads using the system download
- * scheduler if appropriate (if the download is not guaranteed to be under a few
- * hundred kilobytes, for example), so that the user’s metered data preferences
- * are honoured.
- *
  * Plugins are expected to send progress notifications to the UI by calling the
  * provided #GsPluginProgressCallback function. Plugins may also call
  * gs_app_set_progress() on apps as they are updated, but this method will

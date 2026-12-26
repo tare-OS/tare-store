@@ -40,8 +40,8 @@ distributions has been removed from Software Next's code:
   Endless's updater, openSUSE's release list, Snap and systemd-sysupdate.
 - The Fedora third-party repositories prompt and the dnf5 plugin of the
   Flatpak build.
-- The bundled list of web apps. Web apps installed with GNOME Web are still
-  listed.
+- The bundled list of web apps, and the plugin that listed the web apps
+  installed with GNOME Web.
 - Software Next's GitLab pipeline, with its Fedora and Flatpak builds.
 
 What is left:
@@ -51,8 +51,6 @@ What is left:
 | Debian packages, from Debian and from any other apt source | `packagekit`, `dpkg` | PackageKit |
 | Flatpak apps, from Flathub, FlatPark or any other remote | `flatpak` | libflatpak |
 | Firmware | `fwupd` | fwupd |
-| Web apps installed with GNOME Web | `epiphany` | GNOME Web |
-| Secure Boot keys for DKMS modules (built with `-Ddkms=true`) | `dkms` | a privileged helper |
 
 Two things were corrected for Tare on the way:
 
@@ -103,8 +101,9 @@ Seen on a Tare installation with Software Next's Flatpak build:
 - Removing a package shows no progress for a long time, although the removal
   itself takes about a second.
 - Package updates are held for the next restart.
-- Packages show "Unknown source". The plugin that names a package's source
-  reads `/etc/yum.repos.d`, which Debian does not have.
+- Packages show "Unknown source". Nothing names a package's apt source yet:
+  the plugin that did so read `/etc/yum.repos.d`, which Debian does not
+  have, and was removed.
 
 ## Building
 

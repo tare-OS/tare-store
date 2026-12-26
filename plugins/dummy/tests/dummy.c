@@ -704,53 +704,6 @@ gs_plugins_dummy_updates_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpint (gs_app_list_length (gs_app_get_related (app)), ==, 2);
 }
 
-static void
-gs_plugins_dummy_distro_upgrades_func (GsPluginLoader *plugin_loader)
-{
-	GsApp *app;
-	gboolean ret;
-	g_autoptr(GError) error = NULL;
-	GsAppList *list;
-	g_autoptr(GsPluginJob) plugin_job = NULL;
-
-	/* get the updates list */
-	plugin_job = gs_plugin_job_list_distro_upgrades_new (GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_NONE,
-							     GS_PLUGIN_REFINE_REQUIRE_FLAGS_NONE);
-	gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
-	list = gs_plugin_job_list_distro_upgrades_get_result_list (GS_PLUGIN_JOB_LIST_DISTRO_UPGRADES (plugin_job));
-	gs_test_flush_main_context ();
-	g_assert_no_error (error);
-	g_assert_nonnull (list);
-
-	/* make sure there is one entry */
-	g_assert_cmpint (gs_app_list_length (list), ==, 1);
-	app = gs_app_list_index (list, 0);
-	g_assert_cmpstr (gs_app_get_id (app), ==, "org.debian.release-sid.upgrade");
-	g_assert_cmpint (gs_app_get_kind (app), ==, AS_COMPONENT_KIND_OPERATING_SYSTEM);
-	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_AVAILABLE);
-
-	/* this should be set with a higher priority by AppStream */
-	g_assert_cmpstr (gs_app_get_summary (app), ==, "Release specific tagline");
-
-	/* download the update */
-	g_object_unref (plugin_job);
-	plugin_job = gs_plugin_job_download_upgrade_new (app, GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_NONE);
-	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
-	gs_test_flush_main_context ();
-	g_assert_no_error (error);
-	g_assert (ret);
-	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_UPDATABLE);
-
-	/* trigger the update */
-	g_object_unref (plugin_job);
-	plugin_job = gs_plugin_job_trigger_upgrade_new (app, GS_PLUGIN_TRIGGER_UPGRADE_FLAGS_NONE);
-	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
-	gs_test_flush_main_context ();
-	g_assert_no_error (error);
-	g_assert (ret);
-	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_UPDATABLE);
-}
-
 static gboolean
 filter_valid_cb (GsApp    *app,
                  gpointer  user_data)
@@ -918,41 +871,6 @@ gs_plugins_dummy_url_to_app_func (GsPluginLoader *plugin_loader)
 }
 
 static void
-gs_plugins_dummy_plugin_cache_func (GsPluginLoader *plugin_loader)
-{
-	GsApp *app1;
-	GsApp *app2;
-	g_autoptr(GError) error = NULL;
-	GsAppList *list1, *list2;
-	g_autoptr(GsPluginJob) plugin_job1 = NULL, plugin_job2 = NULL;
-
-	/* ensure we get the same results back from calling the methods twice */
-	plugin_job1 = gs_plugin_job_list_distro_upgrades_new (GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_NONE,
-							      GS_PLUGIN_REFINE_REQUIRE_FLAGS_NONE);
-	gs_plugin_loader_job_process (plugin_loader, plugin_job1, NULL, &error);
-	list1 = gs_plugin_job_list_distro_upgrades_get_result_list (GS_PLUGIN_JOB_LIST_DISTRO_UPGRADES (plugin_job1));
-	gs_test_flush_main_context ();
-	g_assert_no_error (error);
-	g_assert_nonnull (list1);
-	g_assert_cmpint (gs_app_list_length (list1), ==, 1);
-	app1 = gs_app_list_index (list1, 0);
-
-	plugin_job2 = gs_plugin_job_list_distro_upgrades_new (GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_NONE,
-							      GS_PLUGIN_REFINE_REQUIRE_FLAGS_NONE);
-	gs_plugin_loader_job_process (plugin_loader, plugin_job2, NULL, &error);
-	list2 = gs_plugin_job_list_distro_upgrades_get_result_list (GS_PLUGIN_JOB_LIST_DISTRO_UPGRADES (plugin_job2));
-	gs_test_flush_main_context ();
-	g_assert_no_error (error);
-	g_assert_nonnull (list2);
-	g_assert_cmpint (gs_app_list_length (list2), ==, 1);
-	app2 = gs_app_list_index (list2, 0);
-
-	/* make sure there is one GObject */
-	g_assert_cmpstr (gs_app_get_id (app1), ==, gs_app_get_id (app2));
-	g_assert (app1 == app2);
-}
-
-static void
 gs_plugins_dummy_wildcard_func (GsPluginLoader *plugin_loader)
 {
 	g_autoptr(GError) error = NULL;
@@ -1012,14 +930,13 @@ async_result_cb (GObject      *source_object,
 static void
 gs_plugins_dummy_limit_parallel_ops_func (GsPluginLoader *plugin_loader)
 {
-	GsAppList *list;
-        GsApp *app1 = NULL;
+	g_autoptr(GsApp) app1 = NULL;
+	g_autoptr(GsAppList) app1_list = NULL;
 	g_autoptr(GsApp) app2 = NULL;
 	g_autoptr(GsAppList) app2_list = NULL;
 	g_autoptr(GsApp) app3 = NULL;
 	g_autoptr(GsAppList) app3_list = NULL;
 	GsPlugin *plugin;
-	g_autoptr(GsPluginJob) plugin_job_download_upgrade = NULL;
 	g_autoptr(GsPluginJob) plugin_job1 = NULL;
 	g_autoptr(GsPluginJob) plugin_job2 = NULL;
 	g_autoptr(GsPluginJob) plugin_job3 = NULL;
@@ -1033,22 +950,13 @@ gs_plugins_dummy_limit_parallel_ops_func (GsPluginLoader *plugin_loader)
 	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
-	/* get the updates list */
-	plugin_job1 = gs_plugin_job_list_distro_upgrades_new (GS_PLUGIN_LIST_DISTRO_UPGRADES_FLAGS_NONE,
-							      GS_PLUGIN_REFINE_REQUIRE_FLAGS_NONE);
-	gs_plugin_loader_job_process (plugin_loader, plugin_job1, NULL, &local_error);
-	list = gs_plugin_job_list_distro_upgrades_get_result_list (GS_PLUGIN_JOB_LIST_DISTRO_UPGRADES (plugin_job1));
-	gs_test_flush_main_context ();
-	g_assert_no_error (local_error);
-	g_assert_nonnull (list);
-	g_assert_cmpint (gs_app_list_length (list), ==, 1);
-	app1 = gs_app_list_index (list, 0);
-	g_assert_cmpstr (gs_app_get_id (app1), ==, "org.debian.release-sid.upgrade");
-	g_assert_cmpint (gs_app_get_kind (app1), ==, AS_COMPONENT_KIND_OPERATING_SYSTEM);
-	g_assert_cmpint (gs_app_get_state (app1), ==, GS_APP_STATE_AVAILABLE);
+	plugin = gs_plugin_loader_find_plugin (plugin_loader, "dummy");
+
+	app1 = gs_app_new ("zeus.desktop");
+	gs_app_set_management_plugin (app1, plugin);
+	gs_app_set_state (app1, GS_APP_STATE_AVAILABLE);
 
 	app2 = gs_app_new ("chiron.desktop");
-	plugin = gs_plugin_loader_find_plugin (plugin_loader, "dummy");
 	gs_app_set_management_plugin (app2, plugin);
 	gs_app_set_state (app2, GS_APP_STATE_AVAILABLE);
 
@@ -1062,15 +970,18 @@ gs_plugins_dummy_limit_parallel_ops_func (GsPluginLoader *plugin_loader)
 
 	/* call a few operations at the "same time" */
 
-	/* download an upgrade */
-	plugin_job_download_upgrade = gs_plugin_job_download_upgrade_new (app1, GS_PLUGIN_DOWNLOAD_UPGRADE_FLAGS_NONE);
+	/* install an app */
+	app1_list = gs_app_list_new ();
+	gs_app_list_add (app1_list, app1);
+	plugin_job1 = gs_plugin_job_install_apps_new (app1_list,
+						      GS_PLUGIN_INSTALL_APPS_FLAGS_NONE);
 	gs_plugin_loader_job_process_async (plugin_loader,
-					    plugin_job_download_upgrade,
+					    plugin_job1,
 					    NULL,
 					    async_result_cb,
 					    &result1);
 
-	/* install an app */
+	/* install another */
 	app2_list = gs_app_list_new ();
 	gs_app_list_add (app2_list, app2);
 	plugin_job2 = gs_plugin_job_install_apps_new (app2_list,
@@ -1108,7 +1019,7 @@ gs_plugins_dummy_limit_parallel_ops_func (GsPluginLoader *plugin_loader)
 	gs_plugin_loader_job_process_finish (plugin_loader, result3, NULL, &local_error);
 	g_assert_no_error (local_error);
 
-	g_assert_cmpint (gs_app_get_state (app1), ==, GS_APP_STATE_UPDATABLE);
+	g_assert_cmpint (gs_app_get_state (app1), ==, GS_APP_STATE_INSTALLED);
 	g_assert_cmpint (gs_app_get_state (app2), ==, GS_APP_STATE_INSTALLED);
 	g_assert_cmpint (gs_app_get_state (app3), ==, GS_APP_STATE_INSTALLED);
 }
@@ -1281,12 +1192,6 @@ main (int argc, char **argv)
 		"    <summary>Uninstall the teaching application</summary>\n"
 		"    <icon type=\"stock\">org.gnome.Software.Dummy</icon>\n"
 		"  </component>\n"
-		"  <component type=\"os-upgrade\">\n"
-		"    <id>org.debian.release-sid.upgrade</id>\n"
-		"    <name>Debian sid</name>\n"
-		"    <summary>Release specific tagline</summary>\n"
-		"    <pkgname>base-files</pkgname>\n"
-		"  </component>\n"
 		"  <info>\n"
 		"    <scope>user</scope>\n"
 		"  </info>\n"
@@ -1321,9 +1226,6 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/dummy/wildcard",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_dummy_wildcard_func);
-	g_test_add_data_func ("/gnome-software/plugins/dummy/plugin-cache",
-			      plugin_loader,
-			      (GTestDataFunc) gs_plugins_dummy_plugin_cache_func);
 	g_test_add_data_func ("/gnome-software/plugins/dummy/key-colors",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_dummy_key_colors_func);
@@ -1363,9 +1265,6 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/dummy/updates",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_dummy_updates_func);
-	g_test_add_data_func ("/gnome-software/plugins/dummy/distro-upgrades",
-			      plugin_loader,
-			      (GTestDataFunc) gs_plugins_dummy_distro_upgrades_func);
 	g_test_add_data_func ("/gnome-software/plugins/dummy/metadata-quirks",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_dummy_metadata_quirks);

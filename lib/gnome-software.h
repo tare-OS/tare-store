@@ -24,7 +24,6 @@
 #include <gs-enums.h>
 #include <gs-icon.h>
 #include <gs-icon-downloader.h>
-#include <gs-metered.h>
 #include <gs-odrs-provider.h>
 #include <gs-os-release.h>
 #include <gs-plugin.h>
@@ -32,18 +31,15 @@
 #include <gs-plugin-helpers.h>
 #include <gs-plugin-job.h>
 #include <gs-plugin-job-cancel-offline-update.h>
-#include <gs-plugin-job-download-upgrade.h>
 #include <gs-plugin-job-file-to-app.h>
 #include <gs-plugin-job-get-offline-update-state.h>
 #include <gs-plugin-job-launch.h>
 #include <gs-plugin-job-list-apps.h>
 #include <gs-plugin-job-list-categories.h>
-#include <gs-plugin-job-list-distro-upgrades.h>
 #include <gs-plugin-job-manage-repository.h>
 #include <gs-plugin-job-refine.h>
 #include <gs-plugin-job-refresh-metadata.h>
 #include <gs-plugin-job-set-offline-update-action.h>
-#include <gs-plugin-job-trigger-upgrade.h>
 #include <gs-plugin-job-install-apps.h>
 #include <gs-plugin-job-uninstall-apps.h>
 #include <gs-plugin-job-update-apps.h>

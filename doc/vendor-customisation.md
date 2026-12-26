@@ -40,29 +40,6 @@ The principles which guide vendor customisation features in GNOME Software are:
 | Don’t require downstream patching of GNOME Software, although configure-time arguments are OK. | Many distributions are derived from other ones and would not like to have to maintain a packaging fork in order to make small customisations. |
 | Be mindful of release cadences. | If customisations related to a new OS version were tied to the release cycle of GNOME Software, a new GNOME Software packaging release would have to be done by a distribution in advance of making their new OS release, which is a burden. It’s easier to allow distributions to put customisations specific to a new OS version into a separate package. |
 
-Upgrade banner background image
--------------------------------
-
-The background image which is shown when a new OS upgrade is available is
-customisable in several ways. It’s displayed by the `GsUpgradeBanner` widget,
-and shown on the Updates page. An example upgrade banner with
-background image is shown below:
-
-<img src="media/gnome-os-upgrade-banner.png">
-
-If your distribution has a specific GNOME Software plugin providing its upgrade
-information, that plugin can provide CSS for rendering the background. See the
-`dummy` plugin for an example of this.
-
-Otherwise, the background image is looked up from several well-known locations,
-in order:
- * `${DATADIR}/gnome-software/backgrounds/${os_id}-${version}.png`
- * `${DATADIR}/gnome-software/backgrounds/${os_id}.png`
-
-`${DATADIR}` is the configured data directory (typically `/usr/share`).
-`${os_id}` is the `ID=` value from `/etc/os-release`, and `${version}` is the
-version string being upgraded to.
-
 Featured apps and Editor’s Choice
 ---------------------------------
 
@@ -148,9 +125,9 @@ There are several ways to modify the metainfo for apps so that they are
 highlighted as required, all of which involve providing an additional appstream
 file which sets the additional metainfo for those apps.
 
-There are 3 main approaches to providing these additional appstream files:
+The way to provide these additional appstream files:
 
-### 1. AppStream files via `gnome-app-list` package:
+### AppStream files via `gnome-app-list` package:
 
 In this approach, a distro-specific appstream file is installed in
 `${DATADIR}/swcatalog/xml` via `gnome-app-list` package, providing and
@@ -168,47 +145,6 @@ Distributions should not patch the app list provided by `gnome-app-list`,
 as that app list has been curated and endorsed by GNOME. Alternative
 lists of promoted apps should be labelled with their curator, not GNOME.
 
-### 2. AppStream files downloadable via remote URL:
-
-For distributions which can’t do regular updates of individual files – such as
-image-based distributions – GNOME Software can download distro-specific
-appstream files from the internet. List them in the `external-appstream-urls`
-GSetting in `/org/gnome/software`, typically via a distribution-provided
-GSettings override. Each URL must be HTTPS, and must point to a valid appstream
-file. GNOME Software must be configured with `-Dexternal_appstream=true` for
-this to work.
-
-GNOME Software will periodically check and download any updates to these
-files, and will cache them locally. Ensure the `If-Modified-Since` HTTP header
-functions correctly on your server, or GNOME Software’s caching will be
-ineffective.
-
-The `external-appstream-urls` mechanism may change in future.
-
-### 3. AppStream files shipped with GNOME Software: (for testing purposes only)
-
-GNOME Software ships a default list of featured apps, chosen to match
-the [GNOME Circle](https://circle.gnome.org/). See
-`data/assets/org.gnome.Software.Featured.xml` for this list, and for an example
-of the metainfo XML needed to feature or highlight apps. See
-`data/assets/org.gnome.Software.Curated.xml` for a default hard-coded list of
-curated high quality apps, which is displayed in the “Editor’s Choice”
-section of the Explore page.
-
-Since GNOME 47, `gnome-app-list` is the recommended way to ship the
-additional appstream files. AppStream files shipped with GNOME
-Software should be used as an interim solution until `gnome-app-list`
-or your distribution provided app list package (<a
-href="#1-appstream-files-via-gnome-app-list-package">as explained
-above</a>) is available in your distribution.
-
-Pass `-Ddefault_featured_apps=true` when configuring GNOME Software to
-enable the default list of featured apps. Pass
-`-Dhardcoded_curated=true` to enable the default list of “Editor’s
-Choice” apps. These options are enabled by default until GNOME 46, and
-disabled by default from GNOME 47 onwards to actively discourage their
-usage.
-
 Deployment Featured Apps
 ------------------------
 
@@ -218,8 +154,7 @@ The number of deployment-featured apps is limited in the UI, and if not enough
 deployment-featured apps are found, then the section will not be shown at all.
 
 The first file is `org.gnome.Software.DeploymentFeatured.xml`, which works similarly
-to `org.gnome.Software.Featured.xml` and should be saved beside it in an appstream
-directory. It sets the `GnomeSoftware::DeploymentFeatured` key on apps which should
+to the file of `gnome-app-list` and should be saved in an appstream directory. It sets the `GnomeSoftware::DeploymentFeatured` key on apps which should
 be featured for this distribution or deployment. The value of this key is a string
 containing the deployment name as an identifier.
 
@@ -239,5 +174,3 @@ it will be used. The relevant file names are `/etc/xdg/gnome-software/deployment
 
 Any changes to these files, including adding or removing them, will only be noticed
 when GNOME Software is restarted.
-
-Example files can be found in the `contrib/` directory.

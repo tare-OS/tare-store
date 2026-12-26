@@ -147,7 +147,7 @@ struct _GsRequest {
 		};
 		/* GS_REQUEST_LOAD: something a view loads itself which is
 		 * not the result of a list-apps query, such as the overview's
-		 * categories or the distro upgrades. The view says what it
+		 * categories or the system app. The view says what it
 		 * reads, and the store says when to load it: while a view
 		 * watches it and it is stale, one load at a time, so that a
 		 * burst of changes during a load costs one more load. The
@@ -185,8 +185,6 @@ typedef enum {
 	GS_COMMAND_REFINE,		/* refine the key for a view's need */
 	GS_COMMAND_RUN_QUERY,		/* load the result of a watched query */
 	GS_COMMAND_RUN_LOAD,		/* load a view's watched load */
-	GS_COMMAND_RESET_UPGRADE,	/* the key's object, a downloaded distro upgrade
-					 * the reducer reset, is available again */
 } GsCommandType;
 
 typedef struct {
