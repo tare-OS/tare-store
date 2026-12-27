@@ -85,4 +85,4 @@ sequence mode @close details
 
 [app org.flows.Shots]
 name=Shots
-screenshots=../../data/metainfo/ss-overview.png;../../data/metainfo/ss-details.png;../../data/metainfo/ss-updates.png
+screenshots=data/ss-overview.png;data/ss-details.png;data/ss-updates.png

@@ -46,6 +46,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   left in the store lists a distribution upgrade.
 - Removed the translations of the help pages, which were partly out of
   date. The help is in English.
+- Removed GNOME Software's release history and its screenshots from the
+  metainfo, which describes Tare Store and lists no release yet.
 
 ## Debian packages
 

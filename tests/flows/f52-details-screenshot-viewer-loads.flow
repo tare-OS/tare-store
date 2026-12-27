@@ -37,4 +37,4 @@ never details.viewer.unloaded=0 @next
 
 [app org.flows.ManyShots]
 name=ManyShots
-screenshots=../../data/metainfo/ss-overview.png;../../data/metainfo/ss-details.png;../../data/metainfo/ss-updates.png;../../data/metainfo/ss-overview.png;../../data/metainfo/ss-details.png;../../data/metainfo/ss-updates.png
+screenshots=data/ss-overview.png;data/ss-details.png;data/ss-updates.png;data/ss-overview.png;data/ss-details.png;data/ss-updates.png

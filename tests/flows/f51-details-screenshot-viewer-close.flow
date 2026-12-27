@@ -36,8 +36,8 @@ never details.viewer.closing=false&details.carousel.pages=1 @other
 
 [app org.flows.Shots]
 name=Shots
-screenshots=../../data/metainfo/ss-overview.png;../../data/metainfo/ss-details.png;../../data/metainfo/ss-updates.png
+screenshots=data/ss-overview.png;data/ss-details.png;data/ss-updates.png
 
 [app org.flows.Shot]
 name=Shot
-screenshots=../../data/metainfo/ss-overview.png
+screenshots=data/ss-overview.png
