@@ -1,0 +1,246 @@
+project('gnome-software', 'c',
+  version : '1.0.0',
+  license : 'GPL-2.0-or-later',
+  default_options : ['warning_level=2', 'c_std=c11'],
+  meson_version : '>=1.6.0'
+)
+
+conf = configuration_data()
+conf.set_quoted('VERSION', meson.project_version())
+conf.set_quoted('PACKAGE_NAME', meson.project_name())
+conf.set_quoted('PACKAGE_VERSION', meson.project_version())
+# The GNOME Software the store comes from. Apps name the least GNOME Software
+# they work with, and are held against this, not against the store's version.
+conf.set_quoted('GS_GNOME_SOFTWARE_VERSION', '51.1')
+conf.set_quoted('BUILD_TYPE', get_option('buildtype'))
+
+application_id = 'org.gnome.Software'
+conf.set_quoted('APPLICATION_ID', application_id)
+
+# this refers to the gnome-software plugin API version
+# this is not in any way related to a package or soname version
+gs_plugin_api_version = '23'
+conf.set_quoted('GS_PLUGIN_API_VERSION', gs_plugin_api_version)
+
+datadir = join_paths(get_option('prefix'), get_option('datadir'))
+libexecdir = join_paths(get_option('prefix'), get_option('libexecdir'))
+
+# private subdirectory of libdir for the private shared libgnomesoftware to live in
+gs_private_libdir = join_paths(get_option('prefix'), get_option('libdir'), 'gnome-software')
+
+# install docs
+install_data('README.md', install_dir : 'share/doc/gnome-software')
+
+# get supported warning flags
+test_args = [
+  '-fstack-protector-strong',
+  '-Waggregate-return',
+  '-Warray-bounds',
+  '-Wcast-align',
+  '-Wclobbered',
+  '-Wdeclaration-after-statement',
+  '-Wempty-body',
+  '-Wenum-compare',
+  '-Wenum-conversion',
+  '-Wenum-int-mismatch',
+  '-Wformat=2',
+  '-Wformat-nonliteral',
+  '-Wformat-security',
+  '-Wformat-signedness',
+  '-Wignored-qualifiers',
+  '-Wimplicit-function-declaration',
+  '-Werror=implicit-function-declaration',
+  '-Winit-self',
+  '-Wmaybe-uninitialized',
+  '-Wmissing-declarations',
+  '-Wmissing-format-attribute',
+  '-Wmissing-include-dirs',
+  '-Wmissing-noreturn',
+  '-Wmissing-parameter-type',
+  '-Wmissing-prototypes',
+  '-Wnested-externs',
+  '-Werror=nested-externs',
+  '-Wno-missing-field-initializers',
+  '-Wno-strict-aliasing',
+  '-Wno-suggest-attribute=format',
+  '-Wno-unused-parameter',
+  '-Wnull-dereference',
+  '-Wold-style-definition',
+  '-Woverride-init',
+  '-Wpacked',
+  '-Wpointer-arith',
+  '-Wredundant-decls',
+  '-Wreturn-type',
+  '-Wshadow',
+  '-Wsign-compare',
+  '-Wstrict-aliasing',
+  '-Wstrict-prototypes',
+  '-Wswitch-default',
+  '-Wtype-limits',
+  '-Wundef',
+  '-Wuninitialized',
+  '-Wunused-but-set-variable',
+  '-Wwrite-strings'
+]
+cc = meson.get_compiler('c')
+foreach arg: test_args
+  if cc.has_argument(arg)
+    add_project_arguments(arg, language : 'c')
+  endif
+endforeach
+
+# enable full RELRO where possible
+# FIXME: until https://github.com/mesonbuild/meson/issues/1140 is fixed
+global_link_args = []
+test_link_args = [
+  '-Wl,-z,relro',
+  '-Wl,-z,now',
+]
+foreach arg: test_link_args
+  if cc.has_link_argument(arg)
+    global_link_args += arg
+  endif
+endforeach
+if not meson.is_subproject()
+  add_global_link_arguments(
+    global_link_args,
+    language: 'c'
+  )
+endif
+
+# Needed for PATH_MAX and symlink()
+add_project_arguments('-D_XOPEN_SOURCE=700', language : 'c')
+# Needed for syscall()
+add_project_arguments('-D_GNU_SOURCE', language : 'c')
+
+conf.set('HAVE_LINUX_UNISTD_H', cc.has_header('linux/unistd.h'))
+
+appstream = dependency('appstream', version : '>= 0.16.4')
+gdk_pixbuf = dependency('gdk-pixbuf-2.0', version : '>= 2.32.0')
+libxmlb = dependency('xmlb', version : '>= 0.3.22')
+gio_unix = dependency('gio-unix-2.0', version : '>= 2.56.0')
+gmodule = dependency('gmodule-2.0')
+gtk = dependency('gtk4', version : '>= 4.17.5')
+glib = dependency('glib-2.0', version : '>= 2.76.0')
+gsettings_desktop_schemas = dependency('gsettings-desktop-schemas', version : '>= 3.18.0')
+json_glib = dependency('json-glib-1.0', version : '>= 1.6.0')
+libm = cc.find_library('m', required: false)
+libsoup = dependency('libsoup-3.0', version : '>= 3.0')
+libadwaita = dependency('libadwaita-1', version : '>= 1.8.alpha')
+
+libsysprof_capture_dep = dependency('sysprof-capture-4', required : get_option('sysprof'))
+conf.set('HAVE_SYSPROF', libsysprof_capture_dep.found())
+
+if get_option('polkit')
+  polkit = dependency('polkit-gobject-1')
+  conf.set('HAVE_POLKIT', 1)
+endif
+
+if get_option('packagekit')
+  packagekit = dependency('packagekit-glib2', version : '>= 1.2.5')
+  conf.set('HAVE_PACKAGEKIT', '1')
+  add_project_arguments('-DI_KNOW_THE_PACKAGEKIT_GLIB2_API_IS_SUBJECT_TO_CHANGE',
+                        language : 'c')
+  if get_option('packagekit_autoremove')
+      conf.set('GS_PACKAGEKIT_AUTOREMOVE', 'TRUE')
+  else
+      conf.set('GS_PACKAGEKIT_AUTOREMOVE', 'FALSE')
+  endif
+endif
+
+if get_option('fwupd')
+  fwupd = dependency('fwupd', version : '>= 1.6.2')
+endif
+
+if get_option('flatpak')
+  flatpak = dependency('flatpak', version : '>= 1.14.1')
+  ostree = dependency('ostree-1')
+
+  flatpak_httpbackend = flatpak.get_variable('httpbackend', default_value: 'unspecified')
+  if flatpak_httpbackend == 'soup'
+    flatpak_soupapiversion = flatpak.get_variable('soupapiversion', default_value: '2')
+    if flatpak_soupapiversion.version_compare('< 3')
+      error('''Flatpak library has been built with 'libsoup2' http backend, which conflicts with 'libsoup3' used by gnome-software.
+
+You can either:
+
+1. Build gnome-software without flatpak support (with -Dflatpak=false) or
+2. Rebuild flatpak library with http backend other than 'libsoup2'.''')
+    else
+      flatpak_summary = '@0@ (@1@)'.format(flatpak_httpbackend, flatpak_soupapiversion)
+    endif
+  else
+    flatpak_summary = flatpak_httpbackend
+  endif
+  summary('Flatpak http backend', '@0@'.format(flatpak_summary), section : 'Misc')
+endif
+
+systemd = dependency('systemd', required : false)
+systemd_user_unit_dir = systemd.get_variable(
+    'systemd_user_unit_dir',
+    pkgconfig_define : ['prefix', get_option('prefix')],
+    default_value: get_option('prefix') / 'lib' / 'systemd' / 'user'
+)
+
+gnome = import('gnome')
+i18n = import('i18n')
+
+conf.set_quoted('GETTEXT_PACKAGE', meson.project_name())
+conf.set_quoted('LOCALEDIR',
+                join_paths(get_option('prefix'),
+                           get_option('localedir')))
+conf.set_quoted('DATADIR', datadir)
+conf.set_quoted('LIBDIR',
+                join_paths(get_option('prefix'),
+                           get_option('libdir')))
+conf.set_quoted('SYSCONFDIR',
+                join_paths(get_option('prefix'),
+                           get_option('sysconfdir')))
+conf.set_quoted('LOCALSTATEDIR',
+                join_paths(get_option('prefix'),
+                           get_option('localstatedir')))
+conf.set_quoted('LIBEXECDIR', libexecdir)
+conf.set('ENABLE_UI_TRACE', get_option('ui_trace'))
+configure_file(
+  output : 'config.h',
+  configuration : conf
+)
+
+add_project_arguments('-DI_KNOW_THE_GNOME_SOFTWARE_API_IS_SUBJECT_TO_CHANGE',
+                      language : 'c')
+
+common_test_env = [
+  'G_DEBUG=gc-friendly',
+  'G_ENABLE_DIAGNOSTIC=1',
+  'MALLOC_CHECK_=2',
+  'GSETTINGS_SCHEMA_DIR=@0@/data/'.format(meson.project_build_root()),
+  'GSETTINGS_BACKEND=memory',
+
+  # Make flatpak skip parental controls since it requires the system bus.
+  # https://github.com/flatpak/flatpak/issues/2993
+  'FLATPAK_SYSTEM_HELPER_ON_SESSION=1',
+]
+
+installed_tests_metadir = join_paths(datadir, 'installed-tests', meson.project_name())
+installed_tests_execdir = join_paths(libexecdir, 'installed-tests', meson.project_name())
+installed_tests_enabled = get_option('installed_tests')
+installed_tests_template = files('tests/template.test.in')
+
+add_test_setup('default',
+  is_default: not meson.is_subproject(),
+  env: common_test_env,
+  timeout_multiplier: 2,
+)
+
+subdir('data')
+subdir('lib')
+if get_option('ui_trace')
+  subdir('tests/flows')
+endif
+subdir('src')
+subdir('plugins')
+subdir('po')
+subdir('help')
+
+# FIXME: remove when https://github.com/mesonbuild/meson/issues/837 fixed
+meson.add_install_script('meson_post_install.sh')

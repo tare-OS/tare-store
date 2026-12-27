@@ -1,0 +1,22 @@
+plugin_dir = join_paths(gs_private_libdir, 'plugins-' + gs_plugin_api_version)
+plugin_libs = [
+  appstream,
+  gio_unix,
+  json_glib,
+  libsoup,
+  libgnomesoftware_dep,
+]
+
+subdir('core')
+subdir('dpkg')
+subdir('dummy')
+
+if get_option('flatpak')
+  subdir('flatpak')
+endif
+if get_option('fwupd')
+  subdir('fwupd')
+endif
+if get_option('packagekit')
+  subdir('packagekit')
+endif

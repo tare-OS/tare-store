@@ -1,0 +1,187 @@
+/* -*- Mode: C; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*-
+ * vi:set noexpandtab tabstop=8 shiftwidth=8:
+ *
+ * Copyright (C) 2013-2016 Richard Hughes <richard@hughsie.com>
+ * Copyright (C) 2018 Kalev Lember <klember@redhat.com>
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+#pragma once
+
+#include <gio/gdesktopappinfo.h>
+#include <gtk/gtk.h>
+
+#include "gs-app.h"
+#include "gs-app-list.h"
+#include "gs-plugin.h"
+
+G_BEGIN_DECLS
+
+/**
+ * GsUtilsCacheFlags:
+ * @GS_UTILS_CACHE_FLAG_NONE:		No flags set
+ * @GS_UTILS_CACHE_FLAG_WRITEABLE:	A writable directory is required
+ * @GS_UTILS_CACHE_FLAG_USE_HASH:	Prefix a hash to the filename
+ * @GS_UTILS_CACHE_FLAG_ENSURE_EMPTY:	Clear all existing cached items in the cache kind (not just the specified resource)
+ * @GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY:	Create the cache directory (Since: 40)
+ *
+ * The cache flags.
+ **/
+typedef enum {
+	GS_UTILS_CACHE_FLAG_NONE		= 0,
+	GS_UTILS_CACHE_FLAG_WRITEABLE		= 1 << 0,
+	GS_UTILS_CACHE_FLAG_USE_HASH		= 1 << 1,
+	GS_UTILS_CACHE_FLAG_ENSURE_EMPTY	= 1 << 2,
+	GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY	= 1 << 3,
+	GS_UTILS_CACHE_FLAG_LAST  /*< skip >*/
+} GsUtilsCacheFlags;
+
+guint64		 gs_utils_get_file_age		(GFile		*file);
+void		 gs_utils_touch_file		(GFile		*file);
+gchar		*gs_utils_get_content_type	(GFile		*file,
+						 GCancellable	*cancellable,
+						 GError		**error);
+void		 gs_utils_get_content_type_async(GFile		*file,
+						 GCancellable	*cancellable,
+						 GAsyncReadyCallback callback,
+						 gpointer	 user_data);
+gchar *		gs_utils_get_content_type_finish(GFile		*file,
+						 GAsyncResult	*result,
+						 GError		**error);
+gboolean	 gs_mkdir_parent		(const gchar	*path,
+						 GError		**error);
+gchar		*gs_utils_get_cache_filename	(const gchar	*kind,
+						 const gchar	*resource,
+						 GsUtilsCacheFlags flags,
+						 GError		**error);
+gchar		*gs_utils_get_user_hash		(GError		**error);
+GPermission	*gs_utils_get_permission	(const gchar	*id,
+						 GCancellable	*cancellable,
+						 GError		**error);
+void		 gs_utils_get_permission_async	(const gchar		*id,
+						 GCancellable		*cancellable,
+						 GAsyncReadyCallback	 callback,
+						 gpointer		 user_data);
+GPermission	*gs_utils_get_permission_finish	(GAsyncResult	*result,
+						 GError		**error);
+gboolean	 gs_utils_strv_fnmatch		(gchar		**strv,
+						 const gchar	*str);
+gchar           *gs_utils_sort_key		(const gchar    *str);
+gint             gs_utils_sort_strcmp		(const gchar    *str1,
+						 const gchar	*str2);
+GDesktopAppInfo *gs_utils_get_desktop_app_info	(const gchar	*id);
+GDesktopAppInfo *gs_utils_desktop_app_info_new_from_filename
+						(const gchar	*filename);
+const gchar	*gs_utils_desktop_app_info_get_filename
+						(GDesktopAppInfo *app_info);
+gboolean	 gs_utils_rmtree		(const gchar	*directory,
+						 GError		**error);
+unsigned int	 gs_utils_estimate_average_rating_score	(const uint64_t *score_values,
+							 size_t          n_scores,
+							 const uint64_t *votes,
+							 gboolean       *out_should_show_score);
+void		 gs_utils_error_add_app_id	(GError		**error,
+						 GsApp		*app);
+void		 gs_utils_error_add_origin_id	(GError		**error,
+						 GsApp		*origin);
+gchar		*gs_utils_error_strip_app_id	(GError		*error);
+gchar		*gs_utils_error_strip_origin_id	(GError		*error);
+gboolean	 gs_utils_error_is_cancelled	(const GError	*error);
+gboolean	 gs_utils_error_convert_gio	(GError		**perror);
+gboolean	 gs_utils_error_convert_gresolver (GError	**perror);
+gboolean	 gs_utils_error_convert_gdbus	(GError		**perror);
+
+gchar		*gs_utils_get_url_scheme	(const gchar	*url);
+gchar		*gs_utils_get_url_path		(const gchar	*url);
+const gchar	*gs_user_agent			(void);
+void		 gs_utils_append_key_value	(GString	*str,
+						 gsize		 align_len,
+						 const gchar	*key,
+						 const gchar	*value);
+gboolean	 gs_utils_parse_evr		(const gchar	 *evr,
+						 gchar		**out_epoch,
+						 gchar		**out_version,
+						 gchar		**out_release);
+
+gchar		*gs_utils_unique_id_compat_convert	(const gchar	*data_id);
+
+gchar		*gs_utils_build_unique_id	(AsComponentScope scope,
+						 AsBundleKind bundle_kind,
+						 const gchar *origin,
+						 const gchar *cid,
+						 const gchar *branch);
+
+
+/**
+ * GsFileSizeIncludeFunc:
+ * @filename: file name to check
+ * @file_kind: the file kind, one of #GFileTest enums
+ * @user_data: a user data passed to the gs_utils_get_file_size()
+ *
+ * Check whether include the @filename in the size calculation.
+ * The @filename is a relative path to the file name passed to
+ * the #GsFileSizeIncludeFunc.
+ *
+ * Returns: Whether to include the @filename in the size calculation
+ *
+ * Since: 41
+ **/
+typedef gboolean (*GsFileSizeIncludeFunc)	(const gchar		*filename,
+						 GFileTest		 file_kind,
+						 gpointer		 user_data);
+
+guint64		 gs_utils_get_file_size		(const gchar		*filename,
+						 GsFileSizeIncludeFunc	 include_func,
+						 gpointer		 user_data,
+						 GCancellable		*cancellable);
+gchar *		 gs_utils_get_file_etag		(GFile			*file,
+						 GDateTime		**last_modified_date_out,
+						 GCancellable		*cancellable);
+gboolean	 gs_utils_set_file_etag		(GFile			*file,
+						 const gchar		*etag,
+						 GCancellable		*cancellable);
+
+
+gint		 gs_utils_app_sort_name		(GsApp			*app1,
+						 GsApp			*app2,
+						 gpointer		 user_data);
+gint		 gs_utils_app_sort_match_value	(GsApp			*app1,
+						 GsApp			*app2,
+						 gpointer		 user_data);
+gint		 gs_utils_app_sort_priority	(GsApp			*app1,
+						 GsApp			*app2,
+						 gpointer		 user_data);
+void		 gs_utils_gstring_replace	(GString		*str,
+						 const gchar		*find,
+						 const gchar		*replace);
+gint		 gs_utils_app_sort_kind		(GsApp			*app1,
+						 GsApp			*app2);
+gint		 gs_utils_compare_versions	(const gchar		*ver1,
+						 const gchar		*ver2);
+GsAppList	*gs_utils_filter_apps_for_plugin(GsAppList		*list,
+						 GsPlugin		*plugin);
+gboolean	 gs_utils_is_sandboxed		(void);
+const gchar	*gs_utils_get_host_datadir	(void);
+gboolean	 gs_utils_host_has_system_service
+						(const gchar		*bus_name);
+gchar		*gs_utils_compile_host_schema_overrides
+						(const gchar		*host_schemas_dir,
+						 const gchar		*schema_file,
+						 const gchar		*cache_dir,
+						 GError			**error);
+void		 gs_utils_use_host_schema_overrides
+						(void);
+gchar		*gs_utils_run_on_host_sync	(const gchar * const	*argv,
+						 GCancellable		*cancellable,
+						 GError			**error);
+gchar		*gs_utils_get_host_path		(const gchar		*path);
+gboolean	 gs_utils_spawn_on_host		(const gchar * const	*argv,
+						 const gchar		*activation_token,
+						 GError			**error);
+gchar		*gs_utils_stage_file_for_host	(const gchar		*path,
+						 gchar			**out_stage_dir,
+						 GError			**error);
+void		 gs_utils_remove_stage_dir	(gpointer		 stage_dir);
+
+G_END_DECLS

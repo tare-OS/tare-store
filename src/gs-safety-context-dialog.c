@@ -1,0 +1,870 @@
+/* -*- Mode: C; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*-
+ * vi:set noexpandtab tabstop=8 shiftwidth=8:
+ *
+ * Copyright (C) 2021 Endless OS Foundation LLC
+ *
+ * Author: Philip Withnall <pwithnall@endlessos.org>
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/**
+ * SECTION:gs-safety-context-dialog
+ * @short_description: A dialog showing safety information about an app
+ *
+ * #GsSafetyContextDialog is a dialog which shows detailed information about
+ * how safe or trustworthy an app is. This information is derived from the
+ * permissions the app requires to run, its runtime, origin, and various other
+ * sources.
+ *
+ * It is designed to show a more detailed view of the information which the
+ * app’s safety tile in #GsAppContextBar is derived from.
+ *
+ * The widget has no special appearance if the app is unset, so callers will
+ * typically want to hide the dialog in that case.
+ *
+ * Since: 41
+ */
+
+#include "config.h"
+
+#include <adwaita.h>
+#include <glib.h>
+#include <glib-object.h>
+#include <glib/gi18n.h>
+#include <gtk/gtk.h>
+#include <locale.h>
+
+#include "gs-app.h"
+#include "gs-app-handle.h"
+#include "gs-common.h"
+#include "gs-context-dialog-row.h"
+#include "gs-lozenge.h"
+#include "gs-safety-context-dialog.h"
+#include "gs-store.h"
+
+struct _GsSafetyContextDialog
+{
+	GsInfoWindow		 parent_instance;
+
+	GsApp			*app;  /* (nullable) (owned) */
+
+	GsStore			*store;  /* (owned) (nullable) */
+	GsAppHandle		*handle;  /* (owned) (nullable), of app's key in store */
+	gulong			 handle_notify_id;
+
+	GtkWidget		*lozenge;
+	GtkLabel		*title;
+	GtkListBox		*permissions_list;
+
+	AdwActionRow		*license_row;
+	AdwActionRow		*source_row;
+	GtkWidget		*packagename_row;
+	GtkWidget		*sdk_row;
+	GtkWidget		*sdk_eol_button;
+};
+
+G_DEFINE_TYPE (GsSafetyContextDialog, gs_safety_context_dialog, GS_TYPE_INFO_WINDOW)
+
+typedef enum {
+	PROP_APP = 1,
+} GsSafetyContextDialogProperty;
+
+static GParamSpec *obj_props[PROP_APP + 1] = { NULL, };
+
+/* @icon_name_without_permission, @title_without_permission and
+ * @description_without_permission are all nullable. If they are NULL, no row
+ * is added if @has_permission is false. */
+static void
+add_permission_row (GtkListBox                   *list_box,
+                    GsContextDialogRowImportance *chosen_rating,
+                    gboolean                      has_permission,
+                    GsContextDialogRowImportance  item_rating,
+                    const gchar                  *icon_name_with_permission,
+                    const gchar                  *title_with_permission,
+                    const gchar                  *description_with_permission,
+                    const gchar                  *icon_name_without_permission,
+                    const gchar                  *title_without_permission,
+                    const gchar                  *description_without_permission)
+{
+	GtkListBoxRow *row;
+
+	if (has_permission && item_rating > *chosen_rating)
+		*chosen_rating = item_rating;
+
+	if (!has_permission && title_without_permission == NULL)
+		return;
+
+	row = gs_context_dialog_row_new (has_permission ? icon_name_with_permission : icon_name_without_permission,
+					 has_permission ? item_rating : GS_CONTEXT_DIALOG_ROW_IMPORTANCE_UNIMPORTANT,
+					 has_permission ? title_with_permission : title_without_permission,
+					 has_permission ? description_with_permission : description_without_permission);
+	gtk_list_box_append (list_box, GTK_WIDGET (row));
+}
+
+/* The license row's subtitle for @license */
+static const gchar *
+license_subtitle (const gchar *license)
+{
+	if (license == NULL)
+		/* Translators: This is used for "License    Unknown" */
+		return C_("Unknown license", "Unknown");
+	if (g_ascii_strncasecmp (license, "LicenseRef-proprietary", strlen ("LicenseRef-proprietary")) == 0)
+		/* Translators: This is used for "License    Proprietary" */
+		return _("Proprietary");
+	return license;
+}
+
+static void
+update_permissions_list (GsSafetyContextDialog *self)
+{
+	const gchar *icon_name, *css_class;
+	g_autofree gchar *title = NULL;
+	g_autoptr(GsAppPermissions) permissions = NULL;
+	GsAppPermissionsFlags perm_flags = GS_APP_PERMISSIONS_FLAGS_NONE;
+	GsContextDialogRowImportance chosen_rating;
+	GsContextDialogRowImportance license_rating;
+	const gchar *name;
+	const gchar *license;
+	gboolean is_application;
+	gboolean license_is_free;
+	g_autofree gchar *origin_ui = NULL;
+
+	/* Treat everything as safe to begin with, and downgrade its safety
+	 * based on app properties. */
+	chosen_rating = GS_CONTEXT_DIALOG_ROW_IMPORTANCE_UNIMPORTANT;
+
+	gs_widget_remove_all (GTK_WIDGET (self->permissions_list), (GsRemoveFunc) gtk_list_box_remove);
+
+	/* UI state is undefined if app is not set. */
+	if (self->app == NULL)
+		return;
+
+	/* Prefer the record's fields, once the store knows the key; fall
+	 * back to the app while it does not yet (ARCHITECTURE.md, 9.4). */
+	permissions = gs_app_handle_dup_permissions_or_app (self->handle, self->app);
+	name = gs_app_handle_get_name_or_app (self->handle, self->app);
+	license = gs_app_handle_get_license_or_app (self->handle, self->app);
+	license_is_free = gs_app_handle_get_license_is_free_or_app (self->handle, self->app);
+	is_application = gs_app_handle_is_application_or_app (self->handle, self->app);
+
+	/* the origin shown is derived from the app's quirks, state and local
+	 * file (gs_app_dup_origin_ui()), which the handle notifies as a
+	 * change of "origin-ui", "quirk" or "state" */
+	origin_ui = gs_app_dup_origin_ui (self->app, TRUE);
+	adw_action_row_set_subtitle (self->source_row, origin_ui);
+	adw_action_row_set_subtitle (self->license_row, license_subtitle (license));
+	if (permissions != NULL)
+		perm_flags = gs_app_permissions_get_flags (permissions);
+
+	/* Handle unknown permissions. This means the app isn’t
+	 * sandboxed, so we can only really base decisions on whether it was
+	 * packaged by an organisation we trust or not.
+	 *
+	 * FIXME: See the comment for GS_APP_PERMISSIONS_FLAGS_UNKNOWN in
+	 * gs-app-context-bar.c. */
+	if (permissions == NULL) {
+		chosen_rating = GS_CONTEXT_DIALOG_ROW_IMPORTANCE_NEUTRAL;
+
+		if (gs_app_handle_has_quirk_or_app (self->handle, self->app, GS_APP_QUIRK_PROVENANCE)) {
+			/* It's a new key suggested at https://github.com/systemd/systemd/issues/27777 */
+			g_autofree gchar *vendor_name = g_get_os_info ("VENDOR_NAME");
+			g_autofree gchar *reviewed_by = NULL;
+			if (vendor_name == NULL) {
+				reviewed_by = g_strdup (_("Reviewed by OS distributor"));
+			} else {
+				/* Translators: The '%s' is replaced by the distribution name. */
+				reviewed_by = g_strdup_printf (_("Reviewed by %s"), vendor_name);
+			}
+			add_permission_row (self->permissions_list, &chosen_rating,
+					    TRUE,
+					    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_NEUTRAL,
+					    "channel-secure-symbolic",
+					    reviewed_by,
+					    _("App isn’t sandboxed but the distribution has checked that it is not malicious"),
+					    NULL, NULL, NULL);
+		} else {
+			add_permission_row (self->permissions_list, &chosen_rating,
+					    TRUE,
+					    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+					    "channel-insecure-symbolic",
+					    _("Provided by a third party"),
+					    _("Check that you trust the vendor, as the app isn’t sandboxed"),
+					    NULL, NULL, NULL);
+		}
+	} else {
+		const GPtrArray *filesystem_read, *filesystem_full;
+		const GsBusPolicy * const *bus_policies = NULL;
+		size_t n_bus_policies = 0;
+
+		filesystem_read = gs_app_permissions_get_filesystem_read (permissions);
+		filesystem_full = gs_app_permissions_get_filesystem_full (permissions);
+
+		bus_policies = gs_app_permissions_get_bus_policies (permissions, &n_bus_policies);
+
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    gs_app_permissions_is_empty (permissions),
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_UNIMPORTANT,
+				    "permissions-sandboxed-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("No Permissions"),
+				    _("App is fully sandboxed"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_NETWORK) != 0,
+				    /* This isn’t actually unimportant (network access can expand a local
+				     * vulnerability into a remotely exploitable one), but it’s
+				     * needed commonly enough that marking it as
+				     * %GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING is too noisy. */
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_INFORMATION,
+				    "network-wireless-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Network Access"),
+				    _("Can access the internet"),
+				    "network-wireless-disabled-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("No Network Access"),
+				    _("Cannot access the internet"));
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_DEVICES) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "camera-photo-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("User Device Access"),
+				    _("Can access devices such as webcams or gaming controllers"),
+				    "camera-disabled-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("No User Device Access"),
+				    _("Cannot access devices such as webcams or gaming controllers"));
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_INPUT_DEVICES) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_INFORMATION,
+				    "input-keyboard-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Input Device Access"),
+				    _("Can access input devices"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_AUDIO_DEVICES) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_INFORMATION,
+				    "permissions-microphone-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Microphone Access and Audio Playback"),
+				    _("Can listen using microphones and play audio without asking permission"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_SYSTEM_DEVICES) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "permissions-system-devices-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("System Device Access"),
+				    _("Can access system devices which require elevated permissions"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_SCREEN) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "permissions-screen-contents-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Screen Contents Access"),
+				    _("Can access the contents of the screen or other windows"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_X11) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "permissions-legacy-windowing-system-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Legacy Windowing System"),
+				    _("Uses a legacy windowing system"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_ESCAPE_SANDBOX) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "permissions-warning-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Arbitrary Permissions"),
+				    _("Can acquire arbitrary permissions"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_SETTINGS) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "emblem-system-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("User Settings"),
+				    _("Can access and change user settings"),
+				    NULL, NULL, NULL);
+
+		/* File system permissions are a bit more complex, since there are
+		 * varying scopes of what’s readable/writable, and a difference between
+		 * read-only and writable access. */
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_FULL) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "folder-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Full File System Read/Write Access"),
+				    _("Can read and write all data on the file system"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    ((perm_flags & GS_APP_PERMISSIONS_FLAGS_HOME_FULL) != 0 &&
+				     !(perm_flags & GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_FULL)),
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "user-home-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Home Folder Read/Write Access"),
+				    _("Can read and write all data in your home directory"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    ((perm_flags & GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_READ) != 0 &&
+				     !(perm_flags & GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_FULL)),
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "folder-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Full File System Read Access"),
+				    _("Can read all data on the file system"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    ((perm_flags & GS_APP_PERMISSIONS_FLAGS_HOME_READ) != 0 &&
+				     !(perm_flags & (GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_FULL |
+						     GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_READ))),
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "user-home-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Home Folder Read Access"),
+				    _("Can read all data in your home directory"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    ((perm_flags & GS_APP_PERMISSIONS_FLAGS_DOWNLOADS_FULL) != 0 &&
+				     !(perm_flags & (GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_FULL |
+						     GS_APP_PERMISSIONS_FLAGS_HOME_FULL))),
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "folder-download-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Download Folder Read/Write Access"),
+				    _("Can read and write all data in your downloads directory"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    ((perm_flags & GS_APP_PERMISSIONS_FLAGS_DOWNLOADS_READ) != 0 &&
+				     !(perm_flags & (GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_FULL |
+						     GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_READ |
+						     GS_APP_PERMISSIONS_FLAGS_HOME_FULL |
+						     GS_APP_PERMISSIONS_FLAGS_HOME_READ))),
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "folder-download-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Download Folder Read Access"),
+				    _("Can read all data in your downloads directory"),
+				    NULL, NULL, NULL);
+
+		for (guint i = 0; filesystem_full != NULL && i < filesystem_full->len; i++) {
+			const gchar *fs_title = g_ptr_array_index (filesystem_full, i);
+			add_permission_row (self->permissions_list, &chosen_rating,
+					    TRUE,
+					    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+					    "folder-symbolic",
+					    fs_title,
+					    _("Can read and write all data in the directory"),
+					    NULL, NULL, NULL);
+		}
+
+		for (guint i = 0; filesystem_read != NULL && i < filesystem_read->len; i++) {
+			const gchar *fs_title = g_ptr_array_index (filesystem_read, i);
+			add_permission_row (self->permissions_list, &chosen_rating,
+					    TRUE,
+					    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+					    "folder-symbolic",
+					    fs_title,
+					    _("Can read all data in the directory"),
+					    NULL, NULL, NULL);
+		}
+
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    !(perm_flags & (GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_FULL |
+						    GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_READ |
+						    GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_OTHER |
+						    GS_APP_PERMISSIONS_FLAGS_HOME_FULL |
+						    GS_APP_PERMISSIONS_FLAGS_HOME_READ |
+						    GS_APP_PERMISSIONS_FLAGS_DOWNLOADS_FULL |
+						    GS_APP_PERMISSIONS_FLAGS_DOWNLOADS_READ)) &&
+				    filesystem_read == NULL && filesystem_full == NULL,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_UNIMPORTANT,
+				    "folder-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("No File System Access"),
+				    _("Cannot access the file system at all"),
+				    NULL, NULL, NULL);
+
+		/* D-Bus bus access is similarly complex.
+		 *
+		 * If either of the `GS_APP_PERMISSIONS_FLAGS_SYSTEM_BUS` or
+		 * `GS_APP_PERMISSIONS_FLAGS_SESSION_BUS` flags are set, that
+		 * means the app has unfiltered access to that bus (i.e. can own
+		 * any name and talk to any service).
+		 *
+		 * If that flag isn’t set for a bus, the app’s access to that
+		 * bus is filtered, but the app may have some static holes in
+		 * its manifest which give it permissions to own specific names
+		 * or talk to specific services. Most services are not designed
+		 * for this, so this is often a security issue.
+		 *
+		 * Permissions to talk to services which are known to be safe
+		 * (such as `org.freedesktop.DBus` itself, the app’s own ID, and
+		 * portals) are not listed as holes.
+		 *
+		 * For more information, see man:flatpak-metadata(5).
+		 */
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_SYSTEM_BUS) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "emblem-system-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Uses System Services"),
+				    _("Can request data from non-portal system services"),
+				    NULL, NULL, NULL);
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    (perm_flags & GS_APP_PERMISSIONS_FLAGS_SESSION_BUS) != 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+				    "emblem-system-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Uses Session Services"),
+				    _("Can request data from non-portal session services"),
+				    NULL, NULL, NULL);
+
+		for (size_t i = 0; i < n_bus_policies; i++) {
+			const GsBusPolicy *policy = bus_policies[i];
+			g_autofree char *bus_title = NULL;
+			const char *bus_description;
+
+			bus_title = gs_utils_format_bus_policy_title (policy);
+			bus_description = gs_utils_format_bus_policy_subtitle (policy);
+
+			add_permission_row (self->permissions_list, &chosen_rating,
+					    TRUE,
+					    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+					    "emblem-system-symbolic",
+					    bus_title,
+					    bus_description,
+					    NULL, NULL, NULL);
+		}
+
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    !(perm_flags & (GS_APP_PERMISSIONS_FLAGS_SYSTEM_BUS |
+						    GS_APP_PERMISSIONS_FLAGS_SESSION_BUS |
+						    GS_APP_PERMISSIONS_FLAGS_BUS_POLICY_OTHER)) &&
+				    n_bus_policies == 0,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_UNIMPORTANT,
+				    "emblem-system-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("No Service Access"),
+				    _("Cannot access non-portal session or system services at all"),
+				    NULL, NULL, NULL);
+	}
+
+	add_permission_row (self->permissions_list, &chosen_rating,
+			    gs_app_handle_has_quirk_or_app (self->handle, self->app, GS_APP_QUIRK_DEVELOPER_VERIFIED),
+			    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_UNIMPORTANT,
+			    "app-verified-symbolic",
+			    /* Translators: This indicates an app was written and released by a developer who has been verified.
+			     * It’s used in a context tile, so should be short. */
+			    _("App developer is verified"),
+			    _("The developer of this app has been verified to be who they say they are"),
+			    NULL, NULL, NULL);
+
+	add_permission_row (self->permissions_list, &chosen_rating,
+			    gs_app_get_metadata_item (self->app, "GnomeSoftware::EolReason") != NULL || (
+			    gs_app_get_runtime (self->app) != NULL &&
+			    gs_app_get_metadata_item (gs_app_get_runtime (self->app), "GnomeSoftware::EolReason") != NULL),
+			    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING,
+			    "permissions-warning-symbolic",
+			    /* Translators: This indicates an app uses an outdated SDK.
+			     * It’s used in a context tile, so should be short. */
+			    _("Insecure Dependencies"),
+			    _("Software or its dependencies are no longer supported and may be insecure"),
+			    NULL, NULL, NULL);
+
+	license_rating = GS_CONTEXT_DIALOG_ROW_IMPORTANCE_INFORMATION;
+
+	if (license == NULL) {
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    TRUE,
+				    GS_CONTEXT_DIALOG_ROW_IMPORTANCE_NEUTRAL,
+				    "permissions-warning-symbolic",
+				    /* Translators: This indicates an app does not specify which license it's developed under. */
+				    _("Unknown License"),
+				    is_application ?
+				    _("This app does not specify what license it is developed under, and may be proprietary") :
+				    _("This software does not specify what license it is developed under, and may be proprietary"),
+				    NULL, NULL, NULL);
+	/* Is the code FOSS and hence inspectable? This doesn’t distinguish
+	 * between closed source and open-source-but-not-FOSS software, even
+	 * though the code of the latter is technically publicly auditable. This
+	 * is because I don’t want to get into the business of maintaining lists
+	 * of ‘auditable’ source code licenses. */
+	} else if (g_ascii_strncasecmp (license, "LicenseRef-proprietary", strlen ("LicenseRef-proprietary")) == 0) {
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    TRUE,
+				    license_rating,
+				    "proprietary-code-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Proprietary Code"),
+				    _("The source code is not public, so it cannot be independently audited and might be unsafe"),
+				    NULL, NULL, NULL);
+	} else {
+		g_autofree gchar *description = NULL;
+
+		if (!license_is_free) {
+			if (is_application) {
+				/* Translators: The placeholder here is the name of a software license. */
+				description = g_strdup_printf (_("This app is developed under the special license “%s”"), license);
+			} else {
+				/* Translators: The placeholder here is the name of a software license. */
+				description = g_strdup_printf (_("This software is developed under the special license “%s”"), license);
+			}
+		}
+
+		add_permission_row (self->permissions_list, &chosen_rating,
+				    !license_is_free,
+				    license_rating,
+				    "software-license-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Special License"),
+				    description,
+				    "auditable-code-symbolic",
+				    /* Translators: This refers to permissions (for example, from flatpak) which an app requests from the user. */
+				    _("Auditable Code"),
+				    _("The source code is public and can be independently audited, which makes the app more likely to be safe"));
+	}
+
+	/* Update the UI. */
+	switch (chosen_rating) {
+	case GS_CONTEXT_DIALOG_ROW_IMPORTANCE_NEUTRAL:
+		icon_name = "app-safety-ok-symbolic";
+		/* Translators: The app is considered privileged, aka provided by the distribution.
+		 * The placeholder is the app name. */
+		title = g_strdup_printf (_("%s is privileged"), name);
+		css_class = "grey";
+		break;
+	case GS_CONTEXT_DIALOG_ROW_IMPORTANCE_UNIMPORTANT:
+		icon_name = "app-safety-ok-symbolic";
+		/* Translators: The app is considered safe to install and run.
+		 * The placeholder is the app name. */
+		title = g_strdup_printf (_("%s is safe"), name);
+		css_class = "green";
+		break;
+	case GS_CONTEXT_DIALOG_ROW_IMPORTANCE_INFORMATION:
+		icon_name = "app-safety-ok-symbolic";
+		/* Translators: The app is considered probably safe to install and run.
+		 * The placeholder is the app name. */
+		title = g_strdup_printf (_("%s is probably safe"), name);
+		css_class = "yellow";
+		break;
+	case GS_CONTEXT_DIALOG_ROW_IMPORTANCE_WARNING:
+		icon_name = "app-safety-unknown-symbolic";
+		/* Translators: The app is considered potentially unsafe to install and run.
+		 * The placeholder is the app name. */
+		title = g_strdup_printf (_("%s is potentially unsafe"), name);
+		css_class = "orange";
+		break;
+	case GS_CONTEXT_DIALOG_ROW_IMPORTANCE_IMPORTANT:
+		icon_name = "permissions-warning-symbolic";
+		/* Translators: The app is considered unsafe to install and run.
+		 * The placeholder is the app name. */
+		title = g_strdup_printf (_("%s is unsafe"), name);
+		css_class = "red";
+		break;
+	default:
+		g_assert_not_reached ();
+	}
+
+	gs_lozenge_set_icon_name (GS_LOZENGE (self->lozenge), icon_name);
+	gtk_label_set_text (self->title, title);
+
+	gtk_widget_remove_css_class (self->lozenge, "green");
+	gtk_widget_remove_css_class (self->lozenge, "yellow");
+	gtk_widget_remove_css_class (self->lozenge, "orange");
+	gtk_widget_remove_css_class (self->lozenge, "red");
+
+	gtk_widget_add_css_class (self->lozenge, css_class);
+}
+
+static void update_sdk (GsSafetyContextDialog *self);
+
+/* update_permissions_list() reads the record's permissions, quirk, name,
+ * license and kind (through the helpers above), and the "Source" row
+ * depends on the app's state (gs_app_dup_origin_ui()); it never reads
+ * progress or actions, so those are filtered to spare a rebuild on every
+ * install tick. The runtime the SDK row shows comes with the metadata
+ * too, which no property of its own notifies. */
+static void
+handle_notify_cb (GObject    *obj,
+                  GParamSpec *pspec,
+                  gpointer    user_data)
+{
+	GsSafetyContextDialog *self = GS_SAFETY_CONTEXT_DIALOG (user_data);
+
+	if (gs_app_handle_pspec_is_op (pspec))
+		return;
+
+	update_permissions_list (self);
+	update_sdk (self);
+}
+
+/* Takes the store's handle for the key of self->app; the key can change
+ * while the plugins learn more about the app (ARCHITECTURE.md, 9.3), as
+ * gs-app-row.c does. */
+static void
+gs_safety_context_dialog_update_handle (GsSafetyContextDialog *self)
+{
+	gs_store_bind_handle (self->store, self->app, &self->handle, &self->handle_notify_id,
+			      G_CALLBACK (handle_notify_cb), self);
+}
+
+static void
+update_sdk (GsSafetyContextDialog *self)
+{
+	GsApp *runtime;
+
+	/* UI state is undefined if app is not set. */
+	if (self->app == NULL)
+		return;
+
+	runtime = gs_app_get_runtime (self->app);
+
+	if (runtime != NULL) {
+		g_autofree gchar *label = NULL;
+		g_autofree gchar *version = gs_app_dup_version_ui (runtime);
+		gboolean is_eol = gs_app_get_metadata_item (runtime, "GnomeSoftware::EolReason") != NULL;
+
+		if (version != NULL) {
+			/* Translators: The first placeholder is an app runtime
+			 * name, the second is its version number. */
+			label = g_strdup_printf (_("%s (%s)"),
+						 gs_app_get_name (runtime),
+						 version);
+		} else {
+			label = g_strdup (gs_app_get_name (runtime));
+		}
+
+		adw_action_row_set_subtitle (ADW_ACTION_ROW (self->sdk_row), label);
+
+		gtk_widget_set_visible (self->sdk_eol_button, is_eol);
+	}
+
+	/* Only show the row if a runtime was found. */
+	gtk_widget_set_visible (self->sdk_row, (runtime != NULL));
+}
+
+static void
+contribute_info_row_activated_cb (AdwButtonRow *row,
+				  GsSafetyContextDialog *self)
+{
+	GtkWidget *toplevel = GTK_WIDGET (gtk_widget_get_root (GTK_WIDGET (self)));
+
+	gs_show_uri (GTK_WINDOW (toplevel), "help:gnome-software/software-metadata#safety");
+}
+
+static void
+gs_safety_context_dialog_init (GsSafetyContextDialog *self)
+{
+	g_type_ensure (GS_TYPE_LOZENGE);
+
+	gtk_widget_init_template (GTK_WIDGET (self));
+}
+
+static void
+gs_safety_context_dialog_get_property (GObject    *object,
+                                       guint       prop_id,
+                                       GValue     *value,
+                                       GParamSpec *pspec)
+{
+	GsSafetyContextDialog *self = GS_SAFETY_CONTEXT_DIALOG (object);
+
+	switch ((GsSafetyContextDialogProperty) prop_id) {
+	case PROP_APP:
+		g_value_set_object (value, gs_safety_context_dialog_get_app (self));
+		break;
+	default:
+		G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+		break;
+	}
+}
+
+static void
+gs_safety_context_dialog_set_property (GObject      *object,
+                                       guint         prop_id,
+                                       const GValue *value,
+                                       GParamSpec   *pspec)
+{
+	GsSafetyContextDialog *self = GS_SAFETY_CONTEXT_DIALOG (object);
+
+	switch ((GsSafetyContextDialogProperty) prop_id) {
+	case PROP_APP:
+		gs_safety_context_dialog_set_app (self, g_value_get_object (value));
+		break;
+	default:
+		G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+		break;
+	}
+}
+
+static void
+gs_safety_context_dialog_dispose (GObject *object)
+{
+	GsSafetyContextDialog *self = GS_SAFETY_CONTEXT_DIALOG (object);
+
+	gs_safety_context_dialog_set_app (self, NULL);
+	g_clear_object (&self->store);
+
+	G_OBJECT_CLASS (gs_safety_context_dialog_parent_class)->dispose (object);
+}
+
+static void
+gs_safety_context_dialog_class_init (GsSafetyContextDialogClass *klass)
+{
+	GObjectClass *object_class = G_OBJECT_CLASS (klass);
+	GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
+	object_class->get_property = gs_safety_context_dialog_get_property;
+	object_class->set_property = gs_safety_context_dialog_set_property;
+	object_class->dispose = gs_safety_context_dialog_dispose;
+
+	/**
+	 * GsSafetyContextDialog:app: (nullable)
+	 *
+	 * The app to display the safety context details for.
+	 *
+	 * This may be %NULL; if so, the content of the widget will be
+	 * undefined.
+	 *
+	 * Since: 41
+	 */
+	obj_props[PROP_APP] =
+		g_param_spec_object ("app", NULL, NULL,
+				     GS_TYPE_APP,
+				     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+
+	g_object_class_install_properties (object_class, G_N_ELEMENTS (obj_props), obj_props);
+
+	gtk_widget_class_set_template_from_resource (widget_class, "/org/gnome/Software/gs-safety-context-dialog.ui");
+
+	gtk_widget_class_bind_template_child (widget_class, GsSafetyContextDialog, lozenge);
+	gtk_widget_class_bind_template_child (widget_class, GsSafetyContextDialog, title);
+	gtk_widget_class_bind_template_child (widget_class, GsSafetyContextDialog, permissions_list);
+	gtk_widget_class_bind_template_child (widget_class, GsSafetyContextDialog, license_row);
+	gtk_widget_class_bind_template_child (widget_class, GsSafetyContextDialog, source_row);
+	gtk_widget_class_bind_template_child (widget_class, GsSafetyContextDialog, packagename_row);
+	gtk_widget_class_bind_template_child (widget_class, GsSafetyContextDialog, sdk_row);
+	gtk_widget_class_bind_template_child (widget_class, GsSafetyContextDialog, sdk_eol_button);
+
+	gtk_widget_class_bind_template_callback (widget_class, contribute_info_row_activated_cb);
+}
+
+/**
+ * gs_safety_context_dialog_new:
+ * @app: (nullable): the app to display safety context information for, or %NULL
+ *
+ * Create a new #GsSafetyContextDialog and set its initial app to @app.
+ *
+ * Returns: (transfer full): a new #GsSafetyContextDialog
+ * Since: 41
+ */
+GsSafetyContextDialog *
+gs_safety_context_dialog_new (GsApp *app)
+{
+	g_return_val_if_fail (app == NULL || GS_IS_APP (app), NULL);
+
+	return g_object_new (GS_TYPE_SAFETY_CONTEXT_DIALOG,
+			     "app", app,
+			     NULL);
+}
+
+/**
+ * gs_safety_context_dialog_get_app:
+ * @self: a #GsSafetyContextDialog
+ *
+ * Gets the value of #GsSafetyContextDialog:app.
+ *
+ * Returns: (nullable) (transfer none): app whose safety context information is
+ *     being displayed, or %NULL if none is set
+ * Since: 41
+ */
+GsApp *
+gs_safety_context_dialog_get_app (GsSafetyContextDialog *self)
+{
+	g_return_val_if_fail (GS_IS_SAFETY_CONTEXT_DIALOG (self), NULL);
+
+	return self->app;
+}
+
+/**
+ * gs_safety_context_dialog_set_app:
+ * @self: a #GsSafetyContextDialog
+ * @app: (nullable) (transfer none): the app to display safety context
+ *     information for, or %NULL for none
+ *
+ * Set the value of #GsSafetyContextDialog:app.
+ *
+ * Since: 41
+ */
+void
+gs_safety_context_dialog_set_app (GsSafetyContextDialog *self,
+                                  GsApp                 *app)
+{
+	g_return_if_fail (GS_IS_SAFETY_CONTEXT_DIALOG (self));
+	g_return_if_fail (app == NULL || GS_IS_APP (app));
+
+	if (app == self->app)
+		return;
+
+	g_set_object (&self->app, app);
+
+	/* permissions, name, quirk, license and origin are all in the store's
+	 * record, so they are covered by the handle's "notify" */
+	if (self->app != NULL) {
+		const gchar *packagename_value;
+
+		packagename_value = gs_app_get_metadata_item (app, "GnomeSoftware::packagename-value");
+		if (packagename_value != NULL && *packagename_value != '\0') {
+			const gchar *packagename_title = gs_app_get_metadata_item (app, "GnomeSoftware::packagename-title");
+			if (packagename_title == NULL || *packagename_title == '\0') {
+				/* Translators: This is a heading for a row showing the package name of an app (such as ‘gnome-software-46.0-1’). */
+				packagename_title = _("Package");
+			}
+			adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->packagename_row), packagename_title);
+			adw_action_row_set_subtitle (ADW_ACTION_ROW (self->packagename_row), packagename_value);
+		}
+
+		gtk_widget_set_visible (self->packagename_row, packagename_value != NULL && *packagename_value != '\0');
+	} else {
+		gtk_widget_set_visible (self->packagename_row, FALSE);
+	}
+
+	gs_safety_context_dialog_update_handle (self);
+
+	/* Update the UI. */
+	update_permissions_list (self);
+	update_sdk (self);
+
+	g_object_notify_by_pspec (G_OBJECT (self), obj_props[PROP_APP]);
+}
+
+/**
+ * gs_safety_context_dialog_set_store:
+ * @self: a #GsSafetyContextDialog
+ * @store: (nullable): the #GsStore to take the app's record from
+ *
+ * Makes the dialog read the permissions and quirk fields the store derives
+ * for its app (ARCHITECTURE.md, 9.3) rather than the app object's own, and
+ * listen to the store's handle for when they change; name, license and
+ * kind come from the record too.
+ */
+void
+gs_safety_context_dialog_set_store (GsSafetyContextDialog *self,
+                                    GsStore               *store)
+{
+	g_return_if_fail (GS_IS_SAFETY_CONTEXT_DIALOG (self));
+
+	if (!g_set_object (&self->store, store))
+		return;
+	gs_safety_context_dialog_update_handle (self);
+	update_permissions_list (self);
+}

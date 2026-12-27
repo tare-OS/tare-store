@@ -1,0 +1,34 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export DEB_LDFLAGS_MAINT_APPEND = -Wl,-O1 -Wl,-z,defs
+
+%:
+	dh $@ --buildsystem=meson
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-Dapt=true \
+		-Dfwupd=$(if $(filter %-fwupd,$(shell dh_listpackages)),true,false) \
+		-Dflatpak=$(if $(filter %-flatpak,$(shell dh_listpackages)),true,false) \
+		-Dpackagekit=true \
+		-Dpackagekit_autoremove=true \
+		-Dsysprof=$(if $(filter linux,$(DEB_HOST_ARCH_OS)),enabled,disabled)
+
+execute_after_dh_missing:
+	# These files are split out to separate packages
+	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_appstream*
+	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_flatpak*
+	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_fwupd*
+	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_packagekit*
+	rm -f debian/gnome-software/usr/share/metainfo/org.gnome.Software.Plugin.Flatpak.metainfo.xml
+	rm -f debian/gnome-software/usr/share/applications/gnome-software-local-file-fwupd.desktop
+
+override_dh_makeshlibs:
+	dh_makeshlibs -Xlibgs_plugin
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l/usr/lib/$(DEB_HOST_MULTIARCH)/gnome-software/
+
+# DISABLED
+override_dh_auto_test:

@@ -1,0 +1,6283 @@
+/* -*- Mode: C; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*-
+ * vi:set noexpandtab tabstop=8 shiftwidth=8:
+ *
+ * Copyright (C) 2013-2016 Richard Hughes <richard@hughsie.com>
+ * Copyright (C) 2013 Matthias Clasen <mclasen@redhat.com>
+ * Copyright (C) 2014-2018 Kalev Lember <klember@redhat.com>
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/**
+ * SECTION:gs-app
+ * @title: GsApp
+ * @include: gnome-software.h
+ * @stability: Unstable
+ * @short_description: An application that is either installed or that can be installed
+ *
+ * For GsApps of kind %AS_COMPONENT_KIND_DESKTOP_APP, this object represents a 1:1 mapping
+ * to a .desktop file. The design is such so you can't have different GsApp's for different
+ * versions or architectures of a package. For other AppStream component types, GsApp maps
+ * their properties and %AS_COMPONENT_KIND_GENERIC is used if their type is a generic software
+ * component. For GNOME Software specific app-like entries, which don't correspond to desktop
+ * files or distinct software components, but e.g. represent a system update and its individual
+ * components, use the separate #GsAppSpecialKind enum and %gs_app_set_special_kind while setting
+ * the AppStream component-kind to generic.
+ *
+ * The #GsPluginLoader de-duplicates the GsApp instances that are produced by
+ * plugins to ensure that there is a single instance of GsApp for each id, making
+ * the id the primary key for this object.
+ *
+ * A #GsApp notifies none of its properties: its setters are called from the
+ * plugins' threads, and the views read the store's records of the apps
+ * through #GsAppHandle, which notifies on the main thread when a record
+ * changed (ARCHITECTURE.md, 9.3). An operation reports its progress through
+ * an operation observer (gs_app_add_operation_observer()).
+ *
+ * Information about other #GsApp objects can be stored in this object, for
+ * instance in the gs_app_add_related() method.
+ *
+ * ## Sources, origins and repositories
+ *
+ * A #GsApp may have sources and an origin. An app source is a string
+ * identifying where the app _can_ come from. For example, this could be a
+ * package name, such as `gnome-calculator`, or a flatpak ref, such as
+ * `org.gnome.Platform/x86_64/48`. An app can have zero or more sources.
+ *
+ * An app’s origin describes where it _has_ come from. For example, this could
+ * be a remote ID for a flatpak repository (such as `flathub-beta`), the ID
+ * of an RPM repository (such as `rpmfusion-nonfree`) or `local` for apps
+ * installed from a local package file which didn’t come from a repository.
+ *
+ * An app itself may be of kind %AS_COMPONENT_KIND_REPOSITORY, which means the
+ * app represents a software repository — either one on the internet, or a local
+ * `.flatpakrepo` or `.repo` file which the user has opened. Semantically, a
+ * repository is one possible origin for an app, although #GsApp’s origin
+ * properties don’t point to another #GsApp instance of kind
+ * %AS_COMPONENT_KIND_REPOSITORY.
+ */
+
+#include "config.h"
+
+#include <string.h>
+#include <gtk/gtk.h>
+#include <glib/gi18n.h>
+
+#include "gs-app-collation.h"
+#include "gs-app-private.h"
+#include "gs-app-record.h"
+#include "gs-enums.h"
+#include "gs-icon.h"
+#include "gs-key-colors.h"
+#include "gs-os-release.h"
+#include "gs-plugin.h"
+#include "gs-plugin-private.h"
+#include "gs-app-key.h"
+#include "gs-remote-icon.h"
+#include "gs-utils.h"
+
+/* An operation observer (ARCHITECTURE.md, 7.3); a reference is held while
+ * it is called, so that removing it meanwhile does not free its data. */
+typedef struct {
+	gatomicrefcount		 ref_count;
+	guint			 id;
+	GsOperationObserverFunc	 func;
+	gpointer		 data;
+	GDestroyNotify		 data_free;  /* (nullable) */
+	/* under the app's mutex: */
+	GThread			*thread;  /* (unowned) (nullable), the operation's thread once known */
+	gboolean		 ended;  /* its operation reported a final state */
+	gboolean		 retired;  /* another job's operation took its thread */
+} OperationObserver;
+
+typedef struct
+{
+	GMutex			 mutex;
+	gchar			*id;
+	gchar			*unique_id;
+	gboolean		 unique_id_valid;
+	GRefString		*key;		/* (owned) (nullable), the unique ID when the
+						 * key was first asked for (gs_app_dup_key()) */
+	gchar			*branch;
+	gchar			*name;
+	gchar			*renamed_from;
+	GsAppQuality		 name_quality;
+	GPtrArray		*icons;  /* (nullable) (owned) (element-type AsIcon), sorted by pixel size, smallest first */
+	GPtrArray		*sources;
+	GPtrArray		*source_ids;
+	gchar			*project_group;
+	gchar			*developer_name;
+	gchar			*agreement;
+	gchar			*version;
+	gchar			*summary;
+	GsAppQuality		 summary_quality;
+	gchar			*summary_missing;
+	GRefString		*description;  /* shared with the store's records */
+	GsAppQuality		 description_quality;
+	GPtrArray		*screenshots;
+	GArray			*key_colors;  /* (nullable) (element-type GdkRGBA) */
+	gboolean		 user_key_colors;
+	GHashTable		*urls;  /* (element-type AsUrlKind utf8) (owned) (nullable) */
+	GHashTable		*launchables;
+	gchar			*url_missing;
+	gchar			*license;
+	GsAppQuality		 license_quality;
+	gchar			*origin;
+	gchar			*origin_ui;
+	gchar			*origin_appstream;
+	gchar			*origin_hostname;
+	gchar			*update_version;
+	gchar			*update_details_markup;
+	gboolean		 update_details_set;
+	AsUrgencyKind		 update_urgency;
+	GsAppPermissions        *update_permissions;
+	GWeakRef		 management_plugin_weak;  /* (element-type GsPlugin) */
+	guint			 match_value;
+	guint			 priority;
+	unsigned int		 review_ratings[6];  /* count of the number of votes for each star score: review_ratings[0] is the number of 0-star votes, review_ratings[1] is the number of 1-star votes, etc. */
+	gboolean		 review_ratings_set;
+	GPtrArray		*reviews; /* of AsReview; must be kept in sorted order according to review_score_sort_cb() */
+	gboolean		 reviews_sorted;  /* whether ->reviews is currently in sorted order */
+	GPtrArray		*provided; /* of AsProvided */
+
+	GsSizeType		 size_installed_type;
+	guint64			 size_installed;
+	GsSizeType		 size_download_type;
+	guint64			 size_download;
+	GsSizeType		 size_user_data_type;
+	guint64			 size_user_data;
+	GsSizeType		 size_cache_data_type;
+	guint64			 size_cache_data;
+
+	AsComponentKind		 kind;
+	GsAppSpecialKind	 special_kind;
+	GsAppState		 state;
+	GsAppState		 state_recover;
+	AsComponentScope	 scope;
+	AsBundleKind		 bundle_kind;
+	guint			 progress;  /* integer 0–100 (inclusive), or %GS_APP_PROGRESS_UNKNOWN */
+	gboolean		 allow_cancel;
+	GHashTable		*metadata;
+	GsAppList		*addons;
+	GsAppList		*related;
+	guint64			 install_date;
+	guint64			 release_date;
+	guint64			 kudos;
+	GsAppQuirk		 quirk;
+	gboolean		 license_is_free;
+	GsApp			*runtime;
+	GFile			*local_file;
+	AsContentRating		*content_rating;
+	AsScreenshot		*action_screenshot;  /* (nullable) (owned) */
+	GsAppPermissions        *permissions;
+	GPtrArray		*version_history; /* (element-type AsRelease) (nullable) (owned) */
+	GPtrArray		*relations;  /* (nullable) (element-type AsRelation) (owned) */
+	gboolean		 has_translations;
+	GsAppIconsState		 icons_state;
+	gboolean		 key_color_for_light_set;
+	GdkRGBA			 key_color_for_light;
+	gboolean		 key_color_for_dark_set;
+	GdkRGBA			 key_color_for_dark;
+	GPtrArray		*observers;  /* (nullable) (owned) (element-type OperationObserver), under mutex */
+	guint			 next_observer_id;  /* under mutex */
+	guint			 state_read_at;  /* atomic, gs_app_state_clock_now() */
+} GsAppPrivate;
+
+typedef enum {
+	PROP_ID = 1,
+} GsAppProperty;
+
+static GParamSpec *obj_props[PROP_ID + 1] = { NULL, };
+
+G_DEFINE_TYPE_WITH_PRIVATE (GsApp, gs_app, G_TYPE_OBJECT)
+
+/* The string values of the apps' metadata, shared between the apps: most
+ * are the same for thousands of apps (the creator, the architecture, the
+ * AppStream file, a flag), and a copy each is most of what the metadata
+ * costs. An entry lives while a metadata table holds its value. */
+typedef struct {
+	GVariant	*value;		/* (owned), holds the table's key */
+	guint		 n_holders;	/* metadata tables holding @value */
+} SharedValue;
+
+static GMutex shared_values_mutex;
+static GHashTable *shared_values = NULL;  /* (element-type utf8 SharedValue), under shared_values_mutex */
+
+/* Returns the value to store for @value: the shared copy of a string,
+ * other types as they are. Release it with metadata_value_release(). */
+static GVariant *
+metadata_value_acquire (GVariant *value)
+{
+	g_autoptr(GMutexLocker) locker = NULL;
+	const gchar *str;
+	SharedValue *shared;
+
+	if (!g_variant_is_of_type (value, G_VARIANT_TYPE_STRING))
+		return g_variant_ref (value);
+
+	str = g_variant_get_string (value, NULL);
+	locker = g_mutex_locker_new (&shared_values_mutex);
+	if (shared_values == NULL)
+		shared_values = g_hash_table_new_full (g_str_hash, g_str_equal, NULL, g_free);
+	shared = g_hash_table_lookup (shared_values, str);
+	if (shared == NULL) {
+		shared = g_new0 (SharedValue, 1);
+		shared->value = g_variant_ref_sink (g_variant_new_string (str));
+		g_hash_table_insert (shared_values,
+				     (gpointer) g_variant_get_string (shared->value, NULL),
+				     shared);
+	}
+	shared->n_holders++;
+	return g_variant_ref (shared->value);
+}
+
+static void
+metadata_value_release (GVariant *value)
+{
+	if (g_variant_is_of_type (value, G_VARIANT_TYPE_STRING)) {
+		g_autoptr(GMutexLocker) locker = g_mutex_locker_new (&shared_values_mutex);
+		SharedValue *shared = g_hash_table_lookup (shared_values,
+							   g_variant_get_string (value, NULL));
+
+		g_assert (shared != NULL && shared->value == value);
+		if (--shared->n_holders == 0) {
+			/* the key points into the value */
+			g_hash_table_steal (shared_values, g_variant_get_string (value, NULL));
+			g_variant_unref (shared->value);
+			g_free (shared);
+		}
+	}
+	g_variant_unref (value);
+}
+
+static gboolean
+_g_set_ptr_array (GPtrArray **array_ptr, GPtrArray *new_array)
+{
+	if (*array_ptr == new_array)
+		return FALSE;
+	if (new_array != NULL)
+		g_ptr_array_ref (new_array);
+	if (*array_ptr != NULL)
+		g_ptr_array_unref (*array_ptr);
+	*array_ptr = new_array;
+	return TRUE;
+}
+
+static gboolean
+_g_set_array (GArray **array_ptr, GArray *new_array)
+{
+	if (*array_ptr == new_array)
+		return FALSE;
+	if (new_array != NULL)
+		g_array_ref (new_array);
+	if (*array_ptr != NULL)
+		g_array_unref (*array_ptr);
+	*array_ptr = new_array;
+	return TRUE;
+}
+
+/**
+ * gs_app_state_to_string:
+ * @state: the #GsAppState.
+ *
+ * Converts the enumerated value to an text representation.
+ *
+ * Returns: string version of @state, or %NULL for unknown
+ **/
+const gchar *
+gs_app_state_to_string (GsAppState state)
+{
+	if (state == GS_APP_STATE_UNKNOWN)
+		return "unknown";
+	if (state == GS_APP_STATE_INSTALLED)
+		return "installed";
+	if (state == GS_APP_STATE_AVAILABLE)
+		return "available";
+	if (state == GS_APP_STATE_PURCHASABLE)
+		return "purchasable";
+	if (state == GS_APP_STATE_PURCHASING)
+		return "purchasing";
+	if (state == GS_APP_STATE_AVAILABLE_LOCAL)
+		return "local";
+	if (state == GS_APP_STATE_QUEUED_FOR_INSTALL)
+		return "queued";
+	if (state == GS_APP_STATE_INSTALLING)
+		return "installing";
+	if (state == GS_APP_STATE_REMOVING)
+		return "removing";
+	if (state == GS_APP_STATE_UPDATABLE)
+		return "updatable";
+	if (state == GS_APP_STATE_UPDATABLE_LIVE)
+		return "updatable-live";
+	if (state == GS_APP_STATE_UNAVAILABLE)
+		return "unavailable";
+	if (state == GS_APP_STATE_PENDING_INSTALL)
+		return "pending-install";
+	if (state == GS_APP_STATE_PENDING_REMOVE)
+		return "pending-remove";
+	if (state == GS_APP_STATE_DOWNLOADING)
+		return "downloading";
+	return NULL;
+}
+
+static void
+gs_app_kv_lpad (GString *str, const gchar *key, const gchar *value)
+{
+	gs_utils_append_key_value (str, 20, key, value);
+}
+
+static void
+gs_app_kv_size (GString     *str,
+                const gchar *key,
+                GsSizeType   size_type,
+                guint64      value)
+{
+	g_autofree gchar *tmp = NULL;
+
+	switch (size_type) {
+	case GS_SIZE_TYPE_UNKNOWN:
+		gs_app_kv_lpad (str, key, "unknown");
+		break;
+	case GS_SIZE_TYPE_UNKNOWABLE:
+		gs_app_kv_lpad (str, key, "unknowable");
+		break;
+	case GS_SIZE_TYPE_VALID:
+		tmp = g_format_size (value);
+		gs_app_kv_lpad (str, key, tmp);
+		break;
+	default:
+		g_assert_not_reached ();
+	}
+}
+
+G_GNUC_PRINTF (3, 4)
+static void
+gs_app_kv_printf (GString *str, const gchar *key, const gchar *fmt, ...)
+{
+	va_list args;
+	g_autofree gchar *tmp = NULL;
+	va_start (args, fmt);
+	tmp = g_strdup_vprintf (fmt, args);
+	va_end (args);
+	gs_app_kv_lpad (str, key, tmp);
+}
+
+static const gchar *
+_as_component_quirk_flag_to_string (GsAppQuirk quirk)
+{
+	switch (quirk) {
+	case GS_APP_QUIRK_PROVENANCE:
+		return "provenance";
+	case GS_APP_QUIRK_COMPULSORY:
+		return "compulsory";
+	case GS_APP_QUIRK_LOCAL_HAS_REPOSITORY:
+		return "local-has-repository";
+	case GS_APP_QUIRK_IS_WILDCARD:
+		return "is-wildcard";
+	case GS_APP_QUIRK_NEEDS_REBOOT:
+		return "needs-reboot";
+	case GS_APP_QUIRK_NOT_REVIEWABLE:
+		return "not-reviewable";
+	case GS_APP_QUIRK_NOT_LAUNCHABLE:
+		return "not-launchable";
+	case GS_APP_QUIRK_NEEDS_USER_ACTION:
+		return "needs-user-action";
+	case GS_APP_QUIRK_IS_PROXY:
+		return "is-proxy";
+	case GS_APP_QUIRK_UNUSABLE_DURING_UPDATE:
+		return "unusable-during-update";
+	case GS_APP_QUIRK_DEVELOPER_VERIFIED:
+		return "developer-verified";
+	case GS_APP_QUIRK_PARENTAL_FILTER:
+		return "parental-filter";
+	case GS_APP_QUIRK_NEW_PERMISSIONS:
+		return "new-permissions";
+	case GS_APP_QUIRK_PARENTAL_NOT_LAUNCHABLE:
+		return "parental-not-launchable";
+	case GS_APP_QUIRK_HIDE_FROM_SEARCH:
+		return "hide-from-search";
+	case GS_APP_QUIRK_HIDE_EVERYWHERE:
+		return "hide-everywhere";
+	case GS_APP_QUIRK_DO_NOT_AUTO_UPDATE:
+		return "do-not-auto-update";
+	default:
+		return NULL;
+	}
+}
+
+/* mutex must be held */
+static const gchar *
+gs_app_get_unique_id_unlocked (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	/* invalid */
+	if (priv->id == NULL)
+		return NULL;
+
+	/* hmm, do what we can */
+	if (priv->unique_id == NULL || !priv->unique_id_valid) {
+		g_free (priv->unique_id);
+		priv->unique_id = gs_utils_build_unique_id (priv->scope,
+							    priv->bundle_kind,
+							    priv->origin,
+							    priv->id,
+							    priv->branch);
+		priv->unique_id_valid = TRUE;
+	}
+	return priv->unique_id;
+}
+
+/* mutex must be held */
+static GRefString *
+gs_app_dup_key_unlocked (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	if (priv->key != NULL)
+		return g_ref_string_acquire (priv->key);
+	if (gs_app_get_unique_id_unlocked (app) == NULL)
+		return NULL;
+	priv->key = g_ref_string_new_intern (priv->unique_id);
+	return g_ref_string_acquire (priv->key);
+}
+
+/**
+ * gs_app_dup_key:
+ * @app: a #GsApp
+ *
+ * Gets the store's key of @app (ARCHITECTURE.md, 5.1): its unique ID when
+ * this was first called. The key does not change after that, though the
+ * unique ID may, as when a refine gives the app its origin. Use
+ * gs_app_key_for_app(), which also leaves out wildcards.
+ *
+ * Returns: (transfer full) (nullable): the interned key, or %NULL for an
+ *   app without an ID
+ */
+GRefString *
+gs_app_dup_key (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	return gs_app_dup_key_unlocked (app);
+}
+
+/**
+ * gs_app_compare_priority:
+ * @app1: a #GsApp
+ * @app2: a #GsApp
+ *
+ * Compares two applications using their priority.
+ *
+ * Use `gs_plugin_add_rule(plugin,GS_PLUGIN_RULE_BETTER_THAN,"plugin-name")`
+ * to set the application priority values.
+ *
+ * Returns: a negative value if @app1 is less than @app2, a positive value if
+ *          @app1 is greater than @app2, and zero if @app1 is equal to @app2
+ **/
+gint
+gs_app_compare_priority (GsApp *app1, GsApp *app2)
+{
+	GsAppPrivate *priv1 = gs_app_get_instance_private (app1);
+	GsAppPrivate *priv2 = gs_app_get_instance_private (app2);
+	guint prio1, prio2;
+
+	g_return_val_if_fail (GS_IS_APP (app1), 0);
+	g_return_val_if_fail (GS_IS_APP (app2), 0);
+
+	/* prefer prio */
+	prio1 = gs_app_get_priority (app1);
+	prio2 = gs_app_get_priority (app2);
+	if (prio1 > prio2)
+		return -1;
+	if (prio1 < prio2)
+		return 1;
+
+	/* fall back to bundle kind */
+	if (priv1->bundle_kind < priv2->bundle_kind)
+		return -1;
+	if (priv1->bundle_kind > priv2->bundle_kind)
+		return 1;
+	return 0;
+}
+
+/**
+ * gs_app_quirk_to_string:
+ * @quirk: a #GsAppQuirk
+ *
+ * Returns the quirk bitfield as a string.
+ *
+ * Returns: (transfer full): a string
+ **/
+static gchar *
+gs_app_quirk_to_string (GsAppQuirk quirk)
+{
+	GString *str = g_string_new ("");
+	guint64 i;
+
+	/* nothing set */
+	if (quirk == GS_APP_QUIRK_NONE) {
+		g_string_append (str, "none");
+		return g_string_free (str, FALSE);
+	}
+
+	/* get flags */
+	for (i = 1; i < GS_APP_QUIRK_LAST; i *= 2) {
+		if ((quirk & i) == 0)
+			continue;
+		g_string_append_printf (str, "%s,",
+					_as_component_quirk_flag_to_string (i));
+	}
+
+	/* nothing recognised */
+	if (str->len == 0) {
+		g_string_append (str, "unknown");
+		return g_string_free (str, FALSE);
+	}
+
+	/* remove trailing comma */
+	g_string_truncate (str, str->len - 1);
+	return g_string_free (str, FALSE);
+}
+
+static gchar *
+gs_app_kudos_to_string (guint64 kudos)
+{
+	g_autoptr(GPtrArray) array = g_ptr_array_new ();
+	if ((kudos & GS_APP_KUDO_MY_LANGUAGE) > 0)
+		g_ptr_array_add (array, (gpointer) "my-language");
+	if ((kudos & GS_APP_KUDO_RECENT_RELEASE) > 0)
+		g_ptr_array_add (array, (gpointer) "recent-release");
+	if ((kudos & GS_APP_KUDO_FEATURED_RECOMMENDED) > 0)
+		g_ptr_array_add (array, (gpointer) "featured-recommended");
+	if ((kudos & GS_APP_KUDO_HAS_KEYWORDS) > 0)
+		g_ptr_array_add (array, (gpointer) "has-keywords");
+	if ((kudos & GS_APP_KUDO_HAS_SCREENSHOTS) > 0)
+		g_ptr_array_add (array, (gpointer) "has-screenshots");
+	if ((kudos & GS_APP_KUDO_HI_DPI_ICON) > 0)
+		g_ptr_array_add (array, (gpointer) "hi-dpi-icon");
+	if ((kudos & GS_APP_KUDO_SANDBOXED) > 0)
+		g_ptr_array_add (array, (gpointer) "sandboxed");
+	if ((kudos & GS_APP_KUDO_SANDBOXED_SECURE) > 0)
+		g_ptr_array_add (array, (gpointer) "sandboxed-secure");
+	g_ptr_array_add (array, NULL);
+	return g_strjoinv ("|", (gchar **) array->pdata);
+}
+
+/**
+ * gs_app_to_string:
+ * @app: a #GsApp
+ *
+ * Converts the application to a string.
+ * This is not designed to serialize the object but to produce a string suitable
+ * for debugging.
+ *
+ * Returns: A multi-line string
+ *
+ * Since: 3.22
+ **/
+gchar *
+gs_app_to_string (GsApp *app)
+{
+	GString *str;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	str = g_string_new ("GsApp:");
+	gs_app_to_string_append (app, str);
+	if (str->len > 0)
+		g_string_truncate (str, str->len - 1);
+	return g_string_free (str, FALSE);
+}
+
+/**
+ * gs_app_to_string_append:
+ * @app: a #GsApp
+ * @str: a #GString
+ *
+ * Appends the application to an existing string.
+ *
+ * Since: 3.26
+ **/
+void
+gs_app_to_string_append (GsApp *app, GString *str)
+{
+	GsAppClass *klass;
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	AsImage *im;
+	GList *keys;
+	const gchar *tmp;
+	guint i;
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_autoptr(GsPlugin) management_plugin = NULL;
+	GsSizeType size_download_dependencies_type, size_installed_dependencies_type;
+	guint64 size_download_dependencies_bytes, size_installed_dependencies_bytes;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (str != NULL);
+
+	klass = GS_APP_GET_CLASS (app);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	g_string_append_printf (str, " [%p]\n", app);
+	gs_app_kv_lpad (str, "kind", as_component_kind_to_string (priv->kind));
+	gs_app_kv_lpad (str, "state", gs_app_state_to_string (priv->state));
+	if (priv->quirk > 0) {
+		g_autofree gchar *qstr = gs_app_quirk_to_string (priv->quirk);
+		gs_app_kv_lpad (str, "quirk", qstr);
+	}
+	if (priv->progress == GS_APP_PROGRESS_UNKNOWN)
+		gs_app_kv_printf (str, "progress", "unknown");
+	else
+		gs_app_kv_printf (str, "progress", "%u%%", priv->progress);
+	if (priv->id != NULL)
+		gs_app_kv_lpad (str, "id", priv->id);
+	if (priv->unique_id != NULL)
+		gs_app_kv_lpad (str, "unique-id", priv->unique_id);
+	if (priv->scope != AS_COMPONENT_SCOPE_UNKNOWN)
+		gs_app_kv_lpad (str, "scope", as_component_scope_to_string (priv->scope));
+	if (priv->bundle_kind != AS_BUNDLE_KIND_UNKNOWN) {
+		gs_app_kv_lpad (str, "bundle-kind",
+				as_bundle_kind_to_string (priv->bundle_kind));
+	}
+	if (priv->kudos > 0) {
+		g_autofree gchar *kudo_str = NULL;
+		kudo_str = gs_app_kudos_to_string (priv->kudos);
+		gs_app_kv_lpad (str, "kudos", kudo_str);
+	}
+	gs_app_kv_printf (str, "kudo-percentage", "%u",
+			  gs_app_get_kudos_percentage (app));
+	if (priv->name != NULL)
+		gs_app_kv_lpad (str, "name", priv->name);
+	if (priv->action_screenshot != NULL)
+		gs_app_kv_printf (str, "action-screenshot", "%p", priv->action_screenshot);
+	for (i = 0; priv->icons != NULL && i < priv->icons->len; i++) {
+		GIcon *icon = g_ptr_array_index (priv->icons, i);
+		g_autofree gchar *icon_str = g_icon_to_string (icon);
+		gs_app_kv_lpad (str, "icon", (icon_str != NULL) ? icon_str : G_OBJECT_TYPE_NAME (icon));
+	}
+	if (priv->match_value != 0)
+		gs_app_kv_printf (str, "match-value", "%05x", priv->match_value);
+	if (gs_app_get_priority (app) != 0)
+		gs_app_kv_printf (str, "priority", "%u", gs_app_get_priority (app));
+	if (priv->version != NULL)
+		gs_app_kv_lpad (str, "version", priv->version);
+	if (priv->update_version != NULL)
+		gs_app_kv_lpad (str, "update-version", priv->update_version);
+	if (priv->update_details_markup != NULL)
+		gs_app_kv_lpad (str, "update-details-markup", priv->update_details_markup);
+	if (priv->update_urgency != AS_URGENCY_KIND_UNKNOWN) {
+		gs_app_kv_printf (str, "update-urgency", "%u",
+				  priv->update_urgency);
+	}
+	if (priv->summary != NULL)
+		gs_app_kv_lpad (str, "summary", priv->summary);
+	if (priv->description != NULL)
+		gs_app_kv_lpad (str, "description", priv->description);
+	for (i = 0; i < priv->screenshots->len; i++) {
+		AsScreenshot *ss = g_ptr_array_index (priv->screenshots, i);
+		g_autofree gchar *key = NULL;
+		tmp = as_screenshot_get_caption (ss);
+#if AS_CHECK_VERSION(1, 0, 0)
+		im = as_screenshot_get_image (ss, 0, 0, 1);
+#else
+		im = as_screenshot_get_image (ss, 0, 0);
+#endif
+		if (im == NULL)
+			continue;
+		key = g_strdup_printf ("screenshot-%02u", i);
+		gs_app_kv_printf (str, key, "%s [%s]",
+				  as_image_get_url (im),
+				  tmp != NULL ? tmp : "<none>");
+	}
+	for (i = 0; i < priv->sources->len; i++) {
+		g_autofree gchar *key = NULL;
+		tmp = g_ptr_array_index (priv->sources, i);
+		key = g_strdup_printf ("source-%02u", i);
+		gs_app_kv_lpad (str, key, tmp);
+	}
+	for (i = 0; i < priv->source_ids->len; i++) {
+		g_autofree gchar *key = NULL;
+		tmp = g_ptr_array_index (priv->source_ids, i);
+		key = g_strdup_printf ("source-id-%02u", i);
+		gs_app_kv_lpad (str, key, tmp);
+	}
+	if (priv->local_file != NULL) {
+		g_autofree gchar *fn = g_file_get_path (priv->local_file);
+		gs_app_kv_lpad (str, "local-filename", fn);
+	}
+	if (priv->content_rating != NULL) {
+		guint age = as_content_rating_get_minimum_age (priv->content_rating);
+		if (age != G_MAXUINT) {
+			g_autofree gchar *value = g_strdup_printf ("%u", age);
+			gs_app_kv_lpad (str, "content-age", value);
+		}
+		gs_app_kv_lpad (str, "content-rating",
+				as_content_rating_get_kind (priv->content_rating));
+	}
+	if (priv->urls != NULL) {
+		tmp = g_hash_table_lookup (priv->urls, GINT_TO_POINTER (AS_URL_KIND_HOMEPAGE));
+		if (tmp != NULL)
+			gs_app_kv_lpad (str, "url{homepage}", tmp);
+	}
+	keys = g_hash_table_get_keys (priv->launchables);
+	for (GList *l = keys; l != NULL; l = l->next) {
+		g_autofree gchar *key = NULL;
+		key = g_strdup_printf ("launchable{%s}", (const gchar *) l->data);
+		tmp = g_hash_table_lookup (priv->launchables, l->data);
+		gs_app_kv_lpad (str, key, tmp);
+	}
+	g_list_free (keys);
+	if (priv->license != NULL) {
+		gs_app_kv_lpad (str, "license", priv->license);
+		gs_app_kv_lpad (str, "license-is-free",
+				gs_app_get_license_is_free (app) ? "yes" : "no");
+	}
+	management_plugin = g_weak_ref_get (&priv->management_plugin_weak);
+	if (management_plugin != NULL)
+		gs_app_kv_lpad (str, "management-plugin", gs_plugin_get_name (management_plugin));
+	if (priv->summary_missing != NULL)
+		gs_app_kv_lpad (str, "summary-missing", priv->summary_missing);
+	if (priv->branch != NULL)
+		gs_app_kv_lpad (str, "branch", priv->branch);
+	if (priv->origin != NULL && priv->origin[0] != '\0')
+		gs_app_kv_lpad (str, "origin", priv->origin);
+	if (priv->origin_ui != NULL && priv->origin_ui[0] != '\0')
+		gs_app_kv_lpad (str, "origin-ui", priv->origin_ui);
+	if (priv->origin_appstream != NULL && priv->origin_appstream[0] != '\0')
+		gs_app_kv_lpad (str, "origin-appstream", priv->origin_appstream);
+	if (priv->origin_hostname != NULL && priv->origin_hostname[0] != '\0')
+		gs_app_kv_lpad (str, "origin-hostname", priv->origin_hostname);
+	if (priv->review_ratings_set) {
+		for (i = 0; i < G_N_ELEMENTS (priv->review_ratings); i++)
+			gs_app_kv_printf (str, "review-rating", "[%u:%u]",
+					  i, priv->review_ratings[i]);
+		gs_app_kv_printf (str, "rating", "%i", gs_app_get_rating (app));
+	}
+	if (priv->reviews != NULL)
+		gs_app_kv_printf (str, "reviews", "%u", priv->reviews->len);
+	if (priv->provided != NULL) {
+		guint total = 0;
+		for (i = 0; i < priv->provided->len; i++)
+			total += as_provided_get_items (AS_PROVIDED (g_ptr_array_index (priv->provided, i)))->len;
+		gs_app_kv_printf (str, "provided", "%u", total);
+	}
+	if (priv->install_date != 0) {
+		gs_app_kv_printf (str, "install-date", "%"
+				  G_GUINT64_FORMAT "",
+				  priv->install_date);
+	}
+	if (priv->release_date != 0) {
+		gs_app_kv_printf (str, "release-date", "%"
+				  G_GUINT64_FORMAT "",
+				  priv->release_date);
+	}
+
+	gs_app_kv_size (str, "size-installed", priv->size_installed_type, priv->size_installed);
+	size_installed_dependencies_type = gs_app_get_size_installed_dependencies (app, &size_installed_dependencies_bytes);
+	gs_app_kv_size (str, "size-installed-dependencies", size_installed_dependencies_type, size_installed_dependencies_bytes);
+	gs_app_kv_size (str, "size-download", priv->size_download_type, priv->size_download);
+	size_download_dependencies_type = gs_app_get_size_download_dependencies (app, &size_download_dependencies_bytes);
+	gs_app_kv_size (str, "size-download-dependencies", size_download_dependencies_type, size_download_dependencies_bytes);
+	gs_app_kv_size (str, "size-cache-data", priv->size_cache_data_type, priv->size_cache_data);
+	gs_app_kv_size (str, "size-user-data", priv->size_user_data_type, priv->size_user_data);
+
+	for (i = 0; i < gs_app_list_length (priv->related); i++) {
+		GsApp *app_tmp = gs_app_list_index (priv->related, i);
+		const gchar *id = gs_app_get_unique_id (app_tmp);
+		if (id == NULL)
+			id = gs_app_get_default_source (app_tmp);
+		/* For example PackageKit can create apps without id */
+		if (id != NULL)
+			gs_app_kv_lpad (str, "related", id);
+	}
+	if (priv->user_key_colors)
+		gs_app_kv_lpad (str, "user-key-colors", "yes");
+	for (i = 0; priv->key_colors != NULL && i < priv->key_colors->len; i++) {
+		GdkRGBA *color = &g_array_index (priv->key_colors, GdkRGBA, i);
+		g_autofree gchar *key = NULL;
+		key = g_strdup_printf ("key-color-%02u", i);
+		gs_app_kv_printf (str, key, "%.0f,%.0f,%.0f",
+				  color->red * 255.f,
+				  color->green * 255.f,
+				  color->blue * 255.f);
+	}
+	if (priv->key_color_for_light_set) {
+		gs_app_kv_printf (str, "key-color-for-light-scheme", "%.0f,%.0f,%.0f",
+				  priv->key_color_for_light.red * 255.f,
+				  priv->key_color_for_light.green * 255.f,
+				  priv->key_color_for_light.blue * 255.f);
+	}
+	if (priv->key_color_for_dark_set) {
+		gs_app_kv_printf (str, "key-color-for-dark-scheme", "%.0f,%.0f,%.0f",
+				  priv->key_color_for_dark.red * 255.f,
+				  priv->key_color_for_dark.green * 255.f,
+				  priv->key_color_for_dark.blue * 255.f);
+	}
+	keys = g_hash_table_get_keys (priv->metadata);
+	for (GList *l = keys; l != NULL; l = l->next) {
+		GVariant *val;
+		const GVariantType *val_type;
+		g_autofree gchar *key = NULL;
+		g_autofree gchar *val_str = NULL;
+
+		key = g_strdup_printf ("{%s}", (const gchar *) l->data);
+		val = g_hash_table_lookup (priv->metadata, l->data);
+		val_type = g_variant_get_type (val);
+		if (g_variant_type_equal (val_type, G_VARIANT_TYPE_STRING)) {
+			val_str = g_variant_dup_string (val, NULL);
+		} else if (g_variant_type_equal (val_type, G_VARIANT_TYPE_BOOLEAN)) {
+			val_str = g_strdup (g_variant_get_boolean (val) ? "True" : "False");
+		} else if (g_variant_type_equal (val_type, G_VARIANT_TYPE_UINT32)) {
+			val_str = g_strdup_printf ("%" G_GUINT32_FORMAT,
+						   g_variant_get_uint32 (val));
+		} else {
+			val_str = g_strdup_printf ("unknown type of %s",
+						   g_variant_get_type_string (val));
+		}
+		gs_app_kv_lpad (str, key, val_str);
+	}
+	g_list_free (keys);
+
+	for (i = 0; priv->relations != NULL && i < priv->relations->len; i++) {
+		AsRelation *relation = g_ptr_array_index (priv->relations, i);
+		gs_app_kv_printf (str, "relation", "%s, %s",
+				  as_relation_kind_to_string (as_relation_get_kind (relation)),
+				  as_relation_item_kind_to_string (as_relation_get_item_kind (relation)));
+	}
+
+	/* add subclassed info */
+	if (klass->to_string != NULL)
+		klass->to_string (app, str);
+
+	/* print runtime data too */
+	if (priv->runtime != NULL) {
+		g_string_append (str, "\n\tRuntime:\n\t");
+		gs_app_to_string_append (priv->runtime, str);
+	}
+	g_string_append_printf (str, "\n");
+}
+
+/**
+ * gs_app_get_id:
+ * @app: a #GsApp
+ *
+ * Gets the application ID.
+ *
+ * Returns: The whole ID, e.g. "gimp.desktop"
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_id (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->id;
+}
+
+/**
+ * gs_app_set_id:
+ * @app: a #GsApp
+ * @id: a application ID, e.g. "gimp.desktop"
+ *
+ * Sets the application ID.
+ */
+void
+gs_app_set_id (GsApp *app, const gchar *id)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (g_set_str (&priv->id, id))
+		priv->unique_id_valid = FALSE;
+}
+
+/**
+ * gs_app_get_scope:
+ * @app: a #GsApp
+ *
+ * Gets the scope of the application.
+ *
+ * Returns: the #AsComponentScope, e.g. %AS_COMPONENT_SCOPE_USER
+ *
+ * Since: 40
+ **/
+AsComponentScope
+gs_app_get_scope (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), AS_COMPONENT_SCOPE_UNKNOWN);
+	return priv->scope;
+}
+
+/**
+ * gs_app_set_scope:
+ * @app: a #GsApp
+ * @scope: a #AsComponentScope, e.g. %AS_COMPONENT_SCOPE_SYSTEM
+ *
+ * This sets the scope of the application.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_scope (GsApp *app, AsComponentScope scope)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	/* same */
+	if (scope == priv->scope)
+		return;
+
+	priv->scope = scope;
+
+	/* no longer valid */
+	priv->unique_id_valid = FALSE;
+}
+
+/**
+ * gs_app_get_bundle_kind:
+ * @app: a #GsApp
+ *
+ * Gets the bundle kind of the application.
+ *
+ * Returns: the #AsComponentScope, e.g. %AS_BUNDLE_KIND_FLATPAK
+ *
+ * Since: 40
+ **/
+AsBundleKind
+gs_app_get_bundle_kind (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), AS_BUNDLE_KIND_UNKNOWN);
+	return priv->bundle_kind;
+}
+
+/**
+ * gs_app_set_bundle_kind:
+ * @app: a #GsApp
+ * @bundle_kind: a #AsComponentScope, e.g. AS_BUNDLE_KIND_FLATPAK
+ *
+ * This sets the bundle kind of the application.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_bundle_kind (GsApp *app, AsBundleKind bundle_kind)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	/* same */
+	if (bundle_kind == priv->bundle_kind)
+		return;
+
+	priv->bundle_kind = bundle_kind;
+
+	/* no longer valid */
+	priv->unique_id_valid = FALSE;
+}
+
+/**
+ * gs_app_get_special_kind:
+ * @app: a #GsApp
+ *
+ * Gets the special occupation of the application.
+ *
+ * Returns: the #GsAppSpecialKind, e.g. %GS_APP_SPECIAL_KIND_OS_UPDATE
+ *
+ * Since: 40
+ **/
+GsAppSpecialKind
+gs_app_get_special_kind (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), GS_APP_SPECIAL_KIND_NONE);
+	return priv->special_kind;
+}
+
+/**
+ * gs_app_set_special_kind:
+ * @app: a #GsApp
+ * @kind: a #GsAppSpecialKind, e.g. %GS_APP_SPECIAL_KIND_OS_UPDATE
+ *
+ * This sets the special occupation of the application (making
+ * the #AsComponentKind of this application %AS_COMPONENT_KIND_GENERIC
+ * per definition).
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_special_kind	(GsApp *app, GsAppSpecialKind kind)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+
+	if (priv->special_kind == kind)
+		return;
+	gs_app_set_kind (app, AS_COMPONENT_KIND_GENERIC);
+	priv->special_kind = kind;
+}
+
+/**
+ * gs_app_get_state:
+ * @app: a #GsApp
+ *
+ * Gets the state of the application.
+ *
+ * Returns: the #GsAppState, e.g. %GS_APP_STATE_INSTALLED
+ *
+ * Since: 40
+ **/
+GsAppState
+gs_app_get_state (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), GS_APP_STATE_UNKNOWN);
+	return priv->state;
+}
+
+/* Counts the changes of the plugins' installations (gs_plugin_states_changed()) */
+static guint state_clock;
+
+/**
+ * gs_app_state_clock_now:
+ *
+ * Gets the clock of the changes of the plugins' installations: a plugin
+ * which reads the state of apps from its installation takes it before it
+ * reads, and marks each app it read with gs_app_set_state_read_at().
+ *
+ * Returns: the current time of the clock
+ *
+ * Since: 51
+ **/
+guint
+gs_app_state_clock_now (void)
+{
+	return (guint) g_atomic_int_get (&state_clock);
+}
+
+/* Advances the clock for a change of an installation; returns its new time */
+guint
+gs_app_state_clock_tick (void)
+{
+	return (guint) g_atomic_int_add (&state_clock, 1) + 1;
+}
+
+/**
+ * gs_app_get_state_read_at:
+ * @app: a #GsApp
+ *
+ * Gets when the state of @app was last read from its installation, or
+ * when @app was made, in the time of gs_app_state_clock_now().
+ *
+ * Returns: the time of the clock
+ *
+ * Since: 51
+ **/
+guint
+gs_app_get_state_read_at (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), 0);
+	return (guint) g_atomic_int_get (&priv->state_read_at);
+}
+
+/**
+ * gs_app_set_state_read_at:
+ * @app: a #GsApp
+ * @read_at: the time of gs_app_state_clock_now() taken before the read
+ *
+ * Marks that the state of @app was read from its installation at
+ * @read_at. An earlier time than the one @app has is ignored.
+ *
+ * Since: 51
+ **/
+void
+gs_app_set_state_read_at (GsApp *app,
+			  guint  read_at)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	guint old;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	do {
+		old = (guint) g_atomic_int_get (&priv->state_read_at);
+		if (read_at <= old)
+			return;
+	} while (!g_atomic_int_compare_and_exchange ((gint *) &priv->state_read_at, (gint) old, (gint) read_at));
+}
+
+/**
+ * gs_app_get_progress:
+ * @app: a #GsApp
+ *
+ * Gets the percentage completion.
+ *
+ * Returns: the percentage completion (0–100 inclusive), or %GS_APP_PROGRESS_UNKNOWN for unknown
+ *
+ * Since: 3.22
+ **/
+guint
+gs_app_get_progress (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), GS_APP_PROGRESS_UNKNOWN);
+	return priv->progress;
+}
+
+/**
+ * gs_app_get_allow_cancel:
+ * @app: a #GsApp
+ *
+ * Gets whether the app's installation or upgrade can be cancelled.
+ *
+ * Returns: TRUE if cancellation is possible, FALSE otherwise.
+ *
+ * Since: 3.26
+ **/
+gboolean
+gs_app_get_allow_cancel (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+	return priv->allow_cancel;
+}
+
+/* mutex must be held */
+static gboolean
+gs_app_can_recover_state (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	return priv->state_recover != GS_APP_STATE_UNKNOWN &&
+	       priv->state_recover != priv->state;
+}
+
+/**
+ * gs_app_set_state_recover:
+ * @app: a #GsApp
+ *
+ * Sets the application state to the last status value that was not
+ * transient.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_state_recover (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (!gs_app_can_recover_state (app))
+		return;
+	g_clear_pointer (&locker, g_mutex_locker_free);
+
+	/* make sure progress gets reset when recovering state, to prevent
+	 * confusing initial states when going through more than one attempt;
+	 * this takes the lock and reports to the operation observer, so it
+	 * runs while the transient state is still set */
+	gs_app_set_progress (app, GS_APP_PROGRESS_UNKNOWN);
+
+	/* another thread may have set a state in between */
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (!gs_app_can_recover_state (app))
+		return;
+
+	g_debug ("recovering state on %s from %s to %s",
+		 priv->id,
+		 gs_app_state_to_string (priv->state),
+		 gs_app_state_to_string (priv->state_recover));
+
+	/* not reported to the operation observer: a recovered state is a
+	 * failed operation, not a finished one */
+	priv->state = priv->state_recover;
+}
+
+/* mutex must be held */
+static gboolean
+gs_app_set_state_internal (GsApp *app, GsAppState state)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	/* same */
+	if (priv->state == state)
+		return FALSE;
+
+	g_debug ("setting state on %s from %s to %s",
+		 priv->id,
+		 gs_app_state_to_string (priv->state),
+		 gs_app_state_to_string (state));
+
+	priv->state = state;
+
+	if (state == GS_APP_STATE_UNKNOWN ||
+	    state == GS_APP_STATE_AVAILABLE_LOCAL ||
+	    state == GS_APP_STATE_AVAILABLE)
+		priv->install_date = 0;
+
+	/* save this to simplify error handling in the plugins */
+	switch (state) {
+	case GS_APP_STATE_DOWNLOADING:
+	case GS_APP_STATE_INSTALLING:
+	case GS_APP_STATE_REMOVING:
+	case GS_APP_STATE_QUEUED_FOR_INSTALL:
+		/* transient, so ignore */
+		break;
+	default:
+		priv->state_recover = state;
+		break;
+	}
+
+	return TRUE;
+}
+
+/**
+ * gs_app_set_progress:
+ * @app: a #GsApp
+ * @percentage: a percentage progress (0–100 inclusive), or %GS_APP_PROGRESS_UNKNOWN
+ *
+ * This sets the progress completion of the application. Use
+ * %GS_APP_PROGRESS_UNKNOWN if the progress is unknown or has a wide confidence
+ * interval.
+ *
+ * If called more than once with the same value then subsequent calls
+ * will be ignored.
+ *
+ * Since: 3.22
+ **/
+static gboolean
+state_is_operation (GsAppState state)
+{
+	return state == GS_APP_STATE_INSTALLING ||
+	       state == GS_APP_STATE_REMOVING ||
+	       state == GS_APP_STATE_DOWNLOADING;
+}
+
+static OperationObserver *
+operation_observer_ref (OperationObserver *observer)
+{
+	g_atomic_ref_count_inc (&observer->ref_count);
+	return observer;
+}
+
+static void
+operation_observer_unref (OperationObserver *observer)
+{
+	if (!g_atomic_ref_count_dec (&observer->ref_count))
+		return;
+	if (observer->data_free != NULL)
+		observer->data_free (observer->data);
+	g_free (observer);
+}
+
+/* The first observer of @priv which never bound to a thread, or %NULL.
+ * The mutex must be held. */
+static OperationObserver *
+gs_app_find_unbound_observer_unlocked (GsAppPrivate *priv)
+{
+	for (guint i = 0; i < priv->observers->len; i++) {
+		OperationObserver *observer = g_ptr_array_index (priv->observers, i);
+
+		if (observer->thread == NULL && !observer->retired)
+			return observer;
+	}
+	return NULL;
+}
+
+/* The observer of @priv which learns of a change of @state on @thread.
+ *
+ * An observer binds to the thread which sets the first operation state;
+ * one thread is one observer's. When several operation jobs have the app,
+ * the first unbound observer binds, as the plugin runs the operations on
+ * an app in the order they were asked for. A plugin may run them one after
+ * the other on one thread, as Flatpak's long running worker does: once an
+ * observer saw its operation end, the next operation state on its thread
+ * is the next job's, if an observer waits for one, and its own again
+ * otherwise, as a download followed by the install.
+ * The mutex must be held. */
+static OperationObserver *
+gs_app_find_observer_unlocked (GsAppPrivate *priv,
+			       GThread      *thread,
+			       GsAppState    state)
+{
+	OperationObserver *bound = NULL;
+	OperationObserver *next;
+	gboolean operation = state_is_operation (state);
+
+	if (priv->observers == NULL)
+		return NULL;
+	for (guint i = 0; i < priv->observers->len && bound == NULL; i++) {
+		OperationObserver *observer = g_ptr_array_index (priv->observers, i);
+
+		if (observer->thread == thread && !observer->retired)
+			bound = observer;
+	}
+
+	if (bound != NULL) {
+		if (!operation) {
+			bound->ended = TRUE;
+			return bound;
+		}
+		if (!bound->ended)
+			return bound;
+		bound->ended = FALSE;
+		next = gs_app_find_unbound_observer_unlocked (priv);
+		if (next == NULL)
+			return bound;
+		bound->retired = TRUE;
+		next->thread = thread;
+		return next;
+	}
+
+	if (!operation)
+		return NULL;
+	next = gs_app_find_unbound_observer_unlocked (priv);
+	if (next != NULL)
+		next->thread = thread;
+	return next;
+}
+
+/* Reports what an operation changed to the app's operation observer
+ * (ARCHITECTURE.md, 7.3). An observer binds to the thread which sets the
+ * first operation state, the thread the plugin runs the operation on; a
+ * refine never sets one. Changes from other threads are not reported: they
+ * are not the operation's. The observer is called with a reference held,
+ * so that it may be removed meanwhile. Called without the app's lock held. */
+static void
+gs_app_report_to_observer (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	OperationObserver *observer;
+	GsAppState state;
+	guint progress;
+	gboolean allow_cancel;
+
+	g_mutex_lock (&priv->mutex);
+	state = priv->state;
+	progress = priv->progress;
+	allow_cancel = priv->allow_cancel;
+	observer = gs_app_find_observer_unlocked (priv, g_thread_self (), state);
+	if (observer != NULL)
+		operation_observer_ref (observer);
+	g_mutex_unlock (&priv->mutex);
+
+	if (observer == NULL)
+		return;
+	observer->func (app, state, progress, allow_cancel, observer->data);
+	operation_observer_unref (observer);
+}
+
+/**
+ * gs_app_add_operation_observer:
+ * @app: a #GsApp
+ * @func: the observer
+ * @user_data: data for @func
+ * @user_data_free: (nullable): frees @user_data
+ *
+ * Adds a function which learns what one operation does to @app: its
+ * state and progress as the thread running the operation sets them
+ * (ARCHITECTURE.md, 7.3). An app has an observer per operation job it is
+ * part of; each binds to the thread of its own operation.
+ *
+ * Returns: the ID of the observer, for gs_app_remove_operation_observer()
+ */
+guint
+gs_app_add_operation_observer (GsApp                   *app,
+			       GsOperationObserverFunc  func,
+			       gpointer                 user_data,
+			       GDestroyNotify           user_data_free)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	OperationObserver *observer;
+	guint id;
+
+	g_return_val_if_fail (GS_IS_APP (app), 0);
+	g_return_val_if_fail (func != NULL, 0);
+
+	observer = g_new0 (OperationObserver, 1);
+	g_atomic_ref_count_init (&observer->ref_count);
+	observer->func = func;
+	observer->data = user_data;
+	observer->data_free = user_data_free;
+
+	g_mutex_lock (&priv->mutex);
+	if (priv->observers == NULL)
+		priv->observers = g_ptr_array_new ();
+	/* never 0, even after it wrapped */
+	if (++priv->next_observer_id == 0)
+		priv->next_observer_id = 1;
+	id = observer->id = priv->next_observer_id;
+	g_ptr_array_add (priv->observers, observer);
+	g_mutex_unlock (&priv->mutex);
+
+	return id;
+}
+
+/**
+ * gs_app_remove_operation_observer:
+ * @app: a #GsApp
+ * @id: an ID gs_app_add_operation_observer() returned
+ *
+ * Removes the observer @id, if @app still has it; another operation's
+ * observer stays. Its data is freed once a call running meanwhile
+ * returned.
+ */
+void
+gs_app_remove_operation_observer (GsApp *app,
+				  guint  id)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	OperationObserver *removed = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	g_mutex_lock (&priv->mutex);
+	for (guint i = 0; priv->observers != NULL && i < priv->observers->len; i++) {
+		OperationObserver *observer = g_ptr_array_index (priv->observers, i);
+
+		if (observer->id == id) {
+			removed = g_ptr_array_steal_index (priv->observers, i);
+			break;
+		}
+	}
+	g_mutex_unlock (&priv->mutex);
+
+	if (removed != NULL)
+		operation_observer_unref (removed);
+}
+
+void
+gs_app_set_progress (GsApp *app, guint percentage)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (priv->progress == percentage)
+		return;
+	if (percentage != GS_APP_PROGRESS_UNKNOWN && percentage > 100) {
+		g_warning ("cannot set %u%% for %s, setting instead: 100%%",
+			   percentage, gs_app_get_unique_id_unlocked (app));
+		percentage = 100;
+	}
+	priv->progress = percentage;
+	g_clear_pointer (&locker, g_mutex_locker_free);
+
+	gs_app_report_to_observer (app);
+}
+
+/**
+ * gs_app_set_allow_cancel:
+ * @app: a #GsApp
+ * @allow_cancel: if the installation or upgrade can be cancelled or not
+ *
+ * This sets a flag indicating whether the operation can be cancelled or not.
+ * This is used by the UI to set the "Cancel" button insensitive as
+ * appropriate.
+ *
+ * Since: 3.26
+ **/
+void
+gs_app_set_allow_cancel (GsApp *app, gboolean allow_cancel)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (priv->allow_cancel == allow_cancel)
+		return;
+	priv->allow_cancel = allow_cancel;
+	g_clear_pointer (&locker, g_mutex_locker_free);
+
+	gs_app_report_to_observer (app);
+}
+
+/**
+ * gs_app_set_state:
+ * @app: a #GsApp
+ * @state: a #GsAppState, e.g. GS_APP_STATE_UPDATABLE_LIVE
+ *
+ * This sets the state of the application.
+ * The following state diagram explains the typical states.
+ * All applications start in state %GS_APP_STATE_UNKNOWN,
+ * but the frontend is not supposed to see GsApps with this state.
+ *
+ * Plugins are responsible for changing the state to one of the other
+ * states before the GsApp is passed to the frontend.
+ *
+ * |[
+ * UPDATABLE --> INSTALLING --> INSTALLED
+ * UPDATABLE --> REMOVING   --> AVAILABLE
+ * INSTALLED --> REMOVING   --> AVAILABLE
+ * AVAILABLE --> INSTALLING --> INSTALLED
+ * AVAILABLE <--> QUEUED --> INSTALLING --> INSTALLED
+ * UNKNOWN   --> UNAVAILABLE
+ * ]|
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_state (GsApp *app, GsAppState state)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	gs_app_set_state_internal (app, state);
+	g_clear_pointer (&locker, g_mutex_locker_free);
+
+	gs_app_report_to_observer (app);
+}
+
+/**
+ * gs_app_get_kind:
+ * @app: a #GsApp
+ *
+ * Gets the kind of the application.
+ *
+ * Returns: the #AsComponentKind, e.g. %AS_COMPONENT_KIND_UNKNOWN
+ *
+ * Since: 40
+ **/
+AsComponentKind
+gs_app_get_kind (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), AS_COMPONENT_KIND_UNKNOWN);
+	return priv->kind;
+}
+
+/**
+ * gs_app_set_kind:
+ * @app: a #GsApp
+ * @kind: a #AsComponentKind, e.g. #AS_COMPONENT_KIND_DESKTOP_APP
+ *
+ * This sets the kind of the application.
+ * The following state diagram explains the typical states.
+ * All applications start with kind %AS_COMPONENT_KIND_UNKNOWN.
+ *
+ * |[
+ * PACKAGE --> NORMAL
+ * PACKAGE --> SYSTEM
+ * NORMAL  --> SYSTEM
+ * ]|
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_kind (GsApp *app, AsComponentKind kind)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	gboolean state_change_ok = FALSE;
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* same */
+	if (priv->kind == kind)
+		return;
+
+	/* trying to change */
+	if (priv->kind != AS_COMPONENT_KIND_UNKNOWN &&
+	    kind == AS_COMPONENT_KIND_UNKNOWN) {
+		g_warning ("automatically prevented from changing "
+			   "kind on %s from %s to %s!",
+			   gs_app_get_unique_id_unlocked (app),
+			   as_component_kind_to_string (priv->kind),
+			   as_component_kind_to_string (kind));
+		return;
+	}
+
+	/* check the state change is allowed */
+	switch (priv->kind) {
+	case AS_COMPONENT_KIND_UNKNOWN:
+	case AS_COMPONENT_KIND_GENERIC:
+		/* all others derive from generic */
+		state_change_ok = TRUE;
+		break;
+	case AS_COMPONENT_KIND_DESKTOP_APP:
+		/* desktop has to be reset to override */
+		if (kind == AS_COMPONENT_KIND_UNKNOWN)
+			state_change_ok = TRUE;
+		break;
+	default:
+		/* this can never change state */
+		break;
+	}
+
+	/* this state change was unexpected */
+	if (!state_change_ok) {
+		g_warning ("Kind change on %s from %s to %s is not OK",
+			   priv->id,
+			   as_component_kind_to_string (priv->kind),
+			   as_component_kind_to_string (kind));
+		return;
+	}
+
+	priv->kind = kind;
+
+	/* no longer valid */
+	priv->unique_id_valid = FALSE;
+}
+
+/**
+ * gs_app_get_unique_id:
+ * @app: a #GsApp
+ *
+ * Gets the unique application ID used for de-duplication.
+ *
+ * The format is "&lt;scope&gt;/&lt;kind&gt;/&lt;origin&gt;/&lt;id&gt;/&lt;branch&gt;". Any unset fields will
+ * appear as "*". This string can be used with libappstream's functions for
+ * handling data IDs, e.g.
+ * https://www.freedesktop.org/software/appstream/docs/api/appstream-as-utils.html#as-utils-data-id-valid
+ *
+ * Returns: The unique ID, e.g. `system/flatpak/flathub/org.gnome.Notes/stable`, or %NULL
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_unique_id (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+	return gs_app_get_unique_id_unlocked (app);
+}
+
+/**
+ * gs_app_set_unique_id:
+ * @app: a #GsApp
+ * @unique_id: a unique application ID, e.g. `user/debian/\*\/gimp.desktop/\*`
+ *
+ * Sets the unique application ID used for de-duplication. See
+ * gs_app_get_unique_id() for information about the format. Normally you should
+ * not have to use this function since the unique ID can be constructed from
+ * other fields, but it can be useful for unit tests.
+ */
+void
+gs_app_set_unique_id (GsApp *app, const gchar *unique_id)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* check for sanity */
+	if (!as_utils_data_id_valid (unique_id))
+		g_warning ("unique_id %s not valid", unique_id);
+
+	g_free (priv->unique_id);
+	priv->unique_id = g_strdup (unique_id);
+	priv->unique_id_valid = TRUE;
+}
+
+/**
+ * gs_app_get_name:
+ * @app: a #GsApp
+ *
+ * Gets the application name.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_name (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->name;
+}
+
+/**
+ * gs_app_set_name:
+ * @app: a #GsApp
+ * @quality: A #GsAppQuality, e.g. %GS_APP_QUALITY_LOWEST
+ * @name: The short localized name, e.g. "Calculator"
+ *
+ * Sets the application name.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_name (GsApp *app, GsAppQuality quality, const gchar *name)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* only save this if the data is sufficiently high quality */
+	if (quality < priv->name_quality)
+		return;
+	priv->name_quality = quality;
+	g_set_str (&priv->name, name);
+}
+
+/**
+ * gs_app_get_renamed_from:
+ * @app: a #GsApp
+ *
+ * Gets the old human-readable name of an application that's being renamed, the
+ * same name that was returned by gs_app_get_name() before the rename.
+ *
+ * Returns: (nullable): a string, or %NULL for unset
+ *
+ * Since: 40
+ **/
+const gchar *
+gs_app_get_renamed_from (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->renamed_from;
+}
+
+/**
+ * gs_app_set_renamed_from:
+ * @app: a #GsApp
+ * @renamed_from: (nullable): The old name, e.g. "Iagno"
+ *
+ * Sets the old name of an application that's being renamed
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_renamed_from (GsApp *app, const gchar *renamed_from)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_str (&priv->renamed_from, renamed_from);
+}
+
+/**
+ * gs_app_get_branch:
+ * @app: a #GsApp
+ *
+ * Gets the application branch.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_branch (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->branch;
+}
+
+/**
+ * gs_app_set_branch:
+ * @app: a #GsApp
+ * @branch: The branch, e.g. "master"
+ *
+ * Sets the application branch.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_branch (GsApp *app, const gchar *branch)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (g_set_str (&priv->branch, branch))
+		priv->unique_id_valid = FALSE;
+}
+
+/**
+ * gs_app_get_default_source:
+ * @app: a #GsApp
+ *
+ * Gets the default source.
+ *
+ * This is the first source in the app’s list of sources.
+ *
+ * Returns: (nullable): a string, or %NULL if no sources are set
+ * Since: 49
+ **/
+const gchar *
+gs_app_get_default_source (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	if (priv->sources->len == 0)
+		return NULL;
+	return g_ptr_array_index (priv->sources, 0);
+}
+
+/**
+ * gs_app_add_source:
+ * @app: a #GsApp
+ * @source: a source name
+ *
+ * Adds a source name for the application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_add_source (GsApp *app, const gchar *source)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	const gchar *tmp;
+	guint i;
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (source != NULL);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* check source doesn't already exist */
+	for (i = 0; i < priv->sources->len; i++) {
+		tmp = g_ptr_array_index (priv->sources, i);
+		if (g_strcmp0 (tmp, source) == 0)
+			return;
+	}
+	g_ptr_array_add (priv->sources, g_strdup (source));
+}
+
+/**
+ * gs_app_get_sources:
+ * @app: a #GsApp
+ *
+ * Gets the list of sources for the application.
+ *
+ * See the documentation for #GsApp for an overview of what sources are.
+ *
+ * Returns: (element-type utf8) (transfer none): a list
+ *
+ * Since: 3.22
+ **/
+GPtrArray *
+gs_app_get_sources (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->sources;
+}
+
+/**
+ * gs_app_get_default_source_id:
+ * @app: a #GsApp
+ *
+ * Gets the default source ID.
+ *
+ * This is the first source ID in the app’s list of source IDs.
+ *
+ * See the documentation for #GsApp for an overview of what sources are.
+ *
+ * Returns: (nullable): a string, or %NULL if no source IDs are set
+ * Since: 49
+ **/
+const gchar *
+gs_app_get_default_source_id (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	if (priv->source_ids->len == 0)
+		return NULL;
+	return g_ptr_array_index (priv->source_ids, 0);
+}
+
+/**
+ * gs_app_get_source_ids:
+ * @app: a #GsApp
+ *
+ * Gets the list of source IDs.
+ *
+ * See the documentation for #GsApp for an overview of what sources are.
+ *
+ * Returns: (element-type utf8) (transfer none): a list
+ *
+ * Since: 3.22
+ **/
+GPtrArray *
+gs_app_get_source_ids (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->source_ids;
+}
+
+/**
+ * gs_app_clear_source_ids:
+ * @app: a #GsApp
+ *
+ * Clear the list of source IDs.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_clear_source_ids (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_ptr_array_set_size (priv->source_ids, 0);
+}
+
+/**
+ * gs_app_add_source_id:
+ * @app: a #GsApp
+ * @source_id: a source ID, e.g. "gnome-calculator;0.134;debian"
+ *
+ * Adds a source ID to the application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_add_source_id (GsApp *app, const gchar *source_id)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	const gchar *tmp;
+	guint i;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (source_id != NULL);
+
+	/* only add if not already present */
+	for (i = 0; i < priv->source_ids->len; i++) {
+		tmp = g_ptr_array_index (priv->source_ids, i);
+		if (g_strcmp0 (tmp, source_id) == 0)
+			return;
+	}
+	g_ptr_array_add (priv->source_ids, g_strdup (source_id));
+}
+
+/**
+ * gs_app_get_project_group:
+ * @app: a #GsApp
+ *
+ * Gets a project group for the application.
+ * Applications belonging to other project groups may not be shown in
+ * this software center.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_project_group (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->project_group;
+}
+
+/**
+ * gs_app_get_developer_name:
+ * @app: a #GsApp
+ *
+ * Gets the developer name for the application.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_developer_name (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->developer_name;
+}
+
+/**
+ * gs_app_set_project_group:
+ * @app: a #GsApp
+ * @project_group: The non-localized project group, e.g. "GNOME" or "KDE"
+ *
+ * Sets a project group for the application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_project_group (GsApp *app, const gchar *project_group)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_str (&priv->project_group, project_group);
+}
+
+/**
+ * gs_app_set_developer_name:
+ * @app: a #GsApp
+ * @developer_name: The developer name, e.g. "Richard Hughes"
+ *
+ * Sets a developer name for the application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_developer_name (GsApp *app, const gchar *developer_name)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_str (&priv->developer_name, developer_name);
+}
+
+static GtkIconTheme *
+get_icon_theme (void)
+{
+	GtkIconTheme *theme;
+	GdkDisplay *display = gdk_display_get_default ();
+
+	if (display != NULL) {
+		theme = g_object_ref (gtk_icon_theme_get_for_display (display));
+	} else {
+		const gchar *test_search_path;
+
+		/* This fallback path is needed for the unit tests,
+		 * which run without a screen, and in an environment
+		 * where the XDG dir variables don’t point to the system
+		 * datadir which contains the system icon theme. */
+		theme = gtk_icon_theme_new ();
+
+		test_search_path = g_getenv ("GS_TEST_ICON_THEME_PATH");
+		if (test_search_path != NULL) {
+			g_auto(GStrv) dirs = g_strsplit (test_search_path, ":", -1);
+			gtk_icon_theme_set_search_path (theme, (const char * const *) dirs);
+		}
+
+		gtk_icon_theme_add_resource_path (theme, "/org/gnome/Software/icons/");
+	}
+
+	return theme;
+}
+
+/* Whether @theme has the icon @name in a size which is drawn @size px wide
+ * without being enlarged: an icon found only smaller would be blurred, and
+ * a catalogue picture of the right size is better then */
+static gboolean
+theme_has_icon_for_size (GtkIconTheme *theme,
+			 const gchar  *name,
+			 guint         size)
+{
+	g_autofree gint *sizes = NULL;
+
+	if (!gtk_icon_theme_has_icon (theme, name))
+		return FALSE;
+
+	sizes = gtk_icon_theme_get_icon_sizes (theme, name);
+	for (guint i = 0; sizes != NULL && sizes[i] != 0; i++) {
+		/* -1 is a drawing of any size */
+		if (sizes[i] == -1 || (guint) sizes[i] >= size)
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+/* Gets the icon the theme has for @app, for drawing at @size px: the first
+ * of the names its catalogue entry gives which the theme knows, or else its
+ * ID, which is how a Flatpak app's icon is named. Called with the app's
+ * lock held. */
+static GIcon *
+dup_theme_icon (GsAppPrivate *priv,
+		GtkIconTheme *theme,
+		guint         size)
+{
+	const gchar *id = priv->id;
+	g_autofree gchar *id_name = NULL;
+
+	for (guint i = 0; priv->icons != NULL && i < priv->icons->len; i++) {
+		GIcon *icon = priv->icons->pdata[i];
+		const gchar * const *names;
+
+		if (gs_icon_get_width (icon) != 0 || !G_IS_THEMED_ICON (icon))
+			continue;
+
+		/* the theme draws the first name it knows, so that one
+		 * decides */
+		names = g_themed_icon_get_names (G_THEMED_ICON (icon));
+		for (guint j = 0; names != NULL && names[j] != NULL; j++) {
+			if (!gtk_icon_theme_has_icon (theme, names[j]))
+				continue;
+			if (theme_has_icon_for_size (theme, names[j], size))
+				return g_object_ref (icon);
+			break;
+		}
+	}
+
+	if (id == NULL || *id == '\0')
+		return NULL;
+	if (g_str_has_suffix (id, ".desktop")) {
+		id_name = g_strndup (id, strlen (id) - strlen (".desktop"));
+		id = id_name;
+	}
+	if (theme_has_icon_for_size (theme, id, size))
+		return g_themed_icon_new (id);
+
+	return NULL;
+}
+
+/**
+ * gs_app_get_icon_for_size:
+ * @app: a #GsApp
+ * @size: size (width or height, square) of the icon to fetch, in device pixels
+ * @scale: scale of the icon to fetch, typically from gtk_widget_get_scale_factor()
+ * @fallback_icon_name: (nullable): name of an icon to load as a fallback if
+ *    no other suitable one is found, or %NULL for no fallback
+ *
+ * Finds the most appropriate icon to be loaded at the given @size×@scale to
+ * represent the application.
+ *
+ * The icon theme is asked first, so that the store shows an app as the rest
+ * of the desktop does: by the icon name the app’s catalogue entry gives, and
+ * else by the app’s ID. The theme’s icon is taken if it can be drawn at
+ * @size×@scale without being enlarged.
+ *
+ * Otherwise the icon comes from the @app’s set of icons. This might be provided
+ * by the backend at the given @size, or downsized from a larger icon provided
+ * by the backend. The return value is guaranteed to be suitable for loading as
+ * a pixbuf at @size, if it’s not %NULL.
+ *
+ * If an image at least @size pixels in width isn’t available, and
+ * @fallback_icon_name has not been provided, %NULL will be returned. If
+ * @fallback_icon_name has been provided, a #GIcon representing that will be
+ * returned, and %NULL is guaranteed not to be returned.
+ *
+ * Icons which come from a remote server (over HTTP or HTTPS) will be returned
+ * as a pointer into a local cache, which may not have been populated. You must
+ * call gs_remote_icon_ensure_cached() on icons of type #GsRemoteIcon to
+ * download them; this function will not do that for you.
+ *
+ * This function may do disk I/O or image resizing, but it will not do network
+ * I/O to load a pixbuf. It should be acceptable to call this from a UI thread.
+ *
+ * Returns: (transfer full) (nullable): a #GIcon, or %NULL
+ *
+ * Since: 40
+ */
+GIcon *
+gs_app_get_icon_for_size (GsApp       *app,
+                          guint        size,
+                          guint        scale,
+                          const gchar *fallback_icon_name)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_autoptr(GtkIconTheme) theme = NULL;
+	g_autoptr(GIcon) theme_icon = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	g_return_val_if_fail (size > 0, NULL);
+	g_return_val_if_fail (scale >= 1, NULL);
+
+	g_debug ("Looking for icon for %s, at size %u×%u, with fallback %s",
+		 gs_app_get_id (app), size, scale, fallback_icon_name);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* The icon theme first, so that the store shows an app as the rest
+	 * of the desktop does. */
+	theme = get_icon_theme ();
+	theme_icon = dup_theme_icon (priv, theme, size * scale);
+	if (theme_icon != NULL) {
+		g_debug ("Found icon in the theme");
+		return g_steal_pointer (&theme_icon);
+	}
+
+	/* See if there’s an icon of the right size, or the first one which is too
+	 * big which could be scaled down. Note that the icons array may be
+	 * lazily created. */
+	for (guint i = 0; priv->icons != NULL && i < priv->icons->len; i++) {
+		GIcon *icon = priv->icons->pdata[i];
+		g_autofree gchar *icon_str = g_icon_to_string (icon);
+		guint icon_width = gs_icon_get_width (icon);
+		guint icon_scale = gs_icon_get_scale (icon);
+
+		g_debug ("\tConsidering icon of type %s (%s), width %u@%u",
+			 G_OBJECT_TYPE_NAME (icon), icon_str, icon_width, icon_scale);
+
+		/* To avoid excessive I/O, the loading of AppStream data does
+		 * not verify the existence of cached icons, which we do now. */
+		if (G_IS_FILE_ICON (icon)) {
+			GFile *file = g_file_icon_get_file (G_FILE_ICON (icon));
+			if (!g_file_query_exists (file, NULL)) {
+				continue;
+			}
+		}
+
+		/* Ignore icons with unknown width and skip over ones which
+		 * are too small. */
+		if (icon_width == 0 || icon_width * icon_scale < size * scale)
+			continue;
+
+		if (icon_width * icon_scale >= size * scale)
+			return g_object_ref (icon);
+	}
+
+	/* Fallback to themed icons with no width set. Typically
+	 * themed icons are available in any given size. */
+	for (guint i = 0; priv->icons != NULL && i < priv->icons->len; i++) {
+		GIcon *icon = priv->icons->pdata[i];
+		guint icon_width = gs_icon_get_width (icon);
+
+		if (icon_width == 0 && G_IS_THEMED_ICON (icon) &&
+		    gtk_icon_theme_has_gicon (theme, icon)) {
+			g_debug ("Found themed icon");
+			return g_object_ref (icon);
+		}
+	}
+
+	g_clear_pointer (&locker, g_mutex_locker_free);
+
+	if (scale > 1) {
+		g_debug ("Retrying at scale 1");
+		return gs_app_get_icon_for_size (app, size, 1, fallback_icon_name);
+	} else if (fallback_icon_name != NULL) {
+		g_debug ("Using fallback icon %s", fallback_icon_name);
+		return g_themed_icon_new (fallback_icon_name);
+	} else {
+		g_debug ("No icon found");
+		return NULL;
+	}
+}
+
+/**
+ * gs_app_get_action_screenshot:
+ * @app: a #GsApp
+ *
+ * Gets a screenshot for the pending user action.
+ *
+ * Returns: (transfer none) (nullable): a #AsScreenshot, or %NULL
+ *
+ * Since: 40
+ **/
+AsScreenshot *
+gs_app_get_action_screenshot (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->action_screenshot;
+}
+
+/**
+ * gs_app_dup_icons:
+ * @app: a #GsApp
+ *
+ * Gets the icons for the application in a thread safe way.
+ *
+ * This will never return an empty array; it will always return either %NULL or
+ * a non-empty array.
+ *
+ * Returns: (transfer container) (element-type GIcon) (nullable): an array of icons,
+ *     or %NULL if there are no icons
+ *
+ * Since: 45
+ **/
+GPtrArray *
+gs_app_dup_icons (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	GPtrArray *copy;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->icons == NULL || priv->icons->len == 0)
+		return NULL;
+
+	copy = g_ptr_array_new_full (priv->icons->len, g_object_unref);
+	for (guint i = 0; i < priv->icons->len; i++) {
+		g_ptr_array_add (copy, g_object_ref (g_ptr_array_index (priv->icons, i)));
+	}
+
+	return copy;
+}
+
+/**
+ * gs_app_has_icons:
+ * @app: a #GsApp
+ *
+ * Checks whether there are any icons set.
+ *
+ * Returns: %TRUE, when the @app has set any icons, %FALSE otherwise
+ *
+ * Since: 45
+ **/
+gboolean
+gs_app_has_icons (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	return priv->icons != NULL && priv->icons->len > 0;
+}
+
+static gint
+icon_sort_width_cb (gconstpointer a,
+                    gconstpointer b)
+{
+	GIcon *icon_a = *((GIcon **) a);
+	GIcon *icon_b = *((GIcon **) b);
+	guint width_a = gs_icon_get_width (icon_a);
+	guint width_b = gs_icon_get_width (icon_b);
+
+	/* Sort unknown widths (0 value) to the end. */
+	if (width_a == 0 && width_b == 0)
+		return 0;
+	else if (width_a == 0)
+		return 1;
+	else if (width_b == 0)
+		return -1;
+	else
+		return width_a - width_b;
+}
+
+/**
+ * gs_app_add_icon:
+ * @app: a #GsApp
+ * @icon: a #GIcon
+ *
+ * Adds an icon to use for the application.
+ * If the first icon added cannot be loaded then the next one is tried.
+ *
+ * Since: 40
+ **/
+void
+gs_app_add_icon (GsApp *app, GIcon *icon)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (G_IS_ICON (icon));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->icons == NULL) {
+		priv->icons = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
+	} else {
+		gboolean icon_is_remote = GS_IS_REMOTE_ICON (icon);
+		const gchar *icon_remote_uri = icon_is_remote ? gs_remote_icon_get_uri (GS_REMOTE_ICON (icon)) : NULL;
+
+		/* ignore duplicate icons (with a special treatment of the GsRemoteIcon hack) */
+		for (guint i = 0; i < priv->icons->len; i++) {
+			GIcon *existing = g_ptr_array_index (priv->icons, i);
+			if (g_icon_equal (existing, icon)) {
+				if (GS_IS_REMOTE_ICON (existing) && icon_is_remote &&
+				    g_strcmp0 (gs_remote_icon_get_uri (GS_REMOTE_ICON (existing)), icon_remote_uri) == 0) {
+					return;
+				}
+			}
+		}
+	}
+
+	g_ptr_array_add (priv->icons, g_object_ref (icon));
+
+	/* Ensure the array is sorted by increasing width. */
+	g_ptr_array_sort (priv->icons, icon_sort_width_cb);
+}
+
+/**
+ * gs_app_remove_all_icons:
+ * @app: a #GsApp
+ *
+ * Remove all icons from @app.
+ *
+ * Since: 40
+ */
+void
+gs_app_remove_all_icons (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->icons != NULL)
+		g_ptr_array_set_size (priv->icons, 0);
+}
+
+/**
+ * gs_app_get_agreement:
+ * @app: a #GsApp
+ *
+ * Gets the agreement text for the application.
+ *
+ * Returns: a string in AppStream description format, or %NULL for unset
+ *
+ * Since: 3.28
+ **/
+const gchar *
+gs_app_get_agreement (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->agreement;
+}
+
+/**
+ * gs_app_set_agreement:
+ * @app: a #GsApp
+ * @agreement: The agreement text, e.g. "<p>Foobar</p>"
+ *
+ * Sets the application end-user agreement (e.g. a EULA) in AppStream
+ * description format.
+ *
+ * Since: 3.28
+ **/
+void
+gs_app_set_agreement (GsApp *app, const gchar *agreement)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_str (&priv->agreement, agreement);
+}
+
+/**
+ * gs_app_get_local_file:
+ * @app: a #GsApp
+ *
+ * Gets the file that backs this application, for instance this might
+ * be a local file in ~/Downloads that we are installing.
+ *
+ * Returns: (transfer none): a #GFile, or %NULL
+ *
+ * Since: 3.22
+ **/
+GFile *
+gs_app_get_local_file (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->local_file;
+}
+
+/**
+ * gs_app_set_local_file:
+ * @app: a #GsApp
+ * @local_file: a #GFile, or %NULL
+ *
+ * Sets the file that backs this application, for instance this might
+ * be a local file in ~/Downloads that we are installing.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_local_file (GsApp *app, GFile *local_file)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_object (&priv->local_file, local_file);
+}
+
+/**
+ * gs_app_dup_content_rating:
+ * @app: a #GsApp
+ *
+ * Gets the content rating for this application.
+ *
+ * Returns: (transfer full) (nullable): a #AsContentRating, or %NULL
+ *
+ * Since: 41
+ **/
+AsContentRating *
+gs_app_dup_content_rating (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+	return (priv->content_rating != NULL) ? g_object_ref (priv->content_rating) : NULL;
+}
+
+/**
+ * gs_app_set_content_rating:
+ * @app: a #GsApp
+ * @content_rating: a #AsContentRating, or %NULL
+ *
+ * Sets the content rating for this application.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_content_rating (GsApp *app, AsContentRating *content_rating)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_object (&priv->content_rating, content_rating);
+}
+
+/**
+ * gs_app_get_runtime:
+ * @app: a #GsApp
+ *
+ * Gets the runtime for the installed application.
+ *
+ * Returns: (transfer none): a #GsApp, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+GsApp *
+gs_app_get_runtime (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->runtime;
+}
+
+/**
+ * gs_app_set_runtime:
+ * @app: a #GsApp
+ * @runtime: a #GsApp
+ *
+ * Sets the runtime that the installed application requires.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_runtime (GsApp *app, GsApp *runtime)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (GS_IS_APP (runtime));
+	g_return_if_fail (app != runtime);
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_object (&priv->runtime, runtime);
+}
+
+/**
+ * gs_app_set_action_screenshot:
+ * @app: a #GsApp
+ * @action_screenshot: (transfer none) (nullable): a #AsScreenshot, or %NULL
+ *
+ * Sets a screenshot used to represent the action.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_action_screenshot (GsApp *app, AsScreenshot *action_screenshot)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_object (&priv->action_screenshot, action_screenshot);
+}
+
+typedef enum {
+	GS_APP_VERSION_FIXUP_RELEASE		= 1,
+	GS_APP_VERSION_FIXUP_DISTRO_SUFFIX	= 2,
+	GS_APP_VERSION_FIXUP_GIT_SUFFIX		= 4,
+	GS_APP_VERSION_FIXUP_LAST,
+} GsAppVersionFixup;
+
+/**
+ * gs_app_get_ui_version:
+ *
+ * convert 1:1.6.2-7.fc17 into "Version 1.6.2"
+ **/
+static gchar *
+gs_app_get_ui_version (const gchar *version, guint64 flags)
+{
+	guint i;
+	gchar *new;
+	gchar *f;
+
+	/* nothing set */
+	if (version == NULL)
+		return NULL;
+
+	/* first remove any epoch */
+	for (i = 0; version[i] != '\0'; i++) {
+		if (version[i] == ':') {
+			version = &version[i+1];
+			break;
+		}
+		if (!g_ascii_isdigit (version[i]))
+			break;
+	}
+
+	/* then remove any distro suffix */
+	new = g_strdup (version);
+	if ((flags & GS_APP_VERSION_FIXUP_DISTRO_SUFFIX) > 0) {
+		f = g_strstr_len (new, -1, ".fc");
+		if (f != NULL)
+			*f= '\0';
+		f = g_strstr_len (new, -1, ".el");
+		if (f != NULL)
+			*f= '\0';
+	}
+
+	/* then remove any release */
+	if ((flags & GS_APP_VERSION_FIXUP_RELEASE) > 0) {
+		f = g_strrstr_len (new, -1, "-");
+		if (f != NULL)
+			*f= '\0';
+	}
+
+	/* then remove any git suffix */
+	if ((flags & GS_APP_VERSION_FIXUP_GIT_SUFFIX) > 0) {
+		f = g_strrstr_len (new, -1, ".2012");
+		if (f != NULL)
+			*f= '\0';
+		f = g_strrstr_len (new, -1, ".2013");
+		if (f != NULL)
+			*f= '\0';
+	}
+
+	return new;
+}
+
+/* Works out the two UI versions together: each is shortened only as far
+ * as it still differs from the other. */
+static void
+gs_app_ui_versions (GsApp   *app,
+		    gchar  **out_version_ui,
+		    gchar  **out_update_version_ui)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	guint64 flags[] = { GS_APP_VERSION_FIXUP_RELEASE |
+			    GS_APP_VERSION_FIXUP_DISTRO_SUFFIX |
+			    GS_APP_VERSION_FIXUP_GIT_SUFFIX,
+			    GS_APP_VERSION_FIXUP_DISTRO_SUFFIX |
+			    GS_APP_VERSION_FIXUP_GIT_SUFFIX,
+			    GS_APP_VERSION_FIXUP_DISTRO_SUFFIX,
+			    0 };
+
+	/* try each set of bitfields in order */
+	for (guint i = 0; flags[i] != 0; i++) {
+		g_autofree gchar *version_ui = gs_app_get_ui_version (priv->version, flags[i]);
+		g_autofree gchar *update_version_ui = gs_app_get_ui_version (priv->update_version, flags[i]);
+		if (g_strcmp0 (version_ui, update_version_ui) != 0) {
+			*out_version_ui = g_steal_pointer (&version_ui);
+			*out_update_version_ui = g_steal_pointer (&update_version_ui);
+			return;
+		}
+	}
+
+	/* we tried, but failed */
+	*out_version_ui = g_strdup (priv->version);
+	*out_update_version_ui = g_strdup (priv->update_version);
+}
+
+/**
+ * gs_app_get_version:
+ * @app: a #GsApp
+ *
+ * Gets the exact version for the application.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_version (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->version;
+}
+
+/**
+ * gs_app_dup_version_ui:
+ * @app: a #GsApp
+ *
+ * Gets a version string that can be displayed in a UI.
+ *
+ * Returns: (transfer full) (nullable): a string, or %NULL for unset
+ **/
+gchar *
+gs_app_dup_version_ui (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	gchar *version_ui = NULL;
+	g_autofree gchar *update_version_ui = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	if (priv->version == NULL)
+		return NULL;
+	gs_app_ui_versions (app, &version_ui, &update_version_ui);
+	return version_ui;
+}
+
+/**
+ * gs_app_set_version:
+ * @app: a #GsApp
+ * @version: The version, e.g. "2:1.2.3.fc19"
+ *
+ * This saves the version after stripping out any non-friendly parts, such as
+ * distro tags, git revisions and that kind of thing.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_version (GsApp *app, const gchar *version)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	g_set_str (&priv->version, version);
+}
+
+/**
+ * gs_app_get_summary:
+ * @app: a #GsApp
+ *
+ * Gets the single-line description of the application.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_summary (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->summary;
+}
+
+/**
+ * gs_app_set_summary:
+ * @app: a #GsApp
+ * @quality: a #GsAppQuality, e.g. %GS_APP_QUALITY_LOWEST
+ * @summary: a string, e.g. "A graphical calculator for GNOME"
+ *
+ * The medium length one-line localized name.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_summary (GsApp *app, GsAppQuality quality, const gchar *summary)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* only save this if the data is sufficiently high quality */
+	if (quality < priv->summary_quality)
+		return;
+	priv->summary_quality = quality;
+	g_set_str (&priv->summary, summary);
+}
+
+/**
+ * gs_app_get_description:
+ * @app: a #GsApp
+ *
+ * Gets the long multi-line description of the application.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_description (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->description;
+}
+
+/**
+ * gs_app_set_description:
+ * @app: a #GsApp
+ * @quality: a #GsAppQuality, e.g. %GS_APP_QUALITY_LOWEST
+ * @description: a string, e.g. "GNOME Calculator is a graphical calculator for GNOME..."
+ *
+ * Sets the long multi-line description of the application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_description (GsApp *app, GsAppQuality quality, const gchar *description)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* only save this if the data is sufficiently high quality */
+	if (quality < priv->description_quality)
+		return;
+	priv->description_quality = quality;
+	if (g_strcmp0 (priv->description, description) == 0)
+		return;
+	g_clear_pointer (&priv->description, g_ref_string_release);
+	if (description != NULL)
+		priv->description = g_ref_string_new (description);
+}
+
+/**
+ * gs_app_get_url:
+ * @app: a #GsApp
+ * @kind: a #AsUrlKind, e.g. %AS_URL_KIND_HOMEPAGE
+ *
+ * Gets a web address of a specific type.
+ *
+ * Returns: (nullable): a string, or %NULL for unset
+ *
+ * Since: 40
+ **/
+const gchar *
+gs_app_get_url (GsApp *app, AsUrlKind kind)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->urls == NULL)
+		return NULL;
+	return g_hash_table_lookup (priv->urls, GINT_TO_POINTER (kind));
+}
+
+/**
+ * gs_app_set_url:
+ * @app: a #GsApp
+ * @kind: a #AsUrlKind, e.g. %AS_URL_KIND_HOMEPAGE
+ * @url: (nullable): a web URL, e.g. "http://www.hughsie.com/", or %NULL to
+ *   unset the URL of this @kind
+ *
+ * Sets a web address of a specific type.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_url (GsApp *app, AsUrlKind kind, const gchar *url)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->urls == NULL)
+		priv->urls = g_hash_table_new_full (g_direct_hash, g_direct_equal,
+						    NULL, g_free);
+
+	if (url != NULL)
+		g_hash_table_insert (priv->urls, GINT_TO_POINTER (kind), g_strdup (url));
+	else
+		g_hash_table_remove (priv->urls, GINT_TO_POINTER (kind));
+}
+
+/**
+ * gs_app_get_url_missing:
+ * @app: a #GsApp
+ *
+ * Gets a web address for the application with explanations
+ * why it does not have an installation candidate.
+ *
+ * Returns: (nullable): a string, or %NULL for unset
+ *
+ * Since: 40
+ **/
+const gchar *
+gs_app_get_url_missing (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+	return priv->url_missing;
+}
+
+/**
+ * gs_app_set_url_missing:
+ * @app: a #GsApp
+ * @url: (nullable): a web URL, e.g. `http://www.packagekit.org/pk-package-not-found.html`, or %NULL
+ *
+ * Sets a web address containing explanations why this app
+ * does not have an installation candidate.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_url_missing (GsApp *app, const gchar *url)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (g_strcmp0 (priv->url_missing, url) == 0)
+		return;
+	g_free (priv->url_missing);
+	priv->url_missing = g_strdup (url);
+}
+
+/**
+ * gs_app_get_launchable:
+ * @app: a #GsApp
+ * @kind: a #AsLaunchableKind, e.g. %AS_LAUNCHABLE_KIND_DESKTOP_ID
+ *
+ * Gets a launchable of a specific type.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 40
+ **/
+const gchar *
+gs_app_get_launchable (GsApp *app, AsLaunchableKind kind)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+	return g_hash_table_lookup (priv->launchables,
+				    as_launchable_kind_to_string (kind));
+}
+
+/**
+ * gs_app_set_launchable:
+ * @app: a #GsApp
+ * @kind: a #AsLaunchableKind, e.g. %AS_LAUNCHABLE_KIND_DESKTOP_ID
+ * @launchable: a way to launch, e.g. "org.gnome.Sysprof2.desktop"
+ *
+ * Sets a launchable of a specific type.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_launchable (GsApp *app, AsLaunchableKind kind, const gchar *launchable)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	gpointer current_value = NULL;
+	const gchar *key;
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	key = as_launchable_kind_to_string (kind);
+	if (g_hash_table_lookup_extended (priv->launchables, key, NULL, &current_value)) {
+		if (g_strcmp0 ((const gchar *) current_value, launchable) != 0)
+			g_debug ("Preventing app '%s' replace of %s's launchable '%s' with '%s'",
+				 priv->name, key, (const gchar *) current_value, launchable);
+	} else {
+		g_hash_table_insert (priv->launchables,
+				     (gpointer) as_launchable_kind_to_string (kind),
+				     g_strdup (launchable));
+	}
+}
+
+/**
+ * gs_app_get_license:
+ * @app: a #GsApp
+ *
+ * Gets the project license of the application.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_license (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->license;
+}
+
+/**
+ * gs_app_get_license_is_free:
+ * @app: a #GsApp
+ *
+ * Returns if the application is free software.
+ *
+ * Returns: %TRUE if the application is free software
+ *
+ * Since: 3.22
+ **/
+gboolean
+gs_app_get_license_is_free (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+	return priv->license_is_free;
+}
+
+/**
+ * gs_app_set_license:
+ * @app: a #GsApp
+ * @quality: a #GsAppQuality, e.g. %GS_APP_QUALITY_NORMAL
+ * @license: a SPDX license string, e.g. "GPL-3.0 AND LGPL-2.0-or-later"
+ *
+ * Sets the project licenses used in the application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_license (GsApp *app, GsAppQuality quality, const gchar *license)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* only save this if the data is sufficiently high quality */
+	if (quality <= priv->license_quality)
+		return;
+	if (license == NULL || *license == '\0')
+		return;
+	priv->license_quality = quality;
+
+	priv->license_is_free = as_license_is_free_license (license);
+
+	g_set_str (&priv->license, license);
+}
+
+/**
+ * gs_app_get_summary_missing:
+ * @app: a #GsApp
+ *
+ * Gets the one-line summary to use when this application is missing.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_summary_missing (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->summary_missing;
+}
+
+/**
+ * gs_app_set_summary_missing:
+ * @app: a #GsApp
+ * @summary_missing: a string, or %NULL
+ *
+ * Sets the one-line summary to use when this application is missing.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_summary_missing (GsApp *app, const gchar *summary_missing)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_set_str (&priv->summary_missing, summary_missing);
+}
+
+/**
+ * gs_app_get_origin:
+ * @app: a #GsApp
+ *
+ * Gets the origin for the application, e.g. "debian".
+ *
+ * See the documentation for #GsApp for an overview of what origins are.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_origin (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->origin;
+}
+
+/**
+ * gs_app_set_origin:
+ * @app: a #GsApp
+ * @origin: a string, or %NULL
+ *
+ * The origin is the original source of the application e.g. "debian-forky-updates"
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_origin (GsApp *app, const gchar *origin)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* same */
+	if (g_strcmp0 (origin, priv->origin) == 0)
+		return;
+
+	/* trying to change */
+	if (priv->origin != NULL && origin != NULL) {
+		g_warning ("automatically prevented from changing "
+			   "origin on %s from %s to %s!",
+			   gs_app_get_unique_id_unlocked (app),
+			   priv->origin, origin);
+		return;
+	}
+
+	g_free (priv->origin);
+	priv->origin = g_strdup (origin);
+
+	/* no longer valid */
+	priv->unique_id_valid = FALSE;
+}
+
+/**
+ * gs_app_get_origin_appstream:
+ * @app: a #GsApp
+ *
+ * Gets the appstream origin for the application, e.g. "debian".
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.28
+ **/
+const gchar *
+gs_app_get_origin_appstream (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->origin_appstream;
+}
+
+/**
+ * gs_app_set_origin_appstream:
+ * @app: a #GsApp
+ * @origin_appstream: a string, or %NULL
+ *
+ * The appstream origin is the appstream source of the application e.g. "debian"
+ *
+ * Since: 3.28
+ **/
+void
+gs_app_set_origin_appstream (GsApp *app, const gchar *origin_appstream)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* same */
+	if (g_strcmp0 (origin_appstream, priv->origin_appstream) == 0)
+		return;
+
+	g_free (priv->origin_appstream);
+	priv->origin_appstream = g_strdup (origin_appstream);
+}
+
+/**
+ * gs_app_get_origin_hostname:
+ * @app: a #GsApp
+ *
+ * Gets the hostname of the origin used to install the application, e.g.
+ * "debian.org" or "sdk.gnome.org".
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_origin_hostname (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->origin_hostname;
+}
+
+/**
+ * gs_app_set_origin_hostname:
+ * @app: a #GsApp
+ * @origin_hostname: a string, or %NULL
+ *
+ * The origin is the hostname of the source used to install the application
+ * e.g. "debian.org"
+ *
+ * You can also use a full URL as @origin_hostname and this will be parsed and
+ * the hostname extracted. This process will also remove any unnecessary DNS
+ * prefixes like "download" or "mirrors".
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_origin_hostname (GsApp *app, const gchar *origin_hostname)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_autoptr(GUri) uri = NULL;
+	guint i;
+	const gchar *prefixes[] = { "download.", "mirrors.", NULL };
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* same */
+	if (g_strcmp0 (origin_hostname, priv->origin_hostname) == 0)
+		return;
+	g_free (priv->origin_hostname);
+
+	/* convert a URL */
+	uri = g_uri_parse (origin_hostname, SOUP_HTTP_URI_FLAGS, NULL);
+	if (uri != NULL)
+		origin_hostname = g_uri_get_host (uri);
+
+	/* remove some common prefixes */
+	for (i = 0; prefixes[i] != NULL; i++) {
+		if (g_str_has_prefix (origin_hostname, prefixes[i]))
+			origin_hostname += strlen (prefixes[i]);
+	}
+
+	/* fallback for localhost */
+	if (g_strcmp0 (origin_hostname, "") == 0)
+		origin_hostname = "localhost";
+
+	/* success */
+	priv->origin_hostname = g_strdup (origin_hostname);
+}
+
+/**
+ * gs_app_add_screenshot:
+ * @app: a #GsApp
+ * @screenshot: a #AsScreenshot
+ *
+ * Adds a screenshot to the application.
+ *
+ * Since: 40
+ **/
+void
+gs_app_add_screenshot (GsApp *app, AsScreenshot *screenshot)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (AS_IS_SCREENSHOT (screenshot));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_ptr_array_add (priv->screenshots, g_object_ref (screenshot));
+}
+
+/**
+ * gs_app_get_screenshots:
+ * @app: a #GsApp
+ *
+ * Gets the list of screenshots.
+ *
+ * Returns: (element-type AsScreenshot) (transfer none): a list
+ *
+ * Since: 3.22
+ **/
+GPtrArray *
+gs_app_get_screenshots (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->screenshots;
+}
+
+/**
+ * gs_app_get_update_version:
+ * @app: a #GsApp
+ *
+ * Gets the newest update version.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_update_version (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->update_version;
+}
+
+/**
+ * gs_app_dup_update_version_ui:
+ * @app: a #GsApp
+ *
+ * Gets the update version for the UI.
+ *
+ * Returns: (transfer full) (nullable): a string, or %NULL for unset
+ **/
+gchar *
+gs_app_dup_update_version_ui (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autofree gchar *version_ui = NULL;
+	gchar *update_version_ui = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	if (priv->update_version == NULL)
+		return NULL;
+	gs_app_ui_versions (app, &version_ui, &update_version_ui);
+	return update_version_ui;
+}
+
+static void
+gs_app_set_update_version_internal (GsApp *app, const gchar *update_version)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_set_str (&priv->update_version, update_version);
+}
+
+/**
+ * gs_app_set_update_version:
+ * @app: a #GsApp
+ * @update_version: a string, e.g. "0.1.2.3"
+ *
+ * Sets the new version number of the update.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_update_version (GsApp *app, const gchar *update_version)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	gs_app_set_update_version_internal (app, update_version);
+}
+
+/**
+ * gs_app_get_update_details_markup:
+ * @app: a #GsApp
+ *
+ * Gets the multi-line description for the update as a Pango markup.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 42.0
+ **/
+const gchar *
+gs_app_get_update_details_markup (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->update_details_markup;
+}
+
+/**
+ * gs_app_set_update_details_markup:
+ * @app: a #GsApp
+ * @markup: a Pango markup
+ *
+ * Sets the multi-line description for the update as markup.
+ *
+ * See: gs_app_set_update_details_text()
+ *
+ * Since: 42.0
+ **/
+void
+gs_app_set_update_details_markup (GsApp *app,
+				  const gchar *markup)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	priv->update_details_set = TRUE;
+	g_set_str (&priv->update_details_markup, markup);
+}
+
+/**
+ * gs_app_set_update_details_text:
+ * @app: a #GsApp
+ * @text: a text without Pango markup
+ *
+ * Sets the multi-line description for the update as text,
+ * escaping the @text to be safe for a Pango markup.
+ *
+ * See: gs_app_set_update_details_markup()
+ *
+ * Since: 42.0
+ **/
+void
+gs_app_set_update_details_text (GsApp *app,
+				const gchar *text)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	priv->update_details_set = TRUE;
+	if (text == NULL) {
+		g_set_str (&priv->update_details_markup, NULL);
+	} else {
+		gchar *markup = g_markup_escape_text (text, -1);
+		g_free (priv->update_details_markup);
+		priv->update_details_markup = markup;
+	}
+}
+
+/**
+ * gs_app_get_update_details_set:
+ * @app: a #GsApp
+ *
+ * Returns whether update details for the @app had been set. It does
+ * not matter whether it was set to %NULL or an actual text.
+ *
+ * Returns: whether update details for the @app had been set
+ *
+ * Since: 45
+ **/
+gboolean
+gs_app_get_update_details_set (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+	locker = g_mutex_locker_new (&priv->mutex);
+	return priv->update_details_set;
+}
+
+/**
+ * gs_app_get_update_urgency:
+ * @app: a #GsApp
+ *
+ * Gets the update urgency.
+ *
+ * Returns: a #AsUrgencyKind, or %AS_URGENCY_KIND_UNKNOWN for unset
+ *
+ * Since: 40
+ **/
+AsUrgencyKind
+gs_app_get_update_urgency (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), AS_URGENCY_KIND_UNKNOWN);
+	return priv->update_urgency;
+}
+
+/**
+ * gs_app_set_update_urgency:
+ * @app: a #GsApp
+ * @update_urgency: a #AsUrgencyKind
+ *
+ * Sets the update urgency.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_update_urgency (GsApp *app, AsUrgencyKind update_urgency)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+	if (update_urgency == priv->update_urgency)
+		return;
+	priv->update_urgency = update_urgency;
+}
+
+/**
+ * gs_app_dup_management_plugin:
+ * @app: a #GsApp
+ *
+ * Gets the management plugin.
+ *
+ * This is some metadata about the application which gives which plugin should
+ * handle the install, remove or upgrade actions.
+ *
+ * Returns: (nullable) (transfer full): the management plugin, or %NULL for unset
+ *
+ * Since: 42
+ **/
+GsPlugin *
+gs_app_dup_management_plugin (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return g_weak_ref_get (&priv->management_plugin_weak);
+}
+
+/**
+ * gs_app_has_management_plugin:
+ * @app: a #GsApp
+ * @plugin: (nullable) (transfer none): a #GsPlugin to check against, or %NULL
+ *
+ * Check whether the management plugin for @app is set to @plugin.
+ *
+ * If @plugin is %NULL, %TRUE is returned only if the @app has no management
+ * plugin set.
+ *
+ * Returns: %TRUE if @plugin is the management plugin for @app, %FALSE otherwise
+ * Since: 42
+ */
+gboolean
+gs_app_has_management_plugin (GsApp    *app,
+                              GsPlugin *plugin)
+{
+	g_autoptr(GsPlugin) app_plugin = gs_app_dup_management_plugin (app);
+	return (app_plugin == plugin);
+}
+
+/**
+ * gs_app_set_management_plugin:
+ * @app: a #GsApp
+ * @management_plugin: (nullable) (transfer none): a plugin, or %NULL
+ *
+ * The management plugin is the plugin that can handle doing install and remove
+ * operations on the #GsApp.
+ *
+ * It is an error to attempt to change the management plugin once it has been
+ * previously set or to try to use this function on a wildcard application.
+ *
+ * Since: 42
+ **/
+void
+gs_app_set_management_plugin (GsApp    *app,
+                              GsPlugin *management_plugin)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_autoptr(GsPlugin) old_plugin = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (management_plugin == NULL || GS_IS_PLUGIN (management_plugin));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* plugins cannot adopt wildcard packages */
+	if (gs_app_has_quirk (app, GS_APP_QUIRK_IS_WILDCARD)) {
+		g_warning ("plugins should not set the management plugin on "
+			   "%s to %s -- create a new GsApp in refine()!",
+			   gs_app_get_unique_id_unlocked (app),
+			   (management_plugin != NULL) ? gs_plugin_get_name (management_plugin) : "(null)");
+		return;
+	}
+
+	/* same */
+	old_plugin = g_weak_ref_get (&priv->management_plugin_weak);
+
+	if (old_plugin == management_plugin)
+		return;
+
+	/* trying to change */
+	if (old_plugin != NULL && management_plugin != NULL) {
+		g_warning ("automatically prevented from changing "
+			   "management plugin on %s from %s to %s!",
+			   gs_app_get_unique_id_unlocked (app),
+			   gs_plugin_get_name (old_plugin),
+			   gs_plugin_get_name (management_plugin));
+		return;
+	}
+
+	g_weak_ref_set (&priv->management_plugin_weak, management_plugin);
+}
+
+/**
+ * gs_app_get_show_reviews:
+ * @app: an app
+ *
+ * Gets whether the ratings and reviews should be shown for the app.
+ *
+ * Returns: true if reviews and ratings should be shown, false otherwise
+ * Since: 50
+ */
+gboolean
+gs_app_get_show_reviews (GsApp *app)
+{
+	AsComponentKind app_kind;
+	GsAppState app_state;
+
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+
+	app_kind = gs_app_get_kind (app);
+	app_state = gs_app_get_state (app);
+
+	return (!gs_app_has_quirk (app, GS_APP_QUIRK_NOT_REVIEWABLE) &&
+		(app_kind == AS_COMPONENT_KIND_DESKTOP_APP ||
+		 app_kind == AS_COMPONENT_KIND_FONT ||
+		 app_kind == AS_COMPONENT_KIND_INPUT_METHOD ||
+		 app_kind == AS_COMPONENT_KIND_WEB_APP) &&
+		/* don't show a missing rating on a local file: */
+		app_state != GS_APP_STATE_AVAILABLE_LOCAL);
+}
+
+/**
+ * gs_app_get_rating:
+ * @app: a #GsApp
+ *
+ * Gets the percentage rating of the application, where 100 is 5 stars.
+ *
+ * This should only be shown to the user if [prop@Gs.App:show-reviews] is true.
+ *
+ * Returns: a percentage, or -1 for unset
+ *
+ * Since: 3.22
+ **/
+gint
+gs_app_get_rating (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	unsigned int rating;
+	gboolean should_show_score;
+
+	g_return_val_if_fail (GS_IS_APP (app), -1);
+
+	if (!priv->review_ratings_set)
+		return -1;
+
+	/* Calculate an ‘average’ measure of the votes for the app’s score.
+	 * This isn’t the mean, but is similar. See the documentation for the
+	 * called function for details.
+	 *
+	 * Indexing starts from 1, not 0, here, because index 0 is for a 0-star
+	 * rating, which we don’t support. */
+	rating = gs_utils_estimate_average_rating_score ((const uint64_t[]) {1, 2, 3, 4, 5},
+							 5,
+							 (const uint64_t[]) {
+							   priv->review_ratings[1],
+							  priv->review_ratings[2],
+							   priv->review_ratings[3],
+							   priv->review_ratings[4],
+							   priv->review_ratings[5] },
+							 &should_show_score);
+	return should_show_score ? (int) rating : -1;
+}
+
+/**
+ * gs_app_get_review_ratings:
+ * @app: a #GsApp
+ * @out_length: (out): return location for the array length
+ *
+ * Gets the review ratings.
+ *
+ * These should only be shown to the user if [prop@Gs.App:show-reviews] is true.
+ *
+ * Returns: (array length=out_length) (transfer none) (nullable): an array
+ *   of the number of votes for each score (index 0 is 0-star votes, index 1 is
+ *   1-star votes, etc.); or `NULL` if unknown
+ * Since: 51
+ **/
+const unsigned int *
+gs_app_get_review_ratings (GsApp  *app,
+                           size_t *out_length)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	if (out_length != NULL)
+		*out_length = priv->review_ratings_set ? G_N_ELEMENTS (priv->review_ratings) : 0;
+
+	return priv->review_ratings_set ? priv->review_ratings : NULL;
+}
+
+/**
+ * gs_app_set_review_ratings:
+ * @app: a #GsApp
+ * @review_ratings: (array length=review_ratings_length) (nullable): an array
+ *   of the number of votes for each score (index 0 is 0-star votes, index 1 is
+ *   1-star votes, etc.); or `NULL` if unknown
+ * @review_ratings_length: length of @review_ratings
+ *
+ * Sets the review ratings.
+ *
+ * Since: 51
+ **/
+void
+gs_app_set_review_ratings (GsApp              *app,
+                           const unsigned int *review_ratings,
+                           size_t              review_ratings_length)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail ((review_ratings == NULL) == (review_ratings_length == 0));
+	g_return_if_fail (review_ratings_length == 0 ||
+			  review_ratings_length == G_N_ELEMENTS (priv->review_ratings));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (review_ratings != NULL) {
+		for (size_t i = 0; i < G_N_ELEMENTS (priv->review_ratings); i++)
+			priv->review_ratings[i] = review_ratings[i];
+	}
+
+	priv->review_ratings_set = (review_ratings != NULL);
+}
+
+static gint
+review_score_sort_cb (gconstpointer a, gconstpointer b)
+{
+	AsReview *ra = *((AsReview **) a);
+	AsReview *rb = *((AsReview **) b);
+	if (as_review_get_priority (ra) < as_review_get_priority (rb))
+		return 1;
+	if (as_review_get_priority (ra) > as_review_get_priority (rb))
+		return -1;
+	return 0;
+}
+
+/**
+ * gs_app_get_reviews:
+ * @app: a #GsApp
+ *
+ * Gets all the user-submitted reviews for the application.
+ *
+ * The reviews are guaranteed to be returned in decreasing order of review priority.
+ *
+ * These should only be shown to the user if [prop@Gs.App:show-reviews] is true.
+ *
+ * The returned array must not be modified.
+ *
+ * Returns: (element-type AsReview) (transfer none): the list of reviews
+ *
+ * Since: 3.22
+ **/
+GPtrArray *
+gs_app_get_reviews (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* Ensure the array is sorted. It’s more efficient to do this here than
+	 * inserting in sorted order in gs_app_add_review() because inserting
+	 * into the middle of a #GPtrArray is relatively expensive. */
+	if (!priv->reviews_sorted) {
+		g_ptr_array_sort (priv->reviews, review_score_sort_cb);
+		priv->reviews_sorted = TRUE;
+	}
+
+	return priv->reviews;
+}
+
+/**
+ * gs_app_add_review:
+ * @app: a #GsApp
+ * @review: a #AsReview
+ *
+ * Adds a user-submitted review to the application.
+ *
+ * Since: 40
+ **/
+void
+gs_app_add_review (GsApp *app, AsReview *review)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (AS_IS_REVIEW (review));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_ptr_array_add (priv->reviews, g_object_ref (review));
+	priv->reviews_sorted = FALSE;
+}
+
+/**
+ * gs_app_remove_review:
+ * @app: a #GsApp
+ * @review: a #AsReview
+ *
+ * Removes a user-submitted review to the application.
+ *
+ * Since: 40
+ **/
+void
+gs_app_remove_review (GsApp *app, AsReview *review)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	locker = g_mutex_locker_new (&priv->mutex);
+	g_ptr_array_remove (priv->reviews, review);
+}
+
+/**
+ * gs_app_get_provided:
+ * @app: a #GsApp
+ *
+ * Gets all the provided item sets for the application.
+ *
+ * Returns: (element-type AsProvided) (transfer none): the list of provided items
+ *
+ * Since: 40
+ **/
+GPtrArray*
+gs_app_get_provided (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->provided;
+}
+
+/**
+ * gs_app_get_provided_for_kind:
+ * @cpt: a #AsComponent instance.
+ * @kind: kind of the provided item, e.g. %AS_PROVIDED_KIND_MIMETYPE
+ *
+ * Get an #AsProvided object for the given interface type, or %NULL if
+ * none was found.
+ *
+ * Returns: (nullable) (transfer none): the #AsProvided
+ *
+ * Since: 40
+ */
+AsProvided*
+gs_app_get_provided_for_kind (GsApp *app, AsProvidedKind kind)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	for (guint i = 0; i < priv->provided->len; i++) {
+		AsProvided *prov = AS_PROVIDED (g_ptr_array_index (priv->provided, i));
+		if (as_provided_get_kind (prov) == kind)
+			return prov;
+	}
+	return NULL;
+}
+
+/**
+ * gs_app_add_provided_items:
+ * @app: a #GsApp
+ * @kind: the kind of the provided items
+ * @items: (element-type utf8): the items to add
+ *
+ * Adds provided items of the given kind to the application, without looking
+ * through all existing items for each of them.
+ */
+void
+gs_app_add_provided_items (GsApp          *app,
+                           AsProvidedKind  kind,
+                           GPtrArray      *items)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	AsProvided *prov;
+	GPtrArray *existing;
+	g_autoptr(GHashTable) seen = NULL;
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (items != NULL);
+	g_return_if_fail (kind != AS_PROVIDED_KIND_UNKNOWN && kind < AS_PROVIDED_KIND_LAST);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	prov = gs_app_get_provided_for_kind (app, kind);
+	if (prov == NULL) {
+		prov = as_provided_new ();
+		as_provided_set_kind (prov, kind);
+		g_ptr_array_add (priv->provided, prov);
+	}
+
+	/* avoid duplicity */
+	existing = as_provided_get_items (prov);
+	seen = g_hash_table_new (g_str_hash, g_str_equal);
+	for (guint i = 0; i < existing->len; i++)
+		g_hash_table_add (seen, g_ptr_array_index (existing, i));
+
+	for (guint i = 0; i < items->len; i++) {
+		const gchar *item = g_ptr_array_index (items, i);
+
+		if (item == NULL || !g_hash_table_add (seen, (gpointer) item))
+			continue;
+		as_provided_add_item (prov, item);
+	}
+}
+
+/**
+ * gs_app_get_size_download:
+ * @app: A #GsApp
+ * @size_bytes_out: (optional) (out caller-allocates): return location for
+ *   the download size, in bytes, or %NULL to ignore
+ *
+ * Get the values of #GsApp:size-download-type and #GsApp:size-download.
+ *
+ * If this returns %GS_SIZE_TYPE_VALID, @size_bytes_out (if non-%NULL) will be
+ * set to the download size. Otherwise, its value will be undefined.
+ *
+ * Returns: type of the download size
+ * Since: 43
+ **/
+GsSizeType
+gs_app_get_size_download (GsApp   *app,
+                          guint64 *size_bytes_out)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_SIZE_TYPE_UNKNOWN);
+
+	if (size_bytes_out != NULL)
+		*size_bytes_out = (priv->size_download_type == GS_SIZE_TYPE_VALID) ? priv->size_download : 0;
+
+	return priv->size_download_type;
+}
+
+/**
+ * gs_app_set_size_download:
+ * @app: a #GsApp
+ * @size_type: type of the download size
+ * @size_bytes: size in bytes
+ *
+ * Sets the download size of the application, not including any
+ * required runtime.
+ *
+ * @size_bytes will be ignored unless @size_type is %GS_SIZE_TYPE_VALID.
+ *
+ * Since: 43
+ **/
+void
+gs_app_set_size_download (GsApp      *app,
+                          GsSizeType  size_type,
+                          guint64     size_bytes)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	if (size_type != GS_SIZE_TYPE_VALID)
+		size_bytes = 0;
+
+	priv->size_download_type = size_type;
+	priv->size_download = size_bytes;
+}
+
+/* Add two sizes, accounting for their validity, and checking for overflow. This
+ * is essentially `out_bytes = a_bytes + b_bytes` with additional checking.
+ *
+ * If either of @a_type or @b_type is %GS_SIZE_TYPE_UNKNOWN or
+ * %GS_SIZE_TYPE_UNKNOWABLE, that type will be propagated to @out_type.
+ *
+ * If the sum of @a_bytes and @b_bytes exceeds %G_MAXUINT64, the result in
+ * @out_bytes will silently be clamped to %G_MAXUINT64.
+ *
+ * The lifetime of @app must be at least as long as the lifetime of
+ * @covered_uids, which allows us to avoid some string copies.
+ */
+static gboolean
+add_sizes (GsApp      *app,
+           GHashTable *covered_uids,
+           GsSizeType  a_type,
+           guint64     a_bytes,
+           GsSizeType  b_type,
+           guint64     b_bytes,
+           GsSizeType *out_type,
+           guint64    *out_bytes)
+{
+	g_return_val_if_fail (out_type != NULL, FALSE);
+	g_return_val_if_fail (out_bytes != NULL, FALSE);
+
+	if (app != NULL && covered_uids != NULL) {
+		const gchar *id = gs_app_get_unique_id (app);
+		if (id != NULL &&
+		    !g_hash_table_add (covered_uids, (gpointer) id))
+			return TRUE;
+	}
+
+	if (a_type == GS_SIZE_TYPE_VALID && b_type == GS_SIZE_TYPE_VALID) {
+		*out_type = GS_SIZE_TYPE_VALID;
+		if (!g_uint64_checked_add (out_bytes, a_bytes, b_bytes))
+			*out_bytes = G_MAXUINT64;
+		return TRUE;
+	}
+
+	*out_type = (a_type == GS_SIZE_TYPE_UNKNOWABLE || b_type == GS_SIZE_TYPE_UNKNOWABLE) ? GS_SIZE_TYPE_UNKNOWABLE : GS_SIZE_TYPE_UNKNOWN;
+	*out_bytes = 0;
+
+	return FALSE;
+}
+
+static GsSizeType
+get_size_download_dependencies (GsApp *app,
+				guint64 *size_bytes_out,
+				GHashTable *covered_uids)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	GsSizeType size_type = GS_SIZE_TYPE_VALID;
+	guint64 size_bytes = 0;
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_SIZE_TYPE_UNKNOWN);
+
+	/* add the runtime if this is not installed */
+	if (priv->runtime != NULL &&
+	    gs_app_get_state (priv->runtime) == GS_APP_STATE_AVAILABLE) {
+		GsSizeType runtime_size_download_type, runtime_size_download_dependencies_type;
+		guint64 runtime_size_download_bytes, runtime_size_download_dependencies_bytes;
+
+		runtime_size_download_type = gs_app_get_size_download (priv->runtime, &runtime_size_download_bytes);
+
+		if (add_sizes (priv->runtime, covered_uids,
+			       size_type, size_bytes,
+			       runtime_size_download_type, runtime_size_download_bytes,
+			       &size_type, &size_bytes)) {
+			runtime_size_download_dependencies_type = get_size_download_dependencies (priv->runtime,
+												  &runtime_size_download_dependencies_bytes,
+												  covered_uids);
+
+			add_sizes (NULL, NULL,
+				   size_type, size_bytes,
+				   runtime_size_download_dependencies_type, runtime_size_download_dependencies_bytes,
+				   &size_type, &size_bytes);
+		}
+	}
+
+	/* add related apps */
+	for (guint i = 0; i < gs_app_list_length (priv->related); i++) {
+		GsApp *app_related = gs_app_list_index (priv->related, i);
+		GsSizeType related_size_download_type, related_size_download_dependencies_type;
+		guint64 related_size_download_bytes, related_size_download_dependencies_bytes;
+
+		related_size_download_type = gs_app_get_size_download (app_related, &related_size_download_bytes);
+
+		if (!add_sizes (app_related, covered_uids,
+				size_type, size_bytes,
+				related_size_download_type, related_size_download_bytes,
+				&size_type, &size_bytes))
+			break;
+
+		related_size_download_dependencies_type = get_size_download_dependencies (app_related,
+											  &related_size_download_dependencies_bytes,
+											  covered_uids);
+
+		if (!add_sizes (NULL, NULL,
+				size_type, size_bytes,
+				related_size_download_dependencies_type, related_size_download_dependencies_bytes,
+				&size_type, &size_bytes))
+			break;
+	}
+
+	if (size_bytes_out != NULL)
+		*size_bytes_out = (size_type == GS_SIZE_TYPE_VALID) ? size_bytes : 0;
+
+	return size_type;
+}
+
+/**
+ * gs_app_get_size_download_dependencies:
+ * @app: A #GsApp
+ * @size_bytes_out: (optional) (out caller-allocates): return location for
+ *   the download size of dependencies, in bytes, or %NULL to ignore
+ *
+ * Get the value of #GsApp:size-download-dependencies-type and
+ * #GsApp:size-download-dependencies.
+ *
+ * If this returns %GS_SIZE_TYPE_VALID, @size_bytes_out (if non-%NULL) will be
+ * set to the download size of dependencies. Otherwise, its value will be
+ * undefined.
+ *
+ * Returns: type of the download size of dependencies
+ * Since: 43
+ **/
+GsSizeType
+gs_app_get_size_download_dependencies (GsApp   *app,
+                                       guint64 *size_bytes_out)
+{
+	g_autoptr(GHashTable) covered_uids = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_SIZE_TYPE_UNKNOWN);
+
+	covered_uids = g_hash_table_new_full ((GHashFunc) as_utils_data_id_hash, (GEqualFunc) as_utils_data_id_equal, NULL, NULL);
+
+	return get_size_download_dependencies (app, size_bytes_out, covered_uids);
+}
+
+/**
+ * gs_app_get_size_installed:
+ * @app: a #GsApp
+ * @size_bytes_out: (optional) (out caller-allocates): return location for
+ *   the installed size, in bytes, or %NULL to ignore
+ *
+ * Get the values of #GsApp:size-installed-type and #GsApp:size-installed.
+ *
+ * If this returns %GS_SIZE_TYPE_VALID, @size_bytes_out (if non-%NULL) will be
+ * set to the installed size. Otherwise, its value will be undefined.
+ *
+ * Returns: type of the installed size
+ * Since: 43
+ **/
+GsSizeType
+gs_app_get_size_installed (GsApp   *app,
+                           guint64 *size_bytes_out)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_SIZE_TYPE_UNKNOWN);
+
+	if (size_bytes_out != NULL)
+		*size_bytes_out = (priv->size_installed_type == GS_SIZE_TYPE_VALID) ? priv->size_installed : 0;
+
+	return priv->size_installed_type;
+}
+
+/**
+ * gs_app_set_size_installed:
+ * @app: a #GsApp
+ * @size_type: type of the installed size
+ * @size_bytes: size in bytes
+ *
+ * Sets the installed size of the application.
+ *
+ * @size_bytes will be ignored unless @size_type is %GS_SIZE_TYPE_VALID.
+ *
+ * Since: 43
+ **/
+void
+gs_app_set_size_installed (GsApp      *app,
+                           GsSizeType  size_type,
+                           guint64     size_bytes)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	if (size_type != GS_SIZE_TYPE_VALID)
+		size_bytes = 0;
+
+	priv->size_installed_type = size_type;
+	priv->size_installed = size_bytes;
+}
+
+static GsSizeType
+get_size_installed_dependencies (GsApp *app,
+				 guint64 *size_bytes_out,
+				 GHashTable *covered_uids)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	GsSizeType size_type = GS_SIZE_TYPE_VALID;
+	guint64 size_bytes = 0;
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_SIZE_TYPE_UNKNOWN);
+
+	/* add related apps */
+	for (guint i = 0; i < gs_app_list_length (priv->related); i++) {
+		GsApp *app_related = gs_app_list_index (priv->related, i);
+		GsSizeType related_size_installed_type, related_size_installed_dependencies_type;
+		guint64 related_size_installed_bytes, related_size_installed_dependencies_bytes;
+
+		related_size_installed_type = gs_app_get_size_installed (app_related, &related_size_installed_bytes);
+
+		if (!add_sizes (app_related, covered_uids,
+				size_type, size_bytes,
+				related_size_installed_type, related_size_installed_bytes,
+				&size_type, &size_bytes))
+			break;
+
+		related_size_installed_dependencies_type = get_size_installed_dependencies (app_related,
+											    &related_size_installed_dependencies_bytes,
+											    covered_uids);
+
+		if (!add_sizes (NULL, NULL,
+				size_type, size_bytes,
+				related_size_installed_dependencies_type, related_size_installed_dependencies_bytes,
+				&size_type, &size_bytes))
+			break;
+	}
+
+	if (size_bytes_out != NULL)
+		*size_bytes_out = (size_type == GS_SIZE_TYPE_VALID) ? size_bytes : 0;
+
+	return size_type;
+}
+
+/**
+ * gs_app_get_size_installed_dependencies:
+ * @app: a #GsApp
+ * @size_bytes_out: (optional) (out caller-allocates): return location for
+ *   the installed size of dependencies, in bytes, or %NULL to ignore
+ *
+ * Get the values of #GsApp:size-installed-dependencies-type and
+ * #GsApp:size-installed-dependencies.
+ *
+ * If this returns %GS_SIZE_TYPE_VALID, @size_bytes_out (if non-%NULL) will be
+ * set to the installed size of dependencies. Otherwise, its value will be
+ * undefined.
+ *
+ * Returns: type of the installed size of dependencies
+ * Since: 43
+ **/
+GsSizeType
+gs_app_get_size_installed_dependencies (GsApp   *app,
+                                        guint64 *size_bytes_out)
+{
+	g_autoptr(GHashTable) covered_uids = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_SIZE_TYPE_UNKNOWN);
+
+	covered_uids = g_hash_table_new_full ((GHashFunc) as_utils_data_id_hash, (GEqualFunc) as_utils_data_id_equal, NULL, NULL);
+
+	return get_size_installed_dependencies (app, size_bytes_out, covered_uids);
+}
+
+/**
+ * gs_app_get_size_user_data:
+ * @app: A #GsApp
+ * @size_bytes_out: (optional) (out caller-allocates): return location for
+ *   the user data size, in bytes, or %NULL to ignore
+ *
+ * Get the values of #GsApp:size-user-data-type and #GsApp:size-user-data.
+ *
+ * If this returns %GS_SIZE_TYPE_VALID, @size_bytes_out (if non-%NULL) will be
+ * set to the user data size. Otherwise, its value will be undefined.
+ *
+ * Returns: type of the user data size
+ * Since: 43
+ **/
+GsSizeType
+gs_app_get_size_user_data (GsApp   *app,
+                           guint64 *size_bytes_out)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_SIZE_TYPE_UNKNOWN);
+
+	if (size_bytes_out != NULL)
+		*size_bytes_out = (priv->size_user_data_type == GS_SIZE_TYPE_VALID) ? priv->size_user_data : 0;
+
+	return priv->size_user_data_type;
+}
+
+/**
+ * gs_app_set_size_user_data:
+ * @app: a #GsApp
+ * @size_type: type of the user data size
+ * @size_bytes: size in bytes
+ *
+ * Sets the user data size of the @app.
+ *
+ * @size_bytes will be ignored unless @size_type is %GS_SIZE_TYPE_VALID.
+ *
+ * Since: 43
+ **/
+void
+gs_app_set_size_user_data (GsApp      *app,
+                           GsSizeType  size_type,
+                           guint64     size_bytes)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	if (size_type != GS_SIZE_TYPE_VALID)
+		size_bytes = 0;
+
+	priv->size_user_data_type = size_type;
+	priv->size_user_data = size_bytes;
+}
+
+/**
+ * gs_app_get_size_cache_data:
+ * @app: A #GsApp
+ * @size_bytes_out: (optional) (out caller-allocates): return location for
+ *   the cache data size, in bytes, or %NULL to ignore
+ *
+ * Get the values of #GsApp:size-cache-data-type and #GsApp:size-cache-data.
+ *
+ * If this returns %GS_SIZE_TYPE_VALID, @size_bytes_out (if non-%NULL) will be
+ * set to the cache data size. Otherwise, its value will be undefined.
+ *
+ * Returns: type of the cache data size
+ * Since: 43
+ **/
+GsSizeType
+gs_app_get_size_cache_data (GsApp   *app,
+                            guint64 *size_bytes_out)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_SIZE_TYPE_UNKNOWN);
+
+	if (size_bytes_out != NULL)
+		*size_bytes_out = (priv->size_cache_data_type == GS_SIZE_TYPE_VALID) ? priv->size_cache_data : 0;
+
+	return priv->size_cache_data_type;
+}
+
+/**
+ * gs_app_set_size_cache_data:
+ * @app: a #GsApp
+ * @size_type: type of the cache data size
+ * @size_bytes: size in bytes
+ *
+ * Sets the cache data size of the @app.
+ *
+ * @size_bytes will be ignored unless @size_type is %GS_SIZE_TYPE_VALID.
+ *
+ * Since: 43
+ **/
+void
+gs_app_set_size_cache_data (GsApp      *app,
+                            GsSizeType  size_type,
+                            guint64     size_bytes)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	if (size_type != GS_SIZE_TYPE_VALID)
+		size_bytes = 0;
+
+	priv->size_cache_data_type = size_type;
+	priv->size_cache_data = size_bytes;
+}
+
+/**
+ * gs_app_get_metadata_item:
+ * @app: a #GsApp
+ * @key: a string, e.g. "fwupd::device-id"
+ *
+ * Gets some metadata for the application.
+ * Is is expected that plugins namespace any plugin-specific metadata,
+ * for example `fwupd::device-id`.
+ *
+ * Returns: a string, or %NULL for unset
+ *
+ * Since: 3.22
+ **/
+const gchar *
+gs_app_get_metadata_item (GsApp *app, const gchar *key)
+{
+	GVariant *tmp;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	g_return_val_if_fail (key != NULL, NULL);
+	tmp = gs_app_get_metadata_variant (app, key);
+	if (tmp == NULL)
+		return NULL;
+	return g_variant_get_string (tmp, NULL);
+}
+
+/**
+ * gs_app_set_metadata:
+ * @app: a #GsApp
+ * @key: a string, e.g. "fwupd::DeviceID"
+ * @value: a string, e.g. "fubar"
+ *
+ * Sets some metadata for the application.
+ * Is is expected that plugins namespace any plugin-specific metadata.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_metadata (GsApp *app, const gchar *key, const gchar *value)
+{
+	g_autoptr(GVariant) tmp = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (key != NULL);
+	if (value != NULL)
+		tmp = g_variant_new_string (value);
+	gs_app_set_metadata_variant (app, key, tmp);
+}
+
+/**
+ * gs_app_get_metadata_variant:
+ * @app: a #GsApp
+ * @key: a string, e.g. "fwupd::device-id"
+ *
+ * Gets some metadata for the application.
+ * Is is expected that plugins namespace any plugin-specific metadata.
+ *
+ * Returns: (transfer none) (nullable): a variant, or %NULL for unset
+ *
+ * Since: 3.26
+ **/
+GVariant *
+gs_app_get_metadata_variant (GsApp *app, const gchar *key)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	g_return_val_if_fail (key != NULL, NULL);
+	return g_hash_table_lookup (priv->metadata, key);
+}
+
+/**
+ * gs_app_set_metadata_variant:
+ * @app: a #GsApp
+ * @key: a string, e.g. "fwupd::DeviceID"
+ * @value: a #GVariant
+ *
+ * Sets some metadata for the application.
+ * Is is expected that plugins namespace any plugin-specific metadata,
+ * for example `fwupd::device-id`.
+ *
+ * Since: 3.26
+ **/
+void
+gs_app_set_metadata_variant (GsApp *app, const gchar *key, GVariant *value)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	GVariant *found;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* if no value, then remove the key */
+	if (value == NULL) {
+		g_hash_table_remove (priv->metadata, key);
+		return;
+	}
+
+	/* check we're not overwriting */
+	found = g_hash_table_lookup (priv->metadata, key);
+	if (found != NULL) {
+		if (g_variant_equal (found, value))
+			return;
+		if (g_variant_type_equal (g_variant_get_type (value), G_VARIANT_TYPE_STRING) &&
+		    g_variant_type_equal (g_variant_get_type (found), G_VARIANT_TYPE_STRING)) {
+			g_debug ("tried overwriting %s key %s from %s to %s",
+				 priv->id, key,
+				 g_variant_get_string (found, NULL),
+				 g_variant_get_string (value, NULL));
+		} else {
+			g_debug ("tried overwriting %s key %s (%s->%s)",
+				 priv->id, key,
+				 g_variant_get_type_string (found),
+				 g_variant_get_type_string (value));
+		}
+		return;
+	}
+	g_hash_table_insert (priv->metadata, (gpointer) g_intern_string (key),
+			     metadata_value_acquire (value));
+}
+
+/**
+ * gs_app_dup_addons:
+ * @app: a #GsApp
+ *
+ * Gets the list of addons for the application.
+ *
+ * Returns: (transfer full) (nullable): a list of addons, or %NULL if there are none
+ *
+ * Since: 43
+ */
+GsAppList *
+gs_app_dup_addons (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+	return (priv->addons != NULL) ? g_object_ref (priv->addons) : NULL;
+}
+
+/**
+ * gs_app_add_addons:
+ * @app: a #GsApp
+ * @addons: (transfer none) (not nullable): a list of #GsApps
+ *
+ * Adds zero or more addons to the list of application addons.
+ *
+ * Since: 43
+ **/
+void
+gs_app_add_addons (GsApp     *app,
+                   GsAppList *addons)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_autoptr(GsAppList) new_addons = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (GS_IS_APP_LIST (addons));
+
+	if (gs_app_list_length (addons) == 0)
+		return;
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->addons != NULL)
+		new_addons = gs_app_list_copy (priv->addons);
+	else
+		new_addons = gs_app_list_new ();
+	gs_app_list_add_list (new_addons, addons);
+
+	g_set_object (&priv->addons, new_addons);
+}
+
+/**
+ * gs_app_remove_addon:
+ * @app: a #GsApp
+ * @addon: a #GsApp
+ *
+ * Removes an addon from the list of application addons.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_remove_addon (GsApp *app, GsApp *addon)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (GS_IS_APP (addon));
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->addons != NULL)
+		gs_app_list_remove (priv->addons, addon);
+}
+
+/**
+ * gs_app_get_related:
+ * @app: a #GsApp
+ *
+ * Gets any related applications.
+ *
+ * Returns: (transfer none): a list of applications
+ *
+ * Since: 3.22
+ **/
+GsAppList *
+gs_app_get_related (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	return priv->related;
+}
+
+/**
+ * gs_app_add_related:
+ * @app: a #GsApp
+ * @app2: a #GsApp
+ *
+ * Adds a related application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_add_related (GsApp *app, GsApp *app2)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	GsAppPrivate *priv2 = gs_app_get_instance_private (app2);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (GS_IS_APP (app2));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* if the app is updatable-live and any related app is not then
+	 * degrade to the offline state */
+	if (priv->state == GS_APP_STATE_UPDATABLE_LIVE &&
+	    priv2->state != GS_APP_STATE_UPDATABLE_LIVE)
+		gs_app_set_state_internal (app, GS_APP_STATE_UPDATABLE);
+
+	gs_app_list_add (priv->related, app2);
+}
+
+/**
+ * gs_app_get_install_date:
+ * @app: a #GsApp
+ *
+ * Gets the date that an application was installed.
+ *
+ * Returns: A UNIX epoch, or 0 for unset
+ *
+ * Since: 3.22
+ **/
+guint64
+gs_app_get_install_date (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), 0);
+	return priv->install_date;
+}
+
+/**
+ * gs_app_set_install_date:
+ * @app: a #GsApp
+ * @install_date: an epoch, or %GS_APP_INSTALL_DATE_UNKNOWN
+ *
+ * Sets the date that an application was installed.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_install_date (GsApp *app, guint64 install_date)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+	if (install_date == priv->install_date)
+		return;
+	priv->install_date = install_date;
+}
+
+/**
+ * gs_app_get_release_date:
+ * @app: a #GsApp
+ *
+ * Gets the date that an application was released.
+ *
+ * Returns: A UNIX epoch, or 0 for unset
+ *
+ * Since: 3.40
+ **/
+guint64
+gs_app_get_release_date (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), 0);
+	return priv->release_date;
+}
+
+/**
+ * gs_app_set_release_date:
+ * @app: a #GsApp
+ * @release_date: an epoch, or 0
+ *
+ * Sets the date that an application was released.
+ *
+ * Since: 3.40
+ **/
+void
+gs_app_set_release_date (GsApp *app, guint64 release_date)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+	if (release_date == priv->release_date)
+		return;
+	priv->release_date = release_date;
+}
+
+/**
+ * gs_app_is_installed:
+ * @app: a #GsApp
+ *
+ * Gets whether the app is installed or not.
+ *
+ * Returns: %TRUE if the app is installed, %FALSE otherwise.
+ *
+ * Since: 3.22
+ **/
+gboolean
+gs_app_is_installed (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+	return gs_app_state_is_installed (priv->state);
+}
+
+/**
+ * gs_app_is_updatable:
+ * @app: a #GsApp
+ *
+ * Gets whether the app is updatable or not.
+ *
+ * Returns: %TRUE if the app is updatable, %FALSE otherwise.
+ *
+ * Since: 3.22
+ **/
+gboolean
+gs_app_is_updatable (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+	if (priv->kind == AS_COMPONENT_KIND_OPERATING_SYSTEM)
+		return TRUE;
+	return gs_app_state_is_updatable (priv->state);
+}
+
+static void
+calculate_key_colors (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GIcon) icon_small = NULL;
+	g_autoptr(GdkPixbuf) pb_small = NULL;
+	const gchar *overrides_str;
+
+	/* Lazily create the array */
+	if (priv->key_colors == NULL)
+		priv->key_colors = g_array_new (FALSE, FALSE, sizeof (GdkRGBA));
+	priv->user_key_colors = FALSE;
+
+	/* Look for an override first. Parse and use it if possible. This is
+	 * typically specified in the appdata for an app as:
+	 * |[
+	 * <component>
+	 *   <custom>
+	 *     <value key="GnomeSoftware::key-colors">[(124, 53, 77), (99, 16, 0)]</value>
+	 *   </custom>
+	 * </component>
+	 * ]|
+	 *
+	 * Note it's ignored when the appstream data defines `<branding/>` colors.
+	 */
+	overrides_str = gs_app_get_metadata_item (app, "GnomeSoftware::key-colors");
+	if (overrides_str != NULL) {
+		g_autoptr(GVariant) overrides = NULL;
+		g_autoptr(GError) local_error = NULL;
+
+		overrides = g_variant_parse (G_VARIANT_TYPE ("a(yyy)"),
+					     overrides_str,
+					     NULL,
+					     NULL,
+					     &local_error);
+
+		if (overrides != NULL && g_variant_n_children (overrides) > 0) {
+			GVariantIter iter;
+			guint8 red, green, blue;
+
+			g_variant_iter_init (&iter, overrides);
+			while (g_variant_iter_loop (&iter, "(yyy)", &red, &green, &blue)) {
+				GdkRGBA rgba;
+				rgba.red = (gdouble) red / 255.0;
+				rgba.green = (gdouble) green / 255.0;
+				rgba.blue = (gdouble) blue / 255.0;
+				rgba.alpha = 1.0;
+				g_array_append_val (priv->key_colors, rgba);
+			}
+
+			priv->user_key_colors = TRUE;
+
+			return;
+		} else {
+			g_warning ("Invalid value for GnomeSoftware::key-colors for %s: %s",
+				   gs_app_get_id (app), local_error->message);
+			/* fall through */
+		}
+	}
+
+	/* Try and load the pixbuf. */
+	icon_small = gs_app_get_icon_for_size (app, 32, 1, NULL);
+
+	if (icon_small == NULL) {
+		g_debug ("no pixbuf, so no key colors");
+		return;
+	} else if (G_IS_LOADABLE_ICON (icon_small)) {
+		g_autoptr(GInputStream) icon_stream = g_loadable_icon_load (G_LOADABLE_ICON (icon_small), 32, NULL, NULL, NULL);
+		if (icon_stream)
+			pb_small = gdk_pixbuf_new_from_stream_at_scale (icon_stream, 32, 32, TRUE, NULL, NULL);
+	} else if (G_IS_THEMED_ICON (icon_small)) {
+		g_autoptr(GtkIconPaintable) icon_paintable = NULL;
+		g_autoptr(GtkIconTheme) theme = get_icon_theme ();
+
+		icon_paintable = gtk_icon_theme_lookup_by_gicon (theme, icon_small,
+								 32, 1,
+								 gtk_get_locale_direction (),
+								 0);
+		if (icon_paintable != NULL) {
+			g_autoptr(GFile) file = NULL;
+			g_autofree gchar *path = NULL;
+
+			file = gtk_icon_paintable_get_file (icon_paintable);
+			if (file != NULL)
+				path = g_file_get_path (file);
+
+			if (path != NULL) {
+				pb_small = gdk_pixbuf_new_from_file_at_size (path, 32, 32, NULL);
+			} else {
+				const gchar *const *names = g_themed_icon_get_names (G_THEMED_ICON (icon_small));
+				for (guint i = 0; names != NULL && names[i] != NULL && pb_small == NULL; i++) {
+					g_autoptr(GError) local_error = NULL;
+					g_autofree gchar *resource_path = NULL;
+					resource_path = g_strconcat ("/org/gnome/Software/icons/scalable/apps/", names[i], ".svg", NULL);
+					pb_small = gdk_pixbuf_new_from_resource (resource_path, &local_error);
+					if (pb_small == NULL)
+						g_warning ("Failed to load icon from resource '%s': %s", resource_path, local_error != NULL ? local_error->message : "Unknown error");
+				}
+			}
+		}
+
+	} else {
+		g_debug ("unsupported pixbuf, so no key colors");
+		return;
+	}
+
+	if (pb_small == NULL) {
+		g_debug ("pixbuf couldn’t be loaded, so no key colors");
+		return;
+	}
+
+	/* get a list of key colors */
+	g_clear_pointer (&priv->key_colors, g_array_unref);
+	priv->key_colors = gs_calculate_key_colors (pb_small);
+}
+
+/**
+ * gs_app_get_key_colors:
+ * @app: a #GsApp
+ *
+ * Gets the key colors used in the application icon.
+ *
+ * Returns: (element-type GdkRGBA) (transfer none): a list
+ *
+ * Since: 40
+ **/
+GArray *
+gs_app_get_key_colors (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	if (priv->key_colors == NULL)
+		calculate_key_colors (app);
+
+	return priv->key_colors;
+}
+
+/**
+ * gs_app_set_key_colors:
+ * @app: a #GsApp
+ * @key_colors: (element-type GdkRGBA): a set of key colors
+ *
+ * Sets the key colors used in the application icon.
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_key_colors (GsApp *app, GArray *key_colors)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (key_colors != NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+	priv->user_key_colors = FALSE;
+	_g_set_array (&priv->key_colors, key_colors);
+}
+
+/**
+ * gs_app_get_user_key_colors:
+ * @app: a #GsApp
+ *
+ * Returns whether the key colors provided by gs_app_get_key_colors()
+ * are set by the user (using `GnomeSoftware::key-colors`). %FALSE
+ * means the colors have been calculated from the @app icon.
+ *
+ * Returns: whether the key colors have been provided by the user.
+ *
+ * Since: 42
+ **/
+gboolean
+gs_app_get_user_key_colors (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+	return priv->user_key_colors;
+}
+
+/**
+ * gs_app_set_key_color_for_color_scheme:
+ * @app: a #GsApp
+ * @for_color_scheme: for which #GsColorScheme
+ * @rgba: (nullable): a #GdkRGBA to use, or %NULL to unset
+ *
+ * Sets preferred app color (key color) for the specified color scheme.
+ * When the @for_color_scheme is %GS_COLOR_SCHEME_ANY, then covers both
+ * color schemes, unless they've been previously set.
+ *
+ * Use %NULL @rgba to unset the color.
+ *
+ * Since: 47
+ **/
+void
+gs_app_set_key_color_for_color_scheme (GsApp *app,
+				       GsColorScheme for_color_scheme,
+				       const GdkRGBA *rgba)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+	switch (for_color_scheme) {
+	case GS_COLOR_SCHEME_ANY:
+		if (rgba != NULL) {
+			if (!priv->key_color_for_light_set) {
+				priv->key_color_for_light = *rgba;
+				priv->key_color_for_light_set = TRUE;
+			}
+			if (!priv->key_color_for_dark_set) {
+				priv->key_color_for_dark = *rgba;
+				priv->key_color_for_dark_set = TRUE;
+			}
+		} else {
+			priv->key_color_for_light_set = FALSE;
+			priv->key_color_for_dark_set = FALSE;
+		}
+		break;
+	case GS_COLOR_SCHEME_LIGHT:
+		if (rgba != NULL) {
+			priv->key_color_for_light = *rgba;
+			priv->key_color_for_light_set = TRUE;
+		} else {
+			priv->key_color_for_light_set = FALSE;
+		}
+		break;
+	case GS_COLOR_SCHEME_DARK:
+		if (rgba != NULL) {
+			priv->key_color_for_dark = *rgba;
+			priv->key_color_for_dark_set = TRUE;
+		} else {
+			priv->key_color_for_dark_set = FALSE;
+		}
+		break;
+	default:
+		g_assert_not_reached ();
+	}
+}
+
+/**
+ * gs_app_get_key_color_for_color_scheme:
+ * @app: a #GsApp
+ * @for_color_scheme: for which #GsColorScheme
+ * @out_rgba: (out caller-allocates): a #GdkRGBA to store the value in
+ *
+ * Gets preferred app color (key color) previously set by
+ * the gs_app_set_key_color_for_color_scheme().
+ *
+ * When the @for_color_scheme is %GS_COLOR_SCHEME_ANY, then returns whichever
+ * color scheme's color is set, in no particular order.
+ *
+ * The @out_rgba is left untouched when no color for the @for_color_scheme
+ * had been set and returns %FALSE.
+ *
+ * Returns: %TRUE, when the color for the @for_color_scheme had been previously set
+ *    and the @out_rgba had been populated, %FALSE otherwise
+ *
+ * Since: 47
+ **/
+gboolean
+gs_app_get_key_color_for_color_scheme (GsApp *app,
+				       GsColorScheme for_color_scheme,
+				       GdkRGBA *out_rgba)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+	switch (for_color_scheme) {
+	case GS_COLOR_SCHEME_ANY:
+		if (priv->key_color_for_light_set) {
+			*out_rgba = priv->key_color_for_light;
+			return TRUE;
+		}
+		if (priv->key_color_for_dark_set) {
+			*out_rgba = priv->key_color_for_dark;
+			return TRUE;
+		}
+		break;
+	case GS_COLOR_SCHEME_LIGHT:
+		if (priv->key_color_for_light_set) {
+			*out_rgba = priv->key_color_for_light;
+			return TRUE;
+		}
+		break;
+	case GS_COLOR_SCHEME_DARK:
+		if (priv->key_color_for_dark_set) {
+			*out_rgba = priv->key_color_for_dark;
+			return TRUE;
+		}
+		break;
+	default:
+		g_assert_not_reached ();
+	}
+
+	return FALSE;
+}
+
+/**
+ * gs_app_add_kudo:
+ * @app: a #GsApp
+ * @kudo: a #GsAppKudo, e.g. %GS_APP_KUDO_MY_LANGUAGE
+ *
+ * Adds a kudo to the application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_add_kudo (GsApp *app, GsAppKudo kudo)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+	if (kudo & GS_APP_KUDO_SANDBOXED_SECURE)
+		kudo |= GS_APP_KUDO_SANDBOXED;
+	priv->kudos |= kudo;
+}
+
+/**
+ * gs_app_remove_kudo:
+ * @app: a #GsApp
+ * @kudo: a #GsAppKudo, e.g. %GS_APP_KUDO_MY_LANGUAGE
+ *
+ * Removes a kudo from the application.
+ *
+ * Since: 3.30
+ **/
+void
+gs_app_remove_kudo (GsApp *app, GsAppKudo kudo)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+	priv->kudos &= ~kudo;
+}
+
+/**
+ * gs_app_has_kudo:
+ * @app: a #GsApp
+ * @kudo: a #GsAppKudo, e.g. %GS_APP_KUDO_MY_LANGUAGE
+ *
+ * Finds out if a kudo has been awarded by the application.
+ *
+ * Returns: %TRUE if the app has the specified kudo
+ *
+ * Since: 3.22
+ **/
+gboolean
+gs_app_has_kudo (GsApp *app, GsAppKudo kudo)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+	return (priv->kudos & kudo) > 0;
+}
+
+/**
+ * gs_app_get_kudos_percentage:
+ * @app: a #GsApp
+ *
+ * Gets the kudos, as a percentage value.
+ *
+ * Returns: a percentage, with 0 for no kudos and a maximum of 100.
+ *
+ * Since: 3.22
+ **/
+guint
+gs_app_get_kudos_percentage (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	guint percentage = 0;
+
+	g_return_val_if_fail (GS_IS_APP (app), 0);
+
+	if ((priv->kudos & GS_APP_KUDO_MY_LANGUAGE) > 0)
+		percentage += 20;
+	if ((priv->kudos & GS_APP_KUDO_RECENT_RELEASE) > 0)
+		percentage += 20;
+	if ((priv->kudos & GS_APP_KUDO_FEATURED_RECOMMENDED) > 0)
+		percentage += 20;
+	if ((priv->kudos & GS_APP_KUDO_HAS_KEYWORDS) > 0)
+		percentage += 5;
+	if ((priv->kudos & GS_APP_KUDO_HAS_SCREENSHOTS) > 0)
+		percentage += 20;
+	if ((priv->kudos & GS_APP_KUDO_HI_DPI_ICON) > 0)
+		percentage += 20;
+	if ((priv->kudos & GS_APP_KUDO_SANDBOXED) > 0)
+		percentage += 20;
+	if ((priv->kudos & GS_APP_KUDO_SANDBOXED_SECURE) > 0)
+		percentage += 20;
+
+	return MIN (percentage, 100);
+}
+
+/**
+ * gs_app_has_quirk:
+ * @app: a #GsApp
+ * @quirk: a #GsAppQuirk, e.g. %GS_APP_QUIRK_COMPULSORY
+ *
+ * Finds out if an application has a specific quirk.
+ *
+ * Returns: %TRUE for success
+ *
+ * Since: 3.22
+ **/
+gboolean
+gs_app_has_quirk (GsApp *app, GsAppQuirk quirk)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+
+	return (priv->quirk & quirk) > 0;
+}
+
+/* The whole quirk bitmask, as gs_app_snapshot_facts() copies it */
+GsAppQuirk
+gs_app_get_quirks (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), GS_APP_QUIRK_NONE);
+
+	return priv->quirk;
+}
+
+/**
+ * gs_app_add_quirk:
+ * @app: a #GsApp
+ * @quirk: a #GsAppQuirk, e.g. %GS_APP_QUIRK_COMPULSORY
+ *
+ * Adds a quirk to an application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_add_quirk (GsApp *app, GsAppQuirk quirk)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	/* same */
+	if ((priv->quirk & quirk) > 0)
+		return;
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	priv->quirk |= quirk;
+}
+
+/**
+ * gs_app_remove_quirk:
+ * @app: a #GsApp
+ * @quirk: a #GsAppQuirk, e.g. %GS_APP_QUIRK_COMPULSORY
+ *
+ * Removes a quirk from an application.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_remove_quirk (GsApp *app, GsAppQuirk quirk)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	/* same */
+	if ((priv->quirk & quirk) == 0)
+		return;
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	priv->quirk &= ~quirk;
+}
+
+/**
+ * gs_app_set_match_value:
+ * @app: a #GsApp
+ * @match_value: a value
+ *
+ * Set a match quality value, where higher values correspond to a
+ * "better" search match, and should be shown above lower results.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_match_value (GsApp *app, guint match_value)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+	priv->match_value = match_value;
+}
+
+/**
+ * gs_app_get_match_value:
+ * @app: a #GsApp
+ *
+ * Get a match quality value, where higher values correspond to a
+ * "better" search match, and should be shown above lower results.
+ *
+ * Note: This value is only valid when processing the result set
+ * and may be overwritten on subsequent searches if the plugin is using
+ * a cache.
+ *
+ * Returns: a value, where higher is better
+ *
+ * Since: 3.22
+ **/
+guint
+gs_app_get_match_value (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), 0);
+	return priv->match_value;
+}
+
+/**
+ * gs_app_set_priority:
+ * @app: a #GsApp
+ * @priority: a value
+ *
+ * Set a priority value.
+ *
+ * Since: 3.22
+ **/
+void
+gs_app_set_priority (GsApp *app, guint priority)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_if_fail (GS_IS_APP (app));
+	priv->priority = priority;
+}
+
+/**
+ * gs_app_get_priority:
+ * @app: a #GsApp
+ *
+ * Get a priority value, where higher values will be chosen where
+ * multiple #GsApp's match a specific rule.
+ *
+ * Returns: a value, where higher is better
+ *
+ * Since: 3.22
+ **/
+guint
+gs_app_get_priority (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_return_val_if_fail (GS_IS_APP (app), 0);
+
+	/* If the priority hasn’t been explicitly set, fetch it from the app’s
+	 * management plugin. */
+	if (priv->priority == 0) {
+		g_autoptr(GsPlugin) plugin = gs_app_dup_management_plugin (app);
+		if (plugin != NULL)
+			priv->priority = gs_plugin_get_priority (plugin);
+	}
+
+	return priv->priority;
+}
+
+static void
+gs_app_set_property (GObject *object, guint prop_id, const GValue *value, GParamSpec *pspec)
+{
+	GsApp *app = GS_APP (object);
+
+	switch ((GsAppProperty) prop_id) {
+	case PROP_ID:
+		gs_app_set_id (app, g_value_get_string (value));
+		break;
+	default:
+		G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+		break;
+	}
+}
+
+static void
+gs_app_dispose (GObject *object)
+{
+	GsApp *app = GS_APP (object);
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_clear_object (&priv->runtime);
+	if (priv->observers != NULL) {
+		for (guint i = 0; i < priv->observers->len; i++)
+			operation_observer_unref (g_ptr_array_index (priv->observers, i));
+		g_clear_pointer (&priv->observers, g_ptr_array_unref);
+	}
+
+	g_clear_pointer (&priv->addons, g_object_unref);
+	g_clear_pointer (&priv->related, g_object_unref);
+	g_clear_pointer (&priv->screenshots, g_ptr_array_unref);
+	g_clear_pointer (&priv->reviews, g_ptr_array_unref);
+	g_clear_pointer (&priv->provided, g_ptr_array_unref);
+	g_clear_pointer (&priv->icons, g_ptr_array_unref);
+	g_clear_pointer (&priv->version_history, g_ptr_array_unref);
+	g_clear_pointer (&priv->relations, g_ptr_array_unref);
+	g_weak_ref_clear (&priv->management_plugin_weak);
+
+	G_OBJECT_CLASS (gs_app_parent_class)->dispose (object);
+}
+
+static void
+gs_app_finalize (GObject *object)
+{
+	GsApp *app = GS_APP (object);
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_mutex_clear (&priv->mutex);
+	g_free (priv->id);
+	g_free (priv->unique_id);
+	g_clear_pointer (&priv->key, g_ref_string_release);
+	g_free (priv->branch);
+	g_free (priv->name);
+	g_free (priv->renamed_from);
+	g_free (priv->url_missing);
+	g_clear_pointer (&priv->urls, g_hash_table_unref);
+	g_hash_table_unref (priv->launchables);
+	g_free (priv->license);
+	g_free (priv->origin);
+	g_free (priv->origin_ui);
+	g_free (priv->origin_appstream);
+	g_free (priv->origin_hostname);
+	g_ptr_array_unref (priv->sources);
+	g_ptr_array_unref (priv->source_ids);
+	g_free (priv->project_group);
+	g_free (priv->developer_name);
+	g_free (priv->agreement);
+	g_free (priv->version);
+	g_free (priv->summary);
+	g_free (priv->summary_missing);
+	g_clear_pointer (&priv->description, g_ref_string_release);
+	g_free (priv->update_version);
+	g_free (priv->update_details_markup);
+	g_hash_table_unref (priv->metadata);
+	g_clear_pointer (&priv->key_colors, g_array_unref);
+	g_clear_object (&priv->local_file);
+	g_clear_object (&priv->content_rating);
+	g_clear_object (&priv->action_screenshot);
+	g_clear_object (&priv->update_permissions);
+	g_clear_object (&priv->permissions);
+
+	G_OBJECT_CLASS (gs_app_parent_class)->finalize (object);
+}
+
+static void
+gs_app_class_init (GsAppClass *klass)
+{
+	GObjectClass *object_class = G_OBJECT_CLASS (klass);
+	object_class->dispose = gs_app_dispose;
+	object_class->finalize = gs_app_finalize;
+	object_class->set_property = gs_app_set_property;
+
+	/**
+	 * GsApp:id:
+	 */
+	obj_props[PROP_ID] = g_param_spec_string ("id", NULL, NULL,
+				     NULL,
+				     G_PARAM_WRITABLE | G_PARAM_CONSTRUCT | G_PARAM_STATIC_STRINGS);
+
+	g_object_class_install_properties (object_class, G_N_ELEMENTS (obj_props), obj_props);
+}
+
+static void
+gs_app_init (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	priv->sources = g_ptr_array_new_with_free_func (g_free);
+	priv->source_ids = g_ptr_array_new_with_free_func (g_free);
+	priv->related = gs_app_list_new ();
+	priv->screenshots = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
+	priv->reviews = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
+	priv->provided = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
+	/* the keys are interned: a few dozen for all the apps */
+	priv->metadata = g_hash_table_new_full (g_str_hash,
+	                                        g_str_equal,
+	                                        NULL,
+	                                        (GDestroyNotify) metadata_value_release);
+	priv->launchables = g_hash_table_new_full (g_str_hash,
+	                                           g_str_equal,
+	                                           NULL,
+	                                           g_free);
+	priv->allow_cancel = TRUE;
+	priv->progress = GS_APP_PROGRESS_UNKNOWN;
+	priv->size_download_type = GS_SIZE_TYPE_UNKNOWN;
+	priv->size_installed_type = GS_SIZE_TYPE_UNKNOWN;
+	priv->size_cache_data_type = GS_SIZE_TYPE_UNKNOWN;
+	priv->size_user_data_type = GS_SIZE_TYPE_UNKNOWN;
+	/* what the app is made with is as fresh as the installation now */
+	priv->state_read_at = gs_app_state_clock_now ();
+	g_mutex_init (&priv->mutex);
+}
+
+/**
+ * gs_app_new:
+ * @id: an application ID, or %NULL, e.g. "org.gnome.Software.desktop"
+ *
+ * Creates a new application object.
+ *
+ * The ID should only be set when the application ID (with optional prefix) is
+ * known; it is perfectly valid to use gs_app_new() with an @id of %NULL, and
+ * then relying on another plugin to set the @id using gs_app_set_id() based on
+ * some other information.
+ *
+ * For instance, a #GsApp is created with no ID when returning results from the
+ * packagekit plugin, but with the default source name set as the package name.
+ * The source name is read by the appstream plugin, and if matched in the
+ * AppStream XML the correct ID is set, along with other higher quality data
+ * like the application icon and long description.
+ *
+ * Returns: a new #GsApp
+ *
+ * Since: 3.22
+ **/
+GsApp *
+gs_app_new (const gchar *id)
+{
+	GsApp *app;
+	app = g_object_new (GS_TYPE_APP,
+			    "id", id,
+			    NULL);
+	return GS_APP (app);
+}
+
+/**
+ * gs_app_set_from_unique_id:
+ * @app: a #GsApp
+ * @unique_id: an application unique ID, e.g.
+ *	`system/flatpak/gnome/desktop/org.gnome.Software.desktop/master`
+ *
+ * Sets details on an application object.
+ *
+ * The unique ID will be parsed to set some information in the application such
+ * as the scope, bundle kind, id, etc.
+ *
+ * Since: 3.26
+ **/
+void
+gs_app_set_from_unique_id (GsApp *app, const gchar *unique_id, AsComponentKind kind)
+{
+	g_auto(GStrv) split = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (unique_id != NULL);
+
+	if (kind != AS_COMPONENT_KIND_UNKNOWN)
+		gs_app_set_kind (app, kind);
+
+	split = g_strsplit (unique_id, "/", -1);
+	if (g_strv_length (split) != 5)
+		return;
+	if (g_strcmp0 (split[0], "*") != 0)
+		gs_app_set_scope (app, as_component_scope_from_string (split[0]));
+	if (g_strcmp0 (split[1], "*") != 0)
+		gs_app_set_bundle_kind (app, as_bundle_kind_from_string (split[1]));
+	if (g_strcmp0 (split[2], "*") != 0)
+		gs_app_set_origin (app, split[2]);
+	if (g_strcmp0 (split[3], "*") != 0)
+		gs_app_set_id (app, split[3]);
+	if (g_strcmp0 (split[4], "*") != 0)
+		gs_app_set_branch (app, split[4]);
+}
+
+/**
+ * gs_app_dup_origin_ui:
+ * @app: a #GsApp
+ * @with_packaging_format: %TRUE, to include also packaging format
+ *
+ * Gets the package origin that's suitable for UI use, i.e. the value of
+ * #GsApp:origin-ui.
+ *
+ * Returns: (not nullable) (transfer full): The package origin for UI use
+ *
+ * Since: 43
+ **/
+gchar *
+gs_app_dup_origin_ui (GsApp *app,
+		      gboolean with_packaging_format)
+{
+	GsAppPrivate *priv;
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_autoptr(GsOsRelease) os_release = NULL;
+	const gchar *origin_str = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	/* use the distro name for official packages */
+	if (gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE) &&
+	    gs_app_get_kind (app) != AS_COMPONENT_KIND_REPOSITORY) {
+		os_release = gs_os_release_new (NULL);
+		if (os_release != NULL) {
+			origin_str = gs_os_release_get_vendor_name (os_release);
+			if (origin_str == NULL)
+				origin_str = gs_os_release_get_name (os_release);
+		}
+	}
+
+	priv = gs_app_get_instance_private (app);
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (!origin_str) {
+		origin_str = priv->origin_ui;
+
+		if (origin_str == NULL || origin_str[0] == '\0') {
+			/* use "Local file" rather than the filename for local files */
+			if (gs_app_get_state (app) == GS_APP_STATE_AVAILABLE_LOCAL ||
+			    gs_app_get_local_file (app) != NULL)
+				origin_str = _("Local file");
+			else if (g_strcmp0 (gs_app_get_origin (app), "flathub") == 0)
+				origin_str = "Flathub";
+			else if (g_strcmp0 (gs_app_get_origin (app), "flathub-beta") == 0)
+				origin_str = "Flathub Beta";
+			else
+				origin_str = gs_app_get_origin (app);
+		}
+	}
+
+	if (with_packaging_format) {
+		g_autofree gchar *packaging_format = NULL;
+
+		packaging_format = gs_app_get_packaging_format (app);
+
+		if (packaging_format) {
+			/* TRANSLATORS: the first %s is replaced with an origin name;
+			   the second %s is replaced with the packaging format.
+			   Example string: "Local file (RPM)" */
+			return g_strdup_printf (_("%s (%s)"), origin_str, packaging_format);
+		}
+	}
+
+	return g_strdup (origin_str);
+}
+
+/**
+ * gs_app_set_origin_ui:
+ * @app: a #GsApp
+ * @origin_ui: (not nullable): the new origin UI
+ *
+ * Set the value of #GsApp:origin-ui.
+ */
+void
+gs_app_set_origin_ui (GsApp *app,
+		      const gchar *origin_ui)
+{
+	GsAppPrivate *priv;
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	priv = gs_app_get_instance_private (app);
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (origin_ui && !*origin_ui)
+		origin_ui = NULL;
+
+	if (g_strcmp0 (priv->origin_ui, origin_ui) == 0)
+		return;
+
+	g_free (priv->origin_ui);
+	priv->origin_ui = g_strdup (origin_ui);
+}
+
+/**
+ * gs_app_get_packaging_format:
+ * @app: a #GsApp
+ *
+ * Gets the packaging format, e.g. 'RPM' or 'Flatpak'.
+ *
+ * Returns: The packaging format
+ *
+ * Since: 3.32
+ **/
+gchar *
+gs_app_get_packaging_format (GsApp *app)
+{
+	AsBundleKind bundle_kind;
+	const gchar *bundle_kind_ui;
+	const gchar *packaging_format;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	/* does the app have packaging format set? */
+	packaging_format = gs_app_get_metadata_item (app, "GnomeSoftware::PackagingFormat");
+	if (packaging_format != NULL)
+		return g_strdup (packaging_format);
+
+	/* fall back to bundle kind */
+	bundle_kind = gs_app_get_bundle_kind (app);
+	switch (bundle_kind) {
+	case AS_BUNDLE_KIND_UNKNOWN:
+		bundle_kind_ui = NULL;
+		break;
+	case AS_BUNDLE_KIND_LIMBA:
+		bundle_kind_ui = "Limba";
+		break;
+	case AS_BUNDLE_KIND_FLATPAK:
+		bundle_kind_ui = "Flatpak";
+		break;
+	case AS_BUNDLE_KIND_SNAP:
+		bundle_kind_ui = "Snap";
+		break;
+	case AS_BUNDLE_KIND_PACKAGE:
+		bundle_kind_ui = _("Package");
+		break;
+	case AS_BUNDLE_KIND_CABINET:
+		bundle_kind_ui = "Cabinet";
+		break;
+	case AS_BUNDLE_KIND_APPIMAGE:
+		bundle_kind_ui = "AppImage";
+		break;
+	default:
+		g_warning ("unhandled bundle kind %s", as_bundle_kind_to_string (bundle_kind));
+		bundle_kind_ui = as_bundle_kind_to_string (bundle_kind);
+	}
+
+	return g_strdup (bundle_kind_ui);
+}
+
+/**
+ * gs_app_get_packaging_format_raw:
+ * @app: a #GsApp
+ *
+ * Similar to gs_app_get_packaging_format(), but it does not return a newly
+ * allocated string and the value is not suitable for the UI. Depending on
+ * the plugin, it can be "deb", "flatpak", "package", "RPM", "snap", ....
+ *
+ * Returns: The raw value of the packaging format
+ *
+ * Since: 41
+ **/
+const gchar *
+gs_app_get_packaging_format_raw (GsApp *app)
+{
+	const gchar *packaging_format;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	packaging_format = gs_app_get_metadata_item (app, "GnomeSoftware::PackagingFormat");
+	if (packaging_format != NULL)
+		return packaging_format;
+
+	return as_bundle_kind_to_string (gs_app_get_bundle_kind (app));
+}
+
+/**
+ * gs_app_subsume_metadata:
+ * @app: a #GsApp
+ * @donor: another #GsApp
+ *
+ * Copies any metadata from @donor to @app.
+ *
+ * Since: 3.32
+ **/
+void
+gs_app_subsume_metadata (GsApp *app, GsApp *donor)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (donor);
+	g_autoptr(GList) keys = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (GS_IS_APP (donor));
+
+	keys = g_hash_table_get_keys (priv->metadata);
+	for (GList *l = keys; l != NULL; l = l->next) {
+		const gchar *key = l->data;
+		GVariant *tmp = gs_app_get_metadata_variant (donor, key);
+		if (gs_app_get_metadata_variant (app, key) != NULL)
+			continue;
+		gs_app_set_metadata_variant (app, key, tmp);
+	}
+}
+
+/**
+ * gs_app_dup_permissions:
+ * @app: a #GsApp
+ *
+ * Get a reference to the @app permissions. The returned value can
+ * be %NULL, when the app's permissions are unknown. Free the returned pointer,
+ * if not %NULL, with g_object_unref(), when no longer needed.
+ *
+ * Returns: (nullable) (transfer full): referenced #GsAppPermissions,
+ *    or %NULL
+ *
+ * Since: 43
+ **/
+GsAppPermissions *
+gs_app_dup_permissions (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+	return priv->permissions ? g_object_ref (priv->permissions) : NULL;
+}
+
+/**
+ * gs_app_set_permissions:
+ * @app: a #GsApp
+ * @permissions: (nullable) (transfer none): a #GsAppPermissions, or %NULL
+ *
+ * Set permissions for the @app. The @permissions is referenced,
+ * if not %NULL.
+ *
+ * Note the @permissions need to be sealed.
+ *
+ * Since: 43
+ **/
+void
+gs_app_set_permissions (GsApp *app,
+			GsAppPermissions *permissions)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (permissions == NULL || gs_app_permissions_is_sealed (permissions));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (priv->permissions == permissions)
+		return;
+	g_clear_object (&priv->permissions);
+	if (permissions != NULL)
+		priv->permissions = g_object_ref (permissions);
+}
+
+/**
+ * gs_app_dup_update_permissions:
+ * @app: a #GsApp
+ *
+ * Get a reference to the update permissions. The returned value can
+ * be %NULL, when no update permissions had been set. Free
+ * the returned pointer, if not %NULL, with g_object_unref(), when
+ * no longer needed.
+ *
+ * Returns: (nullable) (transfer full): referenced #GsAppPermissions,
+ *    or %NULL
+ *
+ * Since: 43
+ **/
+GsAppPermissions *
+gs_app_dup_update_permissions (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	locker = g_mutex_locker_new (&priv->mutex);
+	return priv->update_permissions ? g_object_ref (priv->update_permissions) : NULL;
+}
+
+/**
+ * gs_app_set_update_permissions:
+ * @app: a #GsApp
+ * @update_permissions: (nullable) (transfer none): a #GsAppPermissions, or %NULL
+ *
+ * Set update permissions for the @app, that is, the permissions, which change
+ * in an update or similar reasons. The @update_permissions is referenced,
+ * if not %NULL.
+ *
+ * Note the @update_permissions need to be sealed.
+ *
+ * Since: 43
+ **/
+void
+gs_app_set_update_permissions (GsApp *app,
+			       GsAppPermissions *update_permissions)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+	g_return_if_fail (update_permissions == NULL || gs_app_permissions_is_sealed (update_permissions));
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (priv->update_permissions != update_permissions) {
+		g_clear_object (&priv->update_permissions);
+		if (update_permissions != NULL)
+			priv->update_permissions = g_object_ref (update_permissions);
+	}
+}
+
+/**
+ * gs_app_get_version_history:
+ * @app: a #GsApp
+ *
+ * Gets the list of past releases for an application (including the latest
+ * one).
+ *
+ * Returns: (element-type AsRelease) (transfer container) (nullable): a list, or
+ *     %NULL if the version history is not known
+ *
+ * Since: 41
+ **/
+GPtrArray *
+gs_app_get_version_history (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	if (priv->version_history == NULL)
+		return NULL;
+	return g_ptr_array_ref (priv->version_history);
+}
+
+/**
+ * gs_app_set_version_history:
+ * @app: a #GsApp
+ * @version_history: (element-type AsRelease) (nullable): a set of entries
+ *   representing the version history, or %NULL if none are known
+ *
+ * Set the list of past releases for an application (including the latest one).
+ *
+ * Since: 40
+ **/
+void
+gs_app_set_version_history (GsApp *app, GPtrArray *version_history)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_return_if_fail (GS_IS_APP (app));
+
+	if (version_history != NULL && version_history->len == 0)
+		version_history = NULL;
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	_g_set_ptr_array (&priv->version_history, version_history);
+}
+
+/**
+ * gs_app_ensure_icons_downloaded:
+ * @app: a #GsApp
+ * @soup_session: a #SoupSession
+ * @maximum_icon_size: maximum icon size (in logical pixels)
+ * @scale: icon scale factor
+ * @cancellable: (nullable): optional #GCancellable object
+ *
+ * Ensure all remote icons in the @app's icons are locally cached.
+ *
+ * Since: 48
+ **/
+void
+gs_app_ensure_icons_downloaded (GsApp *app,
+				SoupSession *soup_session,
+				guint maximum_icon_size,
+				guint scale,
+				GCancellable *cancellable)
+{
+	GsAppPrivate *priv;
+	g_autoptr(GMutexLocker) locker = NULL;
+	GPtrArray *icons;
+	guint i;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	priv = gs_app_get_instance_private (app);
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* process all icons */
+	icons = priv->icons;
+
+	for (i = 0; icons != NULL && i < icons->len; i++) {
+		GIcon *icon = g_ptr_array_index (icons, i);
+		g_autoptr(GError) error_local = NULL;
+
+		/* Only remote icons need to be cached. */
+		if (!GS_IS_REMOTE_ICON (icon))
+			continue;
+
+		if (!gs_remote_icon_ensure_cached (GS_REMOTE_ICON (icon),
+						   soup_session,
+						   maximum_icon_size,
+						   scale,
+						   cancellable,
+						   &error_local)) {
+			/* we failed, but keep going */
+			g_debug ("failed to cache icon for %s: %s",
+				 gs_app_get_id (app),
+				 error_local->message);
+		}
+	}
+}
+
+/**
+ * gs_app_get_relations:
+ * @app: a #GsApp
+ *
+ * Gets the value of #GsApp:relations. %NULL is equivalent to an empty array.
+ *
+ * The returned array should not be modified.
+ *
+ * Returns: (transfer container) (element-type AsRelation) (nullable): the value of
+ *     #GsApp:relations, or %NULL
+ * Since: 41
+ */
+GPtrArray *
+gs_app_get_relations (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+
+	locker = g_mutex_locker_new (&priv->mutex);
+	return (priv->relations != NULL) ? g_ptr_array_ref (priv->relations) : NULL;
+}
+
+/**
+ * gs_app_set_relations:
+ * @app: a #GsApp
+ * @relations: (element-type AsRelation) (nullable) (transfer none): a new set
+ *     of relations for #GsApp:relations; %NULL represents an empty array
+ *
+ * Set #GsApp:relations to @relations, replacing its previous value. %NULL is
+ * equivalent to an empty array.
+ *
+ * Since: 41
+ */
+void
+gs_app_set_relations (GsApp     *app,
+                      GPtrArray *relations)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+	g_autoptr(GPtrArray) old_relations = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (relations == NULL && priv->relations == NULL)
+		return;
+
+	if (priv->relations != NULL)
+		old_relations = g_steal_pointer (&priv->relations);
+
+	if (relations != NULL)
+		priv->relations = g_ptr_array_ref (relations);
+}
+
+/**
+ * gs_app_get_has_translations:
+ * @app: a #GsApp
+ *
+ * Get the value of #GsApp:has-translations.
+ *
+ * Returns: %TRUE if the app has translation metadata, %FALSE otherwise
+ * Since: 41
+ */
+gboolean
+gs_app_get_has_translations (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+
+	return priv->has_translations;
+}
+
+/**
+ * gs_app_set_has_translations:
+ * @app: a #GsApp
+ * @has_translations: %TRUE if the app has translation metadata, %FALSE otherwise
+ *
+ * Set the value of #GsApp:has-translations.
+ *
+ * Since: 41
+ */
+void
+gs_app_set_has_translations (GsApp    *app,
+                             gboolean  has_translations)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->has_translations == has_translations)
+		return;
+
+	priv->has_translations = has_translations;
+}
+
+/**
+ * gs_app_is_downloaded:
+ * @app: a #GsApp
+ *
+ * Returns whether the @app is downloaded for updates or not,
+ * considering also its dependencies.
+ *
+ * Returns: %TRUE, when the @app is downloaded, %FALSE otherwise
+ *
+ * Since: 43
+ **/
+gboolean
+gs_app_is_downloaded (GsApp *app)
+{
+	GsSizeType size_type;
+	guint64 size_bytes = 0;
+
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+
+	if (!gs_app_has_quirk (app, GS_APP_QUIRK_IS_PROXY)) {
+		size_type = gs_app_get_size_download (app, &size_bytes);
+		if (size_type != GS_SIZE_TYPE_VALID || size_bytes != 0)
+			return FALSE;
+	}
+
+	size_type = gs_app_get_size_download_dependencies (app, &size_bytes);
+	if (size_type != GS_SIZE_TYPE_VALID || size_bytes != 0)
+		return FALSE;
+
+	return TRUE;
+}
+
+/**
+ * gs_app_get_icons_state:
+ * @app: a #GsApp
+ *
+ * Returns the state of the icons of @app.
+ *
+ * Returns: a #GsAppIconsState
+ *
+ * Since: 44
+ **/
+GsAppIconsState
+gs_app_get_icons_state (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_val_if_fail (GS_IS_APP (app), GS_APP_ICONS_STATE_UNKNOWN);
+
+	return priv->icons_state;
+}
+
+/**
+ * gs_app_set_icons_state:
+ * @app: a #GsApp
+ * @icons_state: a #GsAppIconsState
+ *
+ * Sets the app icons state of @app.
+ *
+ * Since: 44
+ **/
+void
+gs_app_set_icons_state (GsApp           *app,
+                        GsAppIconsState  icons_state)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	if (priv->icons_state == icons_state)
+		return;
+
+	priv->icons_state = icons_state;
+}
+
+/* References to the apps of @list; takes the list's lock, under which a
+ * list locks its apps (gs_app_list_lock()), so it is called with no app's
+ * lock held */
+static GPtrArray *
+ref_list_apps (GsAppList *list)
+{
+	GPtrArray *apps;
+
+	if (list == NULL || gs_app_list_length (list) == 0)
+		return NULL;
+
+	apps = g_ptr_array_new_with_free_func (g_object_unref);
+	for (guint i = 0; i < gs_app_list_length (list); i++)
+		g_ptr_array_add (apps, g_object_ref (gs_app_list_index (list, i)));
+	return apps;
+}
+
+static GPtrArray *
+keys_for_apps (GPtrArray *apps)
+{
+	GPtrArray *keys;
+
+	if (apps == NULL)
+		return NULL;
+
+	keys = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ref_string_release);
+	for (guint i = 0; i < apps->len; i++) {
+		GRefString *key = gs_app_key_for_app (g_ptr_array_index (apps, i));
+
+		if (key != NULL)
+			g_ptr_array_add (keys, key);
+	}
+	return keys;
+}
+
+static GRefString *
+ref_string_or_null (const gchar *str)
+{
+	return (str != NULL) ? g_ref_string_new (str) : NULL;
+}
+
+/* For the values many apps share, such as a license or a source's name:
+ * each is kept once for all records */
+static GRefString *
+interned_or_null (const gchar *str)
+{
+	return (str != NULL) ? g_ref_string_new_intern (str) : NULL;
+}
+
+/* The metadata part of a snapshot; called with the app's lock held. The
+ * relations are returned as objects, to be read and become keys once it is
+ * released, so that no list's or other app's lock is taken under it. */
+static GsAppMeta *
+snapshot_meta_unlocked (GsAppPrivate  *priv,
+			guint32        gen,
+			GsAppList    **out_addons,
+			GsAppList    **out_related,
+			GsApp        **out_runtime)
+{
+	GsAppMeta *meta = gs_app_meta_new (gen);
+
+	meta->name = ref_string_or_null (priv->name);
+	meta->name_quality = priv->name_quality;
+	meta->summary = ref_string_or_null (priv->summary);
+	meta->summary_quality = priv->summary_quality;
+	meta->description = (priv->description != NULL) ? g_ref_string_acquire (priv->description) : NULL;
+	meta->description_quality = priv->description_quality;
+	meta->license = interned_or_null (priv->license);
+	meta->license_quality = priv->license_quality;
+	meta->developer = interned_or_null (priv->developer_name);
+	meta->origin_ui = interned_or_null (priv->origin_ui);
+	if (priv->icons != NULL && priv->icons->len > 0)
+		meta->icons = g_ptr_array_copy (priv->icons, (GCopyFunc) (void (*)(void)) g_object_ref, NULL);
+	if (meta->icons != NULL)
+		g_ptr_array_set_free_func (meta->icons, g_object_unref);
+	if (priv->screenshots != NULL && priv->screenshots->len > 0) {
+		meta->screenshots = g_ptr_array_copy (priv->screenshots, (GCopyFunc) (void (*)(void)) g_object_ref, NULL);
+		g_ptr_array_set_free_func (meta->screenshots, g_object_unref);
+	}
+	/* only a sealed set of permissions is immutable, and so shareable */
+	if (priv->permissions != NULL && gs_app_permissions_is_sealed (priv->permissions))
+		meta->permissions = g_object_ref (priv->permissions);
+
+	meta->quirk = priv->quirk;
+	meta->id = interned_or_null (priv->id);
+	meta->release_date = priv->release_date;
+	meta->special_kind = priv->special_kind;
+
+	/* the app may add to its list of relations later: a copy, of the
+	 * same relations, which are never modified once set */
+	if (priv->relations != NULL && priv->relations->len > 0) {
+		meta->relations = g_ptr_array_copy (priv->relations, (GCopyFunc) (void (*)(void)) g_object_ref, NULL);
+		g_ptr_array_set_free_func (meta->relations, g_object_unref);
+	}
+	if (priv->content_rating != NULL)
+		meta->content_rating = g_object_ref (priv->content_rating);
+	if (priv->urls != NULL && g_hash_table_size (priv->urls) > 0) {
+		GHashTableIter iter;
+		gpointer kind, url;
+
+		meta->urls = gs_app_urls_new ();
+		g_hash_table_iter_init (&iter, priv->urls);
+		while (g_hash_table_iter_next (&iter, &kind, &url)) {
+			if (GPOINTER_TO_INT (kind) >= 0 && GPOINTER_TO_INT (kind) < AS_URL_KIND_LAST)
+				g_ptr_array_index (meta->urls, GPOINTER_TO_INT (kind)) = g_ref_string_new (url);
+		}
+	}
+
+	if (priv->addons != NULL)
+		*out_addons = g_object_ref (priv->addons);
+	if (priv->related != NULL)
+		*out_related = g_object_ref (priv->related);
+	if (priv->runtime != NULL)
+		*out_runtime = g_object_ref (priv->runtime);
+	return meta;
+}
+
+/**
+ * gs_app_snapshot_facts:
+ * @app: a #GsApp
+ * @have: which fields the job that returned @app asked for
+ * @gens: the generations the job was dispatched with
+ * @provenance: where the install state comes from
+ * @with_meta: whether to copy the metadata part too; without it the facts
+ *   have only the install part, for an app whose metadata the store has
+ *   from this same object already
+ *
+ * Copies what @app says into facts for the store (ARCHITECTURE.md, 7.1).
+ * Takes the app's lock once, so the fields are consistent; the facts share
+ * no mutable memory with @app. A transient or unknown state is not copied:
+ * the facts then have no install part.
+ *
+ * Returns: (transfer full) (nullable): the facts, or %NULL for an app which
+ *   has no key, such as a wildcard
+ */
+GsAppFacts *
+gs_app_snapshot_facts (GsApp                      *app,
+		       GsPluginRefineRequireFlags  have,
+		       const GsGens               *gens,
+		       GsProvenance                provenance,
+		       gboolean                    with_meta)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GRefString) key = NULL;
+	g_autoptr(GsAppMeta) meta = NULL;
+	g_autoptr(GsAppInstall) install = NULL;
+	g_autoptr(GsAppList) addons = NULL;
+	g_autoptr(GsAppList) related = NULL;
+	g_autoptr(GsApp) runtime = NULL;
+	AsComponentKind kind;
+
+	g_return_val_if_fail (GS_IS_APP (app), NULL);
+	g_return_val_if_fail (gens != NULL, NULL);
+
+	if (gs_app_has_quirk (app, GS_APP_QUIRK_IS_WILDCARD))
+		return NULL;
+
+	g_mutex_lock (&priv->mutex);
+
+	key = gs_app_dup_key_unlocked (app);
+	if (key == NULL) {
+		g_mutex_unlock (&priv->mutex);
+		return NULL;
+	}
+	kind = priv->kind;
+
+	if (with_meta) {
+		meta = snapshot_meta_unlocked (priv, gens->meta, &addons, &related, &runtime);
+		/* computed from the review ratings; takes no lock */
+		meta->rating = gs_app_get_rating (app);
+	}
+
+	if (gs_app_state_is_presence (priv->state)) {
+		install = gs_app_install_new (gens->install, provenance, priv->state);
+		install->version = ref_string_or_null (priv->version);
+		install->update_version = ref_string_or_null (priv->update_version);
+		install->urgency = priv->update_urgency;
+		if (priv->size_installed_type == GS_SIZE_TYPE_VALID)
+			install->size_installed = priv->size_installed;
+		if (priv->size_download_type == GS_SIZE_TYPE_VALID)
+			install->size_download = priv->size_download;
+		if (priv->size_user_data_type == GS_SIZE_TYPE_VALID)
+			install->size_user_data = priv->size_user_data;
+		if (priv->size_cache_data_type == GS_SIZE_TYPE_VALID)
+			install->size_cache_data = priv->size_cache_data;
+	}
+
+	g_mutex_unlock (&priv->mutex);
+
+	/* a recursive computation over the runtime and the related apps,
+	 * which takes their locks; only meaningful once sizes were read */
+	if (install != NULL && (have & GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE) != 0) {
+		install->size_download_dependencies_type =
+			gs_app_get_size_download_dependencies (app, &install->size_download_dependencies);
+		if (install->size_download_dependencies_type != GS_SIZE_TYPE_VALID)
+			install->size_download_dependencies = 0;
+	}
+
+	if (meta != NULL) {
+		g_autoptr(GPtrArray) addon_apps = ref_list_apps (addons);
+		g_autoptr(GPtrArray) related_apps = ref_list_apps (related);
+
+		meta->addons = keys_for_apps (addon_apps);
+		meta->related = keys_for_apps (related_apps);
+		if (runtime != NULL)
+			meta->runtime = gs_app_key_for_app (runtime);
+	}
+
+	return gs_app_facts_new (key, kind, have & GS_APP_RECORD_FIELDS,
+				 g_steal_pointer (&meta), g_steal_pointer (&install));
+}

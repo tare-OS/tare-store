@@ -1,0 +1,220 @@
+# Changes in the fork
+
+Tare Store is a fork of Software Next, which is a fork of GNOME Software.
+This document lists first what Tare changed in Software Next, then what
+Software Next had changed in GNOME Software.
+
+# Changed for Tare
+
+Since the split from Software Next's `next` branch at `c00c21e5c`, on
+2026-12-26. Every commit explains what it does and why:
+`git log c00c21e5c..main`.
+
+## Name
+
+- Called **Tare Store** in the launcher, the window title, the About dialog,
+  the metainfo and the background service. Links point to this project.
+- The Debian packaging names this project and its maintainer. The package
+  names stay those of Debian's GNOME Software, which they replace.
+- Sentences in the app, its settings schema and its help pages that named
+  the app say Tare Store. The translation files have the new English text,
+  so their translations still apply, with the old name in them.
+- The app ID stays `org.gnome.Software` and the program `gnome-software`.
+- Versions start again at 1.0.0. The Debian packages carry an epoch, so they
+  stay newer than Debian's `gnome-software`. An app that names the least
+  GNOME Software it works with is still held against 51.1, the version the
+  store comes from.
+
+## Only Debian and Tare
+
+- Removed the plugins for other distributions and package formats:
+  rpm-ostree, Fedora's language packs, Fedora's release list
+  (`fedora-pkgdb-collections`), Endless's updater (`eos-updater`), openSUSE's
+  release list, Snap and systemd-sysupdate, with their build options, tests
+  and packaging.
+- Removed the Fedora third-party repositories helper, with its prompt on the
+  overview and its section in the Software Repositories dialog. Apt sources
+  are listed and switched through PackageKit, as before.
+- Removed the bundled list of web apps, its submodule and its build options,
+  and the plugin that listed, installed and removed web apps through GNOME
+  Web. Tare ships Firefox, and GNOME Web manages its own web apps.
+- Removed the recipes that built the store as a Flatpak, with the fuse
+  patches and the fusermount relay they needed. Tare installs the store as
+  a Debian package.
+- Removed Software Next's GitLab pipeline and issue template, and its
+  documents about following GNOME Software's releases.
+- Removed the distribution upgrade banner of the Updates page, with the
+  dialog listing what an upgrade removes, the notification of a finished
+  upgrade, and the plugin interface and store jobs behind them. No plugin
+  left in the store lists a distribution upgrade.
+- Removed the translations of the help pages, which were partly out of
+  date. The help is in English.
+- Removed GNOME Software's release history and its screenshots from the
+  metainfo, which describes Tare Store and lists no release yet.
+- Removed GNOME Software's project description file,
+  `gnome-software.doap`. Its maintainers are listed in AUTHORS.
+
+## Debian packages
+
+- A package from PackageKit is always labelled as a `deb`. Before, the label
+  depended on the system's ID being `debian` or `ubuntu`, so Tare, whose ID
+  is `tare`, got none.
+- A local package is taken to bring its own source when it ships a `.list`
+  or `.sources` file in `/etc/apt/sources.list.d`, instead of a `.repo` file
+  in `/etc/yum.repos.d`.
+
+## Icons
+
+- An app is drawn with the icon the icon theme has for it, found by the
+  icon name its catalogue entry gives or else by its ID, when the theme has
+  it large enough for the place. The catalogue's picture is used otherwise.
+  Before, the picture came first, so the store showed another icon than the
+  rest of the desktop, and never one of Tare's own drawings.
+
+## Tests and documents
+
+- The test data is Debian's: the `os-release` file and the second source
+  of flow F34.
+- The documents are written for Tare.
+
+# Inherited from Software Next
+
+What Software Next changed compared with GNOME Software, as of 2026-11-19
+(its `next` compared with its `main`, about 700 commits since 2026-09-24).
+Issue numbers link to Software Next's tracker; the ones labelled
+[upstream-main](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/?label_name%5B%5D=upstream-main)
+are bugs that GNOME Software has too. What it changed for other
+distributions, and how it published its builds, is left out, as that is no
+longer here.
+
+## Name and project
+
+- Called **Software** on the desktop, like the Software it replaces, and
+  **Software Next** in its About dialog and on FlatPark; its own icon is a
+  light, rounded bag. The app ID stays `org.gnome.Software`, because the
+  desktop opens that ID for app details and search ([#72](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/72)).
+- The metainfo says what Software Next does better and that it is unofficial
+  and AI-assisted.
+- Marked as an unofficial, experimental build; links point to Software Next's
+  project and issue tracker, not to GNOME.
+
+## A new core
+
+- App state lives in one store, written only on the main thread, once per
+  frame ([ARCHITECTURE.md](./ARCHITECTURE.md)).
+- Plugins still work on their own `GsApp` objects; at the end of each job,
+  what they found goes to the store as a message.
+- Pages are views of the store: lists follow it by keyed diffs and keep
+  their rows instead of reloading.
+- Installs, updates, removals and update downloads are jobs
+  of the store, so every page shows the same state and progress of an app.
+- The page reload, the loader's 5 s reload delay, the install queue and
+  `GsJobManager` are gone; pages watch the queries they show.
+- `GsApp` no longer notifies widgets; widgets follow a store handle per app.
+- Queued installs are held back on a metered network.
+- Unused API, GObject properties and write-only fields were removed.
+- The heap is trimmed once the store is idle, and caches are dropped while
+  the window is hidden.
+
+## Speed
+
+Measured on one laptop, median of ten runs, upstream main of 2026-09-29
+compared with Software Next (full table in [its README](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next)):
+
+- Start until the overview shows its apps: 3.11 s → 0.63 s.
+- Open Games right after the start, icons shown: 3.29 s → 0.32 s.
+- Details page of Firefox ready: 2.54 s → 0.01 s.
+- Search for "text", results shown: 27.9 s → 0.15 s.
+- Longest frame while a category opens: 208–770 ms → 28–53 ms.
+
+What made the difference:
+
+- Search, overview and category pages refine only the apps they show, and
+  only the fields they show (no permissions for search results).
+- No blurred icon shadow redrawn for every tile on every frame ([#12](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/12)).
+- Details pages show at once and fill in slow data (sizes, permissions)
+  later.
+- Category pages use a grid view that only creates the tiles around the
+  shown ones, keep their apps once loaded, and ask only for the icons on
+  screen.
+- The Flathub summary is no longer validated for each lookup ([#13](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/13)).
+- Background work (update checks, metadata refresh, silo rebuilds) runs in
+  its own worker lane and no longer blocks pages.
+- ODRS ratings are parsed in a thread and kept parsed; the TLS database
+  loads in a thread on the first download.
+- AppStream silos are cached and indexed per category and per ID; the
+  Flatpak plugin keeps remote and installed refs in hash tables.
+- Screenshots load in a thread and only the ones next to the shown one are
+  decoded; icons and screenshots honour 304 responses.
+
+## User interface
+
+- Screenshots open full screen in a viewer, with zoom at the pointer,
+  captions, previous/next, and closing back into the page. A swipe up or
+  down closes it, the screenshot following the fingers as the system's
+  natural scrolling setting says ([#84](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/84)).
+- Swipes move one leaflet at a time and land where they came from.
+- Lists update in place; rows that leave slide out instead of the list
+  reloading.
+- The details page keeps its buttons and progress across state lookups,
+  shows the source an app is in use from, and shows the icon when it
+  arrives.
+- Category pages scroll back up when a category is opened again.
+- Carousels stay still while a page slides over them.
+
+## Updates and the background service
+
+- Updates load in the background when the page isn't shown, and after a
+  check on any page.
+- Update notifications come once a day, also across restarts ([#78](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/78)).
+- In manual mode only critical updates are notified.
+- A reconnect runs the daily update check once, so an automatically
+  updated app is notified about once, not once per network change.
+- With downloads off, no "could not check for updates" message and no
+  reminder of known updates.
+- Offline updates prepared by PackageKit can be cancelled from the Flatpak.
+- The Installed Updates list shows only firmware recorded in this boot
+  ([#68](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/68)).
+
+## Backends and plugins
+
+- **Flatpak:** fewer metadata downloads after installs, silo rebuilds in the
+  background, refresh failures reported only by the refresh job, broken
+  remotes without a summary no longer break other operations, launches of
+  system and user Flatpak apps from inside the sandbox, the system
+  installations refreshed from the sandbox too ([#86](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/86)).
+- **PackageKit:** works from the Flatpak sandbox, removes dependencies an app
+  no longer needs, reads apt's catalogs.
+- **fwupd:** lists only this boot's results as installed.
+- Uses the host's GSettings overrides and Vendor.conf in the Flatpak.
+
+## Fixes for upstream bugs
+
+Each has an issue with the fix, for example:
+
+- Remove button comes back after uninstalling a Flatpak app ([#1](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/1)).
+- Details page jumps to the top after installing ([#2](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/2)).
+- Queued installs installed twice when the network comes back ([#8](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/8)).
+- Installs of the same priority run in reverse order ([#7](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/7)).
+- Screenshot requests send a localized If-Modified-Since, so servers never
+  answer 304 ([#19](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/19)).
+- Icons downloaded one at a time ([#24](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/24)).
+- System bus connection unreffed once too often ([#57](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/57)).
+- An installed app opened from a link shows up as another source with
+  Install, such as the Firefox snap as the Flathub Firefox ([#82](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next/-/issues/82)).
+- 61 such issues in all.
+
+## The Flatpak build
+
+The recipes are gone (see above); the code is still in the tree.
+
+- Built as a Flatpak, it can run in the background in place of the system's
+  Software (user unit, autostart before GNOME 49) and gives the system's
+  Software back after a failure or when it is removed.
+
+## Testing
+
+- A UI trace and flow runner: 64 flow tests drive the real app through
+  scenarios and check what every frame shows.
+- A dummy catalogue plugin that can behave like Flatpak and like plain
+  system packages, for the flows.

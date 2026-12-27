@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2013-2016 Richard Hughes <richard@hughsie.com> -->
+<component type="desktop-application">
+  <id>org.gnome.Software.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name>Tare Store</name>
+  <summary>Install and update Debian packages and Flatpak apps on Tare</summary>
+  <description>
+    <p>
+      Tare Store is the software store of Tare, a GNOME desktop distribution
+      built on Debian. It finds, installs, updates and removes Debian packages
+      and Flatpak apps, and installs firmware updates.
+    </p>
+    <p>What it offers:</p>
+    <ul>
+      <li>Debian's packages and the packages of any other apt source, next to
+        Flatpak apps from Flathub and other remotes.</li>
+      <li>Pages that open quickly, and search results that appear as you
+        type.</li>
+      <li>Screenshots that open full screen. Click a screenshot to see it over
+        the whole window, zoom in on the details and move to the previous or
+        next one.</li>
+      <li>The same state and progress of an app on every page, in lists that
+        update in place instead of reloading.</li>
+    </ul>
+    <p>
+      Tare Store is a fork of Software Next, which is a fork of GNOME Software.
+      It is not made or supported by either project or by the GNOME project,
+      and it was developed with the help of generative AI. Please report
+      problems to Tare Store.
+    </p>
+  </description>
+
+  <supports>
+    <!-- Works on desktops or touchscreen devices -->
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+
+  <requires>
+    <!-- Adaptive -->
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <!--
+   Validate with `appstreamcli validate *.metainfo.xml`
+  -->
+  <provides>
+    <id>gnome-software.desktop</id>
+  </provides>
+  <kudos>
+    <kudo>HiDpiIcon</kudo>
+    <kudo>ModernToolkit</kudo>
+    <kudo>Notifications</kudo>
+    <kudo>SearchProvider</kudo>
+  </kudos>
+  <branding>
+    <color type="primary" scheme_preference="light">#90dbff</color>
+    <color type="primary" scheme_preference="dark">#00699c</color>
+  </branding>
+  <url type="bugtracker">https://github.com/mordilloSan/tare-store/issues</url>
+  <url type="donation">https://www.gnome.org/donate/</url>
+  <url type="homepage">https://github.com/mordilloSan/tare-store</url>
+  <url type="vcs-browser">https://github.com/mordilloSan/tare-store</url>
+  <compulsory_for_desktop>GNOME</compulsory_for_desktop>
+  <translation type="gettext">gnome-software</translation>
+  <!-- developer_name tag deprecated with Appstream 1.0 -->
+  <developer_name>Tare</developer_name>
+  <developer id="io.github.tare-os">
+    <name>Tare</name>
+  </developer>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">moderate</content_attribute>
+    <content_attribute id="social-info">mild</content_attribute>
+  </content_rating>
+  <launchable type="desktop-id">org.gnome.Software.desktop</launchable>
+</component>

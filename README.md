@@ -1,0 +1,198 @@
+# Tare Store
+
+Tare Store is the software store being built for
+[Tare](https://github.com/tare-OS/tare), a GNOME desktop distribution built
+on Debian testing. It finds, installs, updates and removes Debian packages and
+Flatpak apps, and installs firmware updates.
+
+> **This is not GNOME Software.** It is a fork of
+> [Software Next](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next),
+> which is itself an unofficial fork of
+> [GNOME Software](https://gitlab.gnome.org/GNOME/gnome-software). Neither
+> project makes or supports it. Report problems with it
+> [here](https://github.com/mordilloSan/tare-store/issues), not to them.
+
+## Status
+
+In development, and not yet part of Tare. Tare still ships Debian's GNOME
+Software.
+
+The app is called **Tare Store** in the launcher, its window title, its
+About dialog and its metainfo. It keeps the ID `org.gnome.Software`, the
+program name `gnome-software` and the package names of Debian's GNOME
+Software, because the desktop opens that ID for app details and search, and
+the packages take the place of Debian's.
+
+The translations were made for the name "Software". Their sentences still
+apply, but they call the app by that name's translation, such as "Logiciels"
+in French, until someone updates them.
+
+The code is on `main`, and the next release is prepared on its release
+branch, `dev/vX.Y.Z`. The store left Software Next's `next` branch at commit
+`c00c21e5c` (version 51.1) and no longer follows it or GNOME Software. Its
+own versions start at 1.0.0.
+
+## Only Debian and Tare
+
+The store is for Debian and distributions made from it. Everything for other
+distributions has been removed from Software Next's code:
+
+- The plugins for rpm-ostree, Fedora's language packs and release list,
+  Endless's updater, openSUSE's release list, Snap and systemd-sysupdate.
+- The Fedora third-party repositories prompt and the dnf5 plugin of the
+  Flatpak build.
+- The bundled list of web apps, and the plugin that listed the web apps
+  installed with GNOME Web.
+- Software Next's GitLab pipeline, with its Fedora and Flatpak builds.
+
+What is left:
+
+| Source | Plugin | Through |
+| --- | --- | --- |
+| Debian packages, from Debian and from any other apt source | `packagekit`, `dpkg` | PackageKit |
+| Flatpak apps, from Flathub, FlatPark or any other remote | `flatpak` | libflatpak |
+| Firmware | `fwupd` | fwupd |
+
+Two things were corrected for Tare on the way:
+
+- A package is labelled as a `deb` on every system. Before, this depended on
+  the system calling itself `debian` or `ubuntu`, and Tare calls itself
+  `tare`.
+- A local `.deb` file is recognised as bringing its own apt source when it
+  ships a file in `/etc/apt/sources.list.d`.
+
+[CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md) lists these changes and
+everything inherited from Software Next.
+
+## What comes from Software Next
+
+Software Next gave GNOME Software a new core. App state lives in one store,
+written only on the main thread, once per frame. Plugins work on their own
+objects and report what they found as messages. Pages are views of the store,
+so every page shows the same state and progress.
+[ARCHITECTURE.md](./ARCHITECTURE.md) describes the design, and
+[doc/store-views.md](./doc/store-views.md) is a short guide for writing a
+page against the store.
+
+It also made the start, the categories, the details page, search and
+scrolling much faster.
+[Software Next's README](https://gitlab.gnome.org/user_c1a5830a/gnome-software-next)
+has the measurements. They were taken with Flatpak data in a Fedora
+container; nobody has repeated them on Tare or with Debian's packages.
+
+## What the store is meant to do
+
+None of this is built yet.
+
+- Install updates by itself.
+- Keep the update of an app that is open until the app is closed, and
+  install everything else without asking.
+- Avoid restarts. Never force or schedule one, and name the smallest step
+  that finishes an update: closing an app, logging out, or restarting.
+- Show, for each app, every source that offers it: Flatpak remotes, added
+  apt sources and Debian itself.
+
+Tare does not curate apps. Ranking and picks on the Explore page stay for
+Flatpak apps only.
+
+## Known problems
+
+Seen on a Tare installation with Software Next's Flatpak build:
+
+- Removing a package shows no progress for a long time, although the removal
+  itself takes about a second.
+- Package updates are held for the next restart.
+- Packages show "Unknown source". Nothing names a package's apt source yet:
+  the plugin that did so read `/etc/yum.repos.d`, which Debian does not
+  have, and was removed.
+
+## Building
+
+On Tare or Debian testing, install what the build needs from the Debian
+packaging in this tree:
+
+```
+ln -s build-aux/debian debian
+sudo apt build-dep .
+rm debian
+```
+
+Then build and run it:
+
+```
+meson setup --prefix $PWD/install -Dapt=true -Dpackagekit_autoremove=true build
+ninja -C build install
+gnome-software --quit
+XDG_DATA_DIRS=install/share:$XDG_DATA_DIRS \
+  LD_LIBRARY_PATH=install/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH \
+  ./install/bin/gnome-software
+```
+
+`meson_options.txt` lists the plugins that can be turned off, such as
+`-Dpackagekit=false` on a system without PackageKit.
+
+## Testing
+
+```
+meson test -C build
+```
+
+On a Tare installation, four cases fail for reasons that have not been looked
+into: `remote-icon/cache`, `dummy/key-colors`, `flatpak/ref` and
+`flatpak/repo`. They fail in the same way in Software Next's code.
+
+65 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
+through short scenarios, such as installing an app while its details page
+loads, record what every frame shows, and check it. They need a build with
+`-Dui_trace=true` and the `mutter` program. Nothing runs them automatically.
+
+## Reporting problems
+
+Open an [issue](https://github.com/mordilloSan/tare-store/issues). Logs help:
+run `journalctl --user -b -t gnome-software` after the problem happened, or
+quit the app with `gnome-software --quit` and start it from a terminal with
+`gnome-software --verbose`.
+
+Report a security problem through GitHub's
+[private vulnerability reporting](https://github.com/mordilloSan/tare-store/security/advisories/new),
+not in a public issue.
+
+Please don't ask about this store on GNOME's Discourse, Matrix or GitLab, or
+in Software Next's project.
+
+## Use of generative AI
+
+This store is developed with the help of generative AI, as Software Next was.
+GNOME Software does not accept contributions generated by AI tools (see
+[their policy](https://gitlab.gnome.org/GNOME/gnome-software#use-of-generative-ai)).
+So don't take code, issues or analysis from here to GNOME Software as they
+are. If something here is useful there, check it yourself and write it up in
+your own words.
+
+Contributions made with AI are welcome here.
+[CONTRIBUTING.md](./CONTRIBUTING.md) says what a contribution needs, and
+[AGENTS.md](./AGENTS.md) is for coding agents.
+
+## More documentation
+
+- [ARCHITECTURE.md](./ARCHITECTURE.md): the design of the core.
+- [CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md): what differs from
+  GNOME Software.
+- [FORK-AUDIT.md](./FORK-AUDIT.md): Software Next's audit of 2026-09-25,
+  which led to the new core.
+- [doc/debugging.md](./doc/debugging.md): debugging the app.
+- [doc/app-developers.md](./doc/app-developers.md): checking how an app
+  appears in the store.
+- [doc/vendor-customisation.md](./doc/vendor-customisation.md): what a
+  distribution can configure.
+- [doc/use-cases.md](./doc/use-cases.md): what the app is for.
+
+## Licence and credits
+
+GPL-2.0-or-later; see [COPYING](./COPYING).
+
+The app is the work of the GNOME Software developers, listed in
+[AUTHORS](./AUTHORS). The new core and the speed are the work of Software
+Next's maintainer. Neither is involved in this store.
+
+The [GNOME Code of Conduct](https://conduct.gnome.org/) applies here.

@@ -1,0 +1,40 @@
+# F26b: F26 with the real Flatpak plugin. Every page with a list visited
+# once, then an install on the details page. The install makes the
+# installation's file monitor fire several times, also after the job
+# ended; the plugin takes the change as its own operation's, which it
+# refreshed its caches for, so nothing is loaded again for it but the
+# details page's app, once (the store's own reload of the operation's
+# subject).
+#
+# The base (wip/stage4) runs, @op: 6 list jobs, 10 refines, 19 jobs in
+# all. Before "flatpak: Report a change of the installation once", Flatpak
+# reloaded again after each load of the alternates while its monitor
+# fired, 2 to 4 times: 4 list jobs, 20 refines, 25 jobs in all. With it: no
+# list job, 3 refines, 4 jobs in all.
+
+mode installed
+wait installed.stack=view 20
+mode updates
+wait updates.stack=uptodate 20
+search chiron
+wait search.stack=results 20
+details org.test.Chiron
+wait details.stack=ready 20
+wait jobs=0 30
+
+mark op
+click details.install
+wait details.app.state=installed 15
+wait jobs=0 15
+sleep 7000
+quit
+
+[expect]
+count job-added:GsPluginJobInstallApps @op == 1
+count job-added:GsPluginJobListApps @op <= 2
+count job-added:GsPluginJobRefine @op <= 3
+count job-added @op <= 8
+count toast == 0
+
+[flatpak]
+remote=app-with-runtime

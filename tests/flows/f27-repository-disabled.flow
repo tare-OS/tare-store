@@ -1,0 +1,30 @@
+# F27: the details page of an app from a repository shows Install; the
+# repository is disabled; the page shows the app as unavailable, without a
+# reload of the page.
+#
+# The plugin's object keeps the state it had: the store looks the shown
+# app's state up after the installation of its source changed, and the
+# plugin looks it up when asked (Stage 6, 6.1). Nothing else is loaded
+# again for the page.
+
+mark open
+details org.flows.RepoApp
+wait details.stack=ready
+wait jobs=0
+
+mark off
+fake repository extra off
+wait details.app.state=unavailable 10
+sleep 500
+quit
+
+[expect]
+eventually details.app.state=unavailable @off
+count load-start:details @off == 0
+
+[catalog]
+
+[app org.flows.RepoApp]
+name=Repo App
+state=available
+repository=extra
