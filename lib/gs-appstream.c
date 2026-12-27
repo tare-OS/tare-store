@@ -907,8 +907,9 @@ gs_appstream_refine_app_relation (GsApp           *app,
 			if (kind == AS_RELATION_KIND_REQUIRES &&
 			    g_strcmp0 (xb_node_get_attr (child, "type"), "id") == 0 &&
 			    g_strcmp0 (xb_node_get_text (child), "org.gnome.Software.desktop") == 0) {
-				/* is compatible */
-				gint rc = gs_utils_compare_versions (xb_node_get_attr (child, "version"), PACKAGE_VERSION);
+				/* is compatible; the app means GNOME Software's versions,
+				 * which the store's own do not follow */
+				gint rc = gs_utils_compare_versions (xb_node_get_attr (child, "version"), GS_GNOME_SOFTWARE_VERSION);
 				if (rc > 0) {
 					g_set_error (error,
 						     GS_PLUGIN_ERROR,

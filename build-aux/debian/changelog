@@ -1,3 +1,13 @@
+gnome-software (1:1.0.0-1) unstable; urgency=medium
+
+  * First release of Tare Store, the software store of Tare. It is a fork of
+    Software Next, which is a fork of GNOME Software 51.1.
+  * The version starts again at 1.0.0. The epoch keeps these packages newer
+    than Debian's gnome-software, whose names they keep and which they
+    replace.
+
+ -- Miguel Mariz <mordilloSan@users.noreply.github.com>  Sun, 27 Dec 2026 12:25:37 +0000
+
 gnome-software (51.0-1) unstable; urgency=medium
 
   * New upstream release

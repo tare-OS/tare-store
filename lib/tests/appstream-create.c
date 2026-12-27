@@ -187,12 +187,71 @@ gs_appstream_create_app_full_func (void)
 	g_test_dbus_down (bus);
 }
 
+static const gchar *requires_xml =
+	"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+	"<components origin=\"test-one\" version=\"0.9\">\n"
+	"  <component type=\"desktop-application\">\n"
+	"    <id>org.example.NeedsOld</id>\n"
+	"    <name>Needs old</name>\n"
+	"    <summary>Needs a GNOME Software older than the one the store comes from</summary>\n"
+	"    <pkgname>example-needs-old</pkgname>\n"
+	"    <requires><id type=\"id\" version=\"40\" compare=\"ge\">org.gnome.Software.desktop</id></requires>\n"
+	"  </component>\n"
+	"  <component type=\"desktop-application\">\n"
+	"    <id>org.example.NeedsNewer</id>\n"
+	"    <name>Needs newer</name>\n"
+	"    <summary>Needs a GNOME Software newer than the one the store comes from</summary>\n"
+	"    <pkgname>example-needs-newer</pkgname>\n"
+	"    <requires><id type=\"id\" version=\"999\" compare=\"ge\">org.gnome.Software.desktop</id></requires>\n"
+	"  </component>\n"
+	"</components>\n";
+
+/* An app names the least GNOME Software it works with under GNOME Software's
+ * ID, which the store keeps. The store's own versions start again at 1.0.0,
+ * so the app is held against the GNOME Software the store comes from: one
+ * that needs an older GNOME Software is offered, one that needs a newer one
+ * is not. */
+static void
+gs_appstream_create_app_requires_func (void)
+{
+	g_autoptr(XbBuilder) builder = xb_builder_new ();
+	g_autoptr(XbBuilderSource) source = xb_builder_source_new ();
+	g_autoptr(XbSilo) silo = NULL;
+	g_autoptr(XbNode) needs_old = NULL;
+	g_autoptr(XbNode) needs_newer = NULL;
+	g_autoptr(GsApp) app = NULL;
+	g_autoptr(GsApp) refused = NULL;
+	g_autoptr(GError) error = NULL;
+
+	xb_builder_source_load_xml (source, requires_xml, XB_BUILDER_SOURCE_FLAG_NONE, &error);
+	g_assert_no_error (error);
+	xb_builder_import_source (builder, source);
+	silo = xb_builder_compile (builder, XB_BUILDER_COMPILE_FLAG_NONE, NULL, &error);
+	g_assert_no_error (error);
+	g_assert_nonnull (silo);
+
+	needs_old = find_component (silo, "org.example.NeedsOld");
+	app = gs_appstream_create_app_full (NULL, silo, needs_old, "", AS_COMPONENT_SCOPE_USER,
+					    GS_PLUGIN_REFINE_REQUIRE_FLAGS_PERMISSIONS, NULL,
+					    NULL, &error);
+	g_assert_no_error (error);
+	g_assert_nonnull (app);
+
+	needs_newer = find_component (silo, "org.example.NeedsNewer");
+	refused = gs_appstream_create_app_full (NULL, silo, needs_newer, "", AS_COMPONENT_SCOPE_USER,
+						GS_PLUGIN_REFINE_REQUIRE_FLAGS_PERMISSIONS, NULL,
+						NULL, &error);
+	g_assert_error (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NOT_SUPPORTED);
+	g_assert_null (refused);
+}
+
 int
 main (int argc, char **argv)
 {
 	gs_test_init (&argc, &argv);
 
 	g_test_add_func ("/gnome-software/lib/appstream/create-app-full", gs_appstream_create_app_full_func);
+	g_test_add_func ("/gnome-software/lib/appstream/create-app-requires", gs_appstream_create_app_requires_func);
 
 	return g_test_run ();
 }

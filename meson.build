@@ -1,5 +1,5 @@
 project('gnome-software', 'c',
-  version : '51.1',
+  version : '1.0.0',
   license : 'GPL-2.0-or-later',
   default_options : ['warning_level=2', 'c_std=c11'],
   meson_version : '>=1.6.0'
@@ -9,6 +9,9 @@ conf = configuration_data()
 conf.set_quoted('VERSION', meson.project_version())
 conf.set_quoted('PACKAGE_NAME', meson.project_name())
 conf.set_quoted('PACKAGE_VERSION', meson.project_version())
+# The GNOME Software the store comes from. Apps name the least GNOME Software
+# they work with, and are held against this, not against the store's version.
+conf.set_quoted('GS_GNOME_SOFTWARE_VERSION', '51.1')
 conf.set_quoted('BUILD_TYPE', get_option('buildtype'))
 
 application_id = 'org.gnome.Software'
