@@ -58,9 +58,16 @@ if [ -n "${FLOW_HEADLESS:-}" ] && [ -z "${FLOW_SESSION_WRAPPER:-}" ]; then
 fi
 
 flow_path () {
+	local match
 	case $1 in
 	*.flow) readlink -f "$1" ;;
-	*) ls "$here"/"$1"*.flow 2>/dev/null | head -1 ;;
+	*)
+		# the first flow whose name starts so, or nothing
+		for match in "$here"/"$1"*.flow; do
+			[ -e "$match" ] && echo "$match"
+			break
+		done
+		;;
 	esac
 }
 

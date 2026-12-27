@@ -66,6 +66,9 @@ which is a fork of GNOME Software, and it follows neither:
   `tests/flows/run.sh --headless --log <dir> --all`, or name flows such as
   `f3 f7`. No pipeline runs them; run the ones your change touches
   yourself. A user-visible fix gets a new flow that fails without it.
+- Lints: `make check` runs shellcheck on the scripts and validates the
+  metainfo and the desktop files. The Check workflow runs it on every pull
+  request, and nothing else: no pipeline builds the store or runs a test.
 - Report what you ran and its result. If a test fails, say so with the
   output; if you skipped one, say that. Don't call something fixed that you
   haven't seen fixed.

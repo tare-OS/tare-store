@@ -100,6 +100,9 @@ how something was made.
    Run the flows twice on a new machine before judging frame times; the first
    run fills the shader cache. The [README](./README.md#testing) names the
    unit tests that fail on a Tare installation before any change.
+   `make check` lints the scripts, the metainfo and the desktop files. It
+   is all that runs on your pull request: no pipeline builds the store or
+   runs a test, so what you ran yourself is what counts.
 4. Write commits as Conventional Commits: a subject of the form
    `type(scope): subject` (for example
    `fix(packagekit): show progress while a package is removed`), and a body
