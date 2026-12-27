@@ -22,6 +22,10 @@ which is a fork of GNOME Software, and it follows neither:
   made with `gh release-flow start-dev`, and reaches `main` through a pull
   request whose merge publishes the release. Work on the release branch in
   progress, or on a topic branch from it.
+- A release attaches the store's source archive, `tare-store-X.Y.Z.tar.xz`,
+  which `make dist` writes from the last commit. Tare builds its packages
+  from that archive. The version in `meson.build` is the release's: on a
+  release branch `make check` fails until the two agree.
 
 ## Read first
 
