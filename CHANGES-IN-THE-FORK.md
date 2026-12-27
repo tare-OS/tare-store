@@ -44,6 +44,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   dialog listing what an upgrade removes, the notification of a finished
   upgrade, and the plugin interface and store jobs behind them. No plugin
   left in the store lists a distribution upgrade.
+- Removed the translations of the help pages, which were partly out of
+  date. The help is in English.
 
 ## Debian packages
 
