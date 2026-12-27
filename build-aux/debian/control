@@ -37,7 +37,8 @@ Depends:
  gnome-software-plugin-deb (= ${binary:Version}) | gnome-software-plugin (= ${binary:Version}),
  gsettings-desktop-schemas,
 Recommends:
- ${plugin:Recommends},
+ gnome-software-plugin-fwupd [linux-any],
+ gnome-software-plugin-deb,
 Suggests:
  gnome-software-plugin-deb,
  gnome-software-plugin-flatpak [amd64 arm64 armhf i386 loong64 ppc64el riscv64 s390x hppa m68k powerpc ppc64 sh4 sparc64 x32],
