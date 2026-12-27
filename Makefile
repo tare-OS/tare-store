@@ -1,4 +1,4 @@
-.PHONY: help check test dist
+.PHONY: help check test dev dist
 .DEFAULT_GOAL := help
 
 # Read here, before any include, so it names this file even when MAKEFILES loads others.
@@ -9,6 +9,15 @@ THIS_MAKEFILE := $(lastword $(MAKEFILE_LIST))
 # the workflow's runner does not have. Run make test on Tare or Debian testing.
 
 BUILD_DIR ?= build
+PREFIX := $(CURDIR)/install
+
+# What Tare's packaging turns on, and the UI trace that the flow tests need.
+SETUP_OPTIONS := -Dui_trace=true -Dapt=true -Dpackagekit_autoremove=true
+
+# The store of install/ finds its own library and plugins by itself. Its
+# settings schema it finds through XDG_DATA_DIRS, where install/ has to come
+# before the system's: the schema of an installed store lacks the fork's keys.
+DEV_ENV := XDG_DATA_DIRS=$(PREFIX)/share:$${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
 
 # The store's version is the one in meson.build. A release is named after its
 # branch, dev/vVERSION, so on such a branch make check holds the two together.
@@ -41,9 +50,32 @@ check: ## Lint the scripts, the metainfo and the desktop files
 		desktop-file-validate "$$copy"; \
 	done
 
-test: ## Build the store and run the unit tests
-	test -d $(BUILD_DIR) || meson setup -Dui_trace=true --prefix $(CURDIR)/install $(BUILD_DIR)
+$(BUILD_DIR)/build.ninja:
+	meson setup $(SETUP_OPTIONS) --prefix $(PREFIX) $(BUILD_DIR)
+
+test: $(BUILD_DIR)/build.ninja ## Build the store and run the unit tests
 	meson test -C $(BUILD_DIR)
+
+# The store of this tree, in the session and on the system of whoever runs
+# make: it reads their settings, and what it installs or removes is installed
+# or removed. It has the application ID of the installed store, and a second
+# store with that ID only raises the window of the first, which would show the
+# old code. So the one that is running is told to quit, and the new one starts
+# when the ID is free. ARGS goes to the store: make dev ARGS=--verbose.
+dev: $(BUILD_DIR)/build.ninja ## Build the store and run it from install/
+	ninja -C $(BUILD_DIR) install
+	@$(DEV_ENV) $(PREFIX)/bin/gnome-software --quit
+	@n=0; \
+	while gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+			--method org.freedesktop.DBus.NameHasOwner org.gnome.Software 2>/dev/null | grep -q true; do \
+		n=$$((n + 1)); \
+		if [ $$n -gt 100 ]; then \
+			echo 'The store that was running has not quit.' >&2; \
+			exit 1; \
+		fi; \
+		sleep 0.1; \
+	done
+	$(DEV_ENV) $(PREFIX)/bin/gnome-software $(ARGS)
 
 # The archive is the last commit as git has it, under tare-store-VERSION/:
 # what is not committed is not in it. The release attaches it, and Tare's

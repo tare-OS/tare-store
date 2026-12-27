@@ -100,6 +100,10 @@ how something was made.
    Run the flows twice on a new machine before judging frame times; the first
    run fills the shader cache. The [README](./README.md#testing) names the
    unit tests that fail on a Tare installation before any change.
+   `make dev` builds the store, installs it under `install/` and starts it
+   in place of the one that is running, to look at what you changed. It is
+   the store of your own session: what you install or remove in it is
+   installed or removed on your system.
    `make check` lints the scripts, the metainfo and the desktop files. It
    is all that runs on your pull request: no pipeline builds the store or
    runs a test, so what you ran yourself is what counts.

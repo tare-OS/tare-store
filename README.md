@@ -128,6 +128,12 @@ XDG_DATA_DIRS=install/share:$XDG_DATA_DIRS \
   ./install/bin/gnome-software
 ```
 
+`make dev` does the same in one step, with a build that also has the UI trace
+of the flow tests: it builds the store, installs it under `install/`, tells
+the store that is running to quit, and starts the new one. Either way it is
+the store of your own session, with your settings, and what you install or
+remove in it is installed or removed on your system.
+
 `meson_options.txt` lists the plugins that can be turned off, such as
 `-Dpackagekit=false` on a system without PackageKit.
 
