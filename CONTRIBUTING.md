@@ -81,7 +81,8 @@ how something was made.
 
 ## How to send a change
 
-1. Branch from `fork/software-next`.
+1. Branch from the release branch in progress, the newest `dev/vX.Y.Z` on
+   GitHub, or from `main` when there is none.
 2. Install what the build needs, on Tare or Debian testing:
 
        ln -s build-aux/debian debian
@@ -104,8 +105,8 @@ how something was made.
    `fix(packagekit): show progress while a package is removed`), and a body
    in plain sentences that says what was wrong, what the user saw, and what
    changes. One change per commit.
-5. Open a pull request against `fork/software-next`. Say what you ran and
-   what you saw.
+5. Open a pull request against the branch you started from. Say what you
+   ran and what you saw.
 
 ## Code of conduct
 

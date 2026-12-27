@@ -27,9 +27,10 @@ The translations were made for the name "Software". Their sentences still
 apply, but they call the app by that name's translation, such as "Logiciels"
 in French, until someone updates them.
 
-The code is on the branch `fork/software-next`. It left Software Next's
-`next` branch at commit `c00c21e5c` (version 51.1) and no longer follows it
-or GNOME Software.
+The code is on `main`, and the next release is prepared on its release
+branch, `dev/vX.Y.Z`. The store left Software Next's `next` branch at commit
+`c00c21e5c` (version 51.1) and no longer follows it or GNOME Software. Its
+own versions start at 1.0.0.
 
 ## Only Debian and Tare
 

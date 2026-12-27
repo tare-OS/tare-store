@@ -18,9 +18,10 @@ which is a fork of GNOME Software, and it follows neither:
 - Its work goes nowhere else. Never open issues or merge requests on
   `GNOME/gnome-software` or on Software Next's project, and never push
   there. The project is `github.com/mordilloSan/tare-store`.
-- The code is on the branch `fork/software-next`. `main` holds only the
-  repository's defaults and shares no history with it. Work on a topic
-  branch from `fork/software-next`.
+- The code is on `main`. A release is prepared on a branch `dev/vX.Y.Z`,
+  made with `gh release-flow start-dev`, and reaches `main` through a pull
+  request whose merge publishes the release. Work on the release branch in
+  progress, or on a topic branch from it.
 
 ## Read first
 
@@ -81,6 +82,8 @@ which is a fork of GNOME Software, and it follows neither:
 - No `Co-Authored-By` or "Generated with" lines in commits or pull
   requests. Use the git identity the person you work for set up.
 - Commit and push only when the person you work for asks.
+- Never tag or publish a release by hand: the release workflow does both
+  when a release pull request is merged. Merge one only when asked.
 - Don't force-push, rewrite published history, or delete branches without
   the go-ahead of the person you work for.
 

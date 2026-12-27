@@ -8,7 +8,7 @@ Software Next had changed in GNOME Software.
 
 Since the split from Software Next's `next` branch at `c00c21e5c`, on
 2026-12-26. Every commit explains what it does and why:
-`git log c00c21e5c..fork/software-next`.
+`git log c00c21e5c..main`.
 
 ## Name
 
