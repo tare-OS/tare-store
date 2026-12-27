@@ -48,6 +48,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   date. The help is in English.
 - Removed GNOME Software's release history and its screenshots from the
   metainfo, which describes Tare Store and lists no release yet.
+- Removed GNOME Software's project description file,
+  `gnome-software.doap`. Its maintainers are listed in AUTHORS.
 
 ## Debian packages
 

@@ -191,8 +191,7 @@ Contributions made with AI are welcome here.
 GPL-2.0-or-later; see [COPYING](./COPYING).
 
 The app is the work of the GNOME Software developers, listed in
-[AUTHORS](./AUTHORS) and `gnome-software.doap`. The new core and the speed
-are the work of Software Next's maintainer. Neither is involved in this
-store.
+[AUTHORS](./AUTHORS). The new core and the speed are the work of Software
+Next's maintainer. Neither is involved in this store.
 
 The [GNOME Code of Conduct](https://conduct.gnome.org/) applies here.
