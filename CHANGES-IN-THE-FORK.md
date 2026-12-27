@@ -13,8 +13,7 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 ## Name
 
 - Called **Tare Store** in the launcher, the window title, the About dialog,
-  the metainfo, the background service and the polkit prompts of the DKMS
-  helper. Links point to this project.
+  the metainfo and the background service. Links point to this project.
 - The Debian packaging names this project and its maintainer. The package
   names stay those of Debian's GNOME Software, which they replace.
 - Sentences in the app, its settings schema and its help pages that named
