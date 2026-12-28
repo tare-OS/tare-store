@@ -185,7 +185,8 @@ of an app list (Installed, Updates, search, extras) has `app` (the object's
 own `state` among its members), `state` (the state the row shows, which
 the store derives while an operation runs), `progress` (the progress it
 shows, which the store derives too: `none`, `unknown` while it pulses, or
-a percentage), `visible` and `button`.
+a percentage), `visible` and `button`, and on the Installed page `info`
+(the line with the installed version and size, while the row shows it).
 
 Rules of `[expect]`:
 
@@ -238,7 +239,8 @@ installed app has that branch, an available one none, so an install gives
 the app another unique ID), and `generate=<n>` with
 `generate_categories=<list>` for n available apps `org.flows.Tile001` on,
 the first `generate_web=<n>` of them web apps.
-App groups take `name`, `summary`, `state=available|installed|updatable`,
+App groups take `name`, `summary`, `version` (1.0 without it),
+`state=available|installed|updatable`,
 `offline=true` (an update installed offline, under Requires Restart, whose
 download leaves it with nothing more to download),
 `needs_reboot=true` (its update needs a reboot),

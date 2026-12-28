@@ -165,6 +165,7 @@
                 <property name="halign">start</property>
                 <property name="valign">center</property>
                 <property name="vexpand">True</property>
+                <property name="ellipsize">end</property>
                 <property name="label">150 MB</property>
                 <style>
                   <class name="subtitle"/>

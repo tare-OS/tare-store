@@ -54,6 +54,7 @@ typedef struct
 	gboolean	 show_origin;
 	gboolean	 show_update;
 	gboolean	 show_installed_size;
+	gboolean	 show_installed_version;
 	gboolean	 show_installed;
 	guint		 pending_refresh_id;
 	guint		 unreveal_in_idle_id;
@@ -82,6 +83,7 @@ typedef enum {
 	PROP_SHOW_RATING,
 	PROP_SHOW_UPDATE,
 	PROP_SHOW_INSTALLED_SIZE,
+	PROP_SHOW_INSTALLED_VERSION,
 	PROP_SHOW_INSTALLED,
 	PROP_IS_NARROW,
 } GsAppRowProperty;
@@ -444,6 +446,8 @@ gs_app_row_actually_refresh (GsAppRow *app_row)
 	gint rating;
 	guint64 size_installed_bytes = 0;
 	GsSizeType size_installed_type = GS_SIZE_TYPE_UNKNOWN;
+	g_autofree gchar *version_installed = NULL;
+	g_autofree gchar *sizestr = NULL;
 	g_autoptr(GIcon) icon = NULL;
 
 	if (priv->app == NULL)
@@ -664,14 +668,27 @@ gs_app_row_actually_refresh (GsAppRow *app_row)
 		break;
 	}
 
-	/* show the right size */
+	/* show the installed version and the right size, on one line */
+	if (priv->show_installed_version) {
+		version_installed = gs_app_dup_version_ui (priv->app);
+		if (version_installed != NULL && version_installed[0] == '\0')
+			g_clear_pointer (&version_installed, g_free);
+	}
 	if (priv->show_installed_size) {
 		size_installed_type = gs_app_get_size_installed (priv->app, &size_installed_bytes);
 	}
-	if (size_installed_type == GS_SIZE_TYPE_VALID && size_installed_bytes > 0) {
-		g_autofree gchar *sizestr = NULL;
+	if (size_installed_type == GS_SIZE_TYPE_VALID && size_installed_bytes > 0)
 		sizestr = g_format_size (size_installed_bytes);
-		gtk_label_set_label (GTK_LABEL (priv->label_app_size), sizestr);
+	if (version_installed != NULL && sizestr != NULL) {
+		/* TRANSLATORS: the version of an installed app and the size
+		 * it takes on disk, as "1.2.3 • 25 MB" */
+		g_autofree gchar *version_and_size = g_strdup_printf (C_("app-row", "%s • %s"),
+								      version_installed, sizestr);
+		gtk_label_set_label (GTK_LABEL (priv->label_app_size), version_and_size);
+		gtk_widget_set_visible (priv->label_app_size, TRUE);
+	} else if (version_installed != NULL || sizestr != NULL) {
+		gtk_label_set_label (GTK_LABEL (priv->label_app_size),
+				     version_installed != NULL ? version_installed : sizestr);
 		gtk_widget_set_visible (priv->label_app_size, TRUE);
 	} else {
 		gtk_widget_set_visible (priv->label_app_size, FALSE);
@@ -1057,6 +1074,9 @@ gs_app_row_get_property (GObject *object, guint prop_id, GValue *value, GParamSp
 	case PROP_SHOW_INSTALLED_SIZE:
 		g_value_set_boolean (value, priv->show_installed_size);
 		break;
+	case PROP_SHOW_INSTALLED_VERSION:
+		g_value_set_boolean (value, priv->show_installed_version);
+		break;
 	case PROP_SHOW_INSTALLED:
 		g_value_set_boolean (value, priv->show_installed);
 		break;
@@ -1098,6 +1118,9 @@ gs_app_row_set_property (GObject *object, guint prop_id, const GValue *value, GP
 		break;
 	case PROP_SHOW_INSTALLED_SIZE:
 		gs_app_row_set_show_installed_size (app_row, g_value_get_boolean (value));
+		break;
+	case PROP_SHOW_INSTALLED_VERSION:
+		gs_app_row_set_show_installed_version (app_row, g_value_get_boolean (value));
 		break;
 	case PROP_SHOW_INSTALLED:
 		gs_app_row_set_show_installed (app_row, g_value_get_boolean (value));
@@ -1242,6 +1265,17 @@ gs_app_row_class_init (GsAppRowClass *klass)
 	 */
 	obj_props[PROP_SHOW_INSTALLED_SIZE] =
 		g_param_spec_boolean ("show-installed-size", NULL, NULL,
+				      FALSE,
+				      G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
+
+	/**
+	 * GsAppRow:show-installed-version:
+	 *
+	 * Show the installed version of the app in the row, before its
+	 * installed size.
+	 */
+	obj_props[PROP_SHOW_INSTALLED_VERSION] =
+		g_param_spec_boolean ("show-installed-version", NULL, NULL,
 				      FALSE,
 				      G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
@@ -1482,6 +1516,42 @@ gs_app_row_set_show_installed_size (GsAppRow *app_row, gboolean show_size)
 	priv->show_installed_size = show_size;
 	gs_app_row_schedule_refresh (app_row);
 	g_object_notify_by_pspec (G_OBJECT (app_row), obj_props[PROP_SHOW_INSTALLED_SIZE]);
+}
+
+void
+gs_app_row_set_show_installed_version (GsAppRow *app_row, gboolean show_version)
+{
+	GsAppRowPrivate *priv = gs_app_row_get_instance_private (app_row);
+
+	g_return_if_fail (GS_IS_APP_ROW (app_row));
+
+	if ((!priv->show_installed_version) == (!show_version))
+		return;
+
+	priv->show_installed_version = show_version;
+	gs_app_row_schedule_refresh (app_row);
+	g_object_notify_by_pspec (G_OBJECT (app_row), obj_props[PROP_SHOW_INSTALLED_VERSION]);
+}
+
+/**
+ * gs_app_row_get_installed_info:
+ * @app_row: a #GsAppRow
+ *
+ * The line the row shows for #GsAppRow:show-installed-version and
+ * #GsAppRow:show-installed-size.
+ *
+ * Returns: (nullable): the text of the line, or %NULL while it is hidden
+ */
+const gchar *
+gs_app_row_get_installed_info (GsAppRow *app_row)
+{
+	GsAppRowPrivate *priv = gs_app_row_get_instance_private (app_row);
+
+	g_return_val_if_fail (GS_IS_APP_ROW (app_row), NULL);
+
+	if (!gtk_widget_get_visible (priv->label_app_size))
+		return NULL;
+	return gtk_label_get_label (GTK_LABEL (priv->label_app_size));
 }
 
 /**

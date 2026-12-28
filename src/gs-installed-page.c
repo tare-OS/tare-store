@@ -354,6 +354,7 @@ gs_installed_page_create_row_cb (gpointer item,
 	app_row = g_object_new (GS_TYPE_APP_ROW,
 				"app", app,
 				"show-buttons", TRUE,
+				"show-installed-version", TRUE,
 				"show-installed-size", !gs_app_record_has_quirk (entry->record, GS_APP_QUIRK_COMPULSORY) &&
 						       should_show_installed_size (self),
 				NULL);

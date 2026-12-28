@@ -438,6 +438,11 @@ gs_ui_trace_add_app_row (JsonBuilder *builder,
 	json_builder_add_boolean_value (builder, gs_app_row_is_unrevealing (GS_APP_ROW (row)));
 	json_builder_set_member_name (builder, "button");
 	json_builder_add_string_value (builder, describe_button (find_progress_button (row)));
+	/* the installed version and size, where the row shows them */
+	if (gs_app_row_get_installed_info (GS_APP_ROW (row)) != NULL) {
+		json_builder_set_member_name (builder, "info");
+		json_builder_add_string_value (builder, gs_app_row_get_installed_info (GS_APP_ROW (row)));
+	}
 	json_builder_end_object (builder);
 }
 
