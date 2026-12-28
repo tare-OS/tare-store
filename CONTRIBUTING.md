@@ -23,7 +23,7 @@ follows neither, and GNOME Software does not accept contributions generated
 by AI tools (see
 [their policy](https://gitlab.gnome.org/GNOME/gnome-software#use-of-generative-ai)).
 Everything for this store goes to
-[its project](https://github.com/mordilloSan/tare-store):
+[its project](https://github.com/tare-OS/tare-store):
 
 - Open pull requests and issues here, never on `GNOME/gnome-software` or on
   Software Next's project.
@@ -71,7 +71,7 @@ how something was made.
 
 ## Where to start
 
-- The [issues](https://github.com/mordilloSan/tare-store/issues).
+- The [issues](https://github.com/tare-OS/tare-store/issues).
 - The [known problems](./README.md#known-problems) and
   [what the store is meant to do](./README.md#what-the-store-is-meant-to-do)
   in the README.

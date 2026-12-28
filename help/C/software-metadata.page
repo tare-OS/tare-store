@@ -322,10 +322,10 @@
     <p>Add as many of the link types documented in the <link href="https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-url">appstream specification</link> as are available for the application. If no suitable page exists for a given link type, it doesn’t have to be included.</p>
     <p>For example, here are the resource links for the <app>Tare Store</app> app:</p>
     <code its:translate="no" mime="application/xml"><![CDATA[
-<url type="bugtracker">https://github.com/mordilloSan/tare-store/issues</url>
+<url type="bugtracker">https://github.com/tare-OS/tare-store/issues</url>
 <url type="donation">https://www.gnome.org/donate/</url>
-<url type="homepage">https://github.com/mordilloSan/tare-store</url>
-<url type="vcs-browser">https://github.com/mordilloSan/tare-store</url>]]></code>
+<url type="homepage">https://github.com/tare-OS/tare-store</url>
+<url type="vcs-browser">https://github.com/tare-OS/tare-store</url>]]></code>
   </section>
 
   <section id="how-to-set-the-carousel-tile-background-colour">

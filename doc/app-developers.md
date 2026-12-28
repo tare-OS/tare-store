@@ -9,7 +9,7 @@ application will appear in GNOME Software, and to have some control over it.
 GNOME Software provides some tools to help with this.
 
 If there is a supported tool which is not in this document, please
-[open a pull request](https://github.com/mordilloSan/tare-store/pulls)
+[open a pull request](https://github.com/tare-OS/tare-store/pulls)
 to document it.
 
 Metainfo/Appstream

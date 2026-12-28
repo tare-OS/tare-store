@@ -10,7 +10,7 @@ Flatpak apps, and installs firmware updates.
 > which is itself an unofficial fork of
 > [GNOME Software](https://gitlab.gnome.org/GNOME/gnome-software). Neither
 > project makes or supports it. Report problems with it
-> [here](https://github.com/mordilloSan/tare-store/issues), not to them.
+> [here](https://github.com/tare-OS/tare-store/issues), not to them.
 
 ## Status
 
@@ -156,13 +156,13 @@ loads, record what every frame shows, and check it. They need a build with
 
 ## Reporting problems
 
-Open an [issue](https://github.com/mordilloSan/tare-store/issues). Logs help:
+Open an [issue](https://github.com/tare-OS/tare-store/issues). Logs help:
 run `journalctl --user -b -t gnome-software` after the problem happened, or
 quit the app with `gnome-software --quit` and start it from a terminal with
 `gnome-software --verbose`.
 
 Report a security problem through GitHub's
-[private vulnerability reporting](https://github.com/mordilloSan/tare-store/security/advisories/new),
+[private vulnerability reporting](https://github.com/tare-OS/tare-store/security/advisories/new),
 not in a public issue.
 
 Please don't ask about this store on GNOME's Discourse, Matrix or GitLab, or

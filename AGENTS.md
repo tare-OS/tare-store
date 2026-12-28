@@ -17,7 +17,7 @@ which is a fork of GNOME Software, and it follows neither:
   lists it).
 - Its work goes nowhere else. Never open issues or merge requests on
   `GNOME/gnome-software` or on Software Next's project, and never push
-  there. The project is `github.com/mordilloSan/tare-store`.
+  there. The project is `github.com/tare-OS/tare-store`.
 - The code is on `main`. A release is prepared on a branch `dev/vX.Y.Z`,
   made with `gh release-flow start-dev`, and reaches `main` through a pull
   request whose merge publishes the release. Work on the release branch in
