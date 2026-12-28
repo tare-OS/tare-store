@@ -1,0 +1,4 @@
+# The program is gnome-software, and the directory of its own library and
+# plugins has that name, which lintian expects to be the package's.
+custom-library-search-path RUNPATH /usr/lib/*/gnome-software [usr/bin/gnome-software]
+custom-library-search-path RUNPATH /usr/lib/*/gnome-software [usr/libexec/gnome-software-cmd]

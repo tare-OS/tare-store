@@ -6,23 +6,21 @@ export DEB_LDFLAGS_MAINT_APPEND = -Wl,-O1 -Wl,-z,defs
 %:
 	dh $@ --buildsystem=meson
 
+# One package, tare-store, has everything the build installs, so there are no
+# lists of files: dh installs into the package's own directory.
 override_dh_auto_configure:
 	dh_auto_configure -- \
 		-Dapt=true \
-		-Dfwupd=$(if $(filter %-fwupd,$(shell dh_listpackages)),true,false) \
-		-Dflatpak=$(if $(filter %-flatpak,$(shell dh_listpackages)),true,false) \
+		-Dfwupd=true \
+		-Dflatpak=true \
 		-Dpackagekit=true \
 		-Dpackagekit_autoremove=true \
-		-Dsysprof=$(if $(filter linux,$(DEB_HOST_ARCH_OS)),enabled,disabled)
+		-Dsysprof=enabled
 
-execute_after_dh_missing:
-	# These files are split out to separate packages
-	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_appstream*
-	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_flatpak*
-	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_fwupd*
-	rm -f debian/gnome-software/usr/lib/*/gnome-software/plugins-*/libgs_plugin_packagekit*
-	rm -f debian/gnome-software/usr/share/metainfo/org.gnome.Software.Plugin.Flatpak.metainfo.xml
-	rm -f debian/gnome-software/usr/share/applications/gnome-software-local-file-fwupd.desktop
+# The build puts the README in a directory with the program's name. The
+# package has it in its own, from tare-store.docs.
+execute_after_dh_auto_install:
+	rm -r debian/tare-store/usr/share/doc/gnome-software
 
 override_dh_makeshlibs:
 	dh_makeshlibs -Xlibgs_plugin

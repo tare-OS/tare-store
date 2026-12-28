@@ -18,10 +18,13 @@ In development, and not yet part of Tare. Tare still ships Debian's GNOME
 Software.
 
 The app is called **Tare Store** in the launcher, its window title, its
-About dialog and its metainfo. It keeps the ID `org.gnome.Software`, the
-program name `gnome-software` and the package names of Debian's GNOME
-Software, because the desktop opens that ID for app details and search, and
-the packages take the place of Debian's.
+About dialog and its metainfo. It keeps the ID `org.gnome.Software` and the
+program name `gnome-software`, because the desktop opens that ID for app
+details and search.
+
+Its Debian package is `tare-store`: one package, which replaces the five of
+Debian's GNOME Software and provides their names for the packages that depend
+on them.
 
 The translations were made for the name "Software". Their sentences still
 apply, but they call the app by that name's translation, such as "Logiciels"
