@@ -170,7 +170,7 @@ The search page has `stack`, `rows`, `ids`, `scroll` and `more` (the row
 saying how many more matches there are is shown).
 
 The overview has `stack` (`empty` when it says there is nothing to show,
-`loading` while no section shows an app, `ready`), `featured`, `curated`
+`loading` while no section shows an app, `ready`), `featured`
 and `recent` (the IDs each section shows, none while it is hidden), `tiles`
 (their number) and `rows`, one per tile with an app, identified by the
 tile widget, so that a tile made again for the same app counts as rebuilt.
@@ -245,8 +245,8 @@ download leaves it with nothing more to download),
 button), `launchers=<list>` (more launchers, exported as
 `<id>.<launcher>.desktop` with `X-Flatpak=<id>`, which the app's data does
 not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop categories, such as
-`Game;ActionGame`), `featured=true` and `curated=true` (found by the
-overview's featured and curated queries; a featured app has a 128 px icon,
+`Game;ActionGame`), `featured=true` (found by the
+overview's featured query; a featured app has a 128 px icon,
 which the carousel needs), `theme_icon=<name>` (the icon name its catalogue
 entry gives besides that picture, as a Debian package's does), `released_days_ago=<n>` (its release date,
 found by the overview's recent query for up to 30 days), `provides=<list>`
@@ -256,7 +256,7 @@ of other groups, with `kind=addon`, which the details page lists as the
 app's addons) and `screenshots=<list>` (image files, from the directory
 of the flow file; each is a screenshot with a 624x351 thumbnail, the
 source image with no size, and the caption `<name>-<n>`). The overview shows the
-curated section with 6 apps or more and the recent one with 12. A group
+recent section with 12 apps or more. A group
 `[app <id>@<origin>]` is the same app from another source: an alternate
 with that origin and the packaging format `flatpak`, as an app offered by
 both Flathub and FlatPark (the catalogue's own source is

@@ -1252,7 +1252,7 @@ query and changes the model's keys by the keyed diff (9.2).
   keeps installed non-free apps), `alternate-of`, `provides`,
   `provides-files`, a `filter` function (it may read anything) and any
   part the rule does not know. A category, a search, the featured,
-  curated, recent and deployment sections and developer apps are not
+  recent and deployment sections and developer apps are not
   loaded again after an install.
 - Which of a group of duplicates `PREFER_INSTALLED` keeps is derived, not
   loaded: the list job notes each kept app's duplicates
@@ -1387,7 +1387,7 @@ function, `waiting`, `action_cnt`, `loading_*` flags or stamps.
 | Updates | `is-for-update` model, sections by kind and live or offline; the OS update from its result set | both reload paths, the 6 s rule, `action_cnt`, the ignore-reload-during-update fix, section rebuilds (02-S6, S8) |
 | Search | model of the `keywords` query, sorted by match value; "more results" from the result's truncated flag | re-searching on every reload, list rebuilds (02-S15), stale results while hidden (01, cache 15) |
 | Category | models for the featured subcategory and the category | `CachedCategory` and its invalidation rules, `same_apps()`, tiles bound to old objects (01, cache 14) |
-| Overview | models for the featured, curated, recent and deployment-featured queries; the carousel is a view of the featured model | five list jobs per reload, `loading_*`, the `empty` reset (02-S17), rebuilt sections |
+| Overview | models for the featured, recent and deployment-featured queries; the carousel is a view of the featured model | five list jobs per reload, `loading_*`, the `empty` reset (02-S17), rebuilt sections |
 
 The update monitor lists with the Updates page's query and reuses a
 current result instead of listing updates itself (at startup the same

@@ -62,9 +62,9 @@
  * (theme_icon=<name>), as a Debian package's does, besides the picture
  * every app has.
  *
- * An app can be featured and curated (featured=true, curated=true), have
- * been released some days ago (released_days_ago=<n>), have more launchers
- * than its own (launchers=<list>, exported as <id>.<launcher>.desktop with
+ * An app can be featured (featured=true), have been released some days ago
+ * (released_days_ago=<n>), have more launchers than its own
+ * (launchers=<list>, exported as <id>.<launcher>.desktop with
  * X-Flatpak=<id>, as Flatpak exports those of LibreOffice, which its
  * AppStream data does not list), provide tags such as
  * MIME types (provides=<list>), which the overview and the extras page ask
@@ -120,7 +120,6 @@ typedef struct {
 	gchar		**launchers;  /* (nullable), its other launchers */
 	gchar		**categories;  /* (nullable), desktop categories */
 	gboolean	 featured;
-	gboolean	 curated;
 	gchar		*theme_icon;  /* (nullable), the icon name its catalogue entry gives */
 	gint		 released_days_ago;  /* < 0 when unset */
 	gchar		**provides;  /* (nullable), such as MIME types */
@@ -486,7 +485,6 @@ catalog_load (GsPluginDummyCatalog  *self,
 		entry->launchers = g_key_file_get_string_list (key_file, groups[i], "launchers", NULL, NULL);
 		entry->categories = g_key_file_get_string_list (key_file, groups[i], "categories", NULL, NULL);
 		entry->featured = g_key_file_get_boolean (key_file, groups[i], "featured", NULL);
-		entry->curated = g_key_file_get_boolean (key_file, groups[i], "curated", NULL);
 		entry->theme_icon = g_key_file_get_string (key_file, groups[i], "theme_icon", NULL);
 		entry->released_days_ago = -1;
 		if (g_key_file_has_key (key_file, groups[i], "released_days_ago", NULL))
@@ -974,7 +972,6 @@ list_apps (GsPluginDummyCatalog *self,
 	GsAppQueryTristate is_installed = GS_APP_QUERY_TRISTATE_UNSET;
 	GsAppQueryTristate is_for_update = GS_APP_QUERY_TRISTATE_UNSET;
 	GsAppQueryTristate is_featured = GS_APP_QUERY_TRISTATE_UNSET;
-	GsAppQueryTristate is_curated = GS_APP_QUERY_TRISTATE_UNSET;
 	GDateTime *released_since = NULL;
 	const gchar *provides_tag = NULL;
 
@@ -985,7 +982,6 @@ list_apps (GsPluginDummyCatalog *self,
 		is_installed = gs_app_query_get_is_installed (query);
 		is_for_update = gs_app_query_get_is_for_update (query);
 		is_featured = gs_app_query_get_is_featured (query);
-		is_curated = gs_app_query_get_is_curated (query);
 		released_since = gs_app_query_get_released_since (query);
 		if (gs_app_query_get_provides (query, &provides_tag) == GS_APP_QUERY_PROVIDES_UNKNOWN)
 			provides_tag = NULL;
@@ -996,7 +992,6 @@ list_apps (GsPluginDummyCatalog *self,
 	    is_installed == GS_APP_QUERY_TRISTATE_UNSET &&
 	    is_for_update == GS_APP_QUERY_TRISTATE_UNSET &&
 	    is_featured == GS_APP_QUERY_TRISTATE_UNSET &&
-	    is_curated == GS_APP_QUERY_TRISTATE_UNSET &&
 	    released_since == NULL && provides_tag == NULL)
 		return g_steal_pointer (&list);
 
@@ -1021,9 +1016,6 @@ list_apps (GsPluginDummyCatalog *self,
 			continue;
 		if (is_featured != GS_APP_QUERY_TRISTATE_UNSET &&
 		    entry->featured != (is_featured == GS_APP_QUERY_TRISTATE_TRUE))
-			continue;
-		if (is_curated != GS_APP_QUERY_TRISTATE_UNSET &&
-		    entry->curated != (is_curated == GS_APP_QUERY_TRISTATE_TRUE))
 			continue;
 		if (released_since != NULL && !entry_released_since (entry, released_since))
 			continue;

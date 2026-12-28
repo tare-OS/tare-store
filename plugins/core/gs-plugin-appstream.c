@@ -1466,7 +1466,6 @@ list_apps_thread_cb (GTask        *task,
 	g_autoptr(GsAppList) list = gs_app_list_new ();
 	GsPluginListAppsData *data = task_data;
 	GDateTime *released_since = NULL;
-	GsAppQueryTristate is_curated = GS_APP_QUERY_TRISTATE_UNSET;
 	GsAppQueryTristate is_featured = GS_APP_QUERY_TRISTATE_UNSET;
 	GsCategory *category = NULL;
 	GsAppQueryTristate is_installed = GS_APP_QUERY_TRISTATE_UNSET;
@@ -1481,7 +1480,6 @@ list_apps_thread_cb (GTask        *task,
 
 	if (data->query != NULL) {
 		released_since = gs_app_query_get_released_since (data->query);
-		is_curated = gs_app_query_get_is_curated (data->query);
 		is_featured = gs_app_query_get_is_featured (data->query);
 		category = gs_app_query_get_category (data->query);
 		is_installed = gs_app_query_get_is_installed (data->query);
@@ -1498,7 +1496,6 @@ list_apps_thread_cb (GTask        *task,
 	/* Currently only support a subset of query properties, and only one set at once.
 	 * Also don’t currently support GS_APP_QUERY_TRISTATE_FALSE. */
 	if ((released_since == NULL &&
-	     is_curated == GS_APP_QUERY_TRISTATE_UNSET &&
 	     is_featured == GS_APP_QUERY_TRISTATE_UNSET &&
 	     category == NULL &&
 	     is_installed == GS_APP_QUERY_TRISTATE_UNSET &&
@@ -1506,7 +1503,6 @@ list_apps_thread_cb (GTask        *task,
 	     developers == NULL &&
 	     keywords == NULL &&
 	     alternate_of == NULL) ||
-	    is_curated == GS_APP_QUERY_TRISTATE_FALSE ||
 	    is_featured == GS_APP_QUERY_TRISTATE_FALSE ||
 	    is_installed == GS_APP_QUERY_TRISTATE_FALSE ||
 	    gs_app_query_get_n_properties_set (data->query) != 1) {
@@ -1527,12 +1523,6 @@ list_apps_thread_cb (GTask        *task,
 	if (released_since != NULL &&
 	    !gs_appstream_add_recent (GS_PLUGIN (self), silo, list, age_secs,
 				      cancellable, &local_error)) {
-		g_task_return_error (task, g_steal_pointer (&local_error));
-		return;
-	}
-
-	if (is_curated != GS_APP_QUERY_TRISTATE_UNSET &&
-	    !gs_appstream_add_popular (silo, list, cancellable, &local_error)) {
 		g_task_return_error (task, g_steal_pointer (&local_error));
 		return;
 	}

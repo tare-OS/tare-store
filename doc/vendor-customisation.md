@@ -45,17 +45,18 @@ Featured apps and Editor’s Choice
 
 There are several ways to promote and highlight specific apps in GNOME
 Software. On the Explore page, there’s a carousel of featured apps
-(`featured_carousel`), and an “Editor’s Choice” section (`box_curated`). Both of
-them highlight curated sets of apps. The same is true on each category
-page: a carousel (`top_carousel`) and an “Editor’s Choice” section
-(`featured_flow_box`) are present. Category page is the page shown
+(`featured_carousel`). Each category page has a carousel (`top_carousel`)
+and an “Editor’s Choice” section (`featured_flow_box`). All of them
+highlight curated sets of apps. Category page is the page shown
 when one of the app categories (`Create` / `Develop` etc) in the
-Explore page is clicked. This is explained in the following image:
+Explore page is clicked. This is explained in the following image, which
+also shows the “Editor’s Choice” section the Explore page had in GNOME
+Software; Tare Store has removed it:
 
 <img src="media/featured-curated.png">
 
 Both pages also have a “New & Updated” section (`box_recent` or
-`recently_updated_flow_box`) presented below “Editor’s Choice”. The apps
+`recently_updated_flow_box`). The apps
 listed in the new and updated section are not curated: they are chosen as the
 apps which have had a recent release, according to the
 `component/releases/release[@timestamp]` attribute in their metainfo.
@@ -72,10 +73,6 @@ sections:
    of apps shown in the carousel is randomised and limited to (for
    example) 5. Technically these are the results of a
    `GsPlugin.list_apps_async()` query with `GsAppQuery:is-featured` set.
- * “Editor’s Choice” on the Explore page: Apps are included if they
-   have `component/kudos/kudo[text()='GnomeSoftware::popular']` set in their
-   metainfo. Technically these are the results of a `GsPlugin.list_apps_async()`
-   query with `GsAppQuery:is-curated` set.
  * Carousel on the category page: Apps are included if they are in the
    `Featured` subcategory of the displayed category. They are also required to
    have a high-resolution icon, and the set of apps shown in the carousel
@@ -96,15 +93,6 @@ Example:
     <custom>
       <value key="GnomeSoftware::FeatureTile">True</value>
     </custom>
-  </component>
-
-  <component merge="append">
-    <!-- The ID must always be present to allow merging -->
-    <id>org.gnome.Boxes</id>
-    <!-- Include the app in the “Editor’s Choice” section on the Explore page. -->
-    <kudos>
-      <kudo>GnomeSoftware::popular</kudo>
-    </kudos>
   </component>
 
   <component merge="append">

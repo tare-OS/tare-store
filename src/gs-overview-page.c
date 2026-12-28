@@ -32,9 +32,6 @@
  * 3-column layout. */
 #define N_TILES 12
 
-/* Even when asking for N_TILES apps, the curated apps can be less than N_TILES */
-#define MIN_CURATED_APPS 6
-
 /* Show all apps in the overview page when there are less than these apps */
 #define MIN_CATEGORIES_APPS 100
 
@@ -42,7 +39,6 @@
 typedef enum {
 	SECTION_FEATURED,
 	SECTION_DEPLOYMENT_FEATURED,
-	SECTION_CURATED,
 	SECTION_RECENT,
 	SECTION_LAST
 } Section;
@@ -71,7 +67,6 @@ struct _GsOverviewPage
 	gchar		       **deployment_featured;
 
 	GtkWidget		*featured_carousel;
-	GtkWidget		*box_curated;
 	GtkWidget		*box_recent;
 	GtkWidget		*box_deployment_featured;
 	GtkWidget		*box_all_apps;
@@ -79,7 +74,6 @@ struct _GsOverviewPage
 	GtkWidget		*flowbox_categories;
 	GtkWidget		*flowbox_iconless_categories;
 	GtkWidget		*iconless_categories_heading;
-	GtkWidget		*curated_heading;
 	GtkWidget		*recent_heading;
 	GtkWidget		*deployment_featured_heading;
 	GtkWidget		*scrolledwindow_overview;
@@ -206,15 +200,6 @@ gs_overview_page_new_query (GsOverviewPage *self,
 					 "license-type", license_type,
 					 "developer-verified-type", verified_type,
 					 NULL);
-	case SECTION_CURATED:
-		return gs_app_query_new ("is-curated", GS_APP_QUERY_TRISTATE_TRUE,
-					 "max-results", N_TILES,
-					 "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
-					 "dedupe-flags", GS_APP_LIST_FILTER_FLAG_PREFER_INSTALLED |
-							 GS_APP_LIST_FILTER_FLAG_KEY_ID_PROVIDES,
-					 "license-type", license_type,
-					 "developer-verified-type", verified_type,
-					 NULL);
 	case SECTION_RECENT:
 		now = g_date_time_new_now_local ();
 		released_since = g_date_time_add_seconds (now, -(60 * 60 * 24 * 30));
@@ -259,9 +244,8 @@ create_recent_tile_cb (gpointer item,
 
 /* The keys of @keys (element-type GRefString) in the order @model shows
  * them: those it shows keep their order, and the others follow in their
- * own. The featured and curated queries have no sort function, and their
- * lists are shuffled each day, so a load after a change must not move the
- * tiles which stay. */
+ * own. The featured query has no sort function, and its list is shuffled
+ * each day, so a load after a change must not move the tiles which stay. */
 static GPtrArray *
 keep_shown_order (GsResultModel *model,
 		  GPtrArray     *keys)
@@ -329,8 +313,7 @@ show_featured (GsOverviewPage *self,
 static void
 show_tiles (GsOverviewPage *self,
 	    Section         section,
-	    GPtrArray      *keys,
-	    guint           min_tiles)
+	    GPtrArray      *keys)
 {
 	GtkWidget *box, *heading;
 	GtkFlowBoxCreateWidgetFunc create_func = create_tile_cb;
@@ -341,11 +324,6 @@ show_tiles (GsOverviewPage *self,
 		box = self->box_deployment_featured;
 		heading = self->deployment_featured_heading;
 		name = "deployment-featured";
-		break;
-	case SECTION_CURATED:
-		box = self->box_curated;
-		heading = self->curated_heading;
-		name = "curated";
 		break;
 	case SECTION_RECENT:
 		box = self->box_recent;
@@ -360,7 +338,7 @@ show_tiles (GsOverviewPage *self,
 	}
 
 	/* not enough to show */
-	if (keys->len < min_tiles) {
+	if (keys->len < N_TILES) {
 		g_warning ("Only %u apps for %s list, hiding", keys->len, name);
 		g_ptr_array_set_size (keys, 0);
 	}
@@ -409,17 +387,8 @@ refresh_section (GsOverviewPage *self,
 		show_featured (self, keys);
 		break;
 	case SECTION_DEPLOYMENT_FEATURED:
-		show_tiles (self, section, keys, N_TILES);
-		break;
-	case SECTION_CURATED:
-		/* Ensure as it has 2 and 3 as factors, so it will form an even
-		 * 2-column and 3-column layout. */
-		while (keys->len > 0 && (keys->len % 3 != 0 || keys->len % 2 != 0))
-			g_ptr_array_set_size (keys, keys->len - 1);
-		show_tiles (self, section, keys, MIN_CURATED_APPS);
-		break;
 	case SECTION_RECENT:
-		show_tiles (self, section, keys, N_TILES);
+		show_tiles (self, section, keys);
 		break;
 	case SECTION_LAST:
 	default:
@@ -1194,11 +1163,6 @@ gs_overview_page_setup (GsPage *page,
 
 	for (i = 0; i < N_TILES; i++) {
 		tile = gs_summary_tile_new (NULL);
-		gtk_flow_box_insert (GTK_FLOW_BOX (self->box_curated), tile, -1);
-	}
-
-	for (i = 0; i < N_TILES; i++) {
-		tile = gs_summary_tile_new (NULL);
 		gtk_flow_box_insert (GTK_FLOW_BOX (self->box_recent), tile, -1);
 	}
 
@@ -1313,7 +1277,6 @@ gs_overview_page_class_init (GsOverviewPageClass *klass)
 	gtk_widget_class_set_template_from_resource (widget_class, "/org/gnome/Software/gs-overview-page.ui");
 
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, featured_carousel);
-	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, box_curated);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, box_recent);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, box_deployment_featured);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, box_all_apps);
@@ -1321,7 +1284,6 @@ gs_overview_page_class_init (GsOverviewPageClass *klass)
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, flowbox_categories);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, flowbox_iconless_categories);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, iconless_categories_heading);
-	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, curated_heading);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, recent_heading);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, deployment_featured_heading);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, scrolledwindow_overview);
@@ -1421,7 +1383,7 @@ add_tile_rows (JsonBuilder *builder,
 /* Adds what the page shows to the object being built, for the UI trace of
  * the flow tests: "stack" is "empty" when the page says there is nothing
  * to show, "loading" while no section shows an app, and "ready" once one
- * does; "featured", "curated" and "recent" are the IDs each section shows
+ * does; "featured" and "recent" are the IDs each section shows
  * (none while it is hidden), "tiles" their number and "rows" one entry per
  * tile with an app. */
 void
@@ -1433,7 +1395,6 @@ gs_overview_page_describe_ui (GsOverviewPage *self,
 		GtkWidget	*widget;
 	} sections[] = {
 		{ "featured", self->featured_carousel },
-		{ "curated", self->box_curated },
 		{ "recent", self->box_recent },
 	};
 	const gchar *stack = "loading";

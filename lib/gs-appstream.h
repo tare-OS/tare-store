@@ -80,10 +80,6 @@ gboolean	 gs_appstream_add_installed		(GsPlugin	*plugin,
 							 GsAppList	*list,
 							 GCancellable	*cancellable,
 							 GError		**error);
-gboolean	 gs_appstream_add_popular		(XbSilo		*silo,
-							 GsAppList	*list,
-							 GCancellable	*cancellable,
-							 GError		**error);
 gboolean	 gs_appstream_add_featured		(XbSilo		*silo,
 							 GsAppList	*list,
 							 GCancellable	*cancellable,

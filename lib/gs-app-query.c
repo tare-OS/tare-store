@@ -129,7 +129,6 @@ struct _GsAppQuery
 	/* This is guaranteed to either be %NULL, or a non-empty array */
 	gchar **provides_files;  /* (owned) (nullable) (array zero-terminated=1) */
 	GDateTime *released_since;  /* (owned) (nullable) */
-	GsAppQueryTristate is_curated;
 	GsAppQueryTristate is_featured;
 	GsCategory *category;  /* (nullable) (owned) */
 	GsAppQueryTristate is_installed;
@@ -169,7 +168,6 @@ typedef enum {
 	PROP_DEVELOPERS,
 	PROP_PROVIDES_FILES,
 	PROP_RELEASED_SINCE,
-	PROP_IS_CURATED,
 	PROP_IS_FEATURED,
 	PROP_CATEGORY,
 	PROP_IS_INSTALLED,
@@ -326,11 +324,6 @@ gs_app_query_set_property (GObject      *object,
 		/* Construct only. */
 		g_assert (self->released_since == NULL);
 		self->released_since = g_value_dup_boxed (value);
-		break;
-	case PROP_IS_CURATED:
-		/* Construct only. */
-		g_assert (self->is_curated == GS_APP_QUERY_TRISTATE_UNSET);
-		self->is_curated = g_value_get_enum (value);
 		break;
 	case PROP_IS_FEATURED:
 		/* Construct only. */
@@ -686,29 +679,6 @@ gs_app_query_class_init (GsAppQueryClass *klass)
 				    G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
 	/**
-	 * GsAppQuery:is-curated:
-	 *
-	 * Whether apps must be curated (%GS_APP_QUERY_TRISTATE_TRUE), or not
-	 * curated (%GS_APP_QUERY_TRISTATE_FALSE).
-	 *
-	 * If this is %GS_APP_QUERY_TRISTATE_UNSET, apps are not filtered by
-	 * their curation state.
-	 *
-	 * ‘Curated’ apps have been reviewed and picked by an editor to be
-	 * promoted to users in some way. They should be high quality and
-	 * feature complete.
-	 *
-	 * Since: 43
-	 */
-	props[PROP_IS_CURATED] =
-		g_param_spec_enum ("is-curated", "Is Curated",
-				   "Whether apps must be curated, or not curated.",
-				   GS_TYPE_APP_QUERY_TRISTATE,
-				   GS_APP_QUERY_TRISTATE_UNSET,
-				   G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY |
-				   G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-
-	/**
 	 * GsAppQuery:is-featured:
 	 *
 	 * Whether apps must be featured (%GS_APP_QUERY_TRISTATE_TRUE), or not
@@ -976,7 +946,6 @@ gs_app_query_class_init (GsAppQueryClass *klass)
 static void
 gs_app_query_init (GsAppQuery *self)
 {
-	self->is_curated = GS_APP_QUERY_TRISTATE_UNSET;
 	self->is_featured = GS_APP_QUERY_TRISTATE_UNSET;
 	self->is_installed = GS_APP_QUERY_TRISTATE_UNSET;
 	self->is_for_update = GS_APP_QUERY_TRISTATE_UNSET;
@@ -1153,8 +1122,6 @@ gs_app_query_get_n_properties_set (GsAppQuery *self)
 		n++;
 	if (self->released_since != NULL)
 		n++;
-	if (self->is_curated != GS_APP_QUERY_TRISTATE_UNSET)
-		n++;
 	if (self->is_featured != GS_APP_QUERY_TRISTATE_UNSET)
 		n++;
 	if (self->category != NULL)
@@ -1220,25 +1187,6 @@ gs_app_query_get_released_since (GsAppQuery *self)
 	g_return_val_if_fail (GS_IS_APP_QUERY (self), NULL);
 
 	return self->released_since;
-}
-
-/**
- * gs_app_query_get_is_curated:
- * @self: a #GsAppQuery
- *
- * Get the value of #GsAppQuery:is-curated.
- *
- * Returns: %GS_APP_QUERY_TRISTATE_TRUE if apps must be curated,
- *   %GS_APP_QUERY_TRISTATE_FALSE if they must be not curated, or
- *   %GS_APP_QUERY_TRISTATE_UNSET if it doesn’t matter
- * Since: 43
- */
-GsAppQueryTristate
-gs_app_query_get_is_curated (GsAppQuery *self)
-{
-	g_return_val_if_fail (GS_IS_APP_QUERY (self), GS_APP_QUERY_TRISTATE_UNSET);
-
-	return self->is_curated;
 }
 
 /**
@@ -1624,7 +1572,6 @@ gs_app_query_dup_key_at (GsAppQuery *self,
 		key_append_value (key, gs_category_get_id (self->category));
 	}
 	key_append_tristate (key, "is-featured", self->is_featured);
-	key_append_tristate (key, "is-curated", self->is_curated);
 	key_append_tristate (key, "is-installed", self->is_installed);
 	key_append_tristate (key, "is-for-update", self->is_for_update);
 	key_append_tristate (key, "is-historical-update", self->is_historical_update);

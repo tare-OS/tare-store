@@ -53,6 +53,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   metainfo, which describes Tare Store and lists no release yet.
 - Removed GNOME Software's project description file,
   `gnome-software.doap`. Its maintainers are listed in AUTHORS.
+- Removed the “Editor’s Choice” section of the Explore page, with the
+  `is-curated` query behind it and what the plugins did to answer it. Tare
+  does not curate apps and nothing marks one as `GnomeSoftware::popular`, so
+  the section was always empty and each load of the page ran its query.
 
 ## Debian packages
 

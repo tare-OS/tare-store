@@ -69,7 +69,7 @@ test_table (void)
 		{ gs_app_query_new ("is-featured", GS_APP_QUERY_TRISTATE_TRUE,
 				    "max-results", 5, NULL),
 		  "is-featured=1;max-results=5" },
-		{ gs_app_query_new ("is-curated", GS_APP_QUERY_TRISTATE_FALSE, NULL), "is-curated=0" },
+		{ gs_app_query_new ("is-featured", GS_APP_QUERY_TRISTATE_FALSE, NULL), "is-featured=0" },
 		{ gs_app_query_new ("is-historical-update", GS_APP_QUERY_TRISTATE_TRUE, NULL),
 		  "is-historical-update=1" },
 		{ gs_app_query_new ("released-since", month_ago, NULL), "released-since=30" },

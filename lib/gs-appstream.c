@@ -962,7 +962,6 @@ typedef enum {
 	ELEMENT_KIND_ID,
 	ELEMENT_KIND_INFO,
 	ELEMENT_KIND_KEYWORDS,
-	ELEMENT_KIND_KUDOS,
 	ELEMENT_KIND_LANGUAGES,
 	ELEMENT_KIND_LAUNCHABLE,
 	ELEMENT_KIND_METADATA_LICENSE,
@@ -1000,7 +999,6 @@ gs_appstream_get_element_kind (const gchar *element_name)
 		{ "id", ELEMENT_KIND_ID },
 		{ "info", ELEMENT_KIND_INFO },
 		{ "keywords", ELEMENT_KIND_KEYWORDS },
-		{ "kudos", ELEMENT_KIND_KUDOS },
 		{ "languages", ELEMENT_KIND_LANGUAGES },
 		{ "launchable", ELEMENT_KIND_LAUNCHABLE },
 		{ "metadata_license", ELEMENT_KIND_METADATA_LICENSE },
@@ -1356,20 +1354,6 @@ gs_appstream_refine_app (GsPlugin *plugin,
 					kw_next = xb_node_get_next (kw_child);
 					if (g_strcmp0 (xb_node_get_element (kw_child), "keyword") == 0) {
 						gs_app_add_kudo (app, GS_APP_KUDO_HAS_KEYWORDS);
-						break;
-					}
-				}
-			}
-			break;
-		case ELEMENT_KIND_KUDOS:
-			if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) != 0 &&
-			    !gs_app_has_kudo (app, GS_APP_KUDO_FEATURED_RECOMMENDED)) {
-				g_autoptr(XbNode) kudos_child = NULL;
-				g_autoptr(XbNode) kudos_next = NULL;
-				for (kudos_child = xb_node_get_child (child); kudos_child != NULL; g_object_unref (kudos_child), kudos_child = g_steal_pointer (&kudos_next)) {
-					kudos_next = xb_node_get_next (kudos_child);
-					if (g_strcmp0 (xb_node_get_element (kudos_child), "GnomeSoftware::popular") == 0) {
-						gs_app_add_kudo (app, GS_APP_KUDO_FEATURED_RECOMMENDED);
 						break;
 					}
 				}
@@ -2455,42 +2439,6 @@ gs_appstream_add_installed (GsPlugin      *plugin,
 		gs_app_list_add (list, app);
 	}
 
-	return TRUE;
-}
-
-gboolean
-gs_appstream_add_popular (XbSilo *silo,
-			  GsAppList *list,
-			  GCancellable *cancellable,
-			  GError **error)
-{
-	g_autoptr(GError) error_local = NULL;
-	g_autoptr(GPtrArray) array = NULL;
-
-	g_return_val_if_fail (XB_IS_SILO (silo), FALSE);
-	g_return_val_if_fail (GS_IS_APP_LIST (list), FALSE);
-
-	/* find out how many packages are in each category */
-	array = xb_silo_query (silo,
-			       "components/component/kudos/"
-			       "kudo[text()='GnomeSoftware::popular']/../..",
-			       0, &error_local);
-	if (array == NULL) {
-		if (g_error_matches (error_local, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-			return TRUE;
-		g_propagate_error (error, g_steal_pointer (&error_local));
-		return FALSE;
-	}
-	for (guint i = 0; i < array->len; i++) {
-		g_autoptr(GsApp) app = NULL;
-		XbNode *component = g_ptr_array_index (array, i);
-		const gchar *component_id = xb_node_query_text (component, "id", NULL);
-		if (component_id == NULL)
-			continue;
-		app = gs_app_new (component_id);
-		gs_app_add_quirk (app, GS_APP_QUIRK_IS_WILDCARD);
-		gs_app_list_add (list, app);
-	}
 	return TRUE;
 }
 

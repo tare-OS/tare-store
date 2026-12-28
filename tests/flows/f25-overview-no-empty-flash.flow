@@ -7,8 +7,8 @@
 # loads the whole page again and makes every tile again.
 #
 # List jobs @back: the base (wip/stage4) runs 5 of them. After
-# Stage 5, at most the featured, curated and recent results run again, once
-# each, plus one for the categories' sizes: the bound is 4.
+# Stage 5, at most the featured and recent results run again, once
+# each, plus one for the categories' sizes: the bound is 3.
 
 mark open
 mode overview
@@ -17,7 +17,7 @@ wait jobs=0
 sleep 500
 
 mark install
-details org.flows.Curated01
+details org.flows.Recent01
 wait details.stack=ready
 click details.install
 wait details.buttons~trash 10
@@ -30,14 +30,13 @@ sleep 7000
 quit
 
 [expect]
-eventually overview.curated~org.flows.Curated01 @open
 eventually overview.featured~org.flows.Featured1 @open
 eventually overview.recent~org.flows.Recent01 @open
-never overview.curated= @back
+never overview.recent= @back
 never overview.stack!=ready @back
 count load-start:overview @back == 0
 rows-kept overview @back
-count job-added:GsPluginJobListApps @back <= 4
+count job-added:GsPluginJobListApps @back <= 3
 
 [catalog]
 install_ms=1000
@@ -54,54 +53,6 @@ featured=true
 [app org.flows.Featured3]
 name=Featured Three
 featured=true
-
-[app org.flows.Curated01]
-name=Curated 01
-curated=true
-
-[app org.flows.Curated02]
-name=Curated 02
-curated=true
-
-[app org.flows.Curated03]
-name=Curated 03
-curated=true
-
-[app org.flows.Curated04]
-name=Curated 04
-curated=true
-
-[app org.flows.Curated05]
-name=Curated 05
-curated=true
-
-[app org.flows.Curated06]
-name=Curated 06
-curated=true
-
-[app org.flows.Curated07]
-name=Curated 07
-curated=true
-
-[app org.flows.Curated08]
-name=Curated 08
-curated=true
-
-[app org.flows.Curated09]
-name=Curated 09
-curated=true
-
-[app org.flows.Curated10]
-name=Curated 10
-curated=true
-
-[app org.flows.Curated11]
-name=Curated 11
-curated=true
-
-[app org.flows.Curated12]
-name=Curated 12
-curated=true
 
 [app org.flows.Recent01]
 name=Recent 01

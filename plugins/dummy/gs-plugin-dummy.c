@@ -902,7 +902,7 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 	g_autoptr(GTask) task = NULL;
 	g_autoptr(GsAppList) list = gs_app_list_new ();
 	GDateTime *released_since = NULL;
-	GsAppQueryTristate is_curated = GS_APP_QUERY_TRISTATE_UNSET;
+	GsAppQueryTristate is_featured = GS_APP_QUERY_TRISTATE_UNSET;
 	guint max_results = 0;
 	GsCategory *category = NULL;
 	GsAppQueryTristate is_installed = GS_APP_QUERY_TRISTATE_UNSET;
@@ -915,7 +915,7 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 
 	if (query != NULL) {
 		released_since = gs_app_query_get_released_since (query);
-		is_curated = gs_app_query_get_is_curated (query);
+		is_featured = gs_app_query_get_is_featured (query);
 		max_results = gs_app_query_get_max_results (query);
 		category = gs_app_query_get_category (query);
 		is_installed = gs_app_query_get_is_installed (query);
@@ -927,13 +927,13 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 	/* Currently only support a subset of query properties, and only one set at once.
 	 * Also don’t currently support GS_APP_QUERY_TRISTATE_FALSE. */
 	if ((released_since == NULL &&
-	     is_curated == GS_APP_QUERY_TRISTATE_UNSET &&
+	     is_featured == GS_APP_QUERY_TRISTATE_UNSET &&
 	     category == NULL &&
 	     is_installed == GS_APP_QUERY_TRISTATE_UNSET &&
 	     keywords == NULL &&
 	     alternate_of == NULL &&
 	     is_for_update == GS_APP_QUERY_TRISTATE_UNSET) ||
-	    is_curated == GS_APP_QUERY_TRISTATE_FALSE ||
+	    is_featured == GS_APP_QUERY_TRISTATE_FALSE ||
 	    is_installed == GS_APP_QUERY_TRISTATE_FALSE ||
 	    is_for_update == GS_APP_QUERY_TRISTATE_FALSE ||
 	    gs_app_query_get_n_properties_set (query) != 1) {
@@ -957,7 +957,7 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 		gs_app_list_add (list, app);
 	}
 
-	if (is_curated != GS_APP_QUERY_TRISTATE_UNSET) {
+	if (is_featured != GS_APP_QUERY_TRISTATE_UNSET) {
 		/* Hacky way of letting callers indicate which set of results
 		 * they want, for unit testing. */
 		if (max_results == 6) {
