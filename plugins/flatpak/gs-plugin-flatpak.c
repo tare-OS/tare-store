@@ -1596,6 +1596,20 @@ gs_plugin_flatpak_uninstall_apps_async (GsPlugin                           *plug
 				uninstall_apps_thread_cb, g_steal_pointer (&task));
 }
 
+/* The app an event about a failed uninstall of @apps names, so that the
+ * notification says what was not uninstalled: the one the user asked to
+ * uninstall when there is one only, as the transaction may have failed on a
+ * related ref, such as its translations, which is no app the user knows.
+ * Otherwise the app the transaction failed on, if it is known. */
+static GsApp *
+uninstall_event_app (GsAppList *apps,
+                     GsApp     *error_app)
+{
+	if (gs_app_list_length (apps) == 1)
+		return gs_app_list_index (apps, 0);
+	return error_app;
+}
+
 /* Run in @worker. */
 static void
 uninstall_apps_thread_cb (GTask        *task,
@@ -1672,6 +1686,7 @@ uninstall_apps_thread_cb (GTask        *task,
 				g_autoptr(GsPluginEvent) event = NULL;
 
 				event = gs_plugin_event_new ("error", local_error,
+							     "app", uninstall_event_app (list_tmp, NULL),
 							     NULL);
 				if (interactive)
 					gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_INTERACTIVE);
@@ -1732,6 +1747,7 @@ uninstall_apps_thread_cb (GTask        *task,
 					g_autoptr(GsPluginEvent) event = NULL;
 
 					event = gs_plugin_event_new ("error", local_error,
+								     "app", app,
 								     NULL);
 					if (interactive)
 						gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_INTERACTIVE);
@@ -1785,6 +1801,7 @@ uninstall_apps_thread_cb (GTask        *task,
 					g_autoptr(GsPluginEvent) event = NULL;
 
 					event = gs_plugin_event_new ("error", local_error,
+								     "app", uninstall_event_app (list_tmp, error_app),
 								     NULL);
 					if (interactive)
 						gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_INTERACTIVE);
