@@ -9,7 +9,8 @@ THIS_MAKEFILE := $(lastword $(MAKEFILE_LIST))
 # the workflow's runner does not have. Run make test on Tare or Debian testing.
 
 BUILD_DIR ?= build
-PREFIX := $(CURDIR)/install
+# make dev deletes this directory, so the command line cannot name another.
+override PREFIX := $(CURDIR)/install
 
 # What Tare's packaging turns on, and the UI trace that the flow tests need.
 SETUP_OPTIONS := -Dui_trace=true -Dapt=true -Dpackagekit_autoremove=true
@@ -60,14 +61,28 @@ test: $(BUILD_DIR)/build.ninja ## Build the store and run the unit tests
 # make: it reads their settings, and what it installs or removes is installed
 # or removed. It has the application ID of the installed store, and a second
 # store with that ID only raises the window of the first, which would show the
-# old code. So the one that is running is told to quit, and the new one starts
-# when the ID is free. ARGS goes to the store: make dev ARGS=--verbose.
-dev: $(BUILD_DIR)/build.ninja ## Build the store and run it from install/
-	ninja -C $(BUILD_DIR) install
-	@$(DEV_ENV) $(PREFIX)/bin/gnome-software --quit
-	@n=0; \
-	while gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
-			--method org.freedesktop.DBus.NameHasOwner org.gnome.Software 2>/dev/null | grep -q true; do \
+# old code. So the one that is running is told to quit, over D-Bus as its
+# --quit does, and the new one starts when the ID is free.
+#
+# install/ is emptied before each install. An install only adds and replaces
+# files, and the store loads every plugin in its directory, so a plugin that
+# was removed from the tree would stay in the store that is run. The build
+# comes first: when it fails, the running store and install/ are as they were.
+#
+# ARGS goes to the store: make dev ARGS=--verbose.
+dev: $(BUILD_DIR)/build.ninja ## Build the store and run it from an emptied install/
+	ninja -C $(BUILD_DIR)
+	@running () { \
+		gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+			--method org.freedesktop.DBus.NameHasOwner org.gnome.Software 2>/dev/null | grep -q true; \
+	}; \
+	if running; then \
+		echo 'Telling the store that is running to quit'; \
+		gdbus call --session --dest org.gnome.Software --object-path /org/gnome/Software \
+			--method org.gtk.Actions.Activate shutdown '[]' '{}' >/dev/null; \
+	fi; \
+	n=0; \
+	while running; do \
 		n=$$((n + 1)); \
 		if [ $$n -gt 100 ]; then \
 			echo 'The store that was running has not quit.' >&2; \
@@ -75,6 +90,8 @@ dev: $(BUILD_DIR)/build.ninja ## Build the store and run it from install/
 		fi; \
 		sleep 0.1; \
 	done
+	rm -rf -- "$(PREFIX)"
+	ninja -C $(BUILD_DIR) install
 	$(DEV_ENV) $(PREFIX)/bin/gnome-software $(ARGS)
 
 # The archive is the last commit as git has it, under tare-store-VERSION/:

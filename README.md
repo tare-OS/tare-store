@@ -129,8 +129,10 @@ XDG_DATA_DIRS=install/share:$XDG_DATA_DIRS \
 ```
 
 `make dev` does the same in one step, with a build that also has the UI trace
-of the flow tests: it builds the store, installs it under `install/`, tells
-the store that is running to quit, and starts the new one. Either way it is
+of the flow tests: it builds the store, tells the store that is running to
+quit, empties `install/`, installs into it, and starts the new one. Emptying
+it keeps out the plugins of an earlier build that the tree no longer has,
+which the store would load. Either way it is
 the store of your own session, with your settings, and what you install or
 remove in it is installed or removed on your system.
 

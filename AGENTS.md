@@ -62,10 +62,11 @@ which is a fork of GNOME Software, and it follows neither:
 - Build: `meson setup -Dui_trace=true --prefix $PWD/install build` then
   `ninja -C build install`. Turn off plugins the machine can't run
   (`-Dpackagekit=false` where PackageKit is missing, for example).
-- Run it: `make dev` builds, installs under `install/` and starts the store
-  in place of the one that is running. It is the real session of the person
-  you work for: what is installed or removed in it is installed or removed on
-  their system. Pass arguments as `make dev ARGS=--verbose`.
+- Run it: `make dev` builds, empties `install/`, installs into it and starts
+  the store in place of the one that is running, which it tells to quit: ask
+  before you run it while they have a store open. It is the real session of
+  the person you work for: what is installed or removed in it is installed
+  or removed on their system. Pass arguments as `make dev ARGS=--verbose`.
 - Unit tests: `meson test -C build`. On a Tare installation
   `remote-icon/cache`, `dummy/key-colors`, `flatpak/ref` and `flatpak/repo`
   fail before any change; compare with a build of the commit you started
