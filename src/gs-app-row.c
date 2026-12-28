@@ -56,7 +56,8 @@ typedef struct
 	gboolean	 show_installed_size;
 	gboolean	 show_installed_version;
 	gboolean	 show_installed;
-	guint		 pending_refresh_id;
+	gboolean	 refresh_pending;
+	GList		 refresh_link;	/* in pending_refreshes while refresh_pending */
 	guint		 unreveal_in_idle_id;
 	gboolean	 unrevealing;	/* gs_app_row_unreveal() was called */
 	gboolean	 unrevealed;	/* GsAppRow::unrevealed was emitted */
@@ -73,6 +74,11 @@ enum {
 };
 
 static guint signals [SIGNAL_LAST] = { 0 };
+
+/* The rows with a refresh pending, in the order they asked for it, and the
+ * idle which runs them unless gs_app_row_flush_refreshes() does first */
+static GQueue pending_refreshes = G_QUEUE_INIT;
+static guint pending_refreshes_idle_id = 0;
 
 typedef enum {
 	PROP_APP = 1,
@@ -920,25 +926,64 @@ gs_app_row_get_app (GsAppRow *app_row)
 	return priv->app;
 }
 
+/* Takes the row out of the rows with a refresh pending */
+static void
+gs_app_row_unschedule_refresh (GsAppRow *app_row)
+{
+	GsAppRowPrivate *priv = gs_app_row_get_instance_private (app_row);
+
+	if (!priv->refresh_pending)
+		return;
+	priv->refresh_pending = FALSE;
+	g_queue_unlink (&pending_refreshes, &priv->refresh_link);
+}
+
+/**
+ * gs_app_row_flush_refreshes:
+ *
+ * Refreshes now every row with a refresh pending, which an idle does
+ * otherwise. A frame drawn before that idle shows a new row as its template
+ * has it, and a changed one as it was: the shell calls this when the store
+ * has committed in a frame, so the rows are drawn in it as the commit left
+ * them (ARCHITECTURE.md, 6.4).
+ */
+void
+gs_app_row_flush_refreshes (void)
+{
+	/* a refresh which asks for another leaves it to the idle */
+	for (guint n = pending_refreshes.length; n > 0 && pending_refreshes.head != NULL; n--) {
+		GsAppRow *app_row = GS_APP_ROW (pending_refreshes.head->data);
+
+		gs_app_row_unschedule_refresh (app_row);
+		gs_app_row_actually_refresh (app_row);
+	}
+
+	if (pending_refreshes.head == NULL)
+		g_clear_handle_id (&pending_refreshes_idle_id, g_source_remove);
+}
+
 static gboolean
 gs_app_row_refresh_idle_cb (gpointer user_data)
 {
-	GsAppRow *app_row = GS_APP_ROW (user_data);
-	GsAppRowPrivate *priv = gs_app_row_get_instance_private (app_row);
-	priv->pending_refresh_id = 0;
-	gs_app_row_actually_refresh (app_row);
+	pending_refreshes_idle_id = 0;
+	gs_app_row_flush_refreshes ();
 	return G_SOURCE_REMOVE;
 }
 
-/* Schedule an idle call to gs_app_row_actually_refresh() unless one’s already pending. */
+/* Schedule a call to gs_app_row_actually_refresh() unless one’s already
+ * pending: from an idle, or from gs_app_row_flush_refreshes() before it. */
 static void
 gs_app_row_schedule_refresh (GsAppRow *app_row)
 {
 	GsAppRowPrivate *priv = gs_app_row_get_instance_private (app_row);
 
-	if (priv->pending_refresh_id > 0)
+	if (priv->refresh_pending)
 		return;
-	priv->pending_refresh_id = g_idle_add (gs_app_row_refresh_idle_cb, app_row);
+	priv->refresh_pending = TRUE;
+	priv->refresh_link.data = app_row;
+	g_queue_push_tail_link (&pending_refreshes, &priv->refresh_link);
+	if (pending_refreshes_idle_id == 0)
+		pending_refreshes_idle_id = g_idle_add (gs_app_row_refresh_idle_cb, NULL);
 }
 
 /* The row reads "state" and "progress" off the handle (gs_app_row_get_state(),
@@ -1143,7 +1188,7 @@ gs_app_row_dispose (GObject *object)
 	gs_store_unbind_handle (&priv->handle, &priv->handle_notify_id);
 	g_clear_object (&priv->store);
 	g_clear_object (&priv->app);
-	g_clear_handle_id (&priv->pending_refresh_id, g_source_remove);
+	gs_app_row_unschedule_refresh (app_row);
 	g_clear_handle_id (&priv->unreveal_in_idle_id, g_source_remove);
 
 	G_OBJECT_CLASS (gs_app_row_parent_class)->dispose (object);

@@ -18,6 +18,7 @@
 #include "gs-common.h"
 #include "gs-shell.h"
 #include "gs-store.h"
+#include "gs-app-row.h"
 #include "gs-basic-auth-dialog.h"
 #include "gs-details-page.h"
 #include "gs-installed-page.h"
@@ -2169,6 +2170,9 @@ gs_shell_store_tick_cb (GtkWidget     *widget,
 
 	shell->store_tick_id = 0;
 	gs_store_flush (gs_plugin_loader_get_store (shell->plugin_loader));
+	/* the rows the commit made or changed refresh from an idle, which
+	 * comes after this frame is drawn */
+	gs_app_row_flush_refreshes ();
 	return G_SOURCE_REMOVE;
 }
 

@@ -1,0 +1,28 @@
+# F65: a row of the Installed page is complete in the first frame it is
+# drawn in. It was drawn once as its template has it, with the size
+# "150 MB", an arrow and a spinner and without its name, icon and button,
+# and filled in for the frame after: the row refreshed from an idle, which
+# comes after the frame the store's commit made the row in.
+
+mark load
+mode installed
+wait installed.stack=view
+wait jobs=0
+sleep 500
+checkpoint
+quit
+
+[expect]
+never installed.sections.apps.rows.0.button=hidden @load
+never installed.sections.apps.rows.1.button=hidden @load
+eventually installed.sections.apps.rows.0.button=on&installed.sections.apps.rows.1.button=on @load
+
+[catalog]
+
+[app org.flows.Alpha]
+name=Alpha
+state=installed
+
+[app org.flows.Beta]
+name=Beta
+state=installed
