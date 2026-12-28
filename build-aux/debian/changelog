@@ -1,3 +1,15 @@
+tare-store (1:1.0.2-1) unstable; urgency=medium
+
+  * The store is one package, tare-store, in place of the five that had the
+    names of Debian's gnome-software. It conflicts with those five, replaces
+    them and provides their names, so that a package which depends on
+    gnome-software is satisfied. The epoch stays for that: gnome-core asks
+    for gnome-software 51 or newer.
+  * Flatpak and fwupd are dependencies, as they were of their plugins'
+    packages.
+
+ -- Miguel Mariz <mordilloSan@users.noreply.github.com>  Mon, 28 Dec 2026 19:11:39 +0000
+
 gnome-software (1:1.0.1-1) unstable; urgency=medium
 
   * A release attaches the store's source archive, tare-store-1.0.1.tar.xz,

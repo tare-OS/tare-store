@@ -14,16 +14,17 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 
 - Called **Tare Store** in the launcher, the window title, the About dialog,
   the metainfo and the background service. Links point to this project.
-- The Debian packaging names this project and its maintainer. The package
-  names stay those of Debian's GNOME Software, which they replace.
+- The Debian packaging names this project and its maintainer. It makes one
+  package, `tare-store`, which replaces the five of Debian's GNOME Software
+  and provides their names.
 - Sentences in the app, its settings schema and its help pages that named
   the app say Tare Store. The translation files have the new English text,
   so their translations still apply, with the old name in them.
 - The app ID stays `org.gnome.Software` and the program `gnome-software`.
-- Versions start again at 1.0.0. The Debian packages carry an epoch, so they
-  stay newer than Debian's `gnome-software`. An app that names the least
-  GNOME Software it works with is still held against 51.1, the version the
-  store comes from.
+- Versions start again at 1.0.0. The Debian package carries an epoch, so the
+  `gnome-software` it provides is newer than Debian's. An app that names the
+  least GNOME Software it works with is still held against 51.1, the version
+  the store comes from.
 
 ## Only Debian and Tare
 
