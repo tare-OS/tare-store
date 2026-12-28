@@ -223,22 +223,6 @@ typedef enum {
 } GsAppIconsState;
 
 /**
- * GsColorScheme:
- * @GS_COLOR_SCHEME_ANY: any color scheme
- * @GS_COLOR_SCHEME_LIGHT: light color scheme
- * @GS_COLOR_SCHEME_DARK: dark color scheme
- *
- * Define color scheme.
- *
- * Since: 47
- **/
-typedef enum {
-	GS_COLOR_SCHEME_ANY = 0,
-	GS_COLOR_SCHEME_LIGHT = 1,
-	GS_COLOR_SCHEME_DARK = 2
-} GsColorScheme;
-
-/**
  * GS_APP_PROGRESS_UNKNOWN:
  *
  * A value returned by gs_app_get_progress() if the app’s progress is unknown
@@ -464,18 +448,6 @@ void		 gs_app_set_install_date	(GsApp		*app,
 guint64		 gs_app_get_release_date	(GsApp		*app);
 void		 gs_app_set_release_date	(GsApp		*app,
 						 guint64	 release_date);
-GArray		*gs_app_get_key_colors		(GsApp		*app);
-void		 gs_app_set_key_colors		(GsApp		*app,
-						 GArray		*key_colors);
-gboolean	 gs_app_get_user_key_colors	(GsApp		*app);
-void		 gs_app_set_key_color_for_color_scheme
-						(GsApp		*app,
-						 GsColorScheme	 for_color_scheme,
-						 const GdkRGBA	*rgba);
-gboolean	 gs_app_get_key_color_for_color_scheme
-						(GsApp		*app,
-						 GsColorScheme	 for_color_scheme,
-						 GdkRGBA	*out_rgba);
 void		 gs_app_add_kudo		(GsApp		*app,
 						 GsAppKudo	 kudo);
 void		 gs_app_remove_kudo		(GsApp		*app,

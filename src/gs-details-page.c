@@ -3703,7 +3703,7 @@ gs_details_page_metainfo_thread (GTask *task,
 		guint maximum_icon_size, scale;
 
 		/* the same size as the icon downloader of the plugin loader */
-		maximum_icon_size = 160;
+		maximum_icon_size = 128;
 		scale = gtk_widget_get_scale_factor (GTK_WIDGET (self));
 
 		soup_session = gs_build_soup_session ();

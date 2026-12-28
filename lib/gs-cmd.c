@@ -116,9 +116,6 @@ gs_cmd_refine_require_flag_from_string (const gchar *flag, GError **error)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEWS;
 	if (g_strcmp0 (flag, "review-ratings") == 0)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEW_RATINGS;
-	if (g_strcmp0 (flag, "key-colors") == 0)
-		/* no longer supported by itself; derived automatically from the icon */
-		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON;
 	if (g_strcmp0 (flag, "icon") == 0)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON;
 	if (g_strcmp0 (flag, "permissions") == 0)

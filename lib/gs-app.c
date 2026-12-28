@@ -68,7 +68,6 @@
 #include "gs-app-record.h"
 #include "gs-enums.h"
 #include "gs-icon.h"
-#include "gs-key-colors.h"
 #include "gs-os-release.h"
 #include "gs-plugin.h"
 #include "gs-plugin-private.h"
@@ -115,8 +114,6 @@ typedef struct
 	GRefString		*description;  /* shared with the store's records */
 	GsAppQuality		 description_quality;
 	GPtrArray		*screenshots;
-	GArray			*key_colors;  /* (nullable) (element-type GdkRGBA) */
-	gboolean		 user_key_colors;
 	GHashTable		*urls;  /* (element-type AsUrlKind utf8) (owned) (nullable) */
 	GHashTable		*launchables;
 	gchar			*url_missing;
@@ -174,10 +171,6 @@ typedef struct
 	GPtrArray		*relations;  /* (nullable) (element-type AsRelation) (owned) */
 	gboolean		 has_translations;
 	GsAppIconsState		 icons_state;
-	gboolean		 key_color_for_light_set;
-	GdkRGBA			 key_color_for_light;
-	gboolean		 key_color_for_dark_set;
-	GdkRGBA			 key_color_for_dark;
 	GPtrArray		*observers;  /* (nullable) (owned) (element-type OperationObserver), under mutex */
 	guint			 next_observer_id;  /* under mutex */
 	guint			 state_read_at;  /* atomic, gs_app_state_clock_now() */
@@ -259,19 +252,6 @@ _g_set_ptr_array (GPtrArray **array_ptr, GPtrArray *new_array)
 		g_ptr_array_ref (new_array);
 	if (*array_ptr != NULL)
 		g_ptr_array_unref (*array_ptr);
-	*array_ptr = new_array;
-	return TRUE;
-}
-
-static gboolean
-_g_set_array (GArray **array_ptr, GArray *new_array)
-{
-	if (*array_ptr == new_array)
-		return FALSE;
-	if (new_array != NULL)
-		g_array_ref (new_array);
-	if (*array_ptr != NULL)
-		g_array_unref (*array_ptr);
 	*array_ptr = new_array;
 	return TRUE;
 }
@@ -793,29 +773,6 @@ gs_app_to_string_append (GsApp *app, GString *str)
 		/* For example PackageKit can create apps without id */
 		if (id != NULL)
 			gs_app_kv_lpad (str, "related", id);
-	}
-	if (priv->user_key_colors)
-		gs_app_kv_lpad (str, "user-key-colors", "yes");
-	for (i = 0; priv->key_colors != NULL && i < priv->key_colors->len; i++) {
-		GdkRGBA *color = &g_array_index (priv->key_colors, GdkRGBA, i);
-		g_autofree gchar *key = NULL;
-		key = g_strdup_printf ("key-color-%02u", i);
-		gs_app_kv_printf (str, key, "%.0f,%.0f,%.0f",
-				  color->red * 255.f,
-				  color->green * 255.f,
-				  color->blue * 255.f);
-	}
-	if (priv->key_color_for_light_set) {
-		gs_app_kv_printf (str, "key-color-for-light-scheme", "%.0f,%.0f,%.0f",
-				  priv->key_color_for_light.red * 255.f,
-				  priv->key_color_for_light.green * 255.f,
-				  priv->key_color_for_light.blue * 255.f);
-	}
-	if (priv->key_color_for_dark_set) {
-		gs_app_kv_printf (str, "key-color-for-dark-scheme", "%.0f,%.0f,%.0f",
-				  priv->key_color_for_dark.red * 255.f,
-				  priv->key_color_for_dark.green * 255.f,
-				  priv->key_color_for_dark.blue * 255.f);
 	}
 	keys = g_hash_table_get_keys (priv->metadata);
 	for (GList *l = keys; l != NULL; l = l->next) {
@@ -4718,300 +4675,6 @@ gs_app_is_updatable (GsApp *app)
 	return gs_app_state_is_updatable (priv->state);
 }
 
-static void
-calculate_key_colors (GsApp *app)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_autoptr(GIcon) icon_small = NULL;
-	g_autoptr(GdkPixbuf) pb_small = NULL;
-	const gchar *overrides_str;
-
-	/* Lazily create the array */
-	if (priv->key_colors == NULL)
-		priv->key_colors = g_array_new (FALSE, FALSE, sizeof (GdkRGBA));
-	priv->user_key_colors = FALSE;
-
-	/* Look for an override first. Parse and use it if possible. This is
-	 * typically specified in the appdata for an app as:
-	 * |[
-	 * <component>
-	 *   <custom>
-	 *     <value key="GnomeSoftware::key-colors">[(124, 53, 77), (99, 16, 0)]</value>
-	 *   </custom>
-	 * </component>
-	 * ]|
-	 *
-	 * Note it's ignored when the appstream data defines `<branding/>` colors.
-	 */
-	overrides_str = gs_app_get_metadata_item (app, "GnomeSoftware::key-colors");
-	if (overrides_str != NULL) {
-		g_autoptr(GVariant) overrides = NULL;
-		g_autoptr(GError) local_error = NULL;
-
-		overrides = g_variant_parse (G_VARIANT_TYPE ("a(yyy)"),
-					     overrides_str,
-					     NULL,
-					     NULL,
-					     &local_error);
-
-		if (overrides != NULL && g_variant_n_children (overrides) > 0) {
-			GVariantIter iter;
-			guint8 red, green, blue;
-
-			g_variant_iter_init (&iter, overrides);
-			while (g_variant_iter_loop (&iter, "(yyy)", &red, &green, &blue)) {
-				GdkRGBA rgba;
-				rgba.red = (gdouble) red / 255.0;
-				rgba.green = (gdouble) green / 255.0;
-				rgba.blue = (gdouble) blue / 255.0;
-				rgba.alpha = 1.0;
-				g_array_append_val (priv->key_colors, rgba);
-			}
-
-			priv->user_key_colors = TRUE;
-
-			return;
-		} else {
-			g_warning ("Invalid value for GnomeSoftware::key-colors for %s: %s",
-				   gs_app_get_id (app), local_error->message);
-			/* fall through */
-		}
-	}
-
-	/* Try and load the pixbuf. */
-	icon_small = gs_app_get_icon_for_size (app, 32, 1, NULL);
-
-	if (icon_small == NULL) {
-		g_debug ("no pixbuf, so no key colors");
-		return;
-	} else if (G_IS_LOADABLE_ICON (icon_small)) {
-		g_autoptr(GInputStream) icon_stream = g_loadable_icon_load (G_LOADABLE_ICON (icon_small), 32, NULL, NULL, NULL);
-		if (icon_stream)
-			pb_small = gdk_pixbuf_new_from_stream_at_scale (icon_stream, 32, 32, TRUE, NULL, NULL);
-	} else if (G_IS_THEMED_ICON (icon_small)) {
-		g_autoptr(GtkIconPaintable) icon_paintable = NULL;
-		g_autoptr(GtkIconTheme) theme = get_icon_theme ();
-
-		icon_paintable = gtk_icon_theme_lookup_by_gicon (theme, icon_small,
-								 32, 1,
-								 gtk_get_locale_direction (),
-								 0);
-		if (icon_paintable != NULL) {
-			g_autoptr(GFile) file = NULL;
-			g_autofree gchar *path = NULL;
-
-			file = gtk_icon_paintable_get_file (icon_paintable);
-			if (file != NULL)
-				path = g_file_get_path (file);
-
-			if (path != NULL) {
-				pb_small = gdk_pixbuf_new_from_file_at_size (path, 32, 32, NULL);
-			} else {
-				const gchar *const *names = g_themed_icon_get_names (G_THEMED_ICON (icon_small));
-				for (guint i = 0; names != NULL && names[i] != NULL && pb_small == NULL; i++) {
-					g_autoptr(GError) local_error = NULL;
-					g_autofree gchar *resource_path = NULL;
-					resource_path = g_strconcat ("/org/gnome/Software/icons/scalable/apps/", names[i], ".svg", NULL);
-					pb_small = gdk_pixbuf_new_from_resource (resource_path, &local_error);
-					if (pb_small == NULL)
-						g_warning ("Failed to load icon from resource '%s': %s", resource_path, local_error != NULL ? local_error->message : "Unknown error");
-				}
-			}
-		}
-
-	} else {
-		g_debug ("unsupported pixbuf, so no key colors");
-		return;
-	}
-
-	if (pb_small == NULL) {
-		g_debug ("pixbuf couldn’t be loaded, so no key colors");
-		return;
-	}
-
-	/* get a list of key colors */
-	g_clear_pointer (&priv->key_colors, g_array_unref);
-	priv->key_colors = gs_calculate_key_colors (pb_small);
-}
-
-/**
- * gs_app_get_key_colors:
- * @app: a #GsApp
- *
- * Gets the key colors used in the application icon.
- *
- * Returns: (element-type GdkRGBA) (transfer none): a list
- *
- * Since: 40
- **/
-GArray *
-gs_app_get_key_colors (GsApp *app)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_return_val_if_fail (GS_IS_APP (app), NULL);
-
-	if (priv->key_colors == NULL)
-		calculate_key_colors (app);
-
-	return priv->key_colors;
-}
-
-/**
- * gs_app_set_key_colors:
- * @app: a #GsApp
- * @key_colors: (element-type GdkRGBA): a set of key colors
- *
- * Sets the key colors used in the application icon.
- *
- * Since: 40
- **/
-void
-gs_app_set_key_colors (GsApp *app, GArray *key_colors)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_autoptr(GMutexLocker) locker = NULL;
-	g_return_if_fail (GS_IS_APP (app));
-	g_return_if_fail (key_colors != NULL);
-	locker = g_mutex_locker_new (&priv->mutex);
-	priv->user_key_colors = FALSE;
-	_g_set_array (&priv->key_colors, key_colors);
-}
-
-/**
- * gs_app_get_user_key_colors:
- * @app: a #GsApp
- *
- * Returns whether the key colors provided by gs_app_get_key_colors()
- * are set by the user (using `GnomeSoftware::key-colors`). %FALSE
- * means the colors have been calculated from the @app icon.
- *
- * Returns: whether the key colors have been provided by the user.
- *
- * Since: 42
- **/
-gboolean
-gs_app_get_user_key_colors (GsApp *app)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_return_val_if_fail (GS_IS_APP (app), FALSE);
-	return priv->user_key_colors;
-}
-
-/**
- * gs_app_set_key_color_for_color_scheme:
- * @app: a #GsApp
- * @for_color_scheme: for which #GsColorScheme
- * @rgba: (nullable): a #GdkRGBA to use, or %NULL to unset
- *
- * Sets preferred app color (key color) for the specified color scheme.
- * When the @for_color_scheme is %GS_COLOR_SCHEME_ANY, then covers both
- * color schemes, unless they've been previously set.
- *
- * Use %NULL @rgba to unset the color.
- *
- * Since: 47
- **/
-void
-gs_app_set_key_color_for_color_scheme (GsApp *app,
-				       GsColorScheme for_color_scheme,
-				       const GdkRGBA *rgba)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_return_if_fail (GS_IS_APP (app));
-	switch (for_color_scheme) {
-	case GS_COLOR_SCHEME_ANY:
-		if (rgba != NULL) {
-			if (!priv->key_color_for_light_set) {
-				priv->key_color_for_light = *rgba;
-				priv->key_color_for_light_set = TRUE;
-			}
-			if (!priv->key_color_for_dark_set) {
-				priv->key_color_for_dark = *rgba;
-				priv->key_color_for_dark_set = TRUE;
-			}
-		} else {
-			priv->key_color_for_light_set = FALSE;
-			priv->key_color_for_dark_set = FALSE;
-		}
-		break;
-	case GS_COLOR_SCHEME_LIGHT:
-		if (rgba != NULL) {
-			priv->key_color_for_light = *rgba;
-			priv->key_color_for_light_set = TRUE;
-		} else {
-			priv->key_color_for_light_set = FALSE;
-		}
-		break;
-	case GS_COLOR_SCHEME_DARK:
-		if (rgba != NULL) {
-			priv->key_color_for_dark = *rgba;
-			priv->key_color_for_dark_set = TRUE;
-		} else {
-			priv->key_color_for_dark_set = FALSE;
-		}
-		break;
-	default:
-		g_assert_not_reached ();
-	}
-}
-
-/**
- * gs_app_get_key_color_for_color_scheme:
- * @app: a #GsApp
- * @for_color_scheme: for which #GsColorScheme
- * @out_rgba: (out caller-allocates): a #GdkRGBA to store the value in
- *
- * Gets preferred app color (key color) previously set by
- * the gs_app_set_key_color_for_color_scheme().
- *
- * When the @for_color_scheme is %GS_COLOR_SCHEME_ANY, then returns whichever
- * color scheme's color is set, in no particular order.
- *
- * The @out_rgba is left untouched when no color for the @for_color_scheme
- * had been set and returns %FALSE.
- *
- * Returns: %TRUE, when the color for the @for_color_scheme had been previously set
- *    and the @out_rgba had been populated, %FALSE otherwise
- *
- * Since: 47
- **/
-gboolean
-gs_app_get_key_color_for_color_scheme (GsApp *app,
-				       GsColorScheme for_color_scheme,
-				       GdkRGBA *out_rgba)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_return_val_if_fail (GS_IS_APP (app), FALSE);
-	switch (for_color_scheme) {
-	case GS_COLOR_SCHEME_ANY:
-		if (priv->key_color_for_light_set) {
-			*out_rgba = priv->key_color_for_light;
-			return TRUE;
-		}
-		if (priv->key_color_for_dark_set) {
-			*out_rgba = priv->key_color_for_dark;
-			return TRUE;
-		}
-		break;
-	case GS_COLOR_SCHEME_LIGHT:
-		if (priv->key_color_for_light_set) {
-			*out_rgba = priv->key_color_for_light;
-			return TRUE;
-		}
-		break;
-	case GS_COLOR_SCHEME_DARK:
-		if (priv->key_color_for_dark_set) {
-			*out_rgba = priv->key_color_for_dark;
-			return TRUE;
-		}
-		break;
-	default:
-		g_assert_not_reached ();
-	}
-
-	return FALSE;
-}
-
 /**
  * gs_app_add_kudo:
  * @app: a #GsApp
@@ -5341,7 +5004,6 @@ gs_app_finalize (GObject *object)
 	g_free (priv->update_version);
 	g_free (priv->update_details_markup);
 	g_hash_table_unref (priv->metadata);
-	g_clear_pointer (&priv->key_colors, g_array_unref);
 	g_clear_object (&priv->local_file);
 	g_clear_object (&priv->content_rating);
 	g_clear_object (&priv->action_screenshot);

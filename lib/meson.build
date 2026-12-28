@@ -16,7 +16,6 @@ libgnomesoftware_public_headers = [
   'gs-icon.h',
   'gs-icon-downloader.h',
   'gs-ioprio.h',
-  'gs-key-colors.h',
   'gs-odrs-provider.h',
   'gs-os-release.h',
   'gs-plugin.h',
@@ -106,7 +105,6 @@ libgnomesoftware = library(
     'gs-icon-downloader.c',
     'gs-ioprio.c',
     'gs-ioprio.h',
-    'gs-key-colors.c',
     'gs-key-diff.c',
     'gs-section-keys.c',
     'gs-odrs-provider.c',
@@ -183,4 +181,3 @@ executable(
 )
 
 subdir('tests')
-subdir('tools')

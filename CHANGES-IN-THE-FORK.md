@@ -67,6 +67,11 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   ships no list of featured apps and Flathub's data marks none, so the
   sections were empty on Tare, while each category loaded a second result
   set for them.
+- Removed the key colors of an app, which only the feature tile drew with:
+  the colors taken from its icon, the `GnomeSoftware::key-colors` value and
+  the `<branding>` colors of its metainfo, which are no longer read.
+- Icons are downloaded at 128 px at most, the size of the details page's,
+  instead of the feature tile's 160 px.
 
 ## Debian packages
 

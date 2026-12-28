@@ -621,41 +621,6 @@ gs_plugins_dummy_metadata_quirks (GsPluginLoader *plugin_loader)
 }
 
 static void
-gs_plugins_dummy_key_colors_func (GsPluginLoader *plugin_loader)
-{
-	GArray *array;
-	gboolean ret;
-	guint i;
-	g_autoptr(GsApp) app = NULL;
-	g_autoptr(GsPluginJob) plugin_job = NULL;
-	g_autoptr(GError) error = NULL;
-
-	/* get the extra bits */
-	app = gs_app_new ("chiron.desktop");
-	plugin_job = gs_plugin_job_refine_new_for_app (app, GS_PLUGIN_REFINE_FLAGS_NONE, GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON);
-	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
-	gs_test_flush_main_context ();
-	g_assert_no_error (error);
-	g_assert (ret);
-	array = gs_app_get_key_colors (app);
-	g_assert_cmpint (array->len, <=, 3);
-	g_assert_cmpint (array->len, >, 0);
-
-	/* check values are in range */
-	for (i = 0; i < array->len; i++) {
-		const GdkRGBA *kc = &g_array_index (array, GdkRGBA, i);
-		g_assert_cmpfloat (kc->red, >=, 0.f);
-		g_assert_cmpfloat (kc->red, <=, 1.f);
-		g_assert_cmpfloat (kc->green, >=, 0.f);
-		g_assert_cmpfloat (kc->green, <=, 1.f);
-		g_assert_cmpfloat (kc->blue, >=, 0.f);
-		g_assert_cmpfloat (kc->blue, <=, 1.f);
-		g_assert_cmpfloat (kc->alpha, >=, 0.f);
-		g_assert_cmpfloat (kc->alpha, <=, 1.f);
-	}
-}
-
-static void
 gs_plugins_dummy_updates_func (GsPluginLoader *plugin_loader)
 {
 	GsApp *app;
@@ -1226,9 +1191,6 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/dummy/wildcard",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_dummy_wildcard_func);
-	g_test_add_data_func ("/gnome-software/plugins/dummy/key-colors",
-			      plugin_loader,
-			      (GTestDataFunc) gs_plugins_dummy_key_colors_func);
 	g_test_add_data_func ("/gnome-software/plugins/dummy/search",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_dummy_search_func);
