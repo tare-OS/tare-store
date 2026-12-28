@@ -2101,7 +2101,9 @@ typedef struct {
 	GsAppList *resolve_list;  /* (nullable) (owned) */
 	GsAppList *update_details_list;  /* (nullable) (owned) */
 	GsAppList *details_list;  /* (nullable) (owned) */
+	GsAppList *resolved_details_list;  /* (not nullable) (owned), of @resolve_list */
 	GsAppList *lookup_list;  /* (not nullable) (owned), of @resolve_list */
+	GsPluginRefineRequireFlags require_flags;
 	guint read_at;  /* gs_app_state_clock_now() when the refine started */
 } RefineData;
 
@@ -2118,6 +2120,7 @@ refine_data_free (RefineData *data)
 	g_clear_object (&data->resolve_list);
 	g_clear_object (&data->update_details_list);
 	g_clear_object (&data->details_list);
+	g_clear_object (&data->resolved_details_list);
 	g_clear_object (&data->lookup_list);
 
 	g_free (data);
@@ -2260,6 +2263,9 @@ static void get_update_detail_cb (GObject      *source_object,
 static void get_details_cb (GObject      *source_object,
                             GAsyncResult *result,
                             gpointer      user_data);
+static void get_resolved_details_cb (GObject      *source_object,
+                                     GAsyncResult *result,
+                                     gpointer      user_data);
 static void get_updates_cb (GObject      *source_object,
                             GAsyncResult *result,
                             gpointer      user_data);
@@ -2312,6 +2318,8 @@ gs_plugin_packagekit_refine_async (GsPlugin                   *plugin,
 	data->client_refine = pk_client_new ();
 	pk_client_set_interactive (data->client_refine, (job_flags & GS_PLUGIN_REFINE_FLAGS_INTERACTIVE) != 0);
 	data->lookup_list = gs_app_list_new ();
+	data->resolved_details_list = gs_app_list_new ();
+	data->require_flags = require_flags;
 	data->read_at = gs_app_state_clock_now ();
 	g_task_set_task_data (task, g_steal_pointer (&data), (GDestroyNotify) refine_data_free);
 
@@ -2357,6 +2365,16 @@ gs_plugin_packagekit_refine_async (GsPlugin                   *plugin,
 		     gs_plugin_refine_requires_version (app, require_flags))) {
 			g_hash_table_add (resolve_list_apps, app);
 			gs_app_list_add (resolve_list, app);
+
+			/* the details are asked for by package ID, which
+			 * this app only gets from the resolve: they are
+			 * asked for when it is over. Only where the size is
+			 * wanted: the search page asks for the license
+			 * alone, which the apt backend never knows, and
+			 * would pay a transaction per search for nothing */
+			if (gs_app_get_default_source_id (app) == NULL &&
+			    (require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE) != 0)
+				gs_app_list_add (data_unowned->resolved_details_list, app);
 		}
 
 		if ((gs_app_get_state (app) == GS_APP_STATE_UPDATABLE ||
@@ -2779,6 +2797,36 @@ resolve_all_packages_with_filter_cb2 (GObject      *source_object,
 	for (guint i = 0; i < gs_app_list_length (data->resolve_list); i++)
 		gs_app_set_state_read_at (gs_app_list_index (data->resolve_list, i), data->read_at);
 
+	/* the apps which had no package ID when the refine started: those
+	 * the resolve found a package for get their details now, or an
+	 * installed package showed no size until it was refined again */
+	for (guint i = gs_app_list_length (data->resolved_details_list); i > 0; i--) {
+		GsApp *app = gs_app_list_index (data->resolved_details_list, i - 1);
+
+		if (gs_app_get_default_source_id (app) == NULL ||
+		    !gs_plugin_refine_app_needs_details (data->require_flags, app))
+			gs_app_list_remove (data->resolved_details_list, app);
+	}
+	if (gs_app_list_length (data->resolved_details_list) > 0) {
+		g_autoptr(GsPackagekitHelper) helper = gs_packagekit_helper_new (GS_PLUGIN (self));
+		g_autoptr(GPtrArray) package_ids = NULL;
+
+		package_ids = app_list_get_package_ids (data->resolved_details_list, NULL, FALSE);
+		/* NULL-terminate the array */
+		g_ptr_array_add (package_ids, NULL);
+
+		#if PK_CHECK_VERSION (1, 2, 7)
+		pk_client_set_details_with_deps_size (data->client_refine, TRUE);
+		#endif
+
+		pk_client_get_details_async (data->client_refine,
+					     (gchar **) package_ids->pdata,
+					     g_task_get_cancellable (refine_task),
+					     gs_packagekit_helper_cb, refine_task_add_progress_data (refine_task, helper),
+					     get_resolved_details_cb,
+					     refine_task_add_operation (refine_task));
+	}
+
 	refine_task_complete_operation (refine_task);
 }
 
@@ -2883,15 +2931,15 @@ get_update_detail_cb (GObject      *source_object,
 	refine_task_complete_operation (refine_task);
 }
 
+/* Finishes a request for the details of the apps of @list, an operation of
+ * @refine_task, and gives them to the apps */
 static void
-get_details_cb (GObject      *source_object,
-                GAsyncResult *result,
-                gpointer      user_data)
+refine_task_finish_details (GTask        *refine_task,
+                            GsAppList    *list,
+                            PkClient     *client,
+                            GAsyncResult *result)
 {
-	PkClient *client = PK_CLIENT (source_object);
-	g_autoptr(GTask) refine_task = g_steal_pointer (&user_data);
 	GsPluginPackagekit *self = GS_PLUGIN_PACKAGEKIT (g_task_get_source_object (refine_task));
-	RefineData *data = g_task_get_task_data (refine_task);
 	g_autoptr(GPtrArray) array = NULL;
 	g_autoptr(PkResults) results = NULL;
 	g_autoptr(GHashTable) details_collection = NULL;
@@ -2901,7 +2949,7 @@ get_details_cb (GObject      *source_object,
 	results = pk_client_generic_finish (client, result, &local_error);
 
 	if (!gs_plugin_packagekit_results_valid (results, g_task_get_cancellable (refine_task), &local_error)) {
-		g_autoptr(GPtrArray) package_ids = app_list_get_package_ids (data->details_list, NULL, FALSE);
+		g_autoptr(GPtrArray) package_ids = app_list_get_package_ids (list, NULL, FALSE);
 		g_autofree gchar *package_ids_str = NULL;
 		/* NULL-terminate the array */
 		g_ptr_array_add (package_ids, NULL);
@@ -2922,12 +2970,34 @@ get_details_cb (GObject      *source_object,
 	/* set the update details for the update */
 	prepared_updates = g_hash_table_ref (self->prepared_updates);
 
-	for (guint i = 0; i < gs_app_list_length (data->details_list); i++) {
-		GsApp *app = gs_app_list_index (data->details_list, i);
+	for (guint i = 0; i < gs_app_list_length (list); i++) {
+		GsApp *app = gs_app_list_index (list, i);
 		gs_plugin_packagekit_refine_details_app (GS_PLUGIN (self), details_collection, prepared_updates, app);
 	}
 
 	refine_task_complete_operation (refine_task);
+}
+
+static void
+get_details_cb (GObject      *source_object,
+                GAsyncResult *result,
+                gpointer      user_data)
+{
+	g_autoptr(GTask) refine_task = g_steal_pointer (&user_data);
+	RefineData *data = g_task_get_task_data (refine_task);
+
+	refine_task_finish_details (refine_task, data->details_list, PK_CLIENT (source_object), result);
+}
+
+static void
+get_resolved_details_cb (GObject      *source_object,
+                         GAsyncResult *result,
+                         gpointer      user_data)
+{
+	g_autoptr(GTask) refine_task = g_steal_pointer (&user_data);
+	RefineData *data = g_task_get_task_data (refine_task);
+
+	refine_task_finish_details (refine_task, data->resolved_details_list, PK_CLIENT (source_object), result);
 }
 
 static void
