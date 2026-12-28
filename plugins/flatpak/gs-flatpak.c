@@ -5325,64 +5325,6 @@ gs_flatpak_refine_category_sizes (GsFlatpak              *self,
 }
 
 gboolean
-gs_flatpak_add_popular (GsFlatpak *self,
-			GsAppList *list,
-			gboolean interactive,
-			GCancellable *cancellable,
-			GError **error)
-{
-	g_autoptr(GsAppList) list_tmp = gs_app_list_new ();
-	g_autoptr(GsSiloHandle) silo_handle = NULL;
-
-	if (!gs_flatpak_rescan_app_data (self, interactive, &silo_handle, cancellable, error))
-		return FALSE;
-
-	if (!gs_appstream_add_popular (gs_silo_wrapper_get_silo (silo_handle), list_tmp, cancellable, error))
-		return FALSE;
-
-	gs_app_list_add_list (list, list_tmp);
-
-	return TRUE;
-}
-
-gboolean
-gs_flatpak_add_featured (GsFlatpak *self,
-			 GsAppList *list,
-			 gboolean interactive,
-			 GCancellable *cancellable,
-			 GError **error)
-{
-	g_autoptr(GsAppList) list_tmp = gs_app_list_new ();
-	g_autoptr(GsSiloHandle) silo_handle = NULL;
-
-	if (!gs_flatpak_rescan_app_data (self, interactive, &silo_handle, cancellable, error))
-		return FALSE;
-
-	if (!gs_appstream_add_featured (gs_silo_wrapper_get_silo (silo_handle), list_tmp, cancellable, error))
-		return FALSE;
-
-	gs_app_list_add_list (list, list_tmp);
-
-	return TRUE;
-}
-
-gboolean
-gs_flatpak_add_deployment_featured (GsFlatpak *self,
-				    GsAppList *list,
-				    gboolean interactive,
-				    const gchar *const *deployments,
-				    GCancellable *cancellable,
-				    GError **error)
-{
-	g_autoptr(GsSiloHandle) silo_handle = NULL;
-
-	if (!gs_flatpak_rescan_app_data (self, interactive, &silo_handle, cancellable, error))
-		return FALSE;
-
-	return gs_appstream_add_deployment_featured (gs_silo_wrapper_get_silo (silo_handle), deployments, list, cancellable, error);
-}
-
-gboolean
 gs_flatpak_add_alternates (GsFlatpak *self,
 			   GsApp *app,
 			   GsAppList *list,

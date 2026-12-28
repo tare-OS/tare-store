@@ -9,7 +9,7 @@ application will appear in GNOME Software, and to have some control over it.
 GNOME Software provides some tools to help with this.
 
 If there is a supported tool which is not in this document, please
-[open a pull request](https://github.com/mordilloSan/tare-store/pulls)
+[open a pull request](https://github.com/tare-OS/tare-store/pulls)
 to document it.
 
 Metainfo/Appstream
@@ -65,5 +65,4 @@ Do this with the `--show-metainfo` argument:
 gnome-software --show-metainfo=/path/to/app.metainfo.xml,icon=/path/to/icon.png
 ```
 
-This will show the application in the details page of GNOME Software, and will
-also display it in the featured carousel on the overview page.
+This will show the application in the details page of GNOME Software.

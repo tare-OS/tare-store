@@ -484,8 +484,8 @@ about_activated (GSimpleAction *action,
 		      "comments", "Tare Store is the software store of Tare. It is a fork of Software Next, "
 		                  "which is a fork of GNOME Software, and neither project makes or supports it. "
 		                  "Please report problems to this project, not to them.",
-		      "website", "https://github.com/mordilloSan/tare-store",
-		      "issue-url", "https://github.com/mordilloSan/tare-store/issues",
+		      "website", "https://github.com/tare-OS/tare-store",
+		      "issue-url", "https://github.com/tare-OS/tare-store/issues",
 		      "developers", developers,
 		      "designers", designers,
 		      "copyright", copyright_text,

@@ -621,41 +621,6 @@ gs_plugins_dummy_metadata_quirks (GsPluginLoader *plugin_loader)
 }
 
 static void
-gs_plugins_dummy_key_colors_func (GsPluginLoader *plugin_loader)
-{
-	GArray *array;
-	gboolean ret;
-	guint i;
-	g_autoptr(GsApp) app = NULL;
-	g_autoptr(GsPluginJob) plugin_job = NULL;
-	g_autoptr(GError) error = NULL;
-
-	/* get the extra bits */
-	app = gs_app_new ("chiron.desktop");
-	plugin_job = gs_plugin_job_refine_new_for_app (app, GS_PLUGIN_REFINE_FLAGS_NONE, GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON);
-	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
-	gs_test_flush_main_context ();
-	g_assert_no_error (error);
-	g_assert (ret);
-	array = gs_app_get_key_colors (app);
-	g_assert_cmpint (array->len, <=, 3);
-	g_assert_cmpint (array->len, >, 0);
-
-	/* check values are in range */
-	for (i = 0; i < array->len; i++) {
-		const GdkRGBA *kc = &g_array_index (array, GdkRGBA, i);
-		g_assert_cmpfloat (kc->red, >=, 0.f);
-		g_assert_cmpfloat (kc->red, <=, 1.f);
-		g_assert_cmpfloat (kc->green, >=, 0.f);
-		g_assert_cmpfloat (kc->green, <=, 1.f);
-		g_assert_cmpfloat (kc->blue, >=, 0.f);
-		g_assert_cmpfloat (kc->blue, <=, 1.f);
-		g_assert_cmpfloat (kc->alpha, >=, 0.f);
-		g_assert_cmpfloat (kc->alpha, <=, 1.f);
-	}
-}
-
-static void
 gs_plugins_dummy_updates_func (GsPluginLoader *plugin_loader)
 {
 	GsApp *app;
@@ -878,10 +843,11 @@ gs_plugins_dummy_wildcard_func (GsPluginLoader *plugin_loader)
 	const gchar *expected_apps2[] = { "chiron.desktop", "zeus.desktop", NULL };
 	g_autoptr(GsPluginJob) plugin_job1 = NULL, plugin_job2 = NULL;
 	g_autoptr(GsAppQuery) query = NULL;
+	const gchar * const keywords1[] = { "wildcard", NULL };
+	const gchar * const keywords2[] = { "wildcards", NULL };
 
-	/* use the plugin's default curated list, indicated by setting max-results=5 */
-	query = gs_app_query_new ("is-curated", GS_APP_QUERY_TRISTATE_TRUE,
-				  "max-results", 5,
+	/* the plugin answers this keyword with one wildcard */
+	query = gs_app_query_new ("keywords", keywords1,
 				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
 				  NULL);
 	plugin_job1 = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);
@@ -894,9 +860,8 @@ gs_plugins_dummy_wildcard_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpint (gs_app_list_length (list1), ==, 1);
 	g_object_unref (query);
 
-	/* use the plugin’s second list, indicated by setting max-results=6 */
-	query = gs_app_query_new ("is-curated", GS_APP_QUERY_TRISTATE_TRUE,
-				  "max-results", 6,
+	/* and this one with two */
+	query = gs_app_query_new ("keywords", keywords2,
 				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
 				  NULL);
 	plugin_job2 = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);
@@ -1226,9 +1191,6 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/dummy/wildcard",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_dummy_wildcard_func);
-	g_test_add_data_func ("/gnome-software/plugins/dummy/key-colors",
-			      plugin_loader,
-			      (GTestDataFunc) gs_plugins_dummy_key_colors_func);
 	g_test_add_data_func ("/gnome-software/plugins/dummy/search",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_dummy_search_func);

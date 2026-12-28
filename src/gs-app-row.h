@@ -28,6 +28,7 @@ struct _GsAppRowClass
 };
 
 GtkWidget	*gs_app_row_new				(GsApp		*app);
+void		 gs_app_row_flush_refreshes		(void);
 void		 gs_app_row_unreveal			(GsAppRow	*app_row);
 gboolean	 gs_app_row_is_unrevealing		(GsAppRow	*app_row);
 void		 gs_app_row_set_colorful		(GsAppRow	*app_row,
@@ -59,6 +60,9 @@ void		 gs_app_row_set_size_groups		(GsAppRow	*app_row,
 							 GtkSizeGroup	*button_image);
 void		 gs_app_row_set_show_installed_size	(GsAppRow	*app_row,
 							 gboolean	 show_size);
+void		 gs_app_row_set_show_installed_version	(GsAppRow	*app_row,
+							 gboolean	 show_version);
+const gchar	*gs_app_row_get_installed_info		(GsAppRow	*app_row);
 gboolean	 gs_app_row_get_is_narrow		(GsAppRow	*app_row);
 void		 gs_app_row_set_is_narrow		(GsAppRow	*app_row,
 							 gboolean	 is_narrow);

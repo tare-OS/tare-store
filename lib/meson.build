@@ -16,7 +16,6 @@ libgnomesoftware_public_headers = [
   'gs-icon.h',
   'gs-icon-downloader.h',
   'gs-ioprio.h',
-  'gs-key-colors.h',
   'gs-odrs-provider.h',
   'gs-os-release.h',
   'gs-plugin.h',
@@ -42,7 +41,6 @@ libgnomesoftware_public_headers = [
   'gs-plugin-types.h',
   'gs-plugin-vfuncs.h',
   'gs-remote-icon.h',
-  'gs-rewrite-resources.h',
   'gs-silo-wrapper.h',
   'gs-test.h',
   'gs-utils.h',
@@ -100,7 +98,6 @@ libgnomesoftware = library(
     'gs-category.c',
     'gs-category-buckets.c',
     'gs-category-manager.c',
-    'gs-css.c',
     'gs-debug.c',
     'gs-desktop-data.c',
     'gs-download-utils.c',
@@ -108,7 +105,6 @@ libgnomesoftware = library(
     'gs-icon-downloader.c',
     'gs-ioprio.c',
     'gs-ioprio.h',
-    'gs-key-colors.c',
     'gs-key-diff.c',
     'gs-section-keys.c',
     'gs-odrs-provider.c',
@@ -137,7 +133,6 @@ libgnomesoftware = library(
     'gs-query-view.c',
     'gs-remote-icon.c',
     'gs-result-model.c',
-    'gs-rewrite-resources.c',
     'gs-silo-wrapper.c',
     'gs-state.c',
     'gs-store.c',
@@ -186,4 +181,3 @@ executable(
 )
 
 subdir('tests')
-subdir('tools')

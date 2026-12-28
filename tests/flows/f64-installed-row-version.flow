@@ -1,0 +1,26 @@
+# F64: a row of the Installed page shows the installed version of its app
+# before the size it takes, on one line, as "2.5 • 10.5 MB". It showed the
+# size alone, and the version of an installed app only on its details page.
+
+mark load
+mode installed
+wait installed.stack=view
+wait jobs=0
+sleep 500
+checkpoint
+quit
+
+[expect]
+eventually installed.sections.apps.rows.0.info~2.5&installed.sections.apps.rows.0.info~•&installed.sections.apps.rows.0.info~MB @load
+eventually installed.sections.apps.rows.1.info~1.0&installed.sections.apps.rows.1.info~•&installed.sections.apps.rows.1.info~MB @load
+
+[catalog]
+
+[app org.flows.Alpha]
+name=Alpha
+state=installed
+version=2.5
+
+[app org.flows.Beta]
+name=Beta
+state=installed

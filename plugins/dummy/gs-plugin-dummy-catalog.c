@@ -56,15 +56,16 @@
  *
  * generate=<n> adds n available apps, org.flows.Tile001 and on, in the
  * desktop categories of generate_categories, for flows which need many
- * apps, such as a category page.
+ * apps, such as a category page. The first generate_web of them are web
+ * apps, which a category page shows in a section above the others.
  *
  * An app's catalogue entry can name an icon of the icon theme
  * (theme_icon=<name>), as a Debian package's does, besides the picture
  * every app has.
  *
- * An app can be featured and curated (featured=true, curated=true), have
- * been released some days ago (released_days_ago=<n>), have more launchers
- * than its own (launchers=<list>, exported as <id>.<launcher>.desktop with
+ * An app can have a large picture (large_icon=true), have been released some days ago
+ * (released_days_ago=<n>), have more launchers than its own
+ * (launchers=<list>, exported as <id>.<launcher>.desktop with
  * X-Flatpak=<id>, as Flatpak exports those of LibreOffice, which its
  * AppStream data does not list), provide tags such as
  * MIME types (provides=<list>), which the overview and the extras page ask
@@ -119,8 +120,7 @@ typedef struct {
 	gboolean	 desktop;
 	gchar		**launchers;  /* (nullable), its other launchers */
 	gchar		**categories;  /* (nullable), desktop categories */
-	gboolean	 featured;
-	gboolean	 curated;
+	gboolean	 large_icon;
 	gchar		*theme_icon;  /* (nullable), the icon name its catalogue entry gives */
 	gint		 released_days_ago;  /* < 0 when unset */
 	gchar		**provides;  /* (nullable), such as MIME types */
@@ -166,6 +166,7 @@ struct _GsPluginDummyCatalog {
 	gboolean		 fail_next_install;
 	gboolean		 fail_next_uninstall;
 	gboolean		 fail_next_update;
+	gboolean		 fail_next_unnamed;
 	gboolean		 fail_list_updates;
 	gboolean		 lookup_ignores_updates;
 	gboolean		 updates_need_network;
@@ -364,6 +365,7 @@ catalog_generate (GsPluginDummyCatalog *self,
                   GKeyFile             *key_file)
 {
 	guint n_apps = get_ms (key_file, "generate", 0);
+	guint n_web = get_ms (key_file, "generate_web", 0);
 	g_auto(GStrv) categories = g_key_file_get_string_list (key_file, "catalog", "generate_categories", NULL, NULL);
 
 	for (guint i = 1; i <= n_apps; i++) {
@@ -372,7 +374,7 @@ catalog_generate (GsPluginDummyCatalog *self,
 		entry->id = g_strdup_printf ("org.flows.Tile%03u", i);
 		entry->name = g_strdup_printf ("Tile %03u", i);
 		entry->summary = g_strdup_printf ("The generated app %u of the flow tests", i);
-		entry->kind = AS_COMPONENT_KIND_DESKTOP_APP;
+		entry->kind = (i <= n_web) ? AS_COMPONENT_KIND_WEB_APP : AS_COMPONENT_KIND_DESKTOP_APP;
 		entry->state = CATALOG_STATE_AVAILABLE;
 		entry->desktop = TRUE;
 		entry->categories = g_strdupv (categories);
@@ -485,8 +487,7 @@ catalog_load (GsPluginDummyCatalog  *self,
 			entry->desktop = g_key_file_get_boolean (key_file, groups[i], "desktop", NULL);
 		entry->launchers = g_key_file_get_string_list (key_file, groups[i], "launchers", NULL, NULL);
 		entry->categories = g_key_file_get_string_list (key_file, groups[i], "categories", NULL, NULL);
-		entry->featured = g_key_file_get_boolean (key_file, groups[i], "featured", NULL);
-		entry->curated = g_key_file_get_boolean (key_file, groups[i], "curated", NULL);
+		entry->large_icon = g_key_file_get_boolean (key_file, groups[i], "large_icon", NULL);
 		entry->theme_icon = g_key_file_get_string (key_file, groups[i], "theme_icon", NULL);
 		entry->released_days_ago = -1;
 		if (g_key_file_has_key (key_file, groups[i], "released_days_ago", NULL))
@@ -618,8 +619,8 @@ new_app (GsPluginDummyCatalog *self,
 		gs_app_set_launchable (app, AS_LAUNCHABLE_KIND_DESKTOP_ID, desktop_id);
 	}
 	icon = g_themed_icon_new ("application-x-executable");
-	/* the carousel of the overview shows only apps with a large icon */
-	if (entry->featured)
+	/* the size the details page shows an icon at */
+	if (entry->large_icon)
 		gs_icon_set_width (icon, 128);
 	gs_app_add_icon (app, icon);
 	if (entry->theme_icon != NULL) {
@@ -973,8 +974,6 @@ list_apps (GsPluginDummyCatalog *self,
 	GsCategory *category = NULL;
 	GsAppQueryTristate is_installed = GS_APP_QUERY_TRISTATE_UNSET;
 	GsAppQueryTristate is_for_update = GS_APP_QUERY_TRISTATE_UNSET;
-	GsAppQueryTristate is_featured = GS_APP_QUERY_TRISTATE_UNSET;
-	GsAppQueryTristate is_curated = GS_APP_QUERY_TRISTATE_UNSET;
 	GDateTime *released_since = NULL;
 	const gchar *provides_tag = NULL;
 
@@ -984,8 +983,6 @@ list_apps (GsPluginDummyCatalog *self,
 		alternate_of = gs_app_query_get_alternate_of (query);
 		is_installed = gs_app_query_get_is_installed (query);
 		is_for_update = gs_app_query_get_is_for_update (query);
-		is_featured = gs_app_query_get_is_featured (query);
-		is_curated = gs_app_query_get_is_curated (query);
 		released_since = gs_app_query_get_released_since (query);
 		if (gs_app_query_get_provides (query, &provides_tag) == GS_APP_QUERY_PROVIDES_UNKNOWN)
 			provides_tag = NULL;
@@ -995,8 +992,6 @@ list_apps (GsPluginDummyCatalog *self,
 	if (keywords == NULL && alternate_of == NULL && category == NULL &&
 	    is_installed == GS_APP_QUERY_TRISTATE_UNSET &&
 	    is_for_update == GS_APP_QUERY_TRISTATE_UNSET &&
-	    is_featured == GS_APP_QUERY_TRISTATE_UNSET &&
-	    is_curated == GS_APP_QUERY_TRISTATE_UNSET &&
 	    released_since == NULL && provides_tag == NULL)
 		return g_steal_pointer (&list);
 
@@ -1018,12 +1013,6 @@ list_apps (GsPluginDummyCatalog *self,
 			continue;
 		if (is_for_update == GS_APP_QUERY_TRISTATE_TRUE && self->updates_need_network &&
 		    !gs_plugin_get_network_available (GS_PLUGIN (self)))
-			continue;
-		if (is_featured != GS_APP_QUERY_TRISTATE_UNSET &&
-		    entry->featured != (is_featured == GS_APP_QUERY_TRISTATE_TRUE))
-			continue;
-		if (is_curated != GS_APP_QUERY_TRISTATE_UNSET &&
-		    entry->curated != (is_curated == GS_APP_QUERY_TRISTATE_TRUE))
 			continue;
 		if (released_since != NULL && !entry_released_since (entry, released_since))
 			continue;
@@ -1304,7 +1293,11 @@ operation_fail (GTask *task,
 	gs_app_set_state_recover (app);
 	g_set_error (&local_error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_DOWNLOAD_FAILED,
 		     "The flow script made %s fail", gs_app_get_id (app));
-	event = gs_plugin_event_new ("app", app, "error", local_error, NULL);
+	/* a plugin may report a failure which names no app, as one of a
+	 * whole transaction */
+	event = gs_plugin_event_new ("app", op->self->fail_next_unnamed ? NULL : app,
+				     "error", local_error, NULL);
+	op->self->fail_next_unnamed = FALSE;
 	if (op->interactive)
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_INTERACTIVE);
 	if (op->event_callback != NULL)
@@ -1719,7 +1712,7 @@ set_repository (GsPluginDummyCatalog *self,
 	gs_plugin_reload (plugin);
 }
 
-/* The "fake" action: "fail next install|uninstall|update",
+/* The "fake" action: "fail next install|uninstall|update [unnamed]",
  * "fail list-updates on|off", "invalidate-cache", "updatable <id>",
  * "installed <id>", "uninstalled <id>", "reinstalled <id>", "icon <id>",
  * "source-changed" or "repository <name> off|on" */
@@ -1730,7 +1723,15 @@ fake_activate_cb (GSimpleAction *action,
 {
 	GsPluginDummyCatalog *self = GS_PLUGIN_DUMMY_CATALOG (user_data);
 	const gchar *what = g_variant_get_string (parameter, NULL);
+	g_autofree gchar *named = NULL;
 
+	if (g_str_has_prefix (what, "fail next ")) {
+		self->fail_next_unnamed = g_str_has_suffix (what, " unnamed");
+		if (self->fail_next_unnamed) {
+			named = g_strndup (what, strlen (what) - strlen (" unnamed"));
+			what = named;
+		}
+	}
 	if (g_str_equal (what, "fail next install")) {
 		self->fail_next_install = TRUE;
 		return;

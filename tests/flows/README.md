@@ -111,7 +111,7 @@ Steps:
 | `fake network off\|on` | take the network away or give it back |
 | `fake refresh` | run a background check for updates |
 | `fake invalidate-cache` | empty the plugin cache, as Flatpak does |
-| `fake fail next install\|uninstall\|update` | make the next operation fail |
+| `fake fail next install\|uninstall\|update [unnamed]` | make the next operation fail; with `unnamed` the plugin's error names no app, as one about a whole transaction may |
 | `fake fail list-updates on\|off` | make every list of updates fail as cancelled by the plugin (a list job drops the other errors of a plugin), or stop doing so |
 | `fake updatable <id>` | give an installed app an update, silently |
 | `fake installed <id>` | take the update of an app away, silently, as if it was installed elsewhere |
@@ -170,8 +170,8 @@ The search page has `stack`, `rows`, `ids`, `scroll` and `more` (the row
 saying how many more matches there are is shown).
 
 The overview has `stack` (`empty` when it says there is nothing to show,
-`loading` while no section shows an app, `ready`), `featured`, `curated`
-and `recent` (the IDs each section shows, none while it is hidden), `tiles`
+`loading` while no section shows an app, `ready`), `recent` (the IDs the
+section shows, none while it is hidden), `tiles`
 (their number) and `rows`, one per tile with an app, identified by the
 tile widget, so that a tile made again for the same app counts as rebuilt.
 Its event is `load-start`.
@@ -185,7 +185,8 @@ of an app list (Installed, Updates, search, extras) has `app` (the object's
 own `state` among its members), `state` (the state the row shows, which
 the store derives while an operation runs), `progress` (the progress it
 shows, which the store derives too: `none`, `unknown` while it pulses, or
-a percentage), `visible` and `button`.
+a percentage), `visible` and `button`, and on the Installed page `info`
+(the line with the installed version and size, while the row shows it).
 
 Rules of `[expect]`:
 
@@ -195,7 +196,7 @@ Rules of `[expect]`:
 | `rising <path> [@mark]` | the percentages of the path over the segment never go down, whatever it shows between them |
 | `never <predicate> [@mark]` | never holds in the segment |
 | `eventually <predicate> [@mark]` | holds at some point of the segment |
-| `count <event>[:<detail or job type or app id>] [@mark] <op> <n>` | number of events; `count job-added:GsPluginJobListApps @op <= 2` counts the jobs of one type the job manager got, `count job-added @op <= 8` all of them |
+| `count <event>[:<detail or job type or app id>] [@mark] <op> <n>` | number of events; `count job-added:GsPluginJobListApps @op <= 2` counts the jobs of one type the job manager got, `count job-added @op <= 8` all of them; the detail may have spaces, as the title of a notification: `count toast:Unable to uninstall == 1` |
 | `spinner-phases <page> [@mark] <op> <n>` | times the page's stack went to the spinner while shown |
 | `rows-kept <page> [@mark]` | once the page shows its list, no spinner, no empty list and no row rebuilt for an app (installed, updates, search, extras, category and overview; the last two show their list while `state=ready` and `stack=ready`, and an app is compared within its section) |
 | `time <predicate> [@mark] <op> <ms>` | time from the start of the segment to the first frame where the predicate holds (scaled) |
@@ -236,8 +237,10 @@ lookup finds an updatable app installed, as Flatpak's does),
 is off, as libflatpak's), `branch_when_installed=<branch>` (an
 installed app has that branch, an available one none, so an install gives
 the app another unique ID), and `generate=<n>` with
-`generate_categories=<list>` for n available apps `org.flows.Tile001` on.
-App groups take `name`, `summary`, `state=available|installed|updatable`,
+`generate_categories=<list>` for n available apps `org.flows.Tile001` on,
+the first `generate_web=<n>` of them web apps.
+App groups take `name`, `summary`, `version` (1.0 without it),
+`state=available|installed|updatable`,
 `offline=true` (an update installed offline, under Requires Restart, whose
 download leaves it with nothing more to download),
 `needs_reboot=true` (its update needs a reboot),
@@ -245,9 +248,8 @@ download leaves it with nothing more to download),
 button), `launchers=<list>` (more launchers, exported as
 `<id>.<launcher>.desktop` with `X-Flatpak=<id>`, which the app's data does
 not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop categories, such as
-`Game;ActionGame`), `featured=true` and `curated=true` (found by the
-overview's featured and curated queries; a featured app has a 128 px icon,
-which the carousel needs), `theme_icon=<name>` (the icon name its catalogue
+`Game;ActionGame`), `large_icon=true` (its picture is 128 px wide, the
+size the details page shows), `theme_icon=<name>` (the icon name its catalogue
 entry gives besides that picture, as a Debian package's does), `released_days_ago=<n>` (its release date,
 found by the overview's recent query for up to 30 days), `provides=<list>`
 (tags such as MIME types, found by the extras page) and
@@ -256,7 +258,7 @@ of other groups, with `kind=addon`, which the details page lists as the
 app's addons) and `screenshots=<list>` (image files, from the directory
 of the flow file; each is a screenshot with a 624x351 thumbnail, the
 source image with no size, and the caption `<name>-<n>`). The overview shows the
-curated section with 6 apps or more and the recent one with 12. A group
+recent section with 12 apps or more. A group
 `[app <id>@<origin>]` is the same app from another source: an alternate
 with that origin and the packaging format `flatpak`, as an app offered by
 both Flathub and FlatPark (the catalogue's own source is

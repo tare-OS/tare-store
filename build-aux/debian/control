@@ -26,9 +26,9 @@ Build-Depends:
  pkgconf,
  polkitd,
  xsltproc,
-Vcs-Browser: https://github.com/mordilloSan/tare-store
-Vcs-Git: https://github.com/mordilloSan/tare-store.git
-Homepage: https://github.com/mordilloSan/tare-store
+Vcs-Browser: https://github.com/tare-OS/tare-store
+Vcs-Git: https://github.com/tare-OS/tare-store.git
+Homepage: https://github.com/tare-OS/tare-store
 
 Package: gnome-software
 Architecture: any

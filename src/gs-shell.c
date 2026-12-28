@@ -18,6 +18,7 @@
 #include "gs-common.h"
 #include "gs-shell.h"
 #include "gs-store.h"
+#include "gs-app-row.h"
 #include "gs-basic-auth-dialog.h"
 #include "gs-details-page.h"
 #include "gs-installed-page.h"
@@ -902,20 +903,6 @@ gs_shell_back_button_cb (GtkWidget *widget, GsShell *shell)
 	gs_shell_go_back (shell);
 }
 
-static void
-gs_shell_details_page_metainfo_loaded_cb (GtkWidget *details_page,
-					  GsApp *app,
-					  GsShell *self)
-{
-	g_return_if_fail (GS_IS_APP (app));
-	g_return_if_fail (GS_IS_SHELL (self));
-
-	/* If the user has manually loaded some metainfo to
-	 * preview, override the featured carousel with it too,
-	 * so they can see how it looks in the carousel. */
-	gs_overview_page_override_featured (GS_OVERVIEW_PAGE (self->pages[GS_SHELL_MODE_OVERVIEW]), app);
-}
-
 static gboolean
 change_mode_idle (gpointer user_data)
 {
@@ -923,7 +910,7 @@ change_mode_idle (gpointer user_data)
 
 	/* The overview is shown, so load the categories for when they are
 	 * opened. The overview already prefetched the main query of each
-	 * category it counts; this adds the featured ones and the rest. */
+	 * category it counts; this adds the rest. */
 	gs_category_page_prefetch (GS_CATEGORY_PAGE (shell->pages[GS_SHELL_MODE_CATEGORY]));
 
 	/* Switch only when still on the loading page, otherwise the page
@@ -1426,18 +1413,21 @@ gs_shell_show_event_install (GsShell *shell, GsPluginEvent *event)
 	g_autofree gchar *str_app = NULL;
 	g_autofree gchar *str_origin = NULL;
 
-	str_app = gs_shell_get_title_from_app (app);
+	/* an event may name no app, as one about a whole transaction: the
+	 * notification then says what failed without a name */
+	if (app != NULL)
+		str_app = gs_shell_get_title_from_app (app);
 
 	if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_DOWNLOAD_FAILED)) {
 		toast_text = _("Unable to install: download failed");
-		if (origin != NULL) {
+		if (str_app != NULL && origin != NULL) {
 			str_origin = gs_shell_get_title_from_origin (origin);
 			/* TRANSLATORS: failure text for the in-app notification,
 			 * where the first %s is the app name (e.g. "GIMP") and
 			 * the second %s is the origin, e.g. "Debian [debian.org]"  */
 			suggested_details_message = g_strdup_printf (_("Unable to install %s: failed download from %s"),
 								     str_app, str_origin);
-		} else {
+		} else if (str_app != NULL) {
 			/* TRANSLATORS: failure text for the in-app notification,
 			 * where the %s is the app name (e.g. "GIMP") */
 			suggested_details_message = g_strdup_printf (_("Unable to install %s: download failed"),
@@ -1447,16 +1437,21 @@ gs_shell_show_event_install (GsShell *shell, GsPluginEvent *event)
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NOT_SUPPORTED)) {
 		if (origin != NULL) {
 			toast_text = _("Unable to install: missing runtime");
-			str_origin = gs_shell_get_title_from_origin (origin);
-			/* TRANSLATORS: failure text for the in-app notification,
-			 * where the first %s is the app name (e.g. "GIMP")
-			 * and the second %s is the name of the runtime, e.g.
-			 * "GNOME SDK [flatpak.gnome.org]" */
-			suggested_details_message = g_strdup_printf (_("Unable to install %s: runtime %s unavailable"),
-								     str_app, str_origin);
-		} else {
+			if (str_app != NULL) {
+				str_origin = gs_shell_get_title_from_origin (origin);
+				/* TRANSLATORS: failure text for the in-app notification,
+				 * where the first %s is the app name (e.g. "GIMP")
+				 * and the second %s is the name of the runtime, e.g.
+				 * "GNOME SDK [flatpak.gnome.org]" */
+				suggested_details_message = g_strdup_printf (_("Unable to install %s: runtime %s unavailable"),
+									     str_app, str_origin);
+			}
+		} else if (str_app != NULL) {
 			tmp_toast_text = g_strdup_printf (_("Unable to install %s"), str_app);
 			toast_text = tmp_toast_text;
+		} else {
+			/* TRANSLATORS: failure text for the in-app notification */
+			toast_text = _("Unable to install");
 		}
 		suggested_details_text = error->message;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NO_NETWORK)) {
@@ -1468,52 +1463,69 @@ gs_shell_show_event_install (GsShell *shell, GsPluginEvent *event)
 		suggested_details_text = error->message;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NO_SPACE)) {
 		toast_text = _("Unable to install: not enough disk space");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		suggested_details_message = g_strdup_printf (_("Unable to install %s: not enough disk space"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			suggested_details_message = g_strdup_printf (_("Unable to install %s: not enough disk space"),
+								     str_app);
+		}
 		button = GS_TOAST_BUTTON_NO_SPACE;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AUTH_REQUIRED)) {
 		toast_text = _("Unable to install: authentication required");
-		/* TRANSLATORS: failure text for the in-app notification */
-		suggested_details_message = g_strdup_printf (_("Unable to install %s: authentication required"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification */
+			suggested_details_message = g_strdup_printf (_("Unable to install %s: authentication required"),
+								     str_app);
+		}
 		suggested_details_text = error->message;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AUTH_INVALID)) {
 		toast_text = _("Unable to install: invalid authentication");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		suggested_details_message = g_strdup_printf (_("Unable to install %s: invalid authentication"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			suggested_details_message = g_strdup_printf (_("Unable to install %s: invalid authentication"),
+								     str_app);
+		}
 		suggested_details_text = error->message;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NO_SECURITY)) {
 		toast_text = _("Unable to install: permission required");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		suggested_details_message = g_strdup_printf (_("Unable to install %s: permission required"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			suggested_details_message = g_strdup_printf (_("Unable to install %s: permission required"),
+								     str_app);
+		}
 		suggested_details_text = error->message;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AC_POWER_REQUIRED)) {
 		toast_text = _("Unable to install: device must be plugged in");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "Dell XPS 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to install %s: device must be plugged in"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "Dell XPS 13") */
+			suggested_details_message = g_strdup_printf (_("Unable to install %s: device must be plugged in"),
+								     str_app);
+		}
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_BATTERY_LEVEL_TOO_LOW)) {
 		toast_text = _("Unable to install: low battery");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "Dell XPS 13") */
-		suggested_details_message = g_strdup_printf (_("Unable to install %s: low battery"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "Dell XPS 13") */
+			suggested_details_message = g_strdup_printf (_("Unable to install %s: low battery"),
+								     str_app);
+		}
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) ||
 		   g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
 		/* Do nothing. */
 	} else {
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		tmp_toast_text = g_strdup_printf (_("Unable to install %s"), str_app);
-		toast_text = tmp_toast_text;
-		suggested_details_message = g_strdup_printf (_("Unable to install %s"), str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			tmp_toast_text = g_strdup_printf (_("Unable to install %s"), str_app);
+			toast_text = tmp_toast_text;
+			suggested_details_message = g_strdup (toast_text);
+		} else {
+			/* TRANSLATORS: failure text for the in-app notification */
+			toast_text = _("Unable to install");
+		}
 		suggested_details_text = error->message;
 	}
 
@@ -1685,46 +1697,59 @@ gs_shell_show_event_remove (GsShell *shell, GsPluginEvent *event)
 	g_autofree gchar *tmp_toast_text = NULL;
 	g_autofree gchar *str_app = NULL;
 
-	str_app = gs_shell_get_title_from_app (app);
+	/* an event may name no app, as one about a whole transaction: the
+	 * notification then says what failed without a name */
+	if (app != NULL)
+		str_app = gs_shell_get_title_from_app (app);
 
 	if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AUTH_REQUIRED)) {
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to uninstall: authentication required");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: authentication required"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: authentication required"),
+								     str_app);
+		}
 		suggested_details_text = error->message;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AUTH_INVALID)) {
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to uninstall: invalid authentication");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: invalid authentication"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: invalid authentication"),
+								     str_app);
+		}
 		suggested_details_text = error->message;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_NO_SECURITY)) {
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to uninstall: permission required");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: permission required"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: permission required"),
+								     str_app);
+		}
 		suggested_details_text = error->message;
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_AC_POWER_REQUIRED)) {
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to uninstall: device must be plugged in");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: device must be plugged in"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: device must be plugged in"),
+								     str_app);
+		}
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_BATTERY_LEVEL_TOO_LOW)) {
 		/* TRANSLATORS: failure text for the in-app notification */
 		toast_text = _("Unable to uninstall: low battery");
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: low battery"),
-							     str_app);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			suggested_details_message = g_strdup_printf (_("Unable to uninstall %s: low battery"),
+								     str_app);
+		}
 	} else if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) ||
 		   g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
 		/* Do nothing. */
@@ -1732,11 +1757,16 @@ gs_shell_show_event_remove (GsShell *shell, GsPluginEvent *event)
 		/* non-interactive generic */
 		if (!gs_plugin_event_has_flag (event, GS_PLUGIN_EVENT_FLAG_INTERACTIVE))
 			return TRUE;
-		/* TRANSLATORS: failure text for the in-app notification,
-		 * where the %s is the app name (e.g. "GIMP") */
-		tmp_toast_text = g_strdup_printf (_("Unable to uninstall %s"), str_app);
-		toast_text = tmp_toast_text;
-		suggested_details_message = g_strdup (toast_text);
+		if (str_app != NULL) {
+			/* TRANSLATORS: failure text for the in-app notification,
+			 * where the %s is the app name (e.g. "GIMP") */
+			tmp_toast_text = g_strdup_printf (_("Unable to uninstall %s"), str_app);
+			toast_text = tmp_toast_text;
+			suggested_details_message = g_strdup (toast_text);
+		} else {
+			/* TRANSLATORS: failure text for the in-app notification */
+			toast_text = _("Unable to uninstall");
+		}
 		suggested_details_text = error->message;
 	}
 
@@ -2183,6 +2213,9 @@ gs_shell_store_tick_cb (GtkWidget     *widget,
 
 	shell->store_tick_id = 0;
 	gs_store_flush (gs_plugin_loader_get_store (shell->plugin_loader));
+	/* the rows the commit made or changed refresh from an idle, which
+	 * comes after this frame is drawn */
+	gs_app_row_flush_refreshes ();
 	return G_SOURCE_REMOVE;
 }
 
@@ -2902,7 +2935,6 @@ gs_shell_class_init (GsShellClass *klass)
 	gtk_widget_class_bind_template_callback (widget_class, search_changed_handler);
 	gtk_widget_class_bind_template_callback (widget_class, stack_notify_visible_child_cb);
 	gtk_widget_class_bind_template_callback (widget_class, initial_refresh_done);
-	gtk_widget_class_bind_template_callback (widget_class, gs_shell_details_page_metainfo_loaded_cb);
 	gtk_widget_class_bind_template_callback (widget_class, details_page_app_clicked_cb);
 
 	gtk_widget_class_add_binding_action (widget_class, GDK_KEY_q, GDK_CONTROL_MASK, "window.close", NULL);

@@ -96,7 +96,6 @@ typedef enum {
  * GsAppKudo:
  * @GS_APP_KUDO_MY_LANGUAGE:		Localised in my language
  * @GS_APP_KUDO_RECENT_RELEASE:		Released recently
- * @GS_APP_KUDO_FEATURED_RECOMMENDED:	Chosen for the front page
  * @GS_APP_KUDO_HAS_KEYWORDS:		Has at least 1 keyword
  * @GS_APP_KUDO_HAS_SCREENSHOTS:	Supplies screenshots
  * @GS_APP_KUDO_HI_DPI_ICON:		Installs a HiDPI icon
@@ -108,7 +107,6 @@ typedef enum {
 typedef enum {
 	GS_APP_KUDO_MY_LANGUAGE			= 1 << 0,
 	GS_APP_KUDO_RECENT_RELEASE		= 1 << 1,
-	GS_APP_KUDO_FEATURED_RECOMMENDED	= 1 << 2,
 	GS_APP_KUDO_HAS_KEYWORDS		= 1 << 7,
 	GS_APP_KUDO_HAS_SCREENSHOTS		= 1 << 9,
 	GS_APP_KUDO_HI_DPI_ICON			= 1 << 14,
@@ -223,22 +221,6 @@ typedef enum {
 	GS_APP_ICONS_STATE_DOWNLOADING,
 	GS_APP_ICONS_STATE_AVAILABLE,
 } GsAppIconsState;
-
-/**
- * GsColorScheme:
- * @GS_COLOR_SCHEME_ANY: any color scheme
- * @GS_COLOR_SCHEME_LIGHT: light color scheme
- * @GS_COLOR_SCHEME_DARK: dark color scheme
- *
- * Define color scheme.
- *
- * Since: 47
- **/
-typedef enum {
-	GS_COLOR_SCHEME_ANY = 0,
-	GS_COLOR_SCHEME_LIGHT = 1,
-	GS_COLOR_SCHEME_DARK = 2
-} GsColorScheme;
 
 /**
  * GS_APP_PROGRESS_UNKNOWN:
@@ -466,18 +448,6 @@ void		 gs_app_set_install_date	(GsApp		*app,
 guint64		 gs_app_get_release_date	(GsApp		*app);
 void		 gs_app_set_release_date	(GsApp		*app,
 						 guint64	 release_date);
-GArray		*gs_app_get_key_colors		(GsApp		*app);
-void		 gs_app_set_key_colors		(GsApp		*app,
-						 GArray		*key_colors);
-gboolean	 gs_app_get_user_key_colors	(GsApp		*app);
-void		 gs_app_set_key_color_for_color_scheme
-						(GsApp		*app,
-						 GsColorScheme	 for_color_scheme,
-						 const GdkRGBA	*rgba);
-gboolean	 gs_app_get_key_color_for_color_scheme
-						(GsApp		*app,
-						 GsColorScheme	 for_color_scheme,
-						 GdkRGBA	*out_rgba);
 void		 gs_app_add_kudo		(GsApp		*app,
 						 GsAppKudo	 kudo);
 void		 gs_app_remove_kudo		(GsApp		*app,

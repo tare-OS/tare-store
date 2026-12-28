@@ -1251,9 +1251,8 @@ query and changes the model's keys by the keyed diff (9.2).
   (`component-kinds` with `repository`), `license-type` (the free filter
   keeps installed non-free apps), `alternate-of`, `provides`,
   `provides-files`, a `filter` function (it may read anything) and any
-  part the rule does not know. A category, a search, the featured,
-  curated, recent and deployment sections and developer apps are not
-  loaded again after an install.
+  part the rule does not know. A category, a search, the recent
+  section and developer apps are not loaded again after an install.
 - Which of a group of duplicates `PREFER_INSTALLED` keeps is derived, not
   loaded: the list job notes each kept app's duplicates
   (`gs_plugin_job_list_apps_get_dedupe_groups()`), the result keeps them
@@ -1386,8 +1385,8 @@ function, `waiting`, `action_cnt`, `loading_*` flags or stamps.
 | Installed | `is-installed` model, sections by stable facts; sort keys memoised | clearing rows and the spinner on reload (02-S1), unrevealed rows (02-S2), `waiting` (02-S5), the keep-row-while-unknown and reload-after-invalidation fixes, the per-row sort key qdata |
 | Updates | `is-for-update` model, sections by kind and live or offline; the OS update from its result set | both reload paths, the 6 s rule, `action_cnt`, the ignore-reload-during-update fix, section rebuilds (02-S6, S8) |
 | Search | model of the `keywords` query, sorted by match value; "more results" from the result's truncated flag | re-searching on every reload, list rebuilds (02-S15), stale results while hidden (01, cache 15) |
-| Category | models for the featured subcategory and the category | `CachedCategory` and its invalidation rules, `same_apps()`, tiles bound to old objects (01, cache 14) |
-| Overview | models for the featured, curated, recent and deployment-featured queries; the carousel is a view of the featured model | five list jobs per reload, `loading_*`, the `empty` reset (02-S17), rebuilt sections |
+| Category | models for the sections of the category, over its one result set | `CachedCategory` and its invalidation rules, `same_apps()`, tiles bound to old objects (01, cache 14) |
+| Overview | a model for the recent query | five list jobs per reload, `loading_*`, the `empty` reset (02-S17), rebuilt sections |
 
 The update monitor lists with the Updates page's query and reuses a
 current result instead of listing updates itself (at startup the same
@@ -1778,9 +1777,9 @@ closed, B6 has its structural fix, and the riskiest fork chain is gone.
   (8966314ab, c1002e8cf), `same_apps()`, the search page's quiet reload
   and hidden-stale logic, the overview's `loading_*`, the direct `reload`
   emissions.
-- **Untouched:** the grid view and header scrollable, tiles, the carousel,
-  the search sort functions, the category tree code, the category
-  prefetch (kept, 15.2).
+- **Untouched:** the grid view and header scrollable, tiles, the search
+  sort functions, the category tree code, the category prefetch (kept,
+  15.2).
 - **Status:** the overview, category, search, extras, details, Installed
   and Updates pages show their lists through `GsQueryView`, and
   `GsPage::reload` is gone. Every list job
@@ -1921,9 +1920,6 @@ closed, B6 has its structural fix, and the riskiest fork chain is gone.
     storage, hardware support and age rating dialogs (`.c` and `.h`
     each), the translation dialog (`.c` and `.h`) and the license tile
     (`.h`);
-  - the feature tile (`.h`): the featured carousel also shows apps the
-    store does not know (the metainfo preview), and the tile reads key
-    colors and branding colors, which the record does not hold;
   - the repositories section (`.h`): repositories are not in the store,
     and the repository jobs take the objects;
   - the progress button (`.c`): only for `GS_APP_PROGRESS_UNKNOWN`.

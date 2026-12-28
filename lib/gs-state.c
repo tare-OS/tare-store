@@ -327,8 +327,8 @@ gs_need_entry_get_status (const GsNeedEntry          *entry,
 /* The names of the parts of a query's key (gs_app_query_dup_key()) which
  * select apps by what the catalogues say, not by what is installed. */
 static const gchar * const meta_only_parts[] = {
-	"keywords", "category", "is-featured", "is-curated", "released-since",
-	"deployment-featured", "developers", "is-langpack-for-locale",
+	"keywords", "category", "released-since",
+	"developers", "is-langpack-for-locale",
 	"developer-verified-type", "max-results", "sort", "dedupe", NULL
 };
 

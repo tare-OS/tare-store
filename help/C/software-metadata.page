@@ -195,19 +195,6 @@
     </list>
   </section>
 
-  <section id="carousel-tile">
-    <title>Carousel tile</title>
-    <media type="image" src="figures/carousel.png" style="floatend floatright" mime="image/png" its:translate="no"/>
-    <p>Applications which are featured by <app>Tare Store</app> are displayed in a carousel at the top of the main window as shown here. Each carousel tile has a background color which is automatically extracted from the application’s icon. Sometimes this background color is not quite right for the application and needs to be specified explicitly by the application developer.</p>
-    <p>The set of applications which are featured is decided by the Linux distribution maintainers.</p>
-    <p>You can improve the carousel tile:</p>
-    <list>
-      <item>
-	<p><link xref="#how-to-set-the-carousel-tile-background-colour">How to set the carousel tile background color</link></p>
-      </item>
-    </list>
-  </section>
-
   <section id="where-metadata-comes-from">
     <title>Where metadata comes from</title>
     <p>The metadata used to specify what hardware a piece of software requires, what ages of user it is suitable for, and factors which contribute to how safe it might be to install, all come from the metainfo file for that software.</p>
@@ -322,54 +309,10 @@
     <p>Add as many of the link types documented in the <link href="https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-url">appstream specification</link> as are available for the application. If no suitable page exists for a given link type, it doesn’t have to be included.</p>
     <p>For example, here are the resource links for the <app>Tare Store</app> app:</p>
     <code its:translate="no" mime="application/xml"><![CDATA[
-<url type="bugtracker">https://github.com/mordilloSan/tare-store/issues</url>
+<url type="bugtracker">https://github.com/tare-OS/tare-store/issues</url>
 <url type="donation">https://www.gnome.org/donate/</url>
-<url type="homepage">https://github.com/mordilloSan/tare-store</url>
-<url type="vcs-browser">https://github.com/mordilloSan/tare-store</url>]]></code>
-  </section>
-
-  <section id="how-to-set-the-carousel-tile-background-colour">
-    <title>How to set the carousel tile background color</title>
-    <p>The carousel tile background color is normally extracted automatically from the application’s icon. If that color is unsatisfactory, however, it can be overridden by using the <link href="https://www.freedesktop.org/software/appstream/docs/chap-Metadata.html#tag-branding">appstream’s <code>&lt;branding/&gt;</code> element</link> with declared colors (since 47.x series). The advantage is that more clients can use the colors.</p>
-    <p>For example, here are some branding entries:</p>
-    <code its:translate="no" mime="application/xml"><![CDATA[
-<branding>
-  <color type="primary" scheme_preference="light">#ff00ff</color>
-  <color type="primary" scheme_preference="dark">#993d3d</color>
-</branding>]]></code>
-    <note>
-      <p>Note the <code>scheme_preference</code> attribute is ignored, <app>Tare Store</app> chooses the better color for the theme on its own.</p>
-    </note>
-    <p>There is left, for backward compatibility, the possibility to add the following XML to the application’s metainfo <code>&lt;component&gt;</code> element:</p>
-    <code its:translate="no" mime="application/xml"><![CDATA[
-<custom>
-  <value key="GnomeSoftware::key-colors">[(124, 53, 77), (99, 16, 0)]</value>
-</custom>]]></code>
-    <p>but the <code>&lt;branding/&gt;</code> element has a precedence.</p>
-    <p>The value of <code>GnomeSoftware::key-colors</code> is a text-format GVariant with type <code>a(yyy)</code>, and represents an unordered set of key colors for the application. Each element of the set is a color in RGB form ranging from <code>(0, 0, 0)</code> to <code>(255, 255, 255)</code>.</p>
-    <p>Colors should be chosen so that they:</p>
-    <list>
-      <item>
-	<p>Are identifiable to the application, matching the application’s branding in some way, if possible.</p>
-      </item>
-      <item>
-	<p>Contrast with the edge of the application’s icon, so that when they are used as a background behind it, the icon can be distinguished.</p>
-      </item>
-      <item>
-	<p>Contrast with the foreground text color in the Adwaita theme (<code>#2e3436</code>) and in its dark variant (<code>#eeeeec</code>). This generally means choosing a color with a medium level of brightness.</p>
-      </item>
-      <item>
-	<p>Contrast can be checked using the <link href="https://flathub.org/apps/org.gnome.design.Contrast/">Contrast app</link>.</p>
-      </item>
-    </list>
-    <p>At least one color should be specified. More can be specified if one color can’t satisfy all the requirements above, and <app>Tare Store</app> will choose the most appropriate to use in the carousel tile. If exactly one color is specified, its brightness and saturation may be modified to improve contrast with the foreground color. If more than one color is specified, the one with the best contrast with the foreground color will be chosen, and its brightness and saturation will not be modified.</p>
-  </section>
-
-  <section id="how-to-test-carousel-tile-background-colour-changes">
-    <title>How to test carousel tile background color changes</title>
-    <p>Modify the metainfo file for your application, and then run <app>Tare Store</app> with:</p>
-    <p><cmd>gnome-software --show-metainfo=<var>/path/to/app.metainfo.xml</var>,icon=<var>/path/to/app/icon.png</var></cmd></p>
-    <p>The details page for your application will be shown. If you navigate back to the overview page of <app>Tare Store</app>, your application will be the only one in the ‘featured’ carousel.</p>
+<url type="homepage">https://github.com/tare-OS/tare-store</url>
+<url type="vcs-browser">https://github.com/tare-OS/tare-store</url>]]></code>
   </section>
 
 

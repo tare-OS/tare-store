@@ -34,8 +34,6 @@ void     gs_app_notify_unavailable  	(GsApp          *app,
                                   	 GCallback       callback,
                                   	 gpointer        user_data);
 
-gchar		*gs_utils_set_key_colors_in_css	(const gchar	*css,
-						 GsApp		*app);
 void		 gs_utils_widget_set_css	(GtkWidget	*widget,
 						 GtkCssProvider	**provider,
 						 const gchar	*css);

@@ -1157,7 +1157,7 @@ test_query_deps (void)
 	g_assert_cmpint (gs_query_get_deps (CATALOGUE_QUERY), ==, GS_SOURCE_CHANGED_META);
 	g_assert_cmpint (gs_query_get_deps ("keywords=gimp;max-results=10;sort=1,2;dedupe=24;developer-verified-type=1"),
 			 ==, GS_SOURCE_CHANGED_META);
-	g_assert_cmpint (gs_query_get_deps ("is-featured=1;is-curated=1;deployment-featured=x;developers=y;released-since=30"),
+	g_assert_cmpint (gs_query_get_deps ("developers=y;released-since=30"),
 			 ==, GS_SOURCE_CHANGED_META);
 	g_assert_cmpint (gs_query_get_deps ("component-kinds=desktop-application"), ==, GS_SOURCE_CHANGED_META);
 	g_assert_cmpint (gs_query_get_deps (GS_QUERY_INSTALLED), ==, both);

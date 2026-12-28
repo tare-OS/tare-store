@@ -17,7 +17,6 @@
 #include "gs-overview-page.h"
 #include "gs-app-list-private.h"
 #include "gs-plugin-job-private.h"
-#include "gs-featured-carousel.h"
 #include "gs-category-page.h"
 #include "gs-category-tile.h"
 #include "gs-common.h"
@@ -25,24 +24,17 @@
 #include "gs-result-model.h"
 #include "gs-store.h"
 #include "gs-summary-tile.h"
-#include "gs-feature-tile.h"
 #include "gs-ui-trace.h"
 
 /* Chosen as it has 2 and 3 as factors, so will form an even 2-column and
  * 3-column layout. */
 #define N_TILES 12
 
-/* Even when asking for N_TILES apps, the curated apps can be less than N_TILES */
-#define MIN_CURATED_APPS 6
-
 /* Show all apps in the overview page when there are less than these apps */
 #define MIN_CATEGORIES_APPS 100
 
 /* The sections which show the result of a query */
 typedef enum {
-	SECTION_FEATURED,
-	SECTION_DEPLOYMENT_FEATURED,
-	SECTION_CURATED,
 	SECTION_RECENT,
 	SECTION_LAST
 } Section;
@@ -63,25 +55,18 @@ struct _GsOverviewPage
 	gboolean		 settled;	/* no section and no category waits for a first load */
 	gboolean		 shows_categories;
 	gboolean		 shows_all_apps;
-	gboolean		 featured_overwritten;
 	GHashTable		*category_hash;		/* id : GsCategory */
 	GPtrArray		*categories;		/* (element-type CategoryEntry), the tiles shown */
 	guint			 categories_serial;	/* increases when the categories are shown again */
 	gboolean		 gathers_apps;		/* the categories' apps are gathered into the page */
-	gchar		       **deployment_featured;
 
-	GtkWidget		*featured_carousel;
-	GtkWidget		*box_curated;
 	GtkWidget		*box_recent;
-	GtkWidget		*box_deployment_featured;
 	GtkWidget		*box_all_apps;
 	GtkWidget		*heading_all_apps;
 	GtkWidget		*flowbox_categories;
 	GtkWidget		*flowbox_iconless_categories;
 	GtkWidget		*iconless_categories_heading;
-	GtkWidget		*curated_heading;
 	GtkWidget		*recent_heading;
-	GtkWidget		*deployment_featured_heading;
 	GtkWidget		*scrolledwindow_overview;
 	GtkWidget		*stack_overview;
 };
@@ -115,26 +100,6 @@ app_activated_cb (GsOverviewPage *self, GsAppTile *tile)
 	gs_shell_show_key (self->shell, gs_app_tile_get_key (tile));
 }
 
-static void
-featured_carousel_app_clicked_cb (GsFeaturedCarousel *carousel,
-                                  const gchar        *key,
-                                  gpointer            user_data)
-{
-	GsOverviewPage *self = GS_OVERVIEW_PAGE (user_data);
-	GsAppList *apps;
-
-	if (!self->featured_overwritten) {
-		gs_shell_show_key (self->shell, key);
-		return;
-	}
-
-	/* the metainfo preview which overrides the carousel is no app the
-	 * store knows: it passes through as the object it is */
-	apps = gs_featured_carousel_get_apps (carousel);
-	if (apps != NULL && gs_app_list_length (apps) > 0)
-		gs_shell_show_app (self->shell, gs_app_list_index (apps, 0));
-}
-
 static gint
 gs_overview_page_sort_recent_cb (GsApp *app1,
 				 GsApp *app2,
@@ -155,21 +120,6 @@ gs_overview_page_filter_recent_cb (GsApp    *app,
 		gs_app_get_kind (app) == AS_COMPONENT_KIND_DESKTOP_APP);
 }
 
-/* @user_data is the scale factor the query was made for, as the filter runs
- * in the list job, which can outlive the page and runs off the main thread */
-static gboolean
-filter_hi_res_icon (GsApp *app, gpointer user_data)
-{
-	g_autoptr(GIcon) icon = NULL;
-	guint scale = GPOINTER_TO_UINT (user_data);
-
-	/* This is the minimum icon size needed by `GsFeatureTile`. */
-	icon = gs_app_get_icon_for_size (app, 128, scale, NULL);
-
-	/* Returning TRUE means to keep the app in the list */
-	return (icon != NULL);
-}
-
 /* The query of @section, or %NULL if the page does not show it */
 static GsAppQuery *
 gs_overview_page_new_query (GsOverviewPage *self,
@@ -181,40 +131,6 @@ gs_overview_page_new_query (GsOverviewPage *self,
 	g_autoptr(GDateTime) released_since = NULL;
 
 	switch (section) {
-	case SECTION_FEATURED:
-		return gs_app_query_new ("is-featured", GS_APP_QUERY_TRISTATE_TRUE,
-					 "max-results", 5,
-					 "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
-					 "dedupe-flags", GS_APP_LIST_FILTER_FLAG_PREFER_INSTALLED |
-							 GS_APP_LIST_FILTER_FLAG_KEY_ID_PROVIDES,
-					 "filter-func", filter_hi_res_icon,
-					 "filter-user-data", GUINT_TO_POINTER (MAX (gtk_widget_get_scale_factor (GTK_WIDGET (self)), 1)),
-					 "license-type", license_type,
-					 "developer-verified-type", verified_type,
-					 NULL);
-	case SECTION_DEPLOYMENT_FEATURED:
-		if (self->deployment_featured == NULL)
-			return NULL;
-		/* the tile (GsSummaryTile/GsFeatureTile) shows icon, name and
-		 * summary only, and nothing here filters or sorts by rating
-		 * or category: both just cost every app a refine unread. */
-		return gs_app_query_new ("deployment-featured", self->deployment_featured,
-					 "max-results", N_TILES,
-					 "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
-					 "dedupe-flags", GS_APP_LIST_FILTER_FLAG_PREFER_INSTALLED |
-							 GS_APP_LIST_FILTER_FLAG_KEY_ID_PROVIDES,
-					 "license-type", license_type,
-					 "developer-verified-type", verified_type,
-					 NULL);
-	case SECTION_CURATED:
-		return gs_app_query_new ("is-curated", GS_APP_QUERY_TRISTATE_TRUE,
-					 "max-results", N_TILES,
-					 "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
-					 "dedupe-flags", GS_APP_LIST_FILTER_FLAG_PREFER_INSTALLED |
-							 GS_APP_LIST_FILTER_FLAG_KEY_ID_PROVIDES,
-					 "license-type", license_type,
-					 "developer-verified-type", verified_type,
-					 NULL);
 	case SECTION_RECENT:
 		now = g_date_time_new_now_local ();
 		released_since = g_date_time_add_seconds (now, -(60 * 60 * 24 * 30));
@@ -238,15 +154,6 @@ gs_overview_page_new_query (GsOverviewPage *self,
 	}
 }
 
-static GtkWidget *
-create_tile_cb (gpointer item,
-		gpointer user_data)
-{
-	GsOverviewPage *self = GS_OVERVIEW_PAGE (user_data);
-
-	return gs_summary_tile_new_for_handle (self->store, GS_APP_HANDLE (item), FALSE);
-}
-
 /* Shows the latest release date of the app on hover */
 static GtkWidget *
 create_recent_tile_cb (gpointer item,
@@ -257,117 +164,36 @@ create_recent_tile_cb (gpointer item,
 	return gs_summary_tile_new_for_handle (self->store, GS_APP_HANDLE (item), TRUE);
 }
 
-/* The keys of @keys (element-type GRefString) in the order @model shows
- * them: those it shows keep their order, and the others follow in their
- * own. The featured and curated queries have no sort function, and their
- * lists are shuffled each day, so a load after a change must not move the
- * tiles which stay. */
-static GPtrArray *
-keep_shown_order (GsResultModel *model,
-		  GPtrArray     *keys)
-{
-	guint n_shown = g_list_model_get_n_items (G_LIST_MODEL (model));
-	g_autoptr(GHashTable) wanted = g_hash_table_new (g_direct_hash, g_direct_equal);
-	g_autoptr(GHashTable) placed = g_hash_table_new (g_direct_hash, g_direct_equal);
-	GPtrArray *ordered = g_ptr_array_sized_new (keys->len);
-
-	for (guint i = 0; i < keys->len; i++)
-		g_hash_table_add (wanted, g_ptr_array_index (keys, i));
-	for (guint i = 0; i < n_shown; i++) {
-		GRefString *key = gs_result_model_get_key (model, i);
-
-		if (!g_hash_table_contains (wanted, key))
-			continue;
-		g_ptr_array_add (ordered, key);
-		g_hash_table_add (placed, key);
-	}
-	for (guint i = 0; i < keys->len; i++) {
-		GRefString *key = g_ptr_array_index (keys, i);
-
-		if (!g_hash_table_contains (placed, key))
-			g_ptr_array_add (ordered, key);
-	}
-	return ordered;
-}
-
-static gboolean
-model_has_keys (GsResultModel *model,
-		GPtrArray     *keys)
-{
-	if (g_list_model_get_n_items (G_LIST_MODEL (model)) != keys->len)
-		return FALSE;
-	for (guint i = 0; i < keys->len; i++) {
-		if (gs_result_model_get_key (model, i) != g_ptr_array_index (keys, i))
-			return FALSE;
-	}
-	return TRUE;
-}
-
-static void
-show_featured (GsOverviewPage *self,
-	       GPtrArray      *keys)
-{
-	if (self->featured_overwritten) {
-		g_debug ("Skipping set of featured apps, because being overwritten");
-		return;
-	}
-
-	gtk_widget_set_visible (self->featured_carousel, keys->len > 0);
-	if (keys->len == 0)
-		g_warning ("failed to get featured apps: no apps to show");
-
-	/* the carousel is made again only when its apps change */
-	if (model_has_keys (self->models[SECTION_FEATURED], keys))
-		return;
-	gs_result_model_set_keys (self->models[SECTION_FEATURED], (GRefString **) keys->pdata, keys->len);
-	gs_featured_carousel_set_keys (GS_FEATURED_CAROUSEL (self->featured_carousel), self->store,
-				       (GRefString **) keys->pdata, keys->len);
-}
-
 /* Shows the tiles of a section, a view of its model, so tiles stay while
  * their app does; until the first load the section shows placeholders */
 static void
 show_tiles (GsOverviewPage *self,
 	    Section         section,
-	    GPtrArray      *keys,
-	    guint           min_tiles)
+	    GPtrArray      *keys)
 {
 	GtkWidget *box, *heading;
-	GtkFlowBoxCreateWidgetFunc create_func = create_tile_cb;
 	const gchar *name;
 
 	switch (section) {
-	case SECTION_DEPLOYMENT_FEATURED:
-		box = self->box_deployment_featured;
-		heading = self->deployment_featured_heading;
-		name = "deployment-featured";
-		break;
-	case SECTION_CURATED:
-		box = self->box_curated;
-		heading = self->curated_heading;
-		name = "curated";
-		break;
 	case SECTION_RECENT:
 		box = self->box_recent;
 		heading = self->recent_heading;
-		create_func = create_recent_tile_cb;
 		name = "recent";
 		break;
-	case SECTION_FEATURED:
 	case SECTION_LAST:
 	default:
 		g_assert_not_reached ();
 	}
 
 	/* not enough to show */
-	if (keys->len < min_tiles) {
+	if (keys->len < N_TILES) {
 		g_warning ("Only %u apps for %s list, hiding", keys->len, name);
 		g_ptr_array_set_size (keys, 0);
 	}
 
 	if (!self->bound[section]) {
 		gtk_flow_box_bind_model (GTK_FLOW_BOX (box), G_LIST_MODEL (self->models[section]),
-					 create_func, self, NULL);
+					 create_recent_tile_cb, self, NULL);
 		self->bound[section] = TRUE;
 	}
 	gs_result_model_set_keys (self->models[section], (GRefString **) keys->pdata, keys->len);
@@ -395,36 +221,12 @@ refresh_section (GsOverviewPage *self,
 	g_clear_pointer (&self->shown_keys[section], g_ptr_array_unref);
 	self->shown_keys[section] = g_ptr_array_ref (result->keys);
 
-	/* the keys are borrowed from the result, as keep_shown_order()'s
-	 * are: a copy would keep the result's free function, and release
-	 * keys it never took */
-	if (section == SECTION_RECENT) {
-		keys = g_ptr_array_copy (result->keys, NULL, NULL);
-		g_ptr_array_set_free_func (keys, NULL);
-	} else
-		keys = keep_shown_order (self->models[section], result->keys);
+	/* the keys are borrowed from the result: a copy would keep the
+	 * result's free function, and release keys it never took */
+	keys = g_ptr_array_copy (result->keys, NULL, NULL);
+	g_ptr_array_set_free_func (keys, NULL);
 
-	switch (section) {
-	case SECTION_FEATURED:
-		show_featured (self, keys);
-		break;
-	case SECTION_DEPLOYMENT_FEATURED:
-		show_tiles (self, section, keys, N_TILES);
-		break;
-	case SECTION_CURATED:
-		/* Ensure as it has 2 and 3 as factors, so it will form an even
-		 * 2-column and 3-column layout. */
-		while (keys->len > 0 && (keys->len % 3 != 0 || keys->len % 2 != 0))
-			g_ptr_array_set_size (keys, keys->len - 1);
-		show_tiles (self, section, keys, MIN_CURATED_APPS);
-		break;
-	case SECTION_RECENT:
-		show_tiles (self, section, keys, N_TILES);
-		break;
-	case SECTION_LAST:
-	default:
-		g_assert_not_reached ();
-	}
+	show_tiles (self, section, keys);
 }
 
 /* Whether a section, or the categories, wait for their first load; a later
@@ -463,8 +265,8 @@ gs_overview_page_shows_apps (GsOverviewPage *self)
 static gboolean
 gs_overview_page_is_watching (GsOverviewPage *self)
 {
-	return self->views[SECTION_FEATURED] != NULL &&
-	       gs_query_view_get_active (self->views[SECTION_FEATURED]);
+	return self->views[SECTION_RECENT] != NULL &&
+	       gs_query_view_get_active (self->views[SECTION_RECENT]);
 }
 
 /* Stops watching the sections' queries: the store keeps their results, and
@@ -988,110 +790,6 @@ gs_overview_page_get_categories_list_cb (GObject *source_object,
 	gs_overview_page_categories_done (self);
 }
 
-static gchar *
-gs_overview_page_dup_deployment_featured_filename (void)
-{
-	g_autofree gchar *filename = NULL;
-	const gchar * const *sys_dirs;
-
-	#define FILENAME "deployment-featured.ini"
-
-	filename = g_build_filename (SYSCONFDIR, "gnome-software", FILENAME, NULL);
-	if (g_file_test (filename, G_FILE_TEST_IS_REGULAR)) {
-		g_debug ("Found '%s'", filename);
-		return g_steal_pointer (&filename);
-	}
-	g_debug ("File '%s' does not exist, trying next", filename);
-	g_clear_pointer (&filename, g_free);
-
-	sys_dirs = g_get_system_config_dirs ();
-
-	for (guint i = 0; sys_dirs != NULL && sys_dirs[i]; i++) {
-		g_autofree gchar *tmp = g_build_filename (sys_dirs[i], "gnome-software", FILENAME, NULL);
-		if (g_file_test (tmp, G_FILE_TEST_IS_REGULAR)) {
-			g_debug ("Found '%s'", tmp);
-			return g_steal_pointer (&tmp);
-		}
-		g_debug ("File '%s' does not exist, trying next", tmp);
-	}
-
-	sys_dirs = g_get_system_data_dirs ();
-
-	for (guint i = 0; sys_dirs != NULL && sys_dirs[i]; i++) {
-		g_autofree gchar *tmp = g_build_filename (sys_dirs[i], "gnome-software", FILENAME, NULL);
-		if (g_file_test (tmp, G_FILE_TEST_IS_REGULAR)) {
-			g_debug ("Found '%s'", tmp);
-			return g_steal_pointer (&tmp);
-		}
-		g_debug ("File '%s' does not exist, %s", tmp, sys_dirs[i + 1] ? "trying next" : "no more files to try");
-	}
-
-	#undef FILENAME
-
-	return NULL;
-}
-
-static gboolean
-gs_overview_page_read_deployment_featured_keys (gchar **out_label,
-						gchar ***out_deployment_featured)
-{
-	g_autoptr(GKeyFile) key_file = NULL;
-	g_autoptr(GPtrArray) array = NULL;
-	g_auto(GStrv) selector = NULL;
-	g_autoptr(GError) error = NULL;
-	g_autofree gchar *filename = NULL;
-
-	filename = gs_overview_page_dup_deployment_featured_filename ();
-
-	if (filename == NULL)
-		return FALSE;
-
-	key_file = g_key_file_new ();
-	if (!g_key_file_load_from_file (key_file, filename, G_KEY_FILE_NONE, &error)) {
-		g_debug ("Failed to read '%s': %s", filename, error->message);
-		return FALSE;
-	}
-
-	selector = g_key_file_get_string_list (key_file, "Deployment Featured Apps", "Selector", NULL, NULL);
-
-	/* Sanitize the content */
-	if (selector == NULL)
-		return FALSE;
-
-	array = g_ptr_array_sized_new (g_strv_length (selector) + 1);
-
-	for (guint i = 0; selector[i] != NULL; i++) {
-		const gchar *value = g_strstrip (selector[i]);
-		if (*value != '\0')
-			g_ptr_array_add (array, g_strdup (value));
-	}
-
-	if (array->len == 0)
-		return FALSE;
-
-	g_ptr_array_add (array, NULL);
-
-	*out_deployment_featured = (gchar **) g_ptr_array_free (g_steal_pointer (&array), FALSE);
-	*out_label = g_key_file_get_locale_string (key_file, "Deployment Featured Apps", "Title", NULL, NULL);
-
-	if (*out_label == NULL || **out_label == '\0') {
-		g_autoptr(GsOsRelease) os_release = gs_os_release_new (NULL);
-		const gchar *name = NULL;
-		if (os_release != NULL)
-			name = gs_os_release_get_name (os_release);
-		g_free (*out_label);
-		if (name == NULL) {
-			*out_label = g_strdup (_("Available for your operating system"));
-		} else {
-			/* Translators: the '%s' is replaced with the distribution name, constructing
-			   for example: "Available for Debian" */
-			*out_label = g_strdup_printf (_("Available for %s"), name);
-		}
-	}
-
-	return TRUE;
-}
-
 /* The store asks for a load of the categories (CATEGORIES_LOAD) */
 static void
 gs_overview_page_load_categories_cb (GsStore     *store,
@@ -1194,11 +892,6 @@ gs_overview_page_setup (GsPage *page,
 
 	for (i = 0; i < N_TILES; i++) {
 		tile = gs_summary_tile_new (NULL);
-		gtk_flow_box_insert (GTK_FLOW_BOX (self->box_curated), tile, -1);
-	}
-
-	for (i = 0; i < N_TILES; i++) {
-		tile = gs_summary_tile_new (NULL);
 		gtk_flow_box_insert (GTK_FLOW_BOX (self->box_recent), tile, -1);
 	}
 
@@ -1208,16 +901,7 @@ gs_overview_page_setup (GsPage *page,
 static void
 gs_overview_page_init (GsOverviewPage *self)
 {
-	g_autofree gchar *tmp_label = NULL;
-
-	g_type_ensure (GS_TYPE_FEATURED_CAROUSEL);
-
 	gtk_widget_init_template (GTK_WIDGET (self));
-
-	gs_featured_carousel_set_apps (GS_FEATURED_CAROUSEL (self->featured_carousel), NULL);
-
-	if (gs_overview_page_read_deployment_featured_keys (&tmp_label, &self->deployment_featured))
-		gtk_label_set_text (GTK_LABEL (self->deployment_featured_heading), tmp_label);
 }
 
 static void
@@ -1280,7 +964,6 @@ gs_overview_page_dispose (GObject *object)
 	g_clear_object (&self->cancellable);
 	g_clear_pointer (&self->category_hash, g_hash_table_unref);
 	g_clear_pointer (&self->categories, g_ptr_array_unref);
-	g_clear_pointer (&self->deployment_featured, g_strfreev);
 
 	G_OBJECT_CLASS (gs_overview_page_parent_class)->dispose (object);
 }
@@ -1312,53 +995,27 @@ gs_overview_page_class_init (GsOverviewPageClass *klass)
 
 	gtk_widget_class_set_template_from_resource (widget_class, "/org/gnome/Software/gs-overview-page.ui");
 
-	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, featured_carousel);
-	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, box_curated);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, box_recent);
-	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, box_deployment_featured);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, box_all_apps);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, heading_all_apps);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, flowbox_categories);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, flowbox_iconless_categories);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, iconless_categories_heading);
-	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, curated_heading);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, recent_heading);
-	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, deployment_featured_heading);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, scrolledwindow_overview);
 	gtk_widget_class_bind_template_child (widget_class, GsOverviewPage, stack_overview);
-	gtk_widget_class_bind_template_callback (widget_class, featured_carousel_app_clicked_cb);
 	gtk_widget_class_bind_template_callback (widget_class, category_activated_cb);
 	gtk_widget_class_bind_template_callback (widget_class, app_activated_cb);
 }
 
-void
-gs_overview_page_override_featured (GsOverviewPage	*self,
-				    GsApp		*app)
-{
-	g_autoptr(GsAppList) list = NULL;
-
-	g_return_if_fail (GS_IS_OVERVIEW_PAGE (self));
-	g_return_if_fail (GS_IS_APP (app));
-
-	self->featured_overwritten = TRUE;
-
-	list = gs_app_list_new ();
-	gs_app_list_add (list, app);
-	gs_featured_carousel_set_apps (GS_FEATURED_CAROUSEL (self->featured_carousel), list);
-}
-
 #ifdef ENABLE_UI_TRACE
-/* Whether @widget is a tile, of a section or of the carousel, and its app */
+/* Whether @widget is a tile of a section, and its app */
 static gboolean
 widget_get_tile_app (GtkWidget  *widget,
                      GsApp     **app)
 {
 	if (GS_IS_APP_TILE (widget)) {
 		*app = gs_app_tile_get_app (GS_APP_TILE (widget));
-		return TRUE;
-	}
-	if (GS_IS_FEATURE_TILE (widget)) {
-		*app = gs_feature_tile_get_app (GS_FEATURE_TILE (widget));
 		return TRUE;
 	}
 	return FALSE;
@@ -1421,7 +1078,7 @@ add_tile_rows (JsonBuilder *builder,
 /* Adds what the page shows to the object being built, for the UI trace of
  * the flow tests: "stack" is "empty" when the page says there is nothing
  * to show, "loading" while no section shows an app, and "ready" once one
- * does; "featured", "curated" and "recent" are the IDs each section shows
+ * does; "recent" is the IDs its section shows
  * (none while it is hidden), "tiles" their number and "rows" one entry per
  * tile with an app. */
 void
@@ -1432,8 +1089,6 @@ gs_overview_page_describe_ui (GsOverviewPage *self,
 		const gchar	*name;
 		GtkWidget	*widget;
 	} sections[] = {
-		{ "featured", self->featured_carousel },
-		{ "curated", self->box_curated },
 		{ "recent", self->box_recent },
 	};
 	const gchar *stack = "loading";

@@ -164,23 +164,6 @@ gboolean	gs_flatpak_add_category_apps	(GsFlatpak		*self,
 						 gboolean		 interactive,
 						 GCancellable		*cancellable,
 						 GError			**error);
-gboolean	gs_flatpak_add_popular		(GsFlatpak		*self,
-						 GsAppList		*list,
-						 gboolean		 interactive,
-						 GCancellable		*cancellable,
-						 GError			**error);
-gboolean	gs_flatpak_add_featured		(GsFlatpak		*self,
-						 GsAppList		*list,
-						 gboolean		 interactive,
-						 GCancellable		*cancellable,
-						 GError			**error);
-gboolean	gs_flatpak_add_deployment_featured
-						(GsFlatpak		*self,
-						 GsAppList		*list,
-						 gboolean		 interactive,
-						 const gchar *const	*deployments,
-						 GCancellable		*cancellable,
-						 GError			**error);
 gboolean	gs_flatpak_add_alternates	(GsFlatpak		*self,
 						 GsApp			*app,
 						 GsAppList		*list,

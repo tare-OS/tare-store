@@ -53,6 +53,25 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   metainfo, which describes Tare Store and lists no release yet.
 - Removed GNOME Software's project description file,
   `gnome-software.doap`. Its maintainers are listed in AUTHORS.
+- Removed the “Editor’s Choice” section of the Explore page, with the
+  `is-curated` query behind it and what the plugins did to answer it. Tare
+  does not curate apps and nothing marks one as `GnomeSoftware::popular`, so
+  the section was always empty and each load of the page ran its query.
+- Removed the featured apps: the carousel of the Explore page and its
+  section of deployment-featured apps, the carousel and the “Editor’s
+  Choice” section of a category page, the `Featured` subcategories, the
+  `is-featured` and `deployment-featured` queries and what the plugins did
+  to answer them, the `featured` and `deployment-featured` commands of
+  `gnome-software-cmd`, the feature tile with its CSS parser and the step
+  of every refine job which downloaded the pictures its CSS named. Tare
+  ships no list of featured apps and Flathub's data marks none, so the
+  sections were empty on Tare, while each category loaded a second result
+  set for them.
+- Removed the key colors of an app, which only the feature tile drew with:
+  the colors taken from its icon, the `GnomeSoftware::key-colors` value and
+  the `<branding>` colors of its metainfo, which are no longer read.
+- Icons are downloaded at 128 px at most, the size of the details page's,
+  instead of the feature tile's 160 px.
 
 ## Debian packages
 

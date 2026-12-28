@@ -23,7 +23,7 @@ follows neither, and GNOME Software does not accept contributions generated
 by AI tools (see
 [their policy](https://gitlab.gnome.org/GNOME/gnome-software#use-of-generative-ai)).
 Everything for this store goes to
-[its project](https://github.com/mordilloSan/tare-store):
+[its project](https://github.com/tare-OS/tare-store):
 
 - Open pull requests and issues here, never on `GNOME/gnome-software` or on
   Software Next's project.
@@ -71,7 +71,7 @@ how something was made.
 
 ## Where to start
 
-- The [issues](https://github.com/mordilloSan/tare-store/issues).
+- The [issues](https://github.com/tare-OS/tare-store/issues).
 - The [known problems](./README.md#known-problems) and
   [what the store is meant to do](./README.md#what-the-store-is-meant-to-do)
   in the README.
@@ -100,6 +100,11 @@ how something was made.
    Run the flows twice on a new machine before judging frame times; the first
    run fills the shader cache. The [README](./README.md#testing) names the
    unit tests that fail on a Tare installation before any change.
+   `make dev` builds the store, installs it into an emptied `install/` and
+   starts it in place of the one that is running, to look at what you
+   changed. Keep nothing of your own in `install/`. It is
+   the store of your own session: what you install or remove in it is
+   installed or removed on your system.
    `make check` lints the scripts, the metainfo and the desktop files. It
    is all that runs on your pull request: no pipeline builds the store or
    runs a test, so what you ran yourself is what counts.

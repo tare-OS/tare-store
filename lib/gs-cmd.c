@@ -116,9 +116,6 @@ gs_cmd_refine_require_flag_from_string (const gchar *flag, GError **error)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEWS;
 	if (g_strcmp0 (flag, "review-ratings") == 0)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_REVIEW_RATINGS;
-	if (g_strcmp0 (flag, "key-colors") == 0)
-		/* no longer supported by itself; derived automatically from the icon */
-		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON;
 	if (g_strcmp0 (flag, "icon") == 0)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON;
 	if (g_strcmp0 (flag, "permissions") == 0)
@@ -484,75 +481,6 @@ main (int argc, char **argv)
 
 		if (show_results && list != NULL)
 			gs_cmd_show_results_apps (list);
-	} else if (argc == 2 && g_strcmp0 (argv[1], "popular") == 0) {
-		for (i = 0; i < repeat; i++) {
-			g_autoptr(GsPluginJob) plugin_job = NULL;
-			g_autoptr(GsAppQuery) query = NULL;
-			GsAppList *list;
-
-			query = gs_app_query_new ("is-curated", GS_APP_QUERY_TRISTATE_TRUE,
-						  "refine-require-flags", self->require_flags,
-						  "max-results", self->max_results,
-						  "sort-func", app_sort_kind_cb,
-						  "license-type", get_query_license_type (self),
-						  NULL);
-
-			plugin_job = gs_plugin_job_list_apps_new (query, get_list_apps_flags (self));
-			ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-							    NULL, &error);
-			if (!ret)
-				break;
-
-			list = gs_plugin_job_list_apps_get_result_list (GS_PLUGIN_JOB_LIST_APPS (plugin_job));
-			if (show_results && i == repeat - 1 && list != NULL)
-				gs_cmd_show_results_apps (list);
-		}
-	} else if (argc == 2 && g_strcmp0 (argv[1], "featured") == 0) {
-		for (i = 0; i < repeat; i++) {
-			g_autoptr(GsPluginJob) plugin_job = NULL;
-			g_autoptr(GsAppQuery) query = NULL;
-			GsAppList *list;
-
-			query = gs_app_query_new ("is-featured", GS_APP_QUERY_TRISTATE_TRUE,
-						  "refine-require-flags", self->require_flags,
-						  "max-results", self->max_results,
-						  "license-type", get_query_license_type (self),
-						  NULL);
-
-			plugin_job = gs_plugin_job_list_apps_new (query, get_list_apps_flags (self));
-			ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-							    NULL, &error);
-			if (!ret)
-				break;
-
-			list = gs_plugin_job_list_apps_get_result_list (GS_PLUGIN_JOB_LIST_APPS (plugin_job));
-			if (show_results && i == repeat - 1 && list != NULL)
-				gs_cmd_show_results_apps (list);
-		}
-	} else if (argc == 3 && g_strcmp0 (argv[1], "deployment-featured") == 0) {
-		g_auto(GStrv) split = g_strsplit (argv[2], ",", -1);
-		for (i = 0; i < repeat; i++) {
-			g_autoptr(GsPluginJob) plugin_job = NULL;
-			g_autoptr(GsAppQuery) query = NULL;
-			GsAppList *list;
-
-			query = gs_app_query_new ("deployment-featured", split,
-						  "refine-require-flags", self->require_flags,
-						  "dedupe-flags", GS_APP_LIST_FILTER_FLAG_KEY_ID,
-						  "max-results", self->max_results,
-						  "license-type", get_query_license_type (self),
-						  NULL);
-
-			plugin_job = gs_plugin_job_list_apps_new (query, get_list_apps_flags (self));
-			ret = gs_plugin_loader_job_process (self->plugin_loader, plugin_job,
-							    NULL, &error);
-			if (!ret)
-				break;
-
-			list = gs_plugin_job_list_apps_get_result_list (GS_PLUGIN_JOB_LIST_APPS (plugin_job));
-			if (show_results && i == repeat - 1 && list != NULL)
-				gs_cmd_show_results_apps (list);
-		}
 	} else if (argc == 2 && g_strcmp0 (argv[1], "recent") == 0) {
 		if (cache_age_secs == 0)
 			cache_age_secs = 60 * 60 * 24 * 60;
@@ -669,7 +597,7 @@ main (int argc, char **argv)
 				     GS_PLUGIN_ERROR,
 				     GS_PLUGIN_ERROR_FAILED,
 				     "Did not recognise option, use 'installed', "
-				     "'updates', 'popular', 'get-categories', "
+				     "'updates', 'get-categories', "
 				     "'get-category-apps', 'get-alternates', 'filename-to-app', "
 				     "'install', 'remove', "
 				     "'sources', 'refresh', 'launch' or 'search'");

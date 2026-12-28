@@ -10,7 +10,7 @@ Flatpak apps, and installs firmware updates.
 > which is itself an unofficial fork of
 > [GNOME Software](https://gitlab.gnome.org/GNOME/gnome-software). Neither
 > project makes or supports it. Report problems with it
-> [here](https://github.com/mordilloSan/tare-store/issues), not to them.
+> [here](https://github.com/tare-OS/tare-store/issues), not to them.
 
 ## Status
 
@@ -92,8 +92,8 @@ None of this is built yet.
 - Show, for each app, every source that offers it: Flatpak remotes, added
   apt sources and Debian itself.
 
-Tare does not curate apps. Ranking and picks on the Explore page stay for
-Flatpak apps only.
+Tare does not curate apps. The Explore page lists the categories and the
+apps released lately, and features none.
 
 ## Known problems
 
@@ -128,6 +128,14 @@ XDG_DATA_DIRS=install/share:$XDG_DATA_DIRS \
   ./install/bin/gnome-software
 ```
 
+`make dev` does the same in one step, with a build that also has the UI trace
+of the flow tests: it builds the store, tells the store that is running to
+quit, empties `install/`, installs into it, and starts the new one. Emptying
+it keeps out the plugins of an earlier build that the tree no longer has,
+which the store would load. Either way it is
+the store of your own session, with your settings, and what you install or
+remove in it is installed or removed on your system.
+
 `meson_options.txt` lists the plugins that can be turned off, such as
 `-Dpackagekit=false` on a system without PackageKit.
 
@@ -137,9 +145,9 @@ XDG_DATA_DIRS=install/share:$XDG_DATA_DIRS \
 meson test -C build
 ```
 
-On a Tare installation, four cases fail for reasons that have not been looked
-into: `remote-icon/cache`, `dummy/key-colors`, `flatpak/ref` and
-`flatpak/repo`. They fail in the same way in Software Next's code.
+On a Tare installation, three cases fail for reasons that have not been looked
+into: `remote-icon/cache`, `flatpak/ref` and `flatpak/repo`. They fail in the
+same way in Software Next's code.
 
 65 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
 through short scenarios, such as installing an app while its details page
@@ -148,13 +156,13 @@ loads, record what every frame shows, and check it. They need a build with
 
 ## Reporting problems
 
-Open an [issue](https://github.com/mordilloSan/tare-store/issues). Logs help:
+Open an [issue](https://github.com/tare-OS/tare-store/issues). Logs help:
 run `journalctl --user -b -t gnome-software` after the problem happened, or
 quit the app with `gnome-software --quit` and start it from a terminal with
 `gnome-software --verbose`.
 
 Report a security problem through GitHub's
-[private vulnerability reporting](https://github.com/mordilloSan/tare-store/security/advisories/new),
+[private vulnerability reporting](https://github.com/tare-OS/tare-store/security/advisories/new),
 not in a public issue.
 
 Please don't ask about this store on GNOME's Discourse, Matrix or GitLab, or

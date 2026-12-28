@@ -151,10 +151,6 @@ gs_category_get_name (GsCategory *category)
 		 * different apps in the parent category, e.g. "Games" */
 		return C_("Category", "All");
 	}
-	if (g_strcmp0 (category_id, "featured") == 0) {
-		/* TRANSLATORS: this is a subcategory of featured apps */
-		return _("Featured");
-	}
 
 	/* normal case */
 	if (category->desktop_data != NULL) {
@@ -191,8 +187,6 @@ gs_category_get_icon_name (GsCategory *category)
 		return "emblem-system-symbolic";
 	if (g_strcmp0 (category_id, "all") == 0)
 		return "emblem-default-symbolic";
-	if (g_strcmp0 (category_id, "featured") == 0)
-		return "emblem-favorite-symbolic";
 
 	if (category->desktop_data != NULL)
 		return category->desktop_data->icon;
@@ -399,9 +393,7 @@ static gchar *
 gs_category_get_sort_key (GsCategory *category)
 {
 	guint sort_order = 5;
-	if (g_strcmp0 (gs_category_get_id (category), "featured") == 0)
-		sort_order = 0;
-	else if (g_strcmp0 (gs_category_get_id (category), "all") == 0)
+	if (g_strcmp0 (gs_category_get_id (category), "all") == 0)
 		sort_order = 2;
 	else if (g_strcmp0 (gs_category_get_id (category), "other") == 0)
 		sort_order = 9;

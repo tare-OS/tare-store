@@ -32,11 +32,11 @@ slow_refine_ms=0
 [app org.flows.Drawn]
 name=Drawn
 state=available
-featured=true
+large_icon=true
 theme_icon=folder
 
 [app org.flows.Plain]
 name=Plain
 state=available
-featured=true
+large_icon=true
 theme_icon=org.flows.NoSuchIcon

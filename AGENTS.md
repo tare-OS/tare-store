@@ -17,11 +17,15 @@ which is a fork of GNOME Software, and it follows neither:
   lists it).
 - Its work goes nowhere else. Never open issues or merge requests on
   `GNOME/gnome-software` or on Software Next's project, and never push
-  there. The project is `github.com/mordilloSan/tare-store`.
+  there. The project is `github.com/tare-OS/tare-store`.
 - The code is on `main`. A release is prepared on a branch `dev/vX.Y.Z`,
   made with `gh release-flow start-dev`, and reaches `main` through a pull
   request whose merge publishes the release. Work on the release branch in
   progress, or on a topic branch from it.
+- A release attaches the store's source archive, `tare-store-X.Y.Z.tar.xz`,
+  which `make dist` writes from the last commit. Tare builds its packages
+  from that archive. The version in `meson.build` is the release's: on a
+  release branch `make check` fails until the two agree.
 
 ## Read first
 
@@ -58,10 +62,14 @@ which is a fork of GNOME Software, and it follows neither:
 - Build: `meson setup -Dui_trace=true --prefix $PWD/install build` then
   `ninja -C build install`. Turn off plugins the machine can't run
   (`-Dpackagekit=false` where PackageKit is missing, for example).
+- Run it: `make dev` builds, empties `install/`, installs into it and starts
+  the store in place of the one that is running, which it tells to quit: ask
+  before you run it while they have a store open. It is the real session of
+  the person you work for: what is installed or removed in it is installed
+  or removed on their system. Pass arguments as `make dev ARGS=--verbose`.
 - Unit tests: `meson test -C build`. On a Tare installation
-  `remote-icon/cache`, `dummy/key-colors`, `flatpak/ref` and `flatpak/repo`
-  fail before any change; compare with a build of the commit you started
-  from.
+  `remote-icon/cache`, `flatpak/ref` and `flatpak/repo` fail before any
+  change; compare with a build of the commit you started from.
 - Flow tests, headless (needs `mutter`):
   `tests/flows/run.sh --headless --log <dir> --all`, or name flows such as
   `f3 f7`. No pipeline runs them; run the ones your change touches

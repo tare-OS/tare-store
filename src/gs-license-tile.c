@@ -60,7 +60,7 @@ static GParamSpec *obj_props[PROP_APP + 1] = { NULL, };
 
 typedef enum {
 	SIGNAL_GET_INVOLVED_ACTIVATED,
-} GsFeaturedCarouselSignal;
+} GsLicenseTileSignal;
 
 static guint obj_signals[SIGNAL_GET_INVOLVED_ACTIVATED + 1] = { 0, };
 
