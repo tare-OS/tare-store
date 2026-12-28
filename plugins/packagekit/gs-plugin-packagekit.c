@@ -327,27 +327,6 @@ gs_plugin_packagekit_convert_error (GError **error,
 
 typedef gboolean (*GsAppFilterFunc) (GsApp *app);
 
-static gboolean
-package_is_installed (const gchar *package_id)
-{
-	g_auto(GStrv) split = NULL;
-	const gchar *data;
-
-	split = pk_package_id_split (package_id);
-	if (split == NULL) {
-		return FALSE;
-	}
-
-	data = split[PK_PACKAGE_ID_DATA];
-	if (g_str_has_prefix (data, "installed") ||
-            g_str_has_prefix (data, "manual:") ||
-            g_str_has_prefix (data, "auto:")) {
-		return TRUE;
-	}
-
-	return FALSE;
-}
-
 /* The elements in the returned #GPtrArray reference memory from within the
  * @apps list, so the array is only valid as long as @apps is not modified or
  * freed. The array is not NULL-terminated.
@@ -371,7 +350,7 @@ app_list_get_package_ids (GsAppList       *apps,
 		for (guint j = 0; j < app_source_ids->len; j++) {
 			const gchar *package_id = g_ptr_array_index (app_source_ids, j);
 
-			if (ignore_installed && package_is_installed (package_id))
+			if (ignore_installed && gs_plugin_packagekit_package_id_is_installed (package_id))
 				continue;
 
 			g_ptr_array_add (list_package_ids, (gchar *) package_id);
@@ -703,7 +682,7 @@ finish_install_apps_enable_repo_op (GTask  *task,
 
 			for (guint j = 0; j < source_ids->len; j++) {
 				const gchar *package_id = g_ptr_array_index (source_ids, j);
-				if (package_is_installed (package_id))
+				if (gs_plugin_packagekit_package_id_is_installed (package_id))
 					continue;
 				g_ptr_array_add (array_package_ids, (gpointer) package_id);
 			}
@@ -1134,7 +1113,7 @@ gs_plugin_packagekit_uninstall_apps_async (GsPlugin                           *p
 
 		for (guint j = 0; j < source_ids->len; j++) {
 			const gchar *package_id = g_ptr_array_index (source_ids, j);
-			if (!package_is_installed (package_id))
+			if (!gs_plugin_packagekit_package_id_is_installed (package_id))
 				continue;
 			g_ptr_array_add (array_package_ids, (gpointer) package_id);
 		}
@@ -2102,6 +2081,7 @@ typedef struct {
 	GsAppList *update_details_list;  /* (nullable) (owned) */
 	GsAppList *details_list;  /* (nullable) (owned) */
 	GsAppList *resolved_details_list;  /* (not nullable) (owned), of @resolve_list */
+	GHashTable *resolve_n_source_ids;  /* (not nullable) (owned) (element-type GsApp guint), of @resolve_list */
 	GsAppList *lookup_list;  /* (not nullable) (owned), of @resolve_list */
 	GsPluginRefineRequireFlags require_flags;
 	guint read_at;  /* gs_app_state_clock_now() when the refine started */
@@ -2121,6 +2101,7 @@ refine_data_free (RefineData *data)
 	g_clear_object (&data->update_details_list);
 	g_clear_object (&data->details_list);
 	g_clear_object (&data->resolved_details_list);
+	g_clear_pointer (&data->resolve_n_source_ids, g_hash_table_unref);
 	g_clear_object (&data->lookup_list);
 
 	g_free (data);
@@ -2319,6 +2300,7 @@ gs_plugin_packagekit_refine_async (GsPlugin                   *plugin,
 	pk_client_set_interactive (data->client_refine, (job_flags & GS_PLUGIN_REFINE_FLAGS_INTERACTIVE) != 0);
 	data->lookup_list = gs_app_list_new ();
 	data->resolved_details_list = gs_app_list_new ();
+	data->resolve_n_source_ids = g_hash_table_new (NULL, NULL);
 	data->require_flags = require_flags;
 	data->read_at = gs_app_state_clock_now ();
 	g_task_set_task_data (task, g_steal_pointer (&data), (GDestroyNotify) refine_data_free);
@@ -2366,15 +2348,18 @@ gs_plugin_packagekit_refine_async (GsPlugin                   *plugin,
 			g_hash_table_add (resolve_list_apps, app);
 			gs_app_list_add (resolve_list, app);
 
-			/* the details are asked for by package ID, which
-			 * this app only gets from the resolve: they are
-			 * asked for when it is over. Only where the size is
+			/* the details are asked for by package ID, and the
+			 * resolve may give this app more of them: all of
+			 * them where it had none, the installed package
+			 * where it came from the list of updates with the
+			 * new one alone. The details of those are asked for
+			 * when the resolve is over. Only where the size is
 			 * wanted: the search page asks for the license
 			 * alone, which the apt backend never knows, and
 			 * would pay a transaction per search for nothing */
-			if (gs_app_get_default_source_id (app) == NULL &&
-			    (require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE) != 0)
-				gs_app_list_add (data_unowned->resolved_details_list, app);
+			if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE) != 0)
+				g_hash_table_insert (data_unowned->resolve_n_source_ids, app,
+						     GUINT_TO_POINTER (gs_app_get_source_ids (app)->len));
 		}
 
 		if ((gs_app_get_state (app) == GS_APP_STATE_UPDATABLE ||
@@ -2776,6 +2761,7 @@ resolve_all_packages_with_filter_cb2 (GObject      *source_object,
 	GsPluginPackagekit *self = GS_PLUGIN_PACKAGEKIT (source_object);
 	g_autoptr(GTask) refine_task = g_steal_pointer (&user_data);
 	RefineData *data = g_task_get_task_data (refine_task);
+	g_autoptr(GPtrArray) package_ids = NULL;
 	g_autoptr(GError) local_error = NULL;
 
 	if (!gs_plugin_packagekit_resolve_packages_with_filter_finish (self,
@@ -2797,21 +2783,29 @@ resolve_all_packages_with_filter_cb2 (GObject      *source_object,
 	for (guint i = 0; i < gs_app_list_length (data->resolve_list); i++)
 		gs_app_set_state_read_at (gs_app_list_index (data->resolve_list, i), data->read_at);
 
-	/* the apps which had no package ID when the refine started: those
-	 * the resolve found a package for get their details now, or an
-	 * installed package showed no size until it was refined again */
-	for (guint i = gs_app_list_length (data->resolved_details_list); i > 0; i--) {
-		GsApp *app = gs_app_list_index (data->resolved_details_list, i - 1);
+	/* the packages the resolve found for an app, which it did not have
+	 * when the refine started, get their details now: an installed
+	 * package showed no size until it was refined again, and an app
+	 * from the list of updates the size of its new package for that of
+	 * the installed one */
+	package_ids = g_ptr_array_new ();
+	for (guint i = 0; i < gs_app_list_length (data->resolve_list); i++) {
+		GsApp *app = gs_app_list_index (data->resolve_list, i);
+		GPtrArray *source_ids = gs_app_get_source_ids (app);
+		gpointer n_source_ids;
 
-		if (gs_app_get_default_source_id (app) == NULL ||
+		if (!g_hash_table_lookup_extended (data->resolve_n_source_ids, app, NULL, &n_source_ids) ||
+		    source_ids->len <= GPOINTER_TO_UINT (n_source_ids) ||
 		    !gs_plugin_refine_app_needs_details (data->require_flags, app))
-			gs_app_list_remove (data->resolved_details_list, app);
-	}
-	if (gs_app_list_length (data->resolved_details_list) > 0) {
-		g_autoptr(GsPackagekitHelper) helper = gs_packagekit_helper_new (GS_PLUGIN (self));
-		g_autoptr(GPtrArray) package_ids = NULL;
+			continue;
 
-		package_ids = app_list_get_package_ids (data->resolved_details_list, NULL, FALSE);
+		gs_app_list_add (data->resolved_details_list, app);
+		for (guint j = GPOINTER_TO_UINT (n_source_ids); j < source_ids->len; j++)
+			g_ptr_array_add (package_ids, g_ptr_array_index (source_ids, j));
+	}
+	if (package_ids->len > 0) {
+		g_autoptr(GsPackagekitHelper) helper = gs_packagekit_helper_new (GS_PLUGIN (self));
+
 		/* NULL-terminate the array */
 		g_ptr_array_add (package_ids, NULL);
 

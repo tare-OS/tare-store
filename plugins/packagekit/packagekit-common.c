@@ -478,6 +478,24 @@ gs_plugin_packagekit_details_array_to_hash (GPtrArray *array)
 	return g_steal_pointer (&details_collection);
 }
 
+/* Whether the package ID is that of an installed package, as its data
+ * says: "installed" or, from the apt backend, how it came to be installed */
+gboolean
+gs_plugin_packagekit_package_id_is_installed (const gchar *package_id)
+{
+	g_auto(GStrv) split = NULL;
+	const gchar *data;
+
+	split = pk_package_id_split (package_id);
+	if (split == NULL)
+		return FALSE;
+
+	data = split[PK_PACKAGE_ID_DATA];
+	return g_str_has_prefix (data, "installed") ||
+	       g_str_has_prefix (data, "manual:") ||
+	       g_str_has_prefix (data, "auto:");
+}
+
 void
 gs_plugin_packagekit_refine_details_app (GsPlugin *plugin,
 					 GHashTable *details_collection,
@@ -488,7 +506,8 @@ gs_plugin_packagekit_refine_details_app (GsPlugin *plugin,
 	PkDetails *details;
 	const gchar *package_id;
 	guint j;
-	guint64 download_size = 0, install_size = 0;
+	guint64 download_size = 0, install_size = 0, installed_size = 0;
+	gboolean has_installed = FALSE;
 
 	/* @source_ids can have as many as 200 elements (google-noto); typically
 	 * it has 1 or 2
@@ -498,8 +517,11 @@ gs_plugin_packagekit_refine_details_app (GsPlugin *plugin,
 	source_ids = gs_app_get_source_ids (app);
 	for (j = 0; j < source_ids->len; j++) {
 		guint64 download_sz;
+		gboolean is_installed;
 
 		package_id = g_ptr_array_index (source_ids, j);
+		is_installed = gs_plugin_packagekit_package_id_is_installed (package_id);
+		has_installed = has_installed || is_installed;
 		details = g_hash_table_lookup (details_collection, package_id);
 		if (details == NULL)
 			continue;
@@ -531,6 +553,13 @@ gs_plugin_packagekit_refine_details_app (GsPlugin *plugin,
 			                        GS_APP_QUALITY_LOWEST,
 			                        pk_details_get_description (details));
 		}
+		/* an installed package is on the disk and is not downloaded,
+		 * though the apt backend gives the size of its archive */
+		if (is_installed) {
+			installed_size += pk_details_get_size (details);
+			continue;
+		}
+
 		install_size += pk_details_get_size (details);
 		download_sz = pk_details_get_download_size (details);
 
@@ -541,7 +570,15 @@ gs_plugin_packagekit_refine_details_app (GsPlugin *plugin,
 			download_size += download_sz;
 	}
 
-	/* the size is the size of all sources */
+	/* the size is the size of all sources: of the installed ones for an
+	 * app with an update, which has the new package among its sources
+	 * too and showed the sum of both, twice what is on the disk. Until
+	 * its installed package is known, as for an app from the list of
+	 * updates before it is resolved, its size is not: that of the new
+	 * package is another, and the app showed one, then the other */
+	if (has_installed || gs_app_get_state (app) == GS_APP_STATE_UPDATABLE)
+		install_size = installed_size;
+
 	if (gs_app_get_state (app) == GS_APP_STATE_UPDATABLE) {
 		if (install_size > 0 && gs_app_get_size_installed (app, NULL) != GS_SIZE_TYPE_VALID)
 			gs_app_set_size_installed (app, GS_SIZE_TYPE_VALID, install_size);
