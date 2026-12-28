@@ -131,10 +131,25 @@ gs_plugin_packagekit_results_valid (PkResults *results,
 				    GError **error)
 {
 	g_autoptr(PkError) error_code = NULL;
+	PkExitEnum exit_code;
 
 	/* method failed? */
 	if (results == NULL) {
 		gs_plugin_packagekit_error_convert (error, check_cancellable);
+		return FALSE;
+	}
+
+	/* A transaction the daemon stopped, to run one of a higher priority
+	 * or before it started, can end without an error code: its results
+	 * are partial, and asking them for the error code logs a warning */
+	exit_code = pk_results_get_exit_code (results);
+	if (exit_code == PK_EXIT_ENUM_CANCELLED_PRIORITY ||
+	    exit_code == PK_EXIT_ENUM_CANCELLED) {
+		g_set_error (error,
+			     GS_PLUGIN_ERROR,
+			     GS_PLUGIN_ERROR_CANCELLED,
+			     "PackageKit transaction ended as %s",
+			     pk_exit_enum_to_string (exit_code));
 		return FALSE;
 	}
 
