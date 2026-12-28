@@ -45,12 +45,11 @@ test_table (void)
 {
 	const gchar *keywords[] = { "gimp", NULL };
 	const gchar *two_keywords[] = { "photo", "a;b=c,d", NULL };
-	const gchar *deployment[] = { "Endless", NULL };
 	const gchar *developers[] = { "GNOME", "KDE", NULL };
 	const gchar *files[] = { "/usr/bin/gimp", NULL };
 	const AsComponentKind kinds[] = { AS_COMPONENT_KIND_DESKTOP_APP, AS_COMPONENT_KIND_ADDON, 0 };
 	g_autoptr(GsCategory) parent = gs_category_new_for_desktop_data (&gs_desktop_get_data ()[0]);
-	GsCategory *featured = gs_category_find_child (parent, "featured");
+	GsCategory *photography = gs_category_find_child (parent, "photography");
 	g_autoptr(GDateTime) month_ago = g_date_time_new_utc (2026, 8, 27, 11, 59, 30);
 	struct {
 		GsAppQuery *query;
@@ -64,16 +63,14 @@ test_table (void)
 				    "developer-verified-type", GS_APP_QUERY_DEVELOPER_VERIFIED_ONLY,
 				    NULL),
 		  "keywords=gimp;license-type=1;developer-verified-type=1;max-results=20" },
-		{ gs_app_query_new ("category", featured, NULL), "category=create/featured" },
+		{ gs_app_query_new ("category", photography, NULL), "category=create/photography" },
 		{ gs_app_query_new ("category", parent, NULL), "category=/create" },
-		{ gs_app_query_new ("is-featured", GS_APP_QUERY_TRISTATE_TRUE,
+		{ gs_app_query_new ("is-installed", GS_APP_QUERY_TRISTATE_FALSE,
 				    "max-results", 5, NULL),
-		  "is-featured=1;max-results=5" },
-		{ gs_app_query_new ("is-featured", GS_APP_QUERY_TRISTATE_FALSE, NULL), "is-featured=0" },
+		  "is-installed=0;max-results=5" },
 		{ gs_app_query_new ("is-historical-update", GS_APP_QUERY_TRISTATE_TRUE, NULL),
 		  "is-historical-update=1" },
 		{ gs_app_query_new ("released-since", month_ago, NULL), "released-since=30" },
-		{ gs_app_query_new ("deployment-featured", deployment, NULL), "deployment-featured=Endless" },
 		{ gs_app_query_new ("developers", developers, NULL), "developers=GNOME,KDE" },
 		{ gs_app_query_new ("provides-tag", "mp3",
 				    "provides-type", GS_APP_QUERY_PROVIDES_GSTREAMER, NULL),

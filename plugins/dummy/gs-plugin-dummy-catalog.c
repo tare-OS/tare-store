@@ -56,13 +56,14 @@
  *
  * generate=<n> adds n available apps, org.flows.Tile001 and on, in the
  * desktop categories of generate_categories, for flows which need many
- * apps, such as a category page.
+ * apps, such as a category page. The first generate_web of them are web
+ * apps, which a category page shows in a section above the others.
  *
  * An app's catalogue entry can name an icon of the icon theme
  * (theme_icon=<name>), as a Debian package's does, besides the picture
  * every app has.
  *
- * An app can be featured (featured=true), have been released some days ago
+ * An app can have a large picture (large_icon=true), have been released some days ago
  * (released_days_ago=<n>), have more launchers than its own
  * (launchers=<list>, exported as <id>.<launcher>.desktop with
  * X-Flatpak=<id>, as Flatpak exports those of LibreOffice, which its
@@ -119,7 +120,7 @@ typedef struct {
 	gboolean	 desktop;
 	gchar		**launchers;  /* (nullable), its other launchers */
 	gchar		**categories;  /* (nullable), desktop categories */
-	gboolean	 featured;
+	gboolean	 large_icon;
 	gchar		*theme_icon;  /* (nullable), the icon name its catalogue entry gives */
 	gint		 released_days_ago;  /* < 0 when unset */
 	gchar		**provides;  /* (nullable), such as MIME types */
@@ -363,6 +364,7 @@ catalog_generate (GsPluginDummyCatalog *self,
                   GKeyFile             *key_file)
 {
 	guint n_apps = get_ms (key_file, "generate", 0);
+	guint n_web = get_ms (key_file, "generate_web", 0);
 	g_auto(GStrv) categories = g_key_file_get_string_list (key_file, "catalog", "generate_categories", NULL, NULL);
 
 	for (guint i = 1; i <= n_apps; i++) {
@@ -371,7 +373,7 @@ catalog_generate (GsPluginDummyCatalog *self,
 		entry->id = g_strdup_printf ("org.flows.Tile%03u", i);
 		entry->name = g_strdup_printf ("Tile %03u", i);
 		entry->summary = g_strdup_printf ("The generated app %u of the flow tests", i);
-		entry->kind = AS_COMPONENT_KIND_DESKTOP_APP;
+		entry->kind = (i <= n_web) ? AS_COMPONENT_KIND_WEB_APP : AS_COMPONENT_KIND_DESKTOP_APP;
 		entry->state = CATALOG_STATE_AVAILABLE;
 		entry->desktop = TRUE;
 		entry->categories = g_strdupv (categories);
@@ -484,7 +486,7 @@ catalog_load (GsPluginDummyCatalog  *self,
 			entry->desktop = g_key_file_get_boolean (key_file, groups[i], "desktop", NULL);
 		entry->launchers = g_key_file_get_string_list (key_file, groups[i], "launchers", NULL, NULL);
 		entry->categories = g_key_file_get_string_list (key_file, groups[i], "categories", NULL, NULL);
-		entry->featured = g_key_file_get_boolean (key_file, groups[i], "featured", NULL);
+		entry->large_icon = g_key_file_get_boolean (key_file, groups[i], "large_icon", NULL);
 		entry->theme_icon = g_key_file_get_string (key_file, groups[i], "theme_icon", NULL);
 		entry->released_days_ago = -1;
 		if (g_key_file_has_key (key_file, groups[i], "released_days_ago", NULL))
@@ -616,8 +618,8 @@ new_app (GsPluginDummyCatalog *self,
 		gs_app_set_launchable (app, AS_LAUNCHABLE_KIND_DESKTOP_ID, desktop_id);
 	}
 	icon = g_themed_icon_new ("application-x-executable");
-	/* the carousel of the overview shows only apps with a large icon */
-	if (entry->featured)
+	/* the size the details page shows an icon at */
+	if (entry->large_icon)
 		gs_icon_set_width (icon, 128);
 	gs_app_add_icon (app, icon);
 	if (entry->theme_icon != NULL) {
@@ -971,7 +973,6 @@ list_apps (GsPluginDummyCatalog *self,
 	GsCategory *category = NULL;
 	GsAppQueryTristate is_installed = GS_APP_QUERY_TRISTATE_UNSET;
 	GsAppQueryTristate is_for_update = GS_APP_QUERY_TRISTATE_UNSET;
-	GsAppQueryTristate is_featured = GS_APP_QUERY_TRISTATE_UNSET;
 	GDateTime *released_since = NULL;
 	const gchar *provides_tag = NULL;
 
@@ -981,7 +982,6 @@ list_apps (GsPluginDummyCatalog *self,
 		alternate_of = gs_app_query_get_alternate_of (query);
 		is_installed = gs_app_query_get_is_installed (query);
 		is_for_update = gs_app_query_get_is_for_update (query);
-		is_featured = gs_app_query_get_is_featured (query);
 		released_since = gs_app_query_get_released_since (query);
 		if (gs_app_query_get_provides (query, &provides_tag) == GS_APP_QUERY_PROVIDES_UNKNOWN)
 			provides_tag = NULL;
@@ -991,7 +991,6 @@ list_apps (GsPluginDummyCatalog *self,
 	if (keywords == NULL && alternate_of == NULL && category == NULL &&
 	    is_installed == GS_APP_QUERY_TRISTATE_UNSET &&
 	    is_for_update == GS_APP_QUERY_TRISTATE_UNSET &&
-	    is_featured == GS_APP_QUERY_TRISTATE_UNSET &&
 	    released_since == NULL && provides_tag == NULL)
 		return g_steal_pointer (&list);
 
@@ -1013,9 +1012,6 @@ list_apps (GsPluginDummyCatalog *self,
 			continue;
 		if (is_for_update == GS_APP_QUERY_TRISTATE_TRUE && self->updates_need_network &&
 		    !gs_plugin_get_network_available (GS_PLUGIN (self)))
-			continue;
-		if (is_featured != GS_APP_QUERY_TRISTATE_UNSET &&
-		    entry->featured != (is_featured == GS_APP_QUERY_TRISTATE_TRUE))
 			continue;
 		if (released_since != NULL && !entry_released_since (entry, released_since))
 			continue;

@@ -16,8 +16,7 @@ screenshot-carousel box.frame {
 	border-width: 1px 0;
 }
 
-screenshot-carousel button,
-.featured-carousel button {
+screenshot-carousel button {
 	margin: 12px;
 }
 
@@ -209,23 +208,6 @@ clamp.large .category-tile:not(.category-tile-iconless) {
 	background-color: shade(#fdf8d7, .93);
 	background-image: linear-gradient(shade(#deddda, .97) 1px, transparent 1px),
 	                  linear-gradient(90deg, shade(#deddda, .97) 1px, transparent 1px);
-}
-
-/* The rest of the featured-tile CSS is loaded at runtime in gs-feature-tile.c */
-.featured-tile {
-	all: unset;
-	padding: 0;
-	box-shadow: none;
-	color: @theme_fg_color;
-}
-
-.featured-tile label.title-1 {
-	margin-top: 6px;
-	margin-bottom: 6px;
-}
-
-.featured-tile.narrow label.title-1 {
-	font-size: 16pt;  /* 80% of .title-1 */
 }
 
 .card.info {

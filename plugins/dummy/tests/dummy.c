@@ -878,10 +878,11 @@ gs_plugins_dummy_wildcard_func (GsPluginLoader *plugin_loader)
 	const gchar *expected_apps2[] = { "chiron.desktop", "zeus.desktop", NULL };
 	g_autoptr(GsPluginJob) plugin_job1 = NULL, plugin_job2 = NULL;
 	g_autoptr(GsAppQuery) query = NULL;
+	const gchar * const keywords1[] = { "wildcard", NULL };
+	const gchar * const keywords2[] = { "wildcards", NULL };
 
-	/* use the plugin's default featured list, indicated by setting max-results=5 */
-	query = gs_app_query_new ("is-featured", GS_APP_QUERY_TRISTATE_TRUE,
-				  "max-results", 5,
+	/* the plugin answers this keyword with one wildcard */
+	query = gs_app_query_new ("keywords", keywords1,
 				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
 				  NULL);
 	plugin_job1 = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);
@@ -894,9 +895,8 @@ gs_plugins_dummy_wildcard_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpint (gs_app_list_length (list1), ==, 1);
 	g_object_unref (query);
 
-	/* use the plugin’s second list, indicated by setting max-results=6 */
-	query = gs_app_query_new ("is-featured", GS_APP_QUERY_TRISTATE_TRUE,
-				  "max-results", 6,
+	/* and this one with two */
+	query = gs_app_query_new ("keywords", keywords2,
 				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
 				  NULL);
 	plugin_job2 = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);

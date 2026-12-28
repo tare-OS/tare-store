@@ -552,8 +552,6 @@ gs_app_kudos_to_string (guint64 kudos)
 		g_ptr_array_add (array, (gpointer) "my-language");
 	if ((kudos & GS_APP_KUDO_RECENT_RELEASE) > 0)
 		g_ptr_array_add (array, (gpointer) "recent-release");
-	if ((kudos & GS_APP_KUDO_FEATURED_RECOMMENDED) > 0)
-		g_ptr_array_add (array, (gpointer) "featured-recommended");
 	if ((kudos & GS_APP_KUDO_HAS_KEYWORDS) > 0)
 		g_ptr_array_add (array, (gpointer) "has-keywords");
 	if ((kudos & GS_APP_KUDO_HAS_SCREENSHOTS) > 0)
@@ -5090,8 +5088,6 @@ gs_app_get_kudos_percentage (GsApp *app)
 	if ((priv->kudos & GS_APP_KUDO_MY_LANGUAGE) > 0)
 		percentage += 20;
 	if ((priv->kudos & GS_APP_KUDO_RECENT_RELEASE) > 0)
-		percentage += 20;
-	if ((priv->kudos & GS_APP_KUDO_FEATURED_RECOMMENDED) > 0)
 		percentage += 20;
 	if ((priv->kudos & GS_APP_KUDO_HAS_KEYWORDS) > 0)
 		percentage += 5;

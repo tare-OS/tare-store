@@ -170,8 +170,8 @@ The search page has `stack`, `rows`, `ids`, `scroll` and `more` (the row
 saying how many more matches there are is shown).
 
 The overview has `stack` (`empty` when it says there is nothing to show,
-`loading` while no section shows an app, `ready`), `featured`
-and `recent` (the IDs each section shows, none while it is hidden), `tiles`
+`loading` while no section shows an app, `ready`), `recent` (the IDs the
+section shows, none while it is hidden), `tiles`
 (their number) and `rows`, one per tile with an app, identified by the
 tile widget, so that a tile made again for the same app counts as rebuilt.
 Its event is `load-start`.
@@ -236,7 +236,8 @@ lookup finds an updatable app installed, as Flatpak's does),
 is off, as libflatpak's), `branch_when_installed=<branch>` (an
 installed app has that branch, an available one none, so an install gives
 the app another unique ID), and `generate=<n>` with
-`generate_categories=<list>` for n available apps `org.flows.Tile001` on.
+`generate_categories=<list>` for n available apps `org.flows.Tile001` on,
+the first `generate_web=<n>` of them web apps.
 App groups take `name`, `summary`, `state=available|installed|updatable`,
 `offline=true` (an update installed offline, under Requires Restart, whose
 download leaves it with nothing more to download),
@@ -245,9 +246,8 @@ download leaves it with nothing more to download),
 button), `launchers=<list>` (more launchers, exported as
 `<id>.<launcher>.desktop` with `X-Flatpak=<id>`, which the app's data does
 not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop categories, such as
-`Game;ActionGame`), `featured=true` (found by the
-overview's featured query; a featured app has a 128 px icon,
-which the carousel needs), `theme_icon=<name>` (the icon name its catalogue
+`Game;ActionGame`), `large_icon=true` (its picture is 128 px wide, the
+size the details page shows), `theme_icon=<name>` (the icon name its catalogue
 entry gives besides that picture, as a Debian package's does), `released_days_ago=<n>` (its release date,
 found by the overview's recent query for up to 30 days), `provides=<list>`
 (tags such as MIME types, found by the extras page) and

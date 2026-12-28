@@ -92,8 +92,8 @@ None of this is built yet.
 - Show, for each app, every source that offers it: Flatpak remotes, added
   apt sources and Debian itself.
 
-Tare does not curate apps. Ranking and picks on the Explore page stay for
-Flatpak apps only.
+Tare does not curate apps. The Explore page lists the categories and the
+apps released lately, and features none.
 
 ## Known problems
 

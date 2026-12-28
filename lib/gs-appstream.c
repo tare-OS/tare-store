@@ -782,32 +782,6 @@ gs_appstream_is_recent_release (XbNode *component)
 	return secs / (60 * 60 * 24) < 365;
 }
 
-static gboolean
-gs_appstream_copy_metadata (GsApp *app, XbNode *component, GError **error)
-{
-	g_autoptr(GError) error_local = NULL;
-	g_autoptr(GPtrArray) values = NULL;
-
-	/* get all components */
-	values = xb_node_query (component, "custom/value", 0, &error_local);
-	if (values == NULL) {
-		if (g_error_matches (error_local, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-			return TRUE;
-		g_propagate_error (error, g_steal_pointer (&error_local));
-		return FALSE;
-	}
-	for (guint i = 0; i < values->len; i++) {
-		XbNode *value = g_ptr_array_index (values, i);
-		const gchar *key = xb_node_get_attr (value, "key");
-		if (key == NULL)
-			continue;
-		if (gs_app_get_metadata_item (app, key) != NULL)
-			continue;
-		gs_app_set_metadata (app, key, xb_node_get_text (value));
-	}
-	return TRUE;
-}
-
 /**
  * _gs_utils_locale_has_translations:
  * @locale: A locale, e.g. `en_GB` or `uz_UZ.utf8@cyrillic`
@@ -1195,26 +1169,6 @@ gs_appstream_refine_app (GsPlugin *plugin,
 							 * put together). */
 							if (g_strcmp0 (tmp, "Blacklisted") == 0)
 								gs_app_add_quirk (app, GS_APP_QUIRK_HIDE_EVERYWHERE);
-
-							if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) != 0 &&
-							    !gs_app_has_kudo (app, GS_APP_KUDO_FEATURED_RECOMMENDED) &&
-							   g_strcmp0 (tmp, "Featured") == 0)
-								gs_app_add_kudo (app, GS_APP_KUDO_FEATURED_RECOMMENDED);
-						}
-					}
-				}
-			}
-			if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) != 0 &&
-			    !gs_app_has_kudo (app, GS_APP_KUDO_FEATURED_RECOMMENDED)) {
-				g_autoptr(XbNode) cat_child = NULL;
-				g_autoptr(XbNode) cat_next = NULL;
-				for (cat_child = xb_node_get_child (child); cat_child != NULL; g_object_unref (cat_child), cat_child = g_steal_pointer (&cat_next)) {
-					cat_next = xb_node_get_next (cat_child);
-					if (g_strcmp0 (xb_node_get_element (cat_child), "category") == 0) {
-						tmp = xb_node_get_text (cat_child);
-						if (g_strcmp0 (tmp, "Featured") == 0) {
-							gs_app_add_kudo (app, GS_APP_KUDO_FEATURED_RECOMMENDED);
-							break;
 						}
 					}
 				}
@@ -2559,77 +2513,6 @@ gs_appstream_add_alternates (XbSilo *silo,
 	return TRUE;
 }
 
-static gboolean
-gs_appstream_add_featured_with_query (XbSilo *silo,
-				      const gchar *query,
-				      GsAppList *list,
-				      GCancellable *cancellable,
-				      GError **error)
-{
-	g_autoptr(GError) error_local = NULL;
-	g_autoptr(GPtrArray) array = NULL;
-
-	g_return_val_if_fail (XB_IS_SILO (silo), FALSE);
-	g_return_val_if_fail (GS_IS_APP_LIST (list), FALSE);
-
-	/* find out how many packages are in each category */
-	array = xb_silo_query (silo, query, 0, &error_local);
-	if (array == NULL) {
-		if (g_error_matches (error_local, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-			return TRUE;
-		g_propagate_error (error, g_steal_pointer (&error_local));
-		return FALSE;
-	}
-	for (guint i = 0; i < array->len; i++) {
-		g_autoptr(GsApp) app = NULL;
-		XbNode *component = g_ptr_array_index (array, i);
-		const gchar *component_id = xb_node_query_text (component, "id", NULL);
-		if (component_id == NULL)
-			continue;
-		app = gs_app_new (component_id);
-		gs_app_add_quirk (app, GS_APP_QUIRK_IS_WILDCARD);
-		if (!gs_appstream_copy_metadata (app, component, error))
-			return FALSE;
-		gs_app_list_add (list, app);
-	}
-	return TRUE;
-}
-
-gboolean
-gs_appstream_add_featured (XbSilo *silo,
-			   GsAppList *list,
-			   GCancellable *cancellable,
-			   GError **error)
-{
-	const gchar *query = "components/component/custom/value[@key='GnomeSoftware::FeatureTile']/../..|"
-			     "components/component/custom/value[@key='GnomeSoftware::FeatureTile-css']/../..";
-	return gs_appstream_add_featured_with_query (silo, query, list, cancellable, error);
-}
-
-gboolean
-gs_appstream_add_deployment_featured (XbSilo *silo,
-				      const gchar * const *deployments,
-				      GsAppList *list,
-				      GCancellable *cancellable,
-				      GError **error)
-{
-	g_autoptr(GString) query = g_string_new (NULL);
-	g_return_val_if_fail (XB_IS_SILO (silo), FALSE);
-	g_return_val_if_fail (deployments != NULL, FALSE);
-	g_return_val_if_fail (GS_IS_APP_LIST (list), FALSE);
-	for (guint ii = 0; deployments[ii] != NULL; ii++) {
-		g_autofree gchar *escaped = xb_string_escape (deployments[ii]);
-		if (escaped != NULL && *escaped != '\0') {
-			xb_string_append_union (query,
-				"components/component/custom/value[@key='GnomeSoftware::DeploymentFeatured'][text()='%s']/../..",
-				escaped);
-		}
-	}
-	if (!query->len)
-		return TRUE;
-	return gs_appstream_add_featured_with_query (silo, query->str, list, cancellable, error);
-}
-
 gboolean
 gs_appstream_url_to_app (GsPlugin *plugin,
 			 XbSilo *silo,
@@ -3588,8 +3471,7 @@ gs_appstream_add_data_merge_fixup (XbBuilder *builder,
 	md = gs_appstream_gather_merge_data (appstream_paths, desktop_paths, cancellable);
 
 	/* The merge components are not sources of @builder, so the cached silo
-	 * would not be rebuilt when they change, for example when a list of
-	 * featured apps is installed */
+	 * would not be rebuilt when they change */
 	if (md->appstream_silo != NULL)
 		xb_builder_append_guid (builder, xb_silo_get_guid (md->appstream_silo));
 

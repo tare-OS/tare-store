@@ -16,7 +16,7 @@
  * refresh metadata inside plugins and about apps.
  *
  * For example, the metadata could be the list of apps available, or
- * the list of updates, or a new set of featured apps to highlight.
+ * the list of updates.
  *
  * The maximum cache age should be set using
  * #GsPluginJobRefreshMetadata:cache-age-secs. If this is not a low value, this

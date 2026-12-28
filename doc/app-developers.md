@@ -65,5 +65,4 @@ Do this with the `--show-metainfo` argument:
 gnome-software --show-metainfo=/path/to/app.metainfo.xml,icon=/path/to/icon.png
 ```
 
-This will show the application in the details page of GNOME Software, and will
-also display it in the featured carousel on the overview page.
+This will show the application in the details page of GNOME Software.

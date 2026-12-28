@@ -902,20 +902,6 @@ gs_shell_back_button_cb (GtkWidget *widget, GsShell *shell)
 	gs_shell_go_back (shell);
 }
 
-static void
-gs_shell_details_page_metainfo_loaded_cb (GtkWidget *details_page,
-					  GsApp *app,
-					  GsShell *self)
-{
-	g_return_if_fail (GS_IS_APP (app));
-	g_return_if_fail (GS_IS_SHELL (self));
-
-	/* If the user has manually loaded some metainfo to
-	 * preview, override the featured carousel with it too,
-	 * so they can see how it looks in the carousel. */
-	gs_overview_page_override_featured (GS_OVERVIEW_PAGE (self->pages[GS_SHELL_MODE_OVERVIEW]), app);
-}
-
 static gboolean
 change_mode_idle (gpointer user_data)
 {
@@ -923,7 +909,7 @@ change_mode_idle (gpointer user_data)
 
 	/* The overview is shown, so load the categories for when they are
 	 * opened. The overview already prefetched the main query of each
-	 * category it counts; this adds the featured ones and the rest. */
+	 * category it counts; this adds the rest. */
 	gs_category_page_prefetch (GS_CATEGORY_PAGE (shell->pages[GS_SHELL_MODE_CATEGORY]));
 
 	/* Switch only when still on the loading page, otherwise the page
@@ -2902,7 +2888,6 @@ gs_shell_class_init (GsShellClass *klass)
 	gtk_widget_class_bind_template_callback (widget_class, search_changed_handler);
 	gtk_widget_class_bind_template_callback (widget_class, stack_notify_visible_child_cb);
 	gtk_widget_class_bind_template_callback (widget_class, initial_refresh_done);
-	gtk_widget_class_bind_template_callback (widget_class, gs_shell_details_page_metainfo_loaded_cb);
 	gtk_widget_class_bind_template_callback (widget_class, details_page_app_clicked_cb);
 
 	gtk_widget_class_add_binding_action (widget_class, GDK_KEY_q, GDK_CONTROL_MASK, "window.close", NULL);

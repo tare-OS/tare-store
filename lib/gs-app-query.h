@@ -142,11 +142,8 @@ guint			 gs_app_query_get_n_properties_set (GsAppQuery *self);
 
 const gchar * const	*gs_app_query_get_provides_files (GsAppQuery *self);
 GDateTime		*gs_app_query_get_released_since (GsAppQuery *self);
-GsAppQueryTristate	 gs_app_query_get_is_featured	 (GsAppQuery *self);
 GsCategory		*gs_app_query_get_category	 (GsAppQuery *self);
 GsAppQueryTristate	 gs_app_query_get_is_installed	 (GsAppQuery *self);
-const gchar * const	*gs_app_query_get_deployment_featured
-							 (GsAppQuery *self);
 const gchar * const	*gs_app_query_get_developers	 (GsAppQuery *self);
 const gchar * const	*gs_app_query_get_keywords	 (GsAppQuery *self);
 GsApp			*gs_app_query_get_alternate_of	 (GsAppQuery *self);

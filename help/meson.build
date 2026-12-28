@@ -11,7 +11,6 @@ help_files = [
 help_media = [
   'figures/app-context-bar.png',
   'figures/app-screenshot.png',
-  'figures/carousel.png',
   'figures/scalable/license-community-built.svg',
   'figures/scalable/license-proprietary-and-special.svg',
   'figures/scalable/license-unknown.svg',

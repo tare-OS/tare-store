@@ -129,12 +129,9 @@ struct _GsAppQuery
 	/* This is guaranteed to either be %NULL, or a non-empty array */
 	gchar **provides_files;  /* (owned) (nullable) (array zero-terminated=1) */
 	GDateTime *released_since;  /* (owned) (nullable) */
-	GsAppQueryTristate is_featured;
 	GsCategory *category;  /* (nullable) (owned) */
 	GsAppQueryTristate is_installed;
 
-	/* This is guaranteed to either be %NULL, or a non-empty array */
-	gchar **deployment_featured;  /* (owned) (nullable) (array zero-terminated=1) */
 	/* This is guaranteed to either be %NULL, or a non-empty array */
 	gchar **developers;  /* (owned) (nullable) (array zero-terminated=1) */
 
@@ -164,11 +161,9 @@ typedef enum {
 	PROP_FILTER_FUNC,
 	PROP_FILTER_USER_DATA,
 	PROP_FILTER_USER_DATA_NOTIFY,
-	PROP_DEPLOYMENT_FEATURED,
 	PROP_DEVELOPERS,
 	PROP_PROVIDES_FILES,
 	PROP_RELEASED_SINCE,
-	PROP_IS_FEATURED,
 	PROP_CATEGORY,
 	PROP_IS_INSTALLED,
 	PROP_KEYWORDS,
@@ -290,16 +285,6 @@ gs_app_query_set_property (GObject      *object,
 		g_assert (self->filter_user_data_notify == NULL);
 		self->filter_user_data_notify = g_value_get_pointer (value);
 		break;
-	case PROP_DEPLOYMENT_FEATURED:
-		/* Construct only. */
-		g_assert (self->deployment_featured == NULL);
-		self->deployment_featured = g_value_dup_boxed (value);
-
-		/* Squash empty arrays to %NULL. */
-		if (self->deployment_featured != NULL && self->deployment_featured[0] == NULL)
-			g_clear_pointer (&self->deployment_featured, g_strfreev);
-
-		break;
 	case PROP_DEVELOPERS:
 		/* Construct only. */
 		g_assert (self->developers == NULL);
@@ -324,11 +309,6 @@ gs_app_query_set_property (GObject      *object,
 		/* Construct only. */
 		g_assert (self->released_since == NULL);
 		self->released_since = g_value_dup_boxed (value);
-		break;
-	case PROP_IS_FEATURED:
-		/* Construct only. */
-		g_assert (self->is_featured == GS_APP_QUERY_TRISTATE_UNSET);
-		self->is_featured = g_value_get_enum (value);
 		break;
 	case PROP_CATEGORY:
 		/* Construct only. */
@@ -427,7 +407,6 @@ gs_app_query_finalize (GObject *object)
 {
 	GsAppQuery *self = GS_APP_QUERY (object);
 
-	g_clear_pointer (&self->deployment_featured, g_strfreev);
 	g_clear_pointer (&self->developers, g_strfreev);
 	g_clear_pointer (&self->provides_files, g_strfreev);
 	g_clear_pointer (&self->released_since, g_date_time_unref);
@@ -599,29 +578,6 @@ gs_app_query_class_init (GsAppQueryClass *klass)
 				      G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
 	/**
-	 * GsAppQuery:deployment-featured: (nullable)
-	 *
-	 * A list of `GnomeSoftware::DeploymentFeatured` app keys.
-	 *
-	 * Search for applications that should be featured in a deployment-specific
-	 * section on the overview page.
-	 * This is expected to be a curated list of applications that are high quality
-	 * and feature-complete. Only apps matching at least one of the keys in this
-	 * list are returned.
-	 *
-	 * This may be %NULL to not filter on it. An empty array is
-	 * considered equivalent to %NULL.
-	 *
-	 * Since: 43
-	 */
-	props[PROP_DEPLOYMENT_FEATURED] =
-		g_param_spec_boxed ("deployment-featured", "Deployment Featured",
-				    "A list of `GnomeSoftware::DeploymentFeatured` app keys.",
-				    G_TYPE_STRV,
-				    G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY |
-				    G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-
-	/**
 	 * GsAppQuery:developers: (nullable)
 	 *
 	 * A list of developers to search the apps for.
@@ -677,29 +633,6 @@ gs_app_query_class_init (GsAppQueryClass *klass)
 				    G_TYPE_DATE_TIME,
 				    G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY |
 				    G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-
-	/**
-	 * GsAppQuery:is-featured:
-	 *
-	 * Whether apps must be featured (%GS_APP_QUERY_TRISTATE_TRUE), or not
-	 * featured (%GS_APP_QUERY_TRISTATE_FALSE).
-	 *
-	 * If this is %GS_APP_QUERY_TRISTATE_UNSET, apps are not filtered by
-	 * their featured state.
-	 *
-	 * ‘Featured’ apps have been selected by the distribution or software
-	 * source to be highlighted or promoted to users in some way. They
-	 * should be high quality and feature complete.
-	 *
-	 * Since: 43
-	 */
-	props[PROP_IS_FEATURED] =
-		g_param_spec_enum ("is-featured", "Is Featured",
-				   "Whether apps must be featured, or not featured.",
-				   GS_TYPE_APP_QUERY_TRISTATE,
-				   GS_APP_QUERY_TRISTATE_UNSET,
-				   G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY |
-				   G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
 	/**
 	 * GsAppQuery:category: (nullable)
@@ -946,7 +879,6 @@ gs_app_query_class_init (GsAppQueryClass *klass)
 static void
 gs_app_query_init (GsAppQuery *self)
 {
-	self->is_featured = GS_APP_QUERY_TRISTATE_UNSET;
 	self->is_installed = GS_APP_QUERY_TRISTATE_UNSET;
 	self->is_for_update = GS_APP_QUERY_TRISTATE_UNSET;
 	self->is_historical_update = GS_APP_QUERY_TRISTATE_UNSET;
@@ -1122,13 +1054,9 @@ gs_app_query_get_n_properties_set (GsAppQuery *self)
 		n++;
 	if (self->released_since != NULL)
 		n++;
-	if (self->is_featured != GS_APP_QUERY_TRISTATE_UNSET)
-		n++;
 	if (self->category != NULL)
 		n++;
 	if (self->is_installed != GS_APP_QUERY_TRISTATE_UNSET)
-		n++;
-	if (self->deployment_featured != NULL)
 		n++;
 	if (self->developers != NULL)
 		n++;
@@ -1190,25 +1118,6 @@ gs_app_query_get_released_since (GsAppQuery *self)
 }
 
 /**
- * gs_app_query_get_is_featured:
- * @self: a #GsAppQuery
- *
- * Get the value of #GsAppQuery:is-featured.
- *
- * Returns: %GS_APP_QUERY_TRISTATE_TRUE if apps must be featured,
- *   %GS_APP_QUERY_TRISTATE_FALSE if they must be not featured, or
- *   %GS_APP_QUERY_TRISTATE_UNSET if it doesn’t matter
- * Since: 43
- */
-GsAppQueryTristate
-gs_app_query_get_is_featured (GsAppQuery *self)
-{
-	g_return_val_if_fail (GS_IS_APP_QUERY (self), GS_APP_QUERY_TRISTATE_UNSET);
-
-	return self->is_featured;
-}
-
-/**
  * gs_app_query_get_category:
  * @self: a #GsAppQuery
  *
@@ -1243,27 +1152,6 @@ gs_app_query_get_is_installed (GsAppQuery *self)
 	g_return_val_if_fail (GS_IS_APP_QUERY (self), GS_APP_QUERY_TRISTATE_UNSET);
 
 	return self->is_installed;
-}
-
-/**
- * gs_app_query_get_deployment_featured:
- * @self: a #GsAppQuery
- *
- * Get the value of #GsAppQuery:deployment-featured.
- *
- * Returns: (nullable): a list of `GnomeSoftware::DeploymentFeatured` app keys,
- *   which the apps have set in a custom key, or %NULL to not filter on this
- * Since: 43
- */
-const gchar * const *
-gs_app_query_get_deployment_featured (GsAppQuery *self)
-{
-	g_return_val_if_fail (GS_IS_APP_QUERY (self), NULL);
-
-	/* Always return %NULL or a non-empty array */
-	g_assert (self->deployment_featured == NULL || self->deployment_featured[0] != NULL);
-
-	return (const gchar * const *) self->deployment_featured;
 }
 
 /**
@@ -1571,7 +1459,6 @@ gs_app_query_dup_key_at (GsAppQuery *self,
 		g_string_append_c (key, '/');
 		key_append_value (key, gs_category_get_id (self->category));
 	}
-	key_append_tristate (key, "is-featured", self->is_featured);
 	key_append_tristate (key, "is-installed", self->is_installed);
 	key_append_tristate (key, "is-for-update", self->is_for_update);
 	key_append_tristate (key, "is-historical-update", self->is_historical_update);
@@ -1582,7 +1469,6 @@ gs_app_query_dup_key_at (GsAppQuery *self,
 		key_append_uint (key, "released-since",
 				 (diff <= 0) ? 0 : (guint) ((diff + G_TIME_SPAN_DAY / 2) / G_TIME_SPAN_DAY));
 	}
-	key_append_strv (key, "deployment-featured", (const gchar * const *) self->deployment_featured);
 	key_append_strv (key, "developers", (const gchar * const *) self->developers);
 	if (self->alternate_of != NULL) {
 		const gchar *unique_id = gs_app_get_unique_id (self->alternate_of);

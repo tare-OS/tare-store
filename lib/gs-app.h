@@ -96,7 +96,6 @@ typedef enum {
  * GsAppKudo:
  * @GS_APP_KUDO_MY_LANGUAGE:		Localised in my language
  * @GS_APP_KUDO_RECENT_RELEASE:		Released recently
- * @GS_APP_KUDO_FEATURED_RECOMMENDED:	Chosen for the front page
  * @GS_APP_KUDO_HAS_KEYWORDS:		Has at least 1 keyword
  * @GS_APP_KUDO_HAS_SCREENSHOTS:	Supplies screenshots
  * @GS_APP_KUDO_HI_DPI_ICON:		Installs a HiDPI icon
@@ -108,7 +107,6 @@ typedef enum {
 typedef enum {
 	GS_APP_KUDO_MY_LANGUAGE			= 1 << 0,
 	GS_APP_KUDO_RECENT_RELEASE		= 1 << 1,
-	GS_APP_KUDO_FEATURED_RECOMMENDED	= 1 << 2,
 	GS_APP_KUDO_HAS_KEYWORDS		= 1 << 7,
 	GS_APP_KUDO_HAS_SCREENSHOTS		= 1 << 9,
 	GS_APP_KUDO_HI_DPI_ICON			= 1 << 14,

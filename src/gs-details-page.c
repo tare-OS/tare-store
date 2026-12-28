@@ -240,7 +240,6 @@ struct _GsDetailsPage
 G_DEFINE_TYPE (GsDetailsPage, gs_details_page, GS_TYPE_PAGE)
 
 enum {
-	SIGNAL_METAINFO_LOADED,
 	SIGNAL_APP_CLICKED,
 	SIGNAL_LAST
 };
@@ -3310,21 +3309,6 @@ gs_details_page_class_init (GsDetailsPageClass *klass)
 	g_object_class_override_property (object_class, PROP_TITLE, "title");
 
 	/**
-	 * GsDetailsPage::metainfo-loaded:
-	 * @app: a #GsApp
-	 *
-	 * Emitted after a custom metainfo @app is loaded in the page, but before
-	 * it's fully shown.
-	 *
-	 * Since: 42
-	 */
-	signals[SIGNAL_METAINFO_LOADED] =
-		g_signal_new ("metainfo-loaded",
-			      G_TYPE_FROM_CLASS (object_class), G_SIGNAL_RUN_LAST,
-			      0, NULL, NULL, g_cclosure_marshal_VOID__OBJECT,
-			      G_TYPE_NONE, 1, GS_TYPE_APP);
-
-	/**
 	 * GsDetailsPage::app-clicked:
 	 * @key: the key of the app which was clicked on
 	 *
@@ -3624,8 +3608,6 @@ gs_details_page_metainfo_ready_cb (GObject *source_object,
 	gs_details_page_set_subject (self, app, FALSE);
 	gs_details_page_show_ready (self);
 	gs_details_page_update_origin_button (self, FALSE);
-
-	g_signal_emit (self, signals[SIGNAL_METAINFO_LOADED], 0, app);
 }
 
 static void
@@ -3720,8 +3702,7 @@ gs_details_page_metainfo_thread (GTask *task,
 		g_autoptr(SoupSession) soup_session = NULL;
 		guint maximum_icon_size, scale;
 
-		/* Currently a 160px icon is needed for #GsFeatureTile, at most.
-		 */
+		/* the same size as the icon downloader of the plugin loader */
 		maximum_icon_size = 160;
 		scale = gtk_widget_get_scale_factor (GTK_WIDGET (self));
 

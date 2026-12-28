@@ -48,7 +48,6 @@ add (Fixture     *fx,
      const gchar *prefix,
      guint        n,
      guint64      age,
-     gboolean     featured,
      gboolean     web_app)
 {
 	for (guint i = 0; i < n; i++) {
@@ -59,8 +58,6 @@ add (Fixture     *fx,
 		entry.key = g_ref_string_new_intern (name);
 		entry.sort_key = name;
 		entry.release_date = NOW - age * DAY;
-		entry.featured = featured;
-		entry.hi_res = featured;
 		entry.web_app = web_app;
 		g_array_append_val (fx->entries, entry);
 	}
@@ -105,30 +102,26 @@ len (Fixture          *fx,
 static void
 test_small (Fixture *fx, gconstpointer data)
 {
-	add (fx, "zeta", 3, 100, FALSE, FALSE);
-	add (fx, "alpha", 3, 100, FALSE, FALSE);
+	add (fx, "zeta", 3, 100, FALSE);
+	add (fx, "alpha", 3, 100, FALSE);
 	split (fx);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 6);
 	g_assert_cmpstr (name_at (fx, GS_CATEGORY_BUCKET_OTHER, 0), ==, "alpha000");
 	g_assert_cmpstr (name_at (fx, GS_CATEGORY_BUCKET_OTHER, 5), ==, "zeta002");
 }
 
-/* Too few featured or web apps join the others; enough make a section */
+/* Too few web apps join the others; enough make a section */
 static void
 test_small_sections_merged (Fixture *fx, gconstpointer data)
 {
-	add (fx, "feat", 2, 100, TRUE, FALSE);
-	add (fx, "web", 2, 100, FALSE, TRUE);
-	add (fx, "other", 5, 100, FALSE, FALSE);
+	add (fx, "web", 2, 100, TRUE);
+	add (fx, "other", 5, 100, FALSE);
 	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_FEATURED), ==, 0);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_WEB), ==, 0);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 9);
+	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 7);
 
-	add (fx, "feat-more", 1, 100, TRUE, FALSE);
-	add (fx, "web-more", 1, 100, FALSE, TRUE);
+	add (fx, "web-more", 1, 100, TRUE);
 	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_FEATURED), ==, 3);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_WEB), ==, 3);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 5);
 }
@@ -138,13 +131,13 @@ test_small_sections_merged (Fixture *fx, gconstpointer data)
 static void
 test_recent (Fixture *fx, gconstpointer data)
 {
-	add (fx, "old", 10, 31, FALSE, FALSE);
-	add (fx, "new", 49, 5, FALSE, FALSE);
+	add (fx, "old", 10, 31, FALSE);
+	add (fx, "new", 49, 5, FALSE);
 	split (fx);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_RECENT), ==, 0);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 59);
 
-	add (fx, "newest", 1, 1, FALSE, FALSE);
+	add (fx, "newest", 1, 1, FALSE);
 	split (fx);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_RECENT), ==, GS_CATEGORY_MAX_RECENT_APPS);
 	g_assert_cmpstr (name_at (fx, GS_CATEGORY_BUCKET_RECENT, 0), ==, "newest000");
@@ -152,59 +145,6 @@ test_recent (Fixture *fx, gconstpointer data)
 	g_assert_cmpstr (name_at (fx, GS_CATEGORY_BUCKET_RECENT, 1), ==, "new000");
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 60 - GS_CATEGORY_MAX_RECENT_APPS);
 	g_assert_cmpstr (name_at (fx, GS_CATEGORY_BUCKET_OTHER, 0), ==, "new011");
-}
-
-/* A featured app is featured even when it is recent */
-static void
-test_featured_first (Fixture *fx, gconstpointer data)
-{
-	add (fx, "feat", 3, 1, TRUE, TRUE);
-	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_FEATURED), ==, 3);
-}
-
-/* The carousel takes 3 of the featured apps with a big icon in a category
- * of 20 to 39 apps, 5 from 40 on, and is the same all week */
-static void
-test_carousel (Fixture *fx, gconstpointer data)
-{
-	g_autoptr(GPtrArray) first = NULL;
-
-	add (fx, "feat", 6, 100, TRUE, FALSE);
-	add (fx, "other", 13, 100, FALSE, FALSE);
-	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_CAROUSEL), ==, 0);
-
-	add (fx, "more", 1, 100, FALSE, FALSE);
-	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_CAROUSEL), ==, 3);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_FEATURED), ==, 3);
-	for (guint i = 0; i < 3; i++)
-		g_assert_true (((const GsCategoryEntry *) g_ptr_array_index (fx->buckets[GS_CATEGORY_BUCKET_CAROUSEL], i))->featured);
-
-	first = g_ptr_array_copy (fx->buckets[GS_CATEGORY_BUCKET_CAROUSEL], NULL, NULL);
-	split (fx);
-	for (guint i = 0; i < 3; i++)
-		g_assert_true (g_ptr_array_index (first, i) == g_ptr_array_index (fx->buckets[GS_CATEGORY_BUCKET_CAROUSEL], i));
-
-	add (fx, "big", 20, 100, FALSE, FALSE);
-	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_CAROUSEL), ==, 5);
-	/* the one featured app left is merged into the others */
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_FEATURED), ==, 0);
-}
-
-/* Without enough featured apps with a big icon there is no carousel */
-static void
-test_carousel_needs_icons (Fixture *fx, gconstpointer data)
-{
-	add (fx, "feat", 6, 100, TRUE, FALSE);
-	add (fx, "other", 40, 100, FALSE, FALSE);
-	for (guint i = 0; i < 2; i++)
-		g_array_index (fx->entries, GsCategoryEntry, i).hi_res = FALSE;
-	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_CAROUSEL), ==, 0);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_FEATURED), ==, 6);
 }
 
 int
@@ -217,9 +157,6 @@ main (int argc, char **argv)
 	ADD ("small", test_small);
 	ADD ("small-sections-merged", test_small_sections_merged);
 	ADD ("recent", test_recent);
-	ADD ("featured-first", test_featured_first);
-	ADD ("carousel", test_carousel);
-	ADD ("carousel-needs-icons", test_carousel_needs_icons);
 #undef ADD
 
 	return g_test_run ();

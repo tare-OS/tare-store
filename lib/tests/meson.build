@@ -12,7 +12,6 @@ libgnomesoftware_tests = {
   'appstream-create': {},
   'appstream-merge': {},
   'appstream-search': {},
-  'css': {},
   'key-diff': {},
   'query-view': {},
   'remote-icon': {},

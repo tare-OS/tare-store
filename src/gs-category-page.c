@@ -15,7 +15,6 @@
 
 #include "gs-category-buckets.h"
 #include "gs-common.h"
-#include "gs-featured-carousel.h"
 #include "gs-header-scrollable.h"
 #include "gs-key-diff.h"
 #include "gs-query-view.h"
@@ -29,7 +28,6 @@
 /* The sections shown as flow boxes or as the grid, each a view of the keys
  * category_buckets() puts in it */
 typedef enum {
-	SECTION_FEATURED,
 	SECTION_RECENT,
 	SECTION_WEB,
 	SECTION_OTHER,
@@ -45,14 +43,12 @@ struct _GsCategoryPage
 	GsCategory	*category;
 	GsCategory	*subcategory;
 
-	/* The result sets of the shown category (ARCHITECTURE.md, 9.5): its
-	 * apps, and its featured subcategory's, which may not exist; watched
-	 * while the page is shown */
+	/* The result set of the shown category (ARCHITECTURE.md, 9.5): its
+	 * apps; watched while the page is shown */
 	GsQueryView	*main_view;  /* (owned) (nullable) until setup */
-	GsQueryView	*featured_view;  /* (owned) (nullable) until setup */
 
 	/* What the sections show: the keys category_buckets() put in each
-	 * section and in the carousel, once content_valid. Opening a category
+	 * section, once content_valid. Opening a category
 	 * shows placeholders, and the fill replaces them section by section
 	 * while the page slides in, adding a few rows of tiles a frame to each model
 	 * (fill_id); once filled, the models change by keyed diffs at once. */
@@ -60,12 +56,8 @@ struct _GsCategoryPage
 	gboolean	 filled;
 	GsResultModel	*models[SECTION_LAST];  /* (owned) */
 	GPtrArray	*target_keys[SECTION_LAST];  /* (owned) (element-type GRefString) */
-	GPtrArray	*target_carousel;  /* (owned) (element-type GRefString) */
 	guint		 bound_sections;  /* bit per Section, showing its model */
-	gboolean	 carousel_bound;
 	GPtrArray	*shown_main_keys;  /* (owned) (nullable), the result's keys shown */
-	GPtrArray	*shown_featured_keys;  /* (owned) (nullable) */
-	GPtrArray	*carousel_keys;  /* (owned) (element-type GRefString) */
 	GsSortKeys	*sort_keys;  /* (owned), of the keys of the main result shown */
 
 	/* The fill's tick callback, and what it learns of the cost of a tile:
@@ -91,12 +83,10 @@ struct _GsCategoryPage
 
 	guint		 watch_id;
 
-	GtkWidget	*top_carousel;
 	GtkWidget	*other_heading;
 	GtkWidget	*other_apps_grid;
 	GListStore	*other_apps_store;  /* (element-type GObject), the grid's placeholders */
 	GtkWidget	*scrolledwindow_category;
-	GtkWidget	*featured_flow_box;
 	GtkWidget	*recently_updated_flow_box;
 	GtkWidget	*web_apps_flow_box;
 };
@@ -134,19 +124,6 @@ static void
 app_activated_cb (GsCategoryPage *self, GsAppTile *tile)
 {
 	GRefString *key = gs_app_tile_get_key (tile);
-
-	if (key == NULL)
-		return;
-
-	g_signal_emit (self, obj_signals[SIGNAL_APP_CLICKED], 0, key);
-}
-
-static void
-top_carousel_app_clicked_cb (GsFeaturedCarousel *carousel,
-                             const gchar        *key,
-                             gpointer            user_data)
-{
-	GsCategoryPage *self = GS_CATEGORY_PAGE (user_data);
 
 	if (key == NULL)
 		return;
@@ -192,13 +169,6 @@ queue_icon_download (GsCategoryPage *self,
 		gs_icon_downloader_queue_app (icon_downloader, app, TRUE);
 }
 
-static GtkWidget *
-create_placeholder_cb (gpointer item,
-		       gpointer user_data)
-{
-	return gs_summary_tile_new (NULL);
-}
-
 /* A tile of a flow box; a flow box is bound to a model, so its tiles stay
  * while their keys stay */
 static GtkWidget *
@@ -228,22 +198,6 @@ create_recent_tile_cb (gpointer item,
 		       gpointer user_data)
 {
 	return new_tile (GS_CATEGORY_PAGE (user_data), item, TRUE);
-}
-
-/* Shows @n_placeholders loading tiles in @flow_box */
-static void
-bind_placeholders (GtkWidget *flow_box,
-		   guint      n_placeholders)
-{
-	g_autoptr(GListStore) placeholders = g_list_store_new (G_TYPE_OBJECT);
-
-	for (guint i = 0; i < n_placeholders; i++) {
-		g_autoptr(GObject) placeholder = g_object_new (G_TYPE_OBJECT, NULL);
-
-		g_list_store_append (placeholders, placeholder);
-	}
-	gtk_flow_box_bind_model (GTK_FLOW_BOX (flow_box), G_LIST_MODEL (placeholders),
-				 create_placeholder_cb, NULL, NULL);
 }
 
 static GtkNoSelection *
@@ -330,56 +284,33 @@ stop_fill (GsCategoryPage *self)
 	self->fill_id = 0;
 }
 
-/* Shows loading tiles where the apps of the category will be: a category
- * with featured apps likely has the featured and recent sections, others
- * only the grid */
+/* Shows loading tiles where the apps of the category will be: in the grid,
+ * which most categories show alone */
 static void
 show_placeholders (GsCategoryPage *self)
 {
-	GsCategory *featured_subcat = gs_category_find_child (self->category, "featured");
-
 	stop_fill (self);
 	self->content_valid = FALSE;
 	self->filled = FALSE;
 	self->bound_sections = 0;
-	self->carousel_bound = FALSE;
 	for (guint i = 0; i < SECTION_LAST; i++)
 		g_ptr_array_set_size (self->target_keys[i], 0);
-	g_ptr_array_set_size (self->target_carousel, 0);
 	g_clear_pointer (&self->shown_main_keys, g_ptr_array_unref);
-	g_clear_pointer (&self->shown_featured_keys, g_ptr_array_unref);
-	g_ptr_array_set_size (self->carousel_keys, 0);
 
-	gs_featured_carousel_set_apps (GS_FEATURED_CAROUSEL (self->top_carousel), NULL);
 	gtk_widget_set_visible (self->web_apps_flow_box, FALSE);
 	gtk_widget_set_visible (self->other_heading, FALSE);
 	gtk_flow_box_bind_model (GTK_FLOW_BOX (self->web_apps_flow_box), NULL, NULL, NULL, NULL);
 	g_list_store_remove_all (self->other_apps_store);
 	gtk_no_selection_set_model (get_grid_selection (self), G_LIST_MODEL (self->other_apps_store));
 
-	if (featured_subcat != NULL) {
-		bind_placeholders (self->recently_updated_flow_box, GS_CATEGORY_MAX_RECENT_APPS);
+	for (guint i = 0; i < MIN (30, gs_category_get_size (self->subcategory)); i++) {
+		g_autoptr(GObject) placeholder = g_object_new (G_TYPE_OBJECT, NULL);
 
-		/* set up the placeholders as having the featured category is a good
-		 * indicator that there will be featured apps */
-		bind_placeholders (self->featured_flow_box, 6);
-		gtk_widget_set_visible (self->top_carousel, TRUE);
-		gtk_widget_set_visible (self->featured_flow_box, TRUE);
-		gtk_widget_set_visible (self->recently_updated_flow_box, TRUE);
-		gtk_widget_set_visible (self->other_apps_grid, FALSE);
-	} else {
-		for (guint i = 0; i < MIN (30, gs_category_get_size (self->subcategory)); i++) {
-			g_autoptr(GObject) placeholder = g_object_new (G_TYPE_OBJECT, NULL);
-
-			g_list_store_append (self->other_apps_store, placeholder);
-		}
-		gtk_flow_box_bind_model (GTK_FLOW_BOX (self->featured_flow_box), NULL, NULL, NULL, NULL);
-		gtk_flow_box_bind_model (GTK_FLOW_BOX (self->recently_updated_flow_box), NULL, NULL, NULL, NULL);
-		gtk_widget_set_visible (self->top_carousel, FALSE);
-		gtk_widget_set_visible (self->featured_flow_box, FALSE);
-		gtk_widget_set_visible (self->recently_updated_flow_box, FALSE);
-		gtk_widget_set_visible (self->other_apps_grid, TRUE);
+		g_list_store_append (self->other_apps_store, placeholder);
 	}
+	gtk_flow_box_bind_model (GTK_FLOW_BOX (self->recently_updated_flow_box), NULL, NULL, NULL, NULL);
+	gtk_widget_set_visible (self->recently_updated_flow_box, FALSE);
+	gtk_widget_set_visible (self->other_apps_grid, TRUE);
 
 	/* the models are not bound, so emptying them costs nothing */
 	for (guint i = 0; i < SECTION_LAST; i++)
@@ -392,7 +323,6 @@ static void
 update_visibility (GsCategoryPage *self)
 {
 	GtkWidget *widgets[SECTION_LAST] = {
-		self->featured_flow_box,
 		self->recently_updated_flow_box,
 		self->web_apps_flow_box,
 		self->other_apps_grid,
@@ -405,7 +335,6 @@ update_visibility (GsCategoryPage *self)
 
 	/* Don't show "Other Software" heading if it's the only heading  */
 	gtk_widget_set_visible (self->other_heading, gtk_widget_get_visible (self->other_apps_grid) && (
-				gtk_widget_get_visible (self->featured_flow_box) ||
 				gtk_widget_get_visible (self->recently_updated_flow_box) ||
 				gtk_widget_get_visible (self->web_apps_flow_box)));
 }
@@ -421,11 +350,6 @@ bind_section (GsCategoryPage *self,
 	self->bound_sections |= 1u << section;
 
 	switch (section) {
-	case SECTION_FEATURED:
-		gtk_flow_box_bind_model (GTK_FLOW_BOX (self->featured_flow_box),
-					 G_LIST_MODEL (self->models[SECTION_FEATURED]),
-					 create_tile_cb, self, NULL);
-		break;
 	case SECTION_RECENT:
 		gtk_flow_box_bind_model (GTK_FLOW_BOX (self->recently_updated_flow_box),
 					 G_LIST_MODEL (self->models[SECTION_RECENT]),
@@ -451,53 +375,6 @@ bind_section (GsCategoryPage *self,
 	update_visibility (self);
 }
 
-/* Whether one of @icons is at least @size wide at @scale, as
- * gs_app_get_icon_for_size() looks for one: a cached file must exist, and
- * a themed icon of no width must be in the theme */
-static gboolean
-icons_have_size (GPtrArray    *icons,
-		 GtkIconTheme *theme,
-		 guint         size,
-		 guint         scale)
-{
-	for (guint i = 0; icons != NULL && i < icons->len; i++) {
-		GIcon *icon = g_ptr_array_index (icons, i);
-		guint width = gs_icon_get_width (icon);
-
-		if (width == 0 || width * gs_icon_get_scale (icon) < size * scale)
-			continue;
-		if (G_IS_FILE_ICON (icon) && !g_file_query_exists (g_file_icon_get_file (G_FILE_ICON (icon)), NULL))
-			continue;
-		return TRUE;
-	}
-
-	for (guint i = 0; icons != NULL && i < icons->len; i++) {
-		GIcon *icon = g_ptr_array_index (icons, i);
-
-		if (gs_icon_get_width (icon) == 0 && G_IS_THEMED_ICON (icon) &&
-		    gtk_icon_theme_has_gicon (theme, icon))
-			return TRUE;
-	}
-
-	return FALSE;
-}
-
-/* Whether the record has an icon for the carousel; read from the record's
- * icons, as the featured sections are chosen from records */
-static gboolean
-record_has_hi_res_icon (GsCategoryPage    *self,
-			const GsAppRecord *record)
-{
-	GtkIconTheme *theme = gtk_icon_theme_get_for_display (gtk_widget_get_display (GTK_WIDGET (self)));
-	guint scale = gtk_widget_get_scale_factor (GTK_WIDGET (self));
-
-	/* This is the minimum icon size needed by `GsFeatureTile`; a smaller
-	 * scale is tried as gs_app_get_icon_for_size() does. */
-	if (icons_have_size (record->meta->icons, theme, 128, scale))
-		return TRUE;
-	return scale > 1 && icons_have_size (record->meta->icons, theme, 128, 1);
-}
-
 /* Whether @result has keys to show, or will have none: the view waits
  * while it loads for the first time, as the sections are chosen from
  * records. */
@@ -520,42 +397,11 @@ set_target (GPtrArray *target,
 		g_ptr_array_add (target, g_ref_string_acquire (((const GsCategoryEntry *) g_ptr_array_index (entries, i))->key));
 }
 
-/* The carousel is set again only when its keys changed; its tiles read the
- * keys' handles. */
-static void
-set_carousel (GsCategoryPage *self)
-{
-	GPtrArray *keys = self->target_carousel;
-
-	if (self->carousel_bound &&
-	    gs_keys_equal ((GRefString **) keys->pdata, keys->len,
-			   (GRefString **) self->carousel_keys->pdata, self->carousel_keys->len))
-		return;
-
-	self->carousel_bound = TRUE;
-	g_ptr_array_set_size (self->carousel_keys, 0);
-	for (guint i = 0; i < keys->len; i++)
-		g_ptr_array_add (self->carousel_keys, g_ref_string_acquire (g_ptr_array_index (keys, i)));
-	gtk_widget_set_visible (self->top_carousel, keys->len > 0);
-	gs_featured_carousel_set_keys (GS_FEATURED_CAROUSEL (self->top_carousel), self->store,
-				       (GRefString **) keys->pdata, keys->len);
-
-	/* the carousel shows its apps' icons too */
-	for (guint i = 0; i < keys->len; i++) {
-		g_autoptr(GsApp) app = gs_store_dup_object (self->store, g_ptr_array_index (keys, i));
-
-		if (app != NULL)
-			queue_icon_download (self, app);
-	}
-}
-
 static GtkWidget *
 section_widget (GsCategoryPage *self,
 		Section         section)
 {
 	switch (section) {
-	case SECTION_FEATURED:
-		return self->featured_flow_box;
 	case SECTION_RECENT:
 		return self->recently_updated_flow_box;
 	case SECTION_WEB:
@@ -742,20 +588,13 @@ fill_grid (GsCategoryPage *self,
 	return n_new >= keys->len;
 }
 
-/* One frame of the fill: the carousel in a frame of its own, as its tiles
- * pick their colours from the icons, then the sections in the order they
- * are shown, so the first screenful comes first. A section keeps its
- * placeholders until the fill reaches it. Returns whether more is left. */
+/* One frame of the fill: the sections in the order they are shown, so the
+ * first screenful comes first. A section keeps its placeholders until the
+ * fill reaches it. Returns whether more is left. */
 static gboolean
 fill_step (GsCategoryPage *self,
 	   gint64          deadline)
 {
-	if (!self->carousel_bound) {
-		set_carousel (self);
-		if (self->carousel_keys->len > 0)
-			return TRUE;
-	}
-
 	for (guint i = 0; i < SECTION_LAST; i++) {
 		gboolean done;
 
@@ -821,8 +660,6 @@ show_sections (GsCategoryPage *self)
 			n_keys = MIN (n_keys, g_list_model_get_n_items (G_LIST_MODEL (self->models[i])));
 		gs_result_model_set_keys (self->models[i], (GRefString **) keys->pdata, n_keys);
 	}
-	if (self->filled || self->carousel_bound)
-		set_carousel (self);
 	update_visibility (self);
 	start_fill (self);
 }
@@ -847,8 +684,8 @@ replace_keys (GPtrArray **shown,
 		*shown = g_ptr_array_ref (keys);
 }
 
-/* Shows the result sets of the category (ARCHITECTURE.md, 9.5): once both
- * have keys, the apps are split into the sections by category_buckets(),
+/* Shows the result set of the category (ARCHITECTURE.md, 9.5): once it
+ * has keys, the apps are split into the sections by category_buckets(),
  * straight away, also while the page slides in; show_sections() then
  * shows them. Placeholders are shown until then; a load which returns the
  * same keys changes nothing. */
@@ -857,9 +694,6 @@ gs_category_page_refresh (GsCategoryPage *self)
 {
 	const GsState *state = gs_store_get_state (self->store);
 	const GsResultSet *main_result;
-	const GsResultSet *featured_result = NULL;
-	GPtrArray *featured_keys = NULL;
-	g_autoptr(GHashTable) featured_ids = NULL;
 	g_autoptr(GArray) entries = NULL;
 	g_autoptr(GHashTable) main_keys = NULL;
 	GPtrArray *buckets[GS_CATEGORY_BUCKET_LAST];
@@ -871,30 +705,10 @@ gs_category_page_refresh (GsCategoryPage *self)
 	main_result = gs_query_view_get_result (self->main_view);
 	if (!result_is_settled (main_result))
 		return;
-	if (gs_query_view_get_key (self->featured_view) != NULL) {
-		featured_result = gs_query_view_get_result (self->featured_view);
-		if (!result_is_settled (featured_result))
-			return;
-		featured_keys = featured_result->keys;
-	}
 	if (self->content_valid &&
-	    same_keys (self->shown_main_keys, main_result->keys) &&
-	    same_keys (self->shown_featured_keys, featured_keys))
+	    same_keys (self->shown_main_keys, main_result->keys))
 		return;
 	replace_keys (&self->shown_main_keys, main_result->keys);
-	replace_keys (&self->shown_featured_keys, featured_keys);
-
-	/* The featured apps are matched by ID: the featured subcategory
-	 * lists them from a separate AppStream file, whose apps need not
-	 * have the keys of the category's */
-	featured_ids = g_hash_table_new (g_direct_hash, g_direct_equal);
-	for (guint i = 0; featured_keys != NULL && i < featured_keys->len; i++) {
-		const GsAppRecord *record = gs_state_lookup_record (state, g_ptr_array_index (featured_keys, i));
-
-		/* the IDs are interned */
-		if (record != NULL && record->meta->id != NULL)
-			g_hash_table_add (featured_ids, record->meta->id);
-	}
 
 	/* the sections are chosen from the records (ARCHITECTURE.md, 7.1);
 	 * the names are collated once per name (6.5) */
@@ -912,10 +726,6 @@ gs_category_page_refresh (GsCategoryPage *self)
 		entry.sort_key = gs_sort_keys_lookup (self->sort_keys, record);
 		entry.release_date = record->meta->release_date;
 		entry.web_app = record->kind == AS_COMPONENT_KIND_WEB_APP;
-		entry.featured = record->meta->id != NULL &&
-				 g_hash_table_contains (featured_ids, record->meta->id);
-		/* looking for the icon checks files, so only do it when needed */
-		entry.hi_res = entry.featured && record_has_hi_res_icon (self, record);
 		g_array_append_val (entries, entry);
 	}
 	gs_sort_keys_prune (self->sort_keys, main_keys);
@@ -925,18 +735,15 @@ gs_category_page_refresh (GsCategoryPage *self)
 	all_entries = (const GsCategoryEntry *) (gpointer) entries->data;
 	gs_category_buckets (all_entries, entries->len,
 			     g_get_real_time () / G_USEC_PER_SEC, buckets);
-	g_debug ("[%s] Carousel apps: %u, Featured apps: %u, Recent apps: %u, "
+	g_debug ("[%s] Recent apps: %u, "
 		 "Web apps: %u, Other apps: %u, Total apps: %u",
 		 gs_category_get_name (self->category),
-		 buckets[GS_CATEGORY_BUCKET_CAROUSEL]->len, buckets[GS_CATEGORY_BUCKET_FEATURED]->len,
 		 buckets[GS_CATEGORY_BUCKET_RECENT]->len, buckets[GS_CATEGORY_BUCKET_WEB]->len,
 		 buckets[GS_CATEGORY_BUCKET_OTHER]->len, entries->len);
 
-	set_target (self->target_keys[SECTION_FEATURED], buckets[GS_CATEGORY_BUCKET_FEATURED]);
 	set_target (self->target_keys[SECTION_RECENT], buckets[GS_CATEGORY_BUCKET_RECENT]);
 	set_target (self->target_keys[SECTION_WEB], buckets[GS_CATEGORY_BUCKET_WEB]);
 	set_target (self->target_keys[SECTION_OTHER], buckets[GS_CATEGORY_BUCKET_OTHER]);
-	set_target (self->target_carousel, buckets[GS_CATEGORY_BUCKET_CAROUSEL]);
 	self->content_valid = TRUE;
 	show_sections (self);
 
@@ -944,45 +751,14 @@ gs_category_page_refresh (GsCategoryPage *self)
 		g_ptr_array_unref (buckets[i]);
 }
 
-/* Builds the queries of @subcategory of @category: its apps, and the
- * featured apps of @category.
- *
- * The list of featured apps has to be loaded separately (we can’t just
- * query each app for its featured status) since it’s provided by a
- * separate appstream file and hence
- * produces separate `GsApp` instances with stub data. In particular, they
- * don’t have enough category data to match the main category query.
- *
- * The featured subcategory does not exist for the special ‘addons’
- * category; @out_featured is then %NULL. */
-static void
-build_queries (GsCategoryPage  *self,
-	       GsCategory      *category,
-	       GsCategory      *subcategory,
-	       GsAppQuery     **out_main,
-	       GsAppQuery     **out_featured)
-{
-	GsCategory *featured_subcat = gs_category_find_child (category, "featured");
-
-	*out_featured = NULL;
-	if (featured_subcat != NULL)
-		*out_featured = gs_app_query_new ("category", featured_subcat,
-						  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS,
-						  "license-type", gs_page_get_query_license_type (GS_PAGE (self)),
-						  "developer-verified-type", gs_page_get_query_developer_verified_type (GS_PAGE (self)),
-						  NULL);
-
-	*out_main = gs_category_page_new_main_query (GS_PAGE (self), subcategory);
-}
-
 /**
  * gs_category_page_new_main_query:
  * @page: a page, whose query filters apply
  * @subcategory: the subcategory shown
  *
- * The query of the apps the category page shows for @subcategory, other
- * than the featured ones. The overview counts a category's apps with the
- * result set of this query, so the category is listed once.
+ * The query of the apps the category page shows for @subcategory. The
+ * overview counts a category's apps with the result set of this query, so
+ * the category is listed once.
  *
  * Returns: (transfer full): a new #GsAppQuery
  */
@@ -993,8 +769,8 @@ gs_category_page_new_main_query (GsPage     *page,
 	g_return_val_if_fail (GS_IS_PAGE (page), NULL);
 	g_return_val_if_fail (GS_IS_CATEGORY (subcategory), NULL);
 
-	/* the apps are shown as GsSummaryTile/GsFeatureTile (icon, name,
-	 * summary only) or a bare record over a handle, neither of which
+	/* the apps are shown as GsSummaryTile (icon, name, summary only)
+	 * or a bare record over a handle, neither of which
 	 * reads a rating or a kudos anywhere on this page: RATING (ODRS)
 	 * and KUDOS just cost every app in the category a refine for
 	 * nothing shown.
@@ -1013,9 +789,9 @@ gs_category_page_new_main_query (GsPage     *page,
 				 NULL);
 }
 
-/* The page watches the queries of its category while it is shown, so the
- * store loads them when they are out of date (ARCHITECTURE.md, 9.5); while
- * another page is shown, their keys stay and nothing loads them. */
+/* The page watches the query of its category while it is shown, so the
+ * store loads it when it is out of date (ARCHITECTURE.md, 9.5); while
+ * another page is shown, its keys stay and nothing loads it. */
 static void
 watch_queries (GsCategoryPage *self)
 {
@@ -1025,35 +801,27 @@ watch_queries (GsCategoryPage *self)
 		return;
 
 	gs_query_view_set_active (self->main_view, TRUE);
-	gs_query_view_set_active (self->featured_view, TRUE);
 }
 
 static void
 unwatch_queries (GsCategoryPage *self)
 {
 	gs_query_view_set_active (self->main_view, FALSE);
-	gs_query_view_set_active (self->featured_view, FALSE);
 }
 
-/* Points the page at the result sets of its category under the current
- * filters; the views watch the new queries before they unwatch the old
- * ones. Returns whether they changed. */
+/* Points the page at the result set of its category under the current
+ * filters; the view watches the new query before it unwatches the old
+ * one. Returns whether it changed. */
 static gboolean
 update_queries (GsCategoryPage *self)
 {
 	g_autoptr(GsAppQuery) main_query = NULL;
-	g_autoptr(GsAppQuery) featured_query = NULL;
-	gboolean changed;
 
 	if (self->subcategory != NULL)
-		build_queries (self, self->category, self->subcategory, &main_query, &featured_query);
+		main_query = gs_category_page_new_main_query (GS_PAGE (self), self->subcategory);
 
-	changed = gs_query_view_set_query (self->main_view, main_query,
-					   GS_PLUGIN_LIST_APPS_FLAGS_NONE, NULL, NULL);
-	if (gs_query_view_set_query (self->featured_view, featured_query,
-				     GS_PLUGIN_LIST_APPS_FLAGS_NONE, NULL, NULL))
-		changed = TRUE;
-	return changed;
+	return gs_query_view_set_query (self->main_view, main_query,
+					GS_PLUGIN_LIST_APPS_FLAGS_NONE, NULL, NULL);
 }
 
 static void
@@ -1111,15 +879,12 @@ gs_category_page_prefetch (GsCategoryPage *self)
 	for (gsize i = 0; i < n_categories; i++) {
 		GsCategory *subcategory = gs_category_find_child (categories[i], "all");
 		g_autoptr(GsAppQuery) main_query = NULL;
-		g_autoptr(GsAppQuery) featured_query = NULL;
 
 		if (subcategory == NULL)
 			continue;
 
-		build_queries (self, categories[i], subcategory, &main_query, &featured_query);
+		main_query = gs_category_page_new_main_query (GS_PAGE (self), subcategory);
 		prefetch_query (self, main_query);
-		if (featured_query != NULL)
-			prefetch_query (self, featured_query);
 	}
 }
 
@@ -1213,7 +978,6 @@ gs_category_page_get_category (GsCategoryPage *self)
 static void
 gs_category_page_init (GsCategoryPage *self)
 {
-	g_type_ensure (GS_TYPE_FEATURED_CAROUSEL);
 	g_type_ensure (GS_TYPE_HEADER_SCROLLABLE);
 
 	gtk_widget_init_template (GTK_WIDGET (self));
@@ -1222,12 +986,8 @@ gs_category_page_init (GsCategoryPage *self)
 		self->models[i] = gs_result_model_new (GS_TYPE_APP_HANDLE, model_item_cb, self, NULL);
 	for (guint i = 0; i < SECTION_LAST; i++)
 		self->target_keys[i] = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ref_string_release);
-	self->target_carousel = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ref_string_release);
 	self->tile_usec = FILL_TILE_USEC;
-	self->carousel_keys = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ref_string_release);
 	self->sort_keys = gs_sort_keys_new ();
-
-	gs_featured_carousel_set_apps (GS_FEATURED_CAROUSEL (self->top_carousel), NULL);
 }
 
 
@@ -1289,17 +1049,13 @@ gs_category_page_dispose (GObject *object)
 
 	stop_fill (self);
 	g_clear_handle_id (&self->watch_id, g_source_remove);
-	if (self->main_view != NULL) {
+	if (self->main_view != NULL)
 		g_signal_handlers_disconnect_by_func (self->main_view, view_changed_cb, self);
-		g_signal_handlers_disconnect_by_func (self->featured_view, view_changed_cb, self);
-	}
 	g_clear_object (&self->main_view);
-	g_clear_object (&self->featured_view);
 
 	g_clear_object (&self->category);
 	g_clear_object (&self->subcategory);
 	g_clear_pointer (&self->shown_main_keys, g_ptr_array_unref);
-	g_clear_pointer (&self->shown_featured_keys, g_ptr_array_unref);
 
 	G_OBJECT_CLASS (gs_category_page_parent_class)->dispose (object);
 }
@@ -1315,8 +1071,6 @@ gs_category_page_finalize (GObject *object)
 		g_object_unref (self->models[i]);
 	for (guint i = 0; i < SECTION_LAST; i++)
 		g_ptr_array_unref (self->target_keys[i]);
-	g_ptr_array_unref (self->target_carousel);
-	g_ptr_array_unref (self->carousel_keys);
 	gs_sort_keys_free (self->sort_keys);
 	g_clear_object (&self->store);
 	g_clear_object (&self->plugin_loader);
@@ -1336,9 +1090,7 @@ gs_category_page_setup (GsPage *page,
 	self->plugin_loader = g_object_ref (plugin_loader);
 	self->store = g_object_ref (gs_plugin_loader_get_store (plugin_loader));
 	self->main_view = gs_query_view_new (self->store, NULL, GS_QUERY_PRIORITY_FOCUS);
-	self->featured_view = gs_query_view_new (self->store, NULL, GS_QUERY_PRIORITY_FOCUS);
 	g_signal_connect (self->main_view, "changed", G_CALLBACK (view_changed_cb), self);
-	g_signal_connect (self->featured_view, "changed", G_CALLBACK (view_changed_cb), self);
 
 	return TRUE;
 }
@@ -1399,16 +1151,13 @@ gs_category_page_class_init (GsCategoryPageClass *klass)
 
 	gtk_widget_class_set_template_from_resource (widget_class, "/org/gnome/Software/gs-category-page.ui");
 
-	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, top_carousel);
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, other_heading);
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, other_apps_grid);
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, other_apps_store);
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, scrolledwindow_category);
-	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, featured_flow_box);
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, recently_updated_flow_box);
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, web_apps_flow_box);
 
-	gtk_widget_class_bind_template_callback (widget_class, top_carousel_app_clicked_cb);
 	gtk_widget_class_bind_template_callback (widget_class, app_activated_cb);
 	gtk_widget_class_bind_template_callback (widget_class, other_apps_setup_cb);
 	gtk_widget_class_bind_template_callback (widget_class, other_apps_bind_cb);
@@ -1504,12 +1253,6 @@ gs_category_page_describe_ui (GsCategoryPage *self,
 	gdouble end = gtk_adjustment_get_upper (adjustment) - gtk_adjustment_get_page_size (adjustment);
 	guint n_visible, n_icons_pending;
 
-	if (gtk_widget_get_visible (self->top_carousel)) {
-		GsAppList *apps = gs_featured_carousel_get_apps (GS_FEATURED_CAROUSEL (self->top_carousel));
-		for (guint i = 0; apps != NULL && i < gs_app_list_length (apps); i++)
-			count_app (&count, gs_app_list_index (apps, i));
-	}
-	count_flow_box (&count, self->featured_flow_box);
 	count_flow_box (&count, self->recently_updated_flow_box);
 	count_flow_box (&count, self->web_apps_flow_box);
 	if (gtk_widget_get_visible (self->other_apps_grid)) {
@@ -1557,8 +1300,6 @@ gs_category_page_describe_ui (GsCategoryPage *self,
 
 	json_builder_set_member_name (builder, "rows");
 	json_builder_begin_array (builder);
-	if (gtk_widget_get_visible (self->featured_flow_box))
-		add_tile_rows (builder, "featured", self->featured_flow_box);
 	if (gtk_widget_get_visible (self->recently_updated_flow_box))
 		add_tile_rows (builder, "recent", self->recently_updated_flow_box);
 	if (gtk_widget_get_visible (self->web_apps_flow_box))

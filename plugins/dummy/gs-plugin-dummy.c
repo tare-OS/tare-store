@@ -902,8 +902,6 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 	g_autoptr(GTask) task = NULL;
 	g_autoptr(GsAppList) list = gs_app_list_new ();
 	GDateTime *released_since = NULL;
-	GsAppQueryTristate is_featured = GS_APP_QUERY_TRISTATE_UNSET;
-	guint max_results = 0;
 	GsCategory *category = NULL;
 	GsAppQueryTristate is_installed = GS_APP_QUERY_TRISTATE_UNSET;
 	GsAppQueryTristate is_for_update = GS_APP_QUERY_TRISTATE_UNSET;
@@ -915,8 +913,6 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 
 	if (query != NULL) {
 		released_since = gs_app_query_get_released_since (query);
-		is_featured = gs_app_query_get_is_featured (query);
-		max_results = gs_app_query_get_max_results (query);
 		category = gs_app_query_get_category (query);
 		is_installed = gs_app_query_get_is_installed (query);
 		keywords = gs_app_query_get_keywords (query);
@@ -927,13 +923,11 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 	/* Currently only support a subset of query properties, and only one set at once.
 	 * Also don’t currently support GS_APP_QUERY_TRISTATE_FALSE. */
 	if ((released_since == NULL &&
-	     is_featured == GS_APP_QUERY_TRISTATE_UNSET &&
 	     category == NULL &&
 	     is_installed == GS_APP_QUERY_TRISTATE_UNSET &&
 	     keywords == NULL &&
 	     alternate_of == NULL &&
 	     is_for_update == GS_APP_QUERY_TRISTATE_UNSET) ||
-	    is_featured == GS_APP_QUERY_TRISTATE_FALSE ||
 	    is_installed == GS_APP_QUERY_TRISTATE_FALSE ||
 	    is_for_update == GS_APP_QUERY_TRISTATE_FALSE ||
 	    gs_app_query_get_n_properties_set (query) != 1) {
@@ -955,27 +949,6 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 		gs_app_set_management_plugin (app, plugin);
 
 		gs_app_list_add (list, app);
-	}
-
-	if (is_featured != GS_APP_QUERY_TRISTATE_UNSET) {
-		/* Hacky way of letting callers indicate which set of results
-		 * they want, for unit testing. */
-		if (max_results == 6) {
-			const gchar *apps[] = { "chiron.desktop", "zeus.desktop" };
-			for (gsize i = 0; i < G_N_ELEMENTS (apps); i++) {
-				g_autoptr(GsApp) app = gs_app_new (apps[i]);
-				gs_app_add_quirk (app, GS_APP_QUIRK_IS_WILDCARD);
-				gs_app_list_add (list, app);
-			}
-		} else {
-			g_autoptr(GsApp) app = NULL;
-			/* add wildcard */
-			app = gs_app_new ("zeus.desktop");
-			gs_app_add_quirk (app, GS_APP_QUIRK_IS_WILDCARD);
-			gs_app_set_metadata (app, "GnomeSoftware::Creator",
-					     gs_plugin_get_name (plugin));
-			gs_app_list_add (list, app);
-		}
 	}
 
 	if (category != NULL) {
@@ -1057,6 +1030,21 @@ gs_plugin_dummy_list_apps_async (GsPlugin              *plugin,
 
 				/* add to cache so it can be found by the flashing callback */
 				gs_plugin_cache_add (plugin, NULL, app);
+			}
+		} else if (g_strcmp0 (keywords[0], "wildcard") == 0) {
+			g_autoptr(GsApp) app = NULL;
+			/* add wildcard */
+			app = gs_app_new ("zeus.desktop");
+			gs_app_add_quirk (app, GS_APP_QUIRK_IS_WILDCARD);
+			gs_app_set_metadata (app, "GnomeSoftware::Creator",
+					     gs_plugin_get_name (plugin));
+			gs_app_list_add (list, app);
+		} else if (g_strcmp0 (keywords[0], "wildcards") == 0) {
+			const gchar *apps[] = { "chiron.desktop", "zeus.desktop" };
+			for (gsize i = 0; i < G_N_ELEMENTS (apps); i++) {
+				g_autoptr(GsApp) app = gs_app_new (apps[i]);
+				gs_app_add_quirk (app, GS_APP_QUIRK_IS_WILDCARD);
+				gs_app_list_add (list, app);
 			}
 		} else {
 			/* Don’t do anything */

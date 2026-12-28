@@ -230,48 +230,6 @@ gs_utils_error_func (void)
 }
 
 static void
-async_result_cb (GObject      *source_object,
-                 GAsyncResult *result,
-                 gpointer      user_data)
-{
-	GAsyncResult **result_out = user_data;
-
-	g_assert (*result_out == NULL);
-	*result_out = g_object_ref (result);
-	g_main_context_wakeup (g_main_context_get_thread_default ());
-}
-
-static void
-gs_plugin_download_rewrite_func (void)
-{
-	g_autofree gchar *css = NULL;
-	g_autoptr(GError) error = NULL;
-	g_autoptr(GAsyncResult) result = NULL;
-	g_autoptr(GMainContext) context = g_main_context_new ();
-	g_autoptr(GMainContextPusher) context_pusher = g_main_context_pusher_new (context);
-	const gchar *resource = "background:\n"
-				" url('file://" DATADIR "/gnome-software/featured-maps.png')\n"
-				" url('file://" DATADIR "/gnome-software/featured-maps-bg.png')\n"
-				" bottom center / contain no-repeat;\n";
-
-	/* only when installed */
-	if (!g_file_test (DATADIR "/gnome-software/featured-maps.png", G_FILE_TEST_EXISTS)) {
-		g_test_skip ("not installed");
-		return;
-	}
-
-	/* test rewrite */
-	gs_download_rewrite_resource_async (resource, NULL, async_result_cb, &result);
-
-	while (result == NULL)
-		g_main_context_iteration (context, TRUE);
-
-	css = gs_download_rewrite_resource_finish (result, &error);
-	g_assert_no_error (error);
-	g_assert (css != NULL);
-}
-
-static void
 gs_plugin_func (void)
 {
 	GsAppList *list;
@@ -1259,7 +1217,6 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/app{list-add-list-dedupe}", gs_app_list_add_list_dedupe_func);
 	g_test_add_func ("/gnome-software/lib/app{list-performance}", gs_app_list_performance_func);
 	g_test_add_func ("/gnome-software/lib/plugin", gs_plugin_func);
-	g_test_add_func ("/gnome-software/lib/plugin{download-rewrite}", gs_plugin_download_rewrite_func);
 
 	return g_test_run ();
 }

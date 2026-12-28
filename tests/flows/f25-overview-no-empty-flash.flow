@@ -7,8 +7,8 @@
 # loads the whole page again and makes every tile again.
 #
 # List jobs @back: the base (wip/stage4) runs 5 of them. After
-# Stage 5, at most the featured and recent results run again, once
-# each, plus one for the categories' sizes: the bound is 3.
+# Stage 5, at most the recent result runs again, once, plus one for the
+# categories' sizes: the bound is 2.
 
 mark open
 mode overview
@@ -30,29 +30,16 @@ sleep 7000
 quit
 
 [expect]
-eventually overview.featured~org.flows.Featured1 @open
 eventually overview.recent~org.flows.Recent01 @open
 never overview.recent= @back
 never overview.stack!=ready @back
 count load-start:overview @back == 0
 rows-kept overview @back
-count job-added:GsPluginJobListApps @back <= 3
+count job-added:GsPluginJobListApps @back <= 2
 
 [catalog]
 install_ms=1000
 installed_changed_after_op=true
-
-[app org.flows.Featured1]
-name=Featured One
-featured=true
-
-[app org.flows.Featured2]
-name=Featured Two
-featured=true
-
-[app org.flows.Featured3]
-name=Featured Three
-featured=true
 
 [app org.flows.Recent01]
 name=Recent 01

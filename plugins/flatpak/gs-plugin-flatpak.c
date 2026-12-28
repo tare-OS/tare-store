@@ -2669,13 +2669,11 @@ list_apps_thread_cb (GTask        *task,
 	GsPluginEventCallback event_callback = data->event_callback;
 	void *event_user_data = data->event_user_data;
 	GDateTime *released_since = NULL;
-	GsAppQueryTristate is_featured = GS_APP_QUERY_TRISTATE_UNSET;
 	GsCategory *category = NULL;
 	GsAppQueryTristate is_installed = GS_APP_QUERY_TRISTATE_UNSET;
 	GsAppQueryTristate is_for_update = GS_APP_QUERY_TRISTATE_UNSET;
 	const AsComponentKind *component_kinds = NULL;
 	guint64 age_secs = 0;
-	const gchar * const *deployment_featured = NULL;
 	const gchar *const *developers = NULL;
 	const gchar * const *keywords = NULL;
 	GsApp *alternate_of = NULL;
@@ -2687,10 +2685,8 @@ list_apps_thread_cb (GTask        *task,
 
 	if (data->query != NULL) {
 		released_since = gs_app_query_get_released_since (data->query);
-		is_featured = gs_app_query_get_is_featured (data->query);
 		category = gs_app_query_get_category (data->query);
 		is_installed = gs_app_query_get_is_installed (data->query);
-		deployment_featured = gs_app_query_get_deployment_featured (data->query);
 		developers = gs_app_query_get_developers (data->query);
 		keywords = gs_app_query_get_keywords (data->query);
 		alternate_of = gs_app_query_get_alternate_of (data->query);
@@ -2707,17 +2703,14 @@ list_apps_thread_cb (GTask        *task,
 	/* Currently only support a subset of query properties, and only one set at once.
 	 * Also don’t currently support GS_APP_QUERY_TRISTATE_FALSE. */
 	if ((released_since == NULL &&
-	     is_featured == GS_APP_QUERY_TRISTATE_UNSET &&
 	     category == NULL &&
 	     is_installed == GS_APP_QUERY_TRISTATE_UNSET &&
-	     deployment_featured == NULL &&
 	     developers == NULL &&
 	     keywords == NULL &&
 	     alternate_of == NULL &&
 	     provides_tag == NULL &&
 	     is_for_update == GS_APP_QUERY_TRISTATE_UNSET &&
 	     component_kinds == NULL) ||
-	    is_featured == GS_APP_QUERY_TRISTATE_FALSE ||
 	    is_installed == GS_APP_QUERY_TRISTATE_FALSE ||
 	    is_for_update == GS_APP_QUERY_TRISTATE_FALSE ||
 	    (component_kinds != NULL && !gs_component_kind_array_contains (component_kinds, AS_COMPONENT_KIND_REPOSITORY)) ||
@@ -2756,12 +2749,6 @@ list_apps_thread_cb (GTask        *task,
 			return;
 		}
 
-		if (is_featured != GS_APP_QUERY_TRISTATE_UNSET &&
-		    !gs_flatpak_add_featured (flatpak, list, interactive, cancellable, &local_error)) {
-			g_task_return_error (task, g_steal_pointer (&local_error));
-			return;
-		}
-
 		if (category != NULL &&
 		    !gs_flatpak_add_category_apps (flatpak, category, list, interactive, cancellable, &local_error)) {
 			g_task_return_error (task, g_steal_pointer (&local_error));
@@ -2770,12 +2757,6 @@ list_apps_thread_cb (GTask        *task,
 
 		if (is_installed != GS_APP_QUERY_TRISTATE_UNSET &&
 		    !gs_flatpak_add_installed (flatpak, list, interactive, cancellable, &local_error)) {
-			g_task_return_error (task, g_steal_pointer (&local_error));
-			return;
-		}
-
-		if (deployment_featured != NULL &&
-		    !gs_flatpak_add_deployment_featured (flatpak, list, interactive, deployment_featured, cancellable, &local_error)) {
 			g_task_return_error (task, g_steal_pointer (&local_error));
 			return;
 		}
