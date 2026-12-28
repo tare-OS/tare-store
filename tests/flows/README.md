@@ -111,7 +111,7 @@ Steps:
 | `fake network off\|on` | take the network away or give it back |
 | `fake refresh` | run a background check for updates |
 | `fake invalidate-cache` | empty the plugin cache, as Flatpak does |
-| `fake fail next install\|uninstall\|update` | make the next operation fail |
+| `fake fail next install\|uninstall\|update [unnamed]` | make the next operation fail; with `unnamed` the plugin's error names no app, as one about a whole transaction may |
 | `fake fail list-updates on\|off` | make every list of updates fail as cancelled by the plugin (a list job drops the other errors of a plugin), or stop doing so |
 | `fake updatable <id>` | give an installed app an update, silently |
 | `fake installed <id>` | take the update of an app away, silently, as if it was installed elsewhere |
@@ -196,7 +196,7 @@ Rules of `[expect]`:
 | `rising <path> [@mark]` | the percentages of the path over the segment never go down, whatever it shows between them |
 | `never <predicate> [@mark]` | never holds in the segment |
 | `eventually <predicate> [@mark]` | holds at some point of the segment |
-| `count <event>[:<detail or job type or app id>] [@mark] <op> <n>` | number of events; `count job-added:GsPluginJobListApps @op <= 2` counts the jobs of one type the job manager got, `count job-added @op <= 8` all of them |
+| `count <event>[:<detail or job type or app id>] [@mark] <op> <n>` | number of events; `count job-added:GsPluginJobListApps @op <= 2` counts the jobs of one type the job manager got, `count job-added @op <= 8` all of them; the detail may have spaces, as the title of a notification: `count toast:Unable to uninstall == 1` |
 | `spinner-phases <page> [@mark] <op> <n>` | times the page's stack went to the spinner while shown |
 | `rows-kept <page> [@mark]` | once the page shows its list, no spinner, no empty list and no row rebuilt for an app (installed, updates, search, extras, category and overview; the last two show their list while `state=ready` and `stack=ready`, and an app is compared within its section) |
 | `time <predicate> [@mark] <op> <ms>` | time from the start of the segment to the first frame where the predicate holds (scaled) |

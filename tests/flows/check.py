@@ -421,7 +421,8 @@ class Checker:
 
     def rule_count(self, args):
         mark, rest = self.split_mark(args)
-        what, op, n = rest[0], rest[1], int(rest[2])
+        # the detail may have spaces, as the title of a toast
+        what, op, n = ' '.join(rest[:-2]), rest[-2], int(rest[-1])
         event, _, detail = what.partition(':')
         count = 0
         for e in self.segment(mark, 'event'):

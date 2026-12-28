@@ -1,0 +1,33 @@
+# F66: an uninstall fails with an error which names no app, as the Flatpak
+# plugin's did when its transaction failed. The store shows one
+# notification, "Unable to uninstall", and the app stays installed. To
+# write the notification the shell read the name and the ID of the app of
+# the error, and with none it logged two criticals and said that it was
+# unable to uninstall “(null)”.
+
+auto-confirm on
+mark open
+details org.flows.Kept
+wait details.buttons=open,trash
+wait jobs=0
+
+mark remove
+fake fail next uninstall unnamed
+click details.remove
+wait ops=0 15
+wait jobs=0 15
+sleep 500
+checkpoint
+quit
+
+[expect]
+count toast @remove == 1
+count toast:Unable to uninstall @remove == 1
+never details.app.state=available @remove
+eventually details.buttons=open,trash&ops=0 @remove
+
+[catalog]
+
+[app org.flows.Kept]
+name=Kept
+state=installed

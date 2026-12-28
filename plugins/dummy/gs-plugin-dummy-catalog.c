@@ -166,6 +166,7 @@ struct _GsPluginDummyCatalog {
 	gboolean		 fail_next_install;
 	gboolean		 fail_next_uninstall;
 	gboolean		 fail_next_update;
+	gboolean		 fail_next_unnamed;
 	gboolean		 fail_list_updates;
 	gboolean		 lookup_ignores_updates;
 	gboolean		 updates_need_network;
@@ -1292,7 +1293,11 @@ operation_fail (GTask *task,
 	gs_app_set_state_recover (app);
 	g_set_error (&local_error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_DOWNLOAD_FAILED,
 		     "The flow script made %s fail", gs_app_get_id (app));
-	event = gs_plugin_event_new ("app", app, "error", local_error, NULL);
+	/* a plugin may report a failure which names no app, as one of a
+	 * whole transaction */
+	event = gs_plugin_event_new ("app", op->self->fail_next_unnamed ? NULL : app,
+				     "error", local_error, NULL);
+	op->self->fail_next_unnamed = FALSE;
 	if (op->interactive)
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_INTERACTIVE);
 	if (op->event_callback != NULL)
@@ -1707,7 +1712,7 @@ set_repository (GsPluginDummyCatalog *self,
 	gs_plugin_reload (plugin);
 }
 
-/* The "fake" action: "fail next install|uninstall|update",
+/* The "fake" action: "fail next install|uninstall|update [unnamed]",
  * "fail list-updates on|off", "invalidate-cache", "updatable <id>",
  * "installed <id>", "uninstalled <id>", "reinstalled <id>", "icon <id>",
  * "source-changed" or "repository <name> off|on" */
@@ -1718,7 +1723,15 @@ fake_activate_cb (GSimpleAction *action,
 {
 	GsPluginDummyCatalog *self = GS_PLUGIN_DUMMY_CATALOG (user_data);
 	const gchar *what = g_variant_get_string (parameter, NULL);
+	g_autofree gchar *named = NULL;
 
+	if (g_str_has_prefix (what, "fail next ")) {
+		self->fail_next_unnamed = g_str_has_suffix (what, " unnamed");
+		if (self->fail_next_unnamed) {
+			named = g_strndup (what, strlen (what) - strlen (" unnamed"));
+			what = named;
+		}
+	}
 	if (g_str_equal (what, "fail next install")) {
 		self->fail_next_install = TRUE;
 		return;
