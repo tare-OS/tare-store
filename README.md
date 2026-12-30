@@ -28,7 +28,8 @@ on them.
 
 The translations were made for the name "Software". Their sentences still
 apply, but they call the app by that name's translation, such as "Logiciels"
-in French, until someone updates them.
+in French, until someone updates them. The European Portuguese one is up to
+date.
 
 The code is on `main`, and the next release is prepared on its release
 branch, `dev/vX.Y.Z`. The store left Software Next's `next` branch at commit

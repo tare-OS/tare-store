@@ -19,7 +19,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   and provides their names.
 - Sentences in the app, its settings schema and its help pages that named
   the app say Tare Store. The translation files have the new English text,
-  so their translations still apply, with the old name in them.
+  so their translations still apply, with the old name in them. The European
+  Portuguese one says Tare Store, and has the sentences the fork added.
 - The app ID stays `org.gnome.Software` and the program `gnome-software`.
 - Versions start again at 1.0.0. The Debian package carries an epoch, so the
   `gnome-software` it provides is newer than Debian's. An app that names the

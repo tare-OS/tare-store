@@ -146,15 +146,15 @@ msgstr ""
 
 #: data/org.gnome.software.gschema.xml:10
 msgid "Whether to manage updates and upgrades in Tare Store"
-msgstr "Se o GNOME Software deve ser usado para gerir atualizações"
+msgstr "Se a Tare Store deve ser usada para gerir atualizações"
 
 #: data/org.gnome.software.gschema.xml:11
 msgid ""
 "If disabled, Tare Store will hide the updates panel, not perform any "
 "automatic updates actions or prompt for upgrades."
 msgstr ""
-"Se desativado, o GNOME Software irá ocultar o painel de atualizações, "
-"deixará de executá-las e notificá-las automaticamente."
+"Se desativado, a Tare Store irá ocultar o painel de atualizações, deixará "
+"de executá-las e notificá-las automaticamente."
 
 #: data/org.gnome.software.gschema.xml:15
 msgid "Automatically download and install updates"
@@ -165,9 +165,8 @@ msgid ""
 "If enabled, Tare Store automatically downloads software updates in the "
 "background, also installing ones that do not require a reboot."
 msgstr ""
-"Se ativado, o GNOME Software transfere automaticamente atualizações em "
-"segundo plano, e instala aquelas que não necessitam de um reinício do "
-"sistema."
+"Se ativado, a Tare Store transfere automaticamente atualizações em segundo "
+"plano, e instala aquelas que não necessitam de um reinício do sistema."
 
 #: data/org.gnome.software.gschema.xml:20
 msgid "Notify the user about software updated in the background"
@@ -178,8 +177,8 @@ msgid ""
 "If enabled, Tare Store notifies the user about updates that happened whilst "
 "the user was idle."
 msgstr ""
-"Se ativado, o GNOME Software notificará o utilizador acerca de atualizações "
-"que ocorreram quando o mesmo estava inativo."
+"Se ativado, a Tare Store notificará o utilizador acerca de atualizações que "
+"ocorreram quando o mesmo estava inativo."
 
 #: data/org.gnome.software.gschema.xml:25
 msgid "Whether to automatically refresh when on a metered connection"
@@ -191,14 +190,14 @@ msgid ""
 "using a metered connection (eventually downloading some metadata, checking "
 "for updates, etc., which may incur in costs for the user)."
 msgstr ""
-"Se ativado, o GNOME Software atualiza automaticamente em segundo plano "
-"quando a utilizar uma ligação limitada (eventualmente transfere alguns "
-"metadados, procura por atualizações, etc... que podem implicar em gastos ao "
+"Se ativado, a Tare Store atualiza automaticamente em segundo plano quando a "
+"utilizar uma ligação limitada (eventualmente transfere alguns metadados, "
+"procura por atualizações, etc... que podem implicar em gastos ao "
 "utilizador)."
 
 #: data/org.gnome.software.gschema.xml:30
 msgid "Whether it’s the very first run of Tare Store"
-msgstr "Se é a primeira vez que o GNOME Software é executado"
+msgstr "Se é a primeira vez que a Tare Store é executada"
 
 #: data/org.gnome.software.gschema.xml:34
 msgid "Show star ratings next to applications"
@@ -401,7 +400,7 @@ msgstr ""
 #. TRANSLATORS: tool that is used when moving profiles system-wide
 #: gs-install-appstream/gs-install-appstream.c:185
 msgid "Tare Store AppStream system-wide installer"
-msgstr "Instalador global AppStream do GNOME Software"
+msgstr "Instalador global AppStream da Tare Store"
 
 #: gs-install-appstream/gs-install-appstream.c:187
 msgid "Failed to parse command line arguments"
@@ -1922,8 +1921,8 @@ msgstr[1] "Foram instaladas aplicações"
 #: src/gs-common.c:807
 msgid "An app has been uninstalled"
 msgid_plural "Apps have been uninstalled"
-msgstr[0] "Foi instalada uma aplicação"
-msgstr[1] "Foram instaladas aplicações"
+msgstr[0] "Foi desinstalada uma aplicação"
+msgstr[1] "Foram desinstaladas aplicações"
 
 #. TRANSLATORS: the new apps will not be run until we restart
 #: src/gs-common.c:813
@@ -2469,7 +2468,7 @@ msgstr "Pacotes adicionais requeridos"
 #. TRANSLATORS: this is a button that launches gnome-software
 #: src/gs-dbus-helper.c:359
 msgid "Find in Tare Store"
-msgstr "Localizar em Software"
+msgstr "Localizar na Tare Store"
 
 #: src/gs-description-box.c:97 src/gs-description-box.c:359
 msgid "_Show More"
@@ -2630,7 +2629,7 @@ msgid ""
 "Tare Store failed to retrieve information for “%s” and is unable to show the "
 "details for this app."
 msgstr ""
-"O software não conseguiu recuperar as informações de \"%s\" e não pode "
+"A Tare Store não conseguiu recuperar as informações de \"%s\" e não pode "
 "mostrar os detalhes dessa aplicação."
 
 #: src/gs-details-page.c:2072
@@ -2639,13 +2638,13 @@ msgid ""
 "Tare Store could not load the file ‘%s’, as it’s not in a format supported "
 "by this system."
 msgstr ""
-"O Software não conseguiu carregar o ficheiro ‘%s’, uma vez que não está num "
-"formato suportado pelo sistema."
+"A Tare Store não conseguiu carregar o ficheiro ‘%s’, uma vez que não está "
+"num formato suportado pelo sistema."
 
 #: src/gs-details-page.c:2074
 #, c-format
 msgid "Tare Store could not load the file ‘%s’."
-msgstr "O Software não conseguiu carregar o ficheiro ‘%s’."
+msgstr "A Tare Store não conseguiu carregar o ficheiro ‘%s’."
 
 #: src/gs-details-page.c:2103
 #, c-format
@@ -2653,13 +2652,13 @@ msgid ""
 "Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
 "this system."
 msgstr ""
-"O Software não conseguiu carregar o URL ‘%s’, uma vez que não está num "
+"A Tare Store não conseguiu carregar o URL ‘%s’, uma vez que não está num "
 "formato suportado pelo sistema."
 
 #: src/gs-details-page.c:2105
 #, c-format
 msgid "Tare Store could not load the URL ‘%s’."
-msgstr "O Software não conseguiu carregar o URL ‘%s’."
+msgstr "A Tare Store não conseguiu carregar o URL ‘%s’."
 
 #: src/gs-details-page.c:2432
 msgid "Invalid review response received from server"
@@ -3607,7 +3606,7 @@ msgstr "A iniciar"
 #. TRANSLATORS: only run app as non-root user
 #: src/gs-main.c:39
 msgid "Tare Store should be run as a non-root user. Exiting…"
-msgstr "O software deve ser executado como um utilizador não root. A sair…"
+msgstr "A Tare Store deve ser executada como um utilizador não root. A sair…"
 
 #: src/gs-origin-popover-row.c:105
 msgid "Unknown source"
@@ -5301,7 +5300,7 @@ msgstr "Erro na transferência"
 #. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
 #: src/gs-shell.c:2123
 msgid "Restart Tare Store to use new plugins"
-msgstr "Reiniciar o software para usar novos plugins"
+msgstr "Reiniciar a Tare Store para usar novos plugins"
 
 #. TRANSLATORS: need to be connected to the AC power
 #: src/gs-shell.c:2127
@@ -5327,7 +5326,7 @@ msgstr "_Teclas de atalho"
 
 #: src/gs-shell.ui:23
 msgid "_About Tare Store"
-msgstr "_Acerca do Software"
+msgstr "_Acerca da Tare Store"
 
 #: src/gs-shell.ui:142 src/gs-shell.ui:144
 msgid "Search"
@@ -6713,6 +6712,187 @@ msgstr "Componente de sistema"
 #, c-format
 msgid "Removing sysupdate job '%s' failed with status %i"
 msgstr "A remoção do trabalho de sysupdate '%s' falhou com o estado %i"
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:7
+#: src/org.gnome.Software.desktop.in:2
+msgid "Tare Store"
+msgstr "Tare Store"
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:8
+msgid "Install and update Debian packages and Flatpak apps on Tare"
+msgstr "Instale e atualize pacotes Debian e aplicações Flatpak no Tare"
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:10
+msgid ""
+"Tare Store is the software store of Tare, a GNOME desktop distribution built "
+"on Debian. It finds, installs, updates and removes Debian packages and "
+"Flatpak apps, and installs firmware updates."
+msgstr ""
+"A Tare Store é a loja de software do Tare, uma distribuição com o ambiente "
+"GNOME construída sobre o Debian. Localiza, instala, atualiza e remove "
+"pacotes Debian e aplicações Flatpak, e instala atualizações de firmware."
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:15
+msgid "What it offers:"
+msgstr "O que oferece:"
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:17
+msgid ""
+"Debian's packages and the packages of any other apt source, next to Flatpak "
+"apps from Flathub and other remotes."
+msgstr ""
+"Os pacotes do Debian e os de qualquer outra fonte apt, lado a lado com as "
+"aplicações Flatpak do Flathub e de outros repositórios remotos."
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:19
+msgid "Pages that open quickly, and search results that appear as you type."
+msgstr ""
+"Páginas que abrem depressa e resultados de procura que aparecem à medida "
+"que escreve."
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:21
+msgid ""
+"Screenshots that open full screen. Click a screenshot to see it over the "
+"whole window, zoom in on the details and move to the previous or next one."
+msgstr ""
+"Capturas de ecrã que abrem em ecrã completo. Clique numa captura para a ver "
+"em toda a janela, ampliar os detalhes e passar à anterior ou à seguinte."
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:24
+msgid ""
+"The same state and progress of an app on every page, in lists that update in "
+"place instead of reloading."
+msgstr ""
+"O mesmo estado e progresso de uma aplicação em todas as páginas, em listas "
+"que se atualizam no lugar em vez de recarregarem."
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:27
+msgid ""
+"Tare Store is a fork of Software Next, which is a fork of GNOME Software. It "
+"is not made or supported by either project or by the GNOME project, and it "
+"was developed with the help of generative AI. Please report problems to Tare "
+"Store."
+msgstr ""
+"A Tare Store é uma derivação do Software Next, que por sua vez deriva do "
+"GNOME Software. Não é feita nem suportada por nenhum desses projetos nem "
+"pelo projeto GNOME, e foi desenvolvida com a ajuda de IA generativa. "
+"Comunique os problemas à Tare Store."
+
+#. developer_name tag deprecated with Appstream 1.0
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:70
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:72
+msgid "Tare"
+msgstr "Tare"
+
+#: data/org.gnome.software.gschema.xml:51
+msgid "When the last update notification was shown"
+msgstr "Quando foi mostrada a última notificação de atualizações"
+
+#: data/org.gnome.software.gschema.xml:52
+msgid "Updates are notified about at most once a day, also across restarts."
+msgstr ""
+"As atualizações são notificadas no máximo uma vez por dia, mesmo que o "
+"sistema seja reiniciado."
+
+#: data/org.gnome.software.gschema.xml:126
+msgid ""
+"Whether Tare Store installed as a Flatpak asked to run in the background in "
+"place of the Software of the system"
+msgstr ""
+"Se a Tare Store, instalada como Flatpak, já pediu para ser executada em "
+"segundo plano em vez do Software do sistema"
+
+#. TRANSLATORS: Heading of a dialog shown once by Tare Store installed as a Flatpak
+#: src/gs-application.c:250
+msgid "Run Tare Store in the Background?"
+msgstr "Executar a Tare Store em segundo plano?"
+
+#: src/gs-application.c:251
+msgid ""
+"The Software of the system starts with every login to check for updates and "
+"to find apps in searches. Tare Store can do that in its place. Nothing of "
+"the system is removed, and you can change this in Preferences."
+msgstr ""
+"O Software do sistema arranca em cada início de sessão para procurar "
+"atualizações e para encontrar aplicações nas procuras. A Tare Store pode "
+"fazê-lo em vez dele. Nada é removido do sistema, e pode alterar esta opção "
+"nas Preferências."
+
+#. TRANSLATORS: button to keep the Software of the system in the background
+#: src/gs-application.c:256
+msgid "_Not Now"
+msgstr "Agora _não"
+
+#. TRANSLATORS: button to run this Software in the background
+#: src/gs-application.c:258
+msgid "_Run in Background"
+msgstr "_Executar em segundo plano"
+
+#. TRANSLATORS: the version of an installed app and the size
+#. * it takes on disk, as "1.2.3 • 25 MB"
+#: src/gs-app-row.c:691
+#, c-format
+msgctxt "app-row"
+msgid "%s • %s"
+msgstr "%s • %s"
+
+#: src/gs-background-service.c:431 src/gs-background-service.c:458
+msgid "Tare Store Could Not Run in the Background"
+msgstr "Não foi possível executar a Tare Store em segundo plano"
+
+#: src/gs-background-service.c:432 src/gs-background-service.c:459
+msgid "The Software of the system keeps running in the background."
+msgstr "O Software do sistema continua a ser executado em segundo plano."
+
+#: src/gs-extras-page.c:346
+msgid "Failed to find any search results."
+msgstr "Falha ao localizar resultados da procura."
+
+#: src/gs-prefs-dialog.c:84
+msgid "Tare Store Could Not Stop Running in the Background"
+msgstr "Não foi possível parar a execução da Tare Store em segundo plano"
+
+#: src/gs-prefs-dialog.c:85
+msgid "Tare Store keeps running in the background."
+msgstr "A Tare Store continua a ser executada em segundo plano."
+
+#: src/gs-prefs-dialog.ui:89
+msgid "Run in the _Background"
+msgstr "Executar em _segundo plano"
+
+#: src/gs-prefs-dialog.ui:90
+msgid ""
+"Check for updates and find apps in searches in place of the Software of the "
+"system"
+msgstr ""
+"Procurar atualizações e encontrar aplicações nas procuras em vez do "
+"Software do sistema"
+
+#. Translators: The accessible name of the view showing the screenshots of an app enlarged.
+#: src/gs-screenshot-viewer.ui:9
+msgid "Screenshots"
+msgstr "Capturas de ecrã"
+
+#: src/gs-screenshot-viewer.ui:35
+msgid "Back"
+msgstr "Recuar"
+
+#: src/gs-screenshot-viewer.ui:126
+msgid "Show Whole Screenshot"
+msgstr "Mostrar a captura de ecrã completa"
+
+#: src/gs-screenshot-viewer.ui:138
+msgid "Zoom Out"
+msgstr "Reduzir"
+
+#: src/gs-screenshot-viewer.ui:149
+msgid "Zoom In"
+msgstr "Ampliar"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1768
+msgid "Unable to uninstall"
+msgstr "Não foi possível desinstalar"
 
 #~ msgid "Updates Are Out of Date"
 #~ msgstr "As Atualizações de Software estão desatualizadas"
@@ -8261,5 +8441,3 @@ msgstr "A remoção do trabalho de sysupdate '%s' falhou com o estado %i"
 #~ msgctxt "Menu subcategory of Development Tools"
 #~ msgid "Databases"
 #~ msgstr "Base de dados"
-
-

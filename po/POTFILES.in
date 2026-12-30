@@ -61,6 +61,7 @@ src/gs-overview-page.c
 src/gs-overview-page.ui
 lib/gs-plugin-loader.c
 src/gs-page.c
+src/gs-prefs-dialog.c
 src/gs-prefs-dialog.ui
 src/gs-remove-app-dialog.ui
 src/gs-repos-dialog.c
