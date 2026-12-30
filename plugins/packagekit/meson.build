@@ -18,3 +18,5 @@ gs_plugin_packagekit = shared_module(
   c_args : cargs,
   dependencies : deps,
 )
+
+subdir('tests')

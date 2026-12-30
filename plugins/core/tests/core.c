@@ -20,6 +20,7 @@ const gchar * const allowlist[] = {
 	"generic-updates",
 	"icons",
 	"os-release",
+	"provenance",
 	NULL
 };
 
@@ -219,6 +220,52 @@ gs_plugins_core_generic_updates_func (GsPluginLoader *plugin_loader)
 	}
 }
 
+/* An app whose own origin is none of the official repositories is official
+ * all the same when its package comes from one, which the data of the
+ * package's ID names. An installed package has something before the origin
+ * there, which is no part of it: "installed:" or, from PackageKit's apt
+ * backend, how the package came to be installed. */
+static void
+gs_plugins_core_provenance_func (GsPluginLoader *plugin_loader)
+{
+	const struct {
+		const gchar *source_id;
+		gboolean official;
+	} vectors[] = {
+		{ "hello;2.12-1;amd64;debian-testing-main", TRUE },
+		{ "hello;2.12-1;amd64;installed:debian-testing-main", TRUE },
+		{ "hello;2.12-1;amd64;manual:debian-testing-main", TRUE },
+		{ "hello;2.12-1;amd64;auto:debian-testing-main", TRUE },
+		{ "hello;2.12-1;amd64;manual:code_stable-stable-main", FALSE },
+		{ "hello;2.12-1;amd64;manual:local", FALSE },
+	};
+
+	/* drop all caches */
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	for (gsize i = 0; i < G_N_ELEMENTS (vectors); i++) {
+		g_autofree gchar *id = g_strdup_printf ("hello%" G_GSIZE_FORMAT, i);
+		g_autoptr(GsApp) app = gs_app_new (id);
+		g_autoptr(GsPluginJob) plugin_job = NULL;
+		g_autoptr(GError) error = NULL;
+		gboolean ret;
+
+		g_test_message ("%s", vectors[i].source_id);
+
+		gs_app_add_source_id (app, vectors[i].source_id);
+		plugin_job = gs_plugin_job_refine_new_for_app (app,
+							       GS_PLUGIN_REFINE_FLAGS_NONE,
+							       GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE);
+		ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+		gs_test_flush_main_context ();
+		g_assert_no_error (error);
+		g_assert_true (ret);
+
+		g_assert_cmpint (gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE), ==, vectors[i].official);
+	}
+}
+
 int
 main (int argc, char **argv)
 {
@@ -250,6 +297,10 @@ main (int argc, char **argv)
 	os_release_filename = g_test_build_filename (G_TEST_DIST, "os-release", NULL);
 	g_assert_nonnull (os_release_filename);
 	g_setenv ("GS_TEST_OS_RELEASE_FILENAME", os_release_filename, TRUE);
+
+	/* the official repositories, as the provenance plugin reads them
+	 * when it is made */
+	g_setenv ("GS_TEST_PROVENANCE_SOURCES", "debian-*", TRUE);
 
 	/* fake some data */
 	xml = "<?xml version=\"1.0\"?>\n"
@@ -294,6 +345,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/core/generic-updates",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_generic_updates_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/provenance",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_provenance_func);
 	retval = g_test_run ();
 
 	/* Clean up. */

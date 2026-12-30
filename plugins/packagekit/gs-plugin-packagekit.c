@@ -2673,6 +2673,7 @@ sources_related_got_installed_cb (GObject      *source_object,
 
 	for (guint i = 0; i < gs_app_list_length (installed); i++) {
 		g_auto(GStrv) split = NULL;
+		const gchar *id;
 		GsApp *app = gs_app_list_index (installed, i);
 		split = pk_package_id_split (gs_app_get_default_source_id (app));
 		if (split == NULL) {
@@ -2684,8 +2685,9 @@ sources_related_got_installed_cb (GObject      *source_object,
 			refine_task_complete_operation_with_error (refine_task, g_steal_pointer (&local_error));
 			return;
 		}
-		if (g_str_has_prefix (split[PK_PACKAGE_ID_DATA], "installed:")) {
-			const gchar *id = split[PK_PACKAGE_ID_DATA] + 10;
+		id = gs_plugin_packagekit_data_get_origin (split[PK_PACKAGE_ID_DATA]);
+		/* only an installed package has something before its origin */
+		if (id != split[PK_PACKAGE_ID_DATA]) {
 			GsApp *app_tmp = g_hash_table_lookup (sources_hash, id);
 			if (app_tmp != NULL) {
 				g_debug ("found package %s from %s",

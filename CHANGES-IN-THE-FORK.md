@@ -89,6 +89,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   the official packages it makes itself.
 - On Tare, the packages of Tare's own archive are official, as Debian's are.
   Before, they counted as provided by a third party.
+- An installed package is official when its repository is. PackageKit says
+  of an installed deb how it came to be installed, `manual:` or `auto:`,
+  before its origin, where the store expected `installed:`, so a package
+  with no catalogue entry matched none of the official repositories.
 
 ## Sources of an app
 

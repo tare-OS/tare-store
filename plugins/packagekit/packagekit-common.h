@@ -32,6 +32,7 @@ void		gs_plugin_packagekit_set_metadata_from_package	(GsPlugin *plugin,
 								 PkPackage *package);
 GHashTable *	gs_plugin_packagekit_details_array_to_hash	(GPtrArray *array);
 gboolean	gs_plugin_packagekit_package_id_is_installed	(const gchar *package_id);
+const gchar	*gs_plugin_packagekit_data_get_origin		(const gchar *data);
 void		gs_plugin_packagekit_refine_details_app		(GsPlugin *plugin,
 								 GHashTable *details_collection,
 								 GHashTable *prepared_updates,

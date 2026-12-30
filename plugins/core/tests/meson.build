@@ -52,6 +52,7 @@ foreach test_name, extra_args : core_tests
       gs_plugin_appstream,
       gs_plugin_generic_updates,
       gs_plugin_os_release,
+      gs_plugin_provenance,
     ],
     suite: ['plugins', 'core'],
   )

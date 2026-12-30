@@ -178,6 +178,10 @@ refine_app (GsPlugin                    *plugin,
             GCancellable                *cancellable,
             GError                     **error)
 {
+	/* what the data of a package ID has before the origin of an installed
+	 * package: "installed:" or, from PackageKit's apt backend, how the
+	 * package came to be installed */
+	const gchar * const installed_prefixes[] = { "installed:", "manual:", "auto:" };
 	const gchar *origin;
 	guint quirks;
 
@@ -211,9 +215,14 @@ refine_app (GsPlugin                    *plugin,
 	origin = g_strrstr (origin, ";");
 	if (origin == NULL)
 		return TRUE;
-	if (g_str_has_prefix (origin + 1, "installed:"))
-		origin += 10;
-	if (gs_plugin_provenance_find_repo_flags (repos, provenance_wildcards, compulsory_wildcards, origin + 1, &quirks))
+	origin++;
+	for (gsize i = 0; i < G_N_ELEMENTS (installed_prefixes); i++) {
+		if (g_str_has_prefix (origin, installed_prefixes[i])) {
+			origin += strlen (installed_prefixes[i]);
+			break;
+		}
+	}
+	if (gs_plugin_provenance_find_repo_flags (repos, provenance_wildcards, compulsory_wildcards, origin, &quirks))
 		gs_plugin_provenance_add_quirks (app, quirks);
 
 	return TRUE;
