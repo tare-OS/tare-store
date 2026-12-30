@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Apps whose Debian package and Flatpak have different IDs. An ID is all the
+  store has to tell that two entries are one app, so without this it lists
+  such an app twice, and neither page offers the other source.
+
+  Each entry is added to the catalogue entry of the package with that ID, where
+  there is one, and says that it provides the ID of the Flatpak too. It
+  adds no app by itself. An app belongs here only when both are the same
+  program, and neither says so in its own metadata.
+-->
+<components version="1.0" origin="tare-store">
+  <component merge="append">
+    <id>com.anthropic.Claude.desktop</id>
+    <provides>
+      <id>com.anthropic.ClaudeDesktop</id>
+    </provides>
+  </component>
+  <component merge="append">
+    <id>com.microsoft.VSCode.desktop</id>
+    <provides>
+      <id>com.visualstudio.code</id>
+    </provides>
+  </component>
+  <component merge="append">
+    <id>firefox.desktop</id>
+    <provides>
+      <id>org.mozilla.firefox</id>
+    </provides>
+  </component>
+</components>

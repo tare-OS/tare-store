@@ -83,6 +83,14 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   or `.sources` file in `/etc/apt/sources.list.d`, instead of a `.repo` file
   in `/etc/yum.repos.d`.
 
+## Sources of an app
+
+- The Debian package and the Flatpak of VS Code, Claude and Firefox are one
+  app with several sources. Their IDs differ, and nothing in their metadata
+  says that they are the same, so the store listed such an app twice, and
+  neither page offered the other source. The store installs a catalogue
+  file, `data/catalog/tare-store-same-apps.xml`, which links the two IDs.
+
 ## Icons
 
 - An app is drawn with the icon the icon theme has for it, found by the

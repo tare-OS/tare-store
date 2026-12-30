@@ -32,7 +32,7 @@ DESKTOP_COPIES := $(or $(TMPDIR),/tmp)/tare-store-check
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf " %-6s %s\n", $$1, $$2}' $(THIS_MAKEFILE)
 
-check: ## Lint the scripts, the metainfo and the desktop files
+check: ## Lint the scripts, the metainfo, the catalogue and the desktop files
 	@branch=$${GITHUB_HEAD_REF:-$$(git rev-parse --abbrev-ref HEAD)}; \
 	case $$branch in dev/v*) \
 		if [ "$$branch" != "dev/v$(VERSION)" ]; then \
@@ -43,6 +43,7 @@ check: ## Lint the scripts, the metainfo and the desktop files
 	esac
 	git ls-files -z '*.sh' | xargs -0 shellcheck
 	git ls-files -z '*.metainfo.xml.in' | xargs -0 appstreamcli validate --no-net
+	git ls-files -z 'data/catalog/*.xml' | xargs -0 appstreamcli validate --no-net
 	@set -e; mkdir -p "$(DESKTOP_COPIES)"; \
 	for f in $$(git ls-files 'src/*.desktop.in'); do \
 		copy="$(DESKTOP_COPIES)/$$(basename "$$f" .in)"; \

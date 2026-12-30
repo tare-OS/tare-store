@@ -1,3 +1,4 @@
+subdir('catalog')
 subdir('metainfo')
 subdir('icons')
 
