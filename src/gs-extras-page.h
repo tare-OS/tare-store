@@ -31,6 +31,7 @@ typedef enum {
 } GsExtrasPageMode;
 
 const gchar		*gs_extras_page_mode_to_string		(GsExtrasPageMode	  mode);
+GsExtrasPageMode	 gs_extras_page_mode_from_string	(const gchar		 *str);
 void			 gs_extras_page_search			(GsExtrasPage		 *self,
 								 const gchar 		 *mode,
 								 gchar			**resources,

@@ -2479,6 +2479,12 @@ gs_shell_show_category (GsShell *shell, GsCategory *category)
 
 void gs_shell_show_extras_search (GsShell *shell, const gchar *mode, gchar **resources, const gchar *desktop_id, const gchar *ident)
 {
+	/* any program of the session can ask, with any mode */
+	if (gs_extras_page_mode_from_string (mode) == GS_EXTRAS_PAGE_MODE_UNKNOWN) {
+		g_debug ("ignoring a request for extras with the unknown mode '%s'", mode);
+		return;
+	}
+
 	save_back_entry (shell);
 	gs_extras_page_search (GS_EXTRAS_PAGE (shell->pages[GS_SHELL_MODE_EXTRAS]), mode, resources, desktop_id, ident);
 	gs_shell_change_mode (shell, GS_SHELL_MODE_EXTRAS, NULL, TRUE);

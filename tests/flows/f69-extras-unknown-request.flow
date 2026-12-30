@@ -1,0 +1,29 @@
+# F69: another program asks the store to look for resources with a kind of
+# request the store does not know, as any program of the session can with
+# the `install-resources` action. The store asserted that it knew every
+# kind, and was gone. It leaves the request alone, stays on its page, and
+# answers the next request it does know.
+
+mark unknown
+extras install-flow-resources text/x-flow
+sleep 500
+
+mark known
+extras install-mime-types text/x-flow
+wait extras.stack=results
+wait jobs=0
+quit
+
+[expect]
+never mode=extras @unknown
+eventually extras.ids=org.flows.ViewerOne,org.flows.ViewerTwo @known
+
+[catalog]
+
+[app org.flows.ViewerOne]
+name=Viewer One
+provides=text/x-flow
+
+[app org.flows.ViewerTwo]
+name=Viewer Two
+provides=text/x-flow

@@ -172,7 +172,9 @@ wanted_add (GHashTable  *wanted,
 	g_hash_table_insert (wanted, key, item);
 }
 
-static GsExtrasPageMode
+/* The mode comes from another program: %GS_EXTRAS_PAGE_MODE_UNKNOWN for
+ * one the page does not have */
+GsExtrasPageMode
 gs_extras_page_mode_from_string (const gchar *str)
 {
 	if (g_strcmp0 (str, "install-package-files") == 0)
@@ -192,7 +194,7 @@ gs_extras_page_mode_from_string (const gchar *str)
 	if (g_strcmp0 (str, "install-printer-drivers") == 0)
 		return GS_EXTRAS_PAGE_MODE_INSTALL_PRINTER_DRIVERS;
 
-	g_assert_not_reached ();
+	return GS_EXTRAS_PAGE_MODE_UNKNOWN;
 }
 
 const gchar *

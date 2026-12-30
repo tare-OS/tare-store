@@ -1487,7 +1487,8 @@ script_run_step (Step *step)
 	}
 	if (g_str_equal (step->cmd, "extras")) {
 		g_auto(GStrv) args = g_strsplit (step->arg != NULL ? step->arg : "", " ", -1);
-		/* the page asserts that it knows the mode */
+		/* the shell ignores a mode it does not know; fail on what
+		 * cannot be one */
 		if (args[0] == NULL || args[1] == NULL || !g_str_has_prefix (args[0], "install-"))
 			return STEP_FAILED;
 		gs_shell_show_extras_ui (trace->shell, args[0], args + 1);
