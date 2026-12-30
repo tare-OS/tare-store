@@ -1,0 +1,57 @@
+# F68: the rows of the origin popover for debs, whose apt source has no
+# name of its own. Each row read "Unknown source" under an ID or a host:
+# no package named the host of its source, and the row took that for a
+# source nobody knows.
+#
+# - A deb is named by its origin. When that is the host itself, the row has
+#   no second line to repeat it.
+# - A deb whose host is not known has no second line either.
+# - A deb of Debian's has Debian's host below its name, as a Flatpak remote
+#   has its own.
+mark host
+search Editor
+wait search.stack=results
+details org.flows.Editor
+wait details.stack=ready
+sleep 700
+
+mark bare
+back
+search Tool
+wait search.stack=results
+details org.flows.Tool
+wait details.stack=ready
+sleep 700
+
+mark debian
+back
+search Calc
+wait search.stack=results
+details org.flows.Calc
+wait details.stack=ready
+sleep 700
+quit
+
+[expect]
+sequence details.sources @host packages\.example\.com
+sequence details.sources @bare tool_stable-stable-main
+sequence details.sources @debian Debian\|deb\.debian\.org
+
+[settings]
+official-repos=['debian-*']
+
+[catalog]
+
+[app org.flows.Editor@packages.example.com]
+name=Editor
+deb=true
+hostname=packages.example.com
+
+[app org.flows.Tool@tool_stable-stable-main]
+name=Tool
+deb=true
+
+[app org.flows.Calc@debian-forky-main]
+name=Calc
+deb=true
+hostname=deb.debian.org

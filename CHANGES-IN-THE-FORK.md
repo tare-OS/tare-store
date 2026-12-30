@@ -106,6 +106,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   from the `Release` files apt keeps of its sources, in a thread. Before,
   nothing named the host of a package's source, and every package's row in
   the list of an app's sources read "Unknown source".
+- A source whose host is not known, or whose host is already its name, has
+  no second line in that list. "Unknown source" read as a warning about a
+  source the person added themselves.
 
 ## Icons
 

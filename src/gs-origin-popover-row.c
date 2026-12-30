@@ -99,10 +99,17 @@ refresh_ui (GsOriginPopoverRow *row)
 		info = g_steal_pointer (&url);
 	}
 
-	if (info != NULL)
+	/* the second line says where the source is. A source with no host
+	 * known has none, and neither has one whose name is its host: a
+	 * line which says "Unknown source" reads as a warning about the
+	 * source, and one which repeats the name says nothing. */
+	if (info != NULL && (origin_ui == NULL || g_ascii_strcasecmp (info, origin_ui) != 0)) {
 		gtk_label_set_text (GTK_LABEL (priv->info_label), info);
-	else
-		gtk_label_set_text (GTK_LABEL (priv->info_label), _("Unknown source"));
+		gtk_widget_set_visible (priv->info_label, TRUE);
+	} else {
+		gtk_label_set_text (GTK_LABEL (priv->info_label), "");
+		gtk_widget_set_visible (priv->info_label, FALSE);
+	}
 
 	gtk_widget_set_visible (priv->installed_image, gs_app_is_installed (priv->app));
 	gtk_widget_set_visible (priv->beta_box, gs_app_has_quirk (priv->app, GS_APP_QUIRK_FROM_DEVELOPMENT_REPOSITORY));
@@ -147,6 +154,25 @@ gs_origin_popover_row_get_app (GsOriginPopoverRow *row)
 	GsOriginPopoverRowPrivate *priv = gs_origin_popover_row_get_instance_private (row);
 	return priv->app;
 }
+
+#ifdef ENABLE_UI_TRACE
+/* Adds what the row says to the array being built, for the UI trace of the
+ * flow tests: its name, and after a "|" its second line when it shows one */
+void
+gs_origin_popover_row_describe_ui (GsOriginPopoverRow *row,
+                                   JsonBuilder        *builder)
+{
+	GsOriginPopoverRowPrivate *priv = gs_origin_popover_row_get_instance_private (row);
+	const gchar *name = gtk_label_get_text (GTK_LABEL (priv->name_label));
+
+	if (gtk_widget_get_visible (priv->info_label)) {
+		g_autofree gchar *text = g_strdup_printf ("%s|%s", name, gtk_label_get_text (GTK_LABEL (priv->info_label)));
+		json_builder_add_string_value (builder, text);
+	} else {
+		json_builder_add_string_value (builder, name);
+	}
+}
+#endif  /* ENABLE_UI_TRACE */
 
 void
 gs_origin_popover_row_set_selected (GsOriginPopoverRow *row, gboolean selected)

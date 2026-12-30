@@ -3938,6 +3938,16 @@ gs_details_page_describe_ui (GsDetailsPage *self,
 	json_builder_set_member_name (builder, "source_label");
 	json_builder_add_string_value (builder, gtk_label_get_text (GTK_LABEL (self->origin_packaging_label)));
 
+	/* the rows of the origin popover: the sources of the app */
+	json_builder_set_member_name (builder, "sources");
+	json_builder_begin_array (builder);
+	for (GtkWidget *child = gtk_widget_get_first_child (self->origin_popover_list_box);
+	     child != NULL; child = gtk_widget_get_next_sibling (child)) {
+		if (GS_IS_ORIGIN_POPOVER_ROW (child))
+			gs_origin_popover_row_describe_ui (GS_ORIGIN_POPOVER_ROW (child), builder);
+	}
+	json_builder_end_array (builder);
+
 	/* what the safety tile says of the app */
 	gs_app_context_bar_describe_ui (self->context_bar, builder);
 

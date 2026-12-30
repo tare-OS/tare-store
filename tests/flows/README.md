@@ -130,7 +130,9 @@ where the path names a member of the frame (`mode`, `updates_badge` (the
 number on the Updates tab), `details.buttons`,
 `details.app.state`, `details.source` (`<origin>:<scope>` of the app
 shown), `details.source_label` (the name of that source on the origin
-button), `details.safety` (what the safety tile says below its title),
+button), `details.sources` (the rows of the origin popover: the name of
+each source, and after a `|` its second line when the row shows one),
+`details.safety` (what the safety tile says below its title),
 `details.addons` (the addon rows: `id`, `label`, the state label
 or none, `button`, `install` or `remove`, `(off)` while it cannot be
 pressed, and `progress`, `none`, `unknown` or a percentage),
@@ -252,7 +254,10 @@ button), `launchers=<list>` (more launchers, exported as
 not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop categories, such as
 `Game;ActionGame`), `large_icon=true` (its picture is 128 px wide, the
 size the details page shows), `theme_icon=<name>` (the icon name its catalogue
-entry gives besides that picture, as a Debian package's does), `released_days_ago=<n>` (its release date,
+entry gives besides that picture, as a Debian package's does), `deb=true`
+(a package with the packaging format deb, as PackageKit's are),
+`hostname=<host>` (the host of its source, as the plugin of the source
+finds it), `released_days_ago=<n>` (its release date,
 found by the overview's recent query for up to 30 days), `provides=<list>`
 (tags such as MIME types, found by the extras page) and
 `repository=<name>` (for `fake repository`), `addons=<list>` (the IDs
