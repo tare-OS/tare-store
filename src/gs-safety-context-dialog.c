@@ -871,3 +871,40 @@ gs_safety_context_dialog_set_store (GsSafetyContextDialog *self,
 	gs_safety_context_dialog_update_handle (self);
 	update_permissions_list (self);
 }
+
+#ifdef ENABLE_UI_TRACE
+/* The label which shows the subtitle of @widget, a row: the text it
+ * draws, which is not the subtitle it was given when that was taken for
+ * markup */
+static GtkWidget *
+find_subtitle_label (GtkWidget *widget)
+{
+	if (GTK_IS_LABEL (widget) && gtk_widget_has_css_class (widget, "subtitle"))
+		return widget;
+
+	for (GtkWidget *child = gtk_widget_get_first_child (widget);
+	     child != NULL;
+	     child = gtk_widget_get_next_sibling (child)) {
+		GtkWidget *label = find_subtitle_label (child);
+		if (label != NULL)
+			return label;
+	}
+
+	return NULL;
+}
+
+/* Adds what the Source row shows to the object being built, for the UI
+ * trace of the flow tests */
+void
+gs_safety_context_dialog_describe_ui (GsSafetyContextDialog *self,
+                                      JsonBuilder           *builder)
+{
+	GtkWidget *label = find_subtitle_label (GTK_WIDGET (self->source_row));
+
+	json_builder_set_member_name (builder, "safety_dialog");
+	json_builder_begin_object (builder);
+	json_builder_set_member_name (builder, "source");
+	json_builder_add_string_value (builder, (label != NULL) ? gtk_label_get_text (GTK_LABEL (label)) : "");
+	json_builder_end_object (builder);
+}
+#endif  /* ENABLE_UI_TRACE */

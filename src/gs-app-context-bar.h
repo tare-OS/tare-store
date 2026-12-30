@@ -37,6 +37,8 @@ void		 gs_app_context_bar_set_store	(GsAppContextBar	*self,
 #ifdef ENABLE_UI_TRACE
 void		 gs_app_context_bar_describe_ui	(GsAppContextBar	*self,
 						 JsonBuilder		*builder);
+gboolean	 gs_app_context_bar_click_ui	(GsAppContextBar	*self,
+						 const gchar		*tile);
 #endif
 
 G_END_DECLS

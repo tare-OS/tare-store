@@ -4018,6 +4018,8 @@ gs_details_page_click_ui (GsDetailsPage *self,
 	if (gs_details_page_get_state (self) != GS_DETAILS_PAGE_STATE_READY)
 		return FALSE;
 
+	if (g_strcmp0 (button, "safety") == 0)
+		return gs_app_context_bar_click_ui (self->context_bar, button);
 	if (g_strcmp0 (button, "install") == 0)
 		return gs_ui_trace_click (self->button_install);
 	if (g_strcmp0 (button, "update") == 0)

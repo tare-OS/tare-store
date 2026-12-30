@@ -1131,4 +1131,22 @@ gs_app_context_bar_describe_ui (GsAppContextBar *self,
 	json_builder_set_member_name (builder, "safety");
 	json_builder_add_string_value (builder, gtk_label_get_text (self->tiles[SAFETY_TILE].description));
 }
+
+/* Presses the tile named @tile, which opens its dialog: "safety". Fails
+ * where a user could not press it. */
+gboolean
+gs_app_context_bar_click_ui (GsAppContextBar *self,
+                             const gchar     *tile)
+{
+	GtkWidget *widget;
+
+	if (g_strcmp0 (tile, "safety") != 0)
+		return FALSE;
+
+	widget = self->tiles[SAFETY_TILE].tile;
+	if (!gtk_widget_get_mapped (widget) || !gtk_widget_is_sensitive (widget))
+		return FALSE;
+
+	return gtk_widget_activate (widget);
+}
 #endif  /* ENABLE_UI_TRACE */

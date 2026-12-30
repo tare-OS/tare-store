@@ -119,6 +119,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   dialog, the host of the source follows it: "Anthropic •
   downloads.claude.ai". The source chose the name, and could have chosen
   "Debian".
+- The safety dialog shows the name of a source, a licence and a package
+  name as they are written. It took them for markup, so a name with "&" left
+  its row empty, and one with tags could show a link there.
 
 ## Icons
 
