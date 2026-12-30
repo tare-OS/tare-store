@@ -318,6 +318,16 @@ main (int argc, char **argv)
 		"    <summary>The universal operating system</summary>\n"
 		"    <pkgname>base-files</pkgname>\n"
 		"  </component>\n"
+		/* a component without an ID: the index of the components
+		 * by ID took its NULL as a key and crashed on the first
+		 * refine, and the search for "yellow", which matches it,
+		 * never ended */
+		"  <component type=\"desktop\">\n"
+		"    <id/>\n"
+		"    <name>nameless</name>\n"
+		"    <summary>A component whose ID is empty</summary>\n"
+		"    <pkgname>nameless</pkgname>\n"
+		"  </component>\n"
 		"  <info>\n"
 		"    <scope>user</scope>\n"
 		"  </info>\n"
