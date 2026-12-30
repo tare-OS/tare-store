@@ -4,14 +4,15 @@
 # Piotr Drąg <piotrdrag@gmail.com>, 2012-2025.
 # Aviary.pl <community-poland@mozilla.org>, 2012-2025.
 # Victoria Niedzielska <victorian@gnome.org>, 2026.
+# Tomasz Bojanowski <tomasz@bojanowski.me>, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: gnome-software\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnome-software/issues\n"
-"POT-Creation-Date: 2026-06-10 15:27+0000\n"
-"PO-Revision-Date: 2026-07-04 13:05+0200\n"
-"Last-Translator: Victoria Niedzielska <victorian@gnome.org>\n"
+"POT-Creation-Date: 2026-10-28 12:11+0000\n"
+"PO-Revision-Date: 2026-11-07 13:05+0100\n"
+"Last-Translator: Tomasz Bojanowski <tomasz@bojanowski.me>\n"
 "Language-Team: Polish <https://l10n.gnome.org/teams/pl/>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -217,7 +218,7 @@ msgstr "Czas ostatniego sprawdzenia aktualizacji"
 
 #: data/org.gnome.software.gschema.xml:51
 msgid "The last upgrade notification timestamp"
-msgstr "Czas ostatniego powiadomienia o aktualizacji"
+msgstr "Czas ostatniego powiadomienia o aktualizacji systemu"
 
 #: data/org.gnome.software.gschema.xml:55
 msgid "The last update notification timestamp"
@@ -243,7 +244,7 @@ msgid ""
 "means to never check the server if the image already exists in the cache."
 msgstr ""
 "Wybranie większej wartości oznacza mniej wycieczek do zdalnego serwera, ale "
-"wyświetlenie aktualizacji zrzutów ekranu mogą zająć więcej czasu. Wartość 0 "
+"wyświetlenie aktualizacji zrzutów ekranu może zająć więcej czasu. Wartość 0 "
 "oznacza, że serwer nigdy nie zostanie sprawdzony, jeśli obraz już istnieje "
 "w pamięci podręcznej."
 
@@ -652,7 +653,7 @@ msgstr "Udostępnianie położenia"
 #: src/gs-age-rating-context-dialog.c:336
 msgid "No information regarding sharing of physical location with other users"
 msgstr ""
-"Brak informacji o udostępnianiu rzeczywistego adresu innym użytkownikom"
+"Brak informacji o udostępnianiu fizycznego położenia innym użytkownikom"
 
 # I really wish "homophobia" was a category instead of this :/
 #. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
@@ -815,7 +816,7 @@ msgstr "Aplikacja %s jest odpowiednia dla wszystkich"
 #: src/gs-age-rating-context-dialog.c:1025
 #, c-format
 msgid "%s is suitable for toddlers"
-msgstr "Aplikacja %s jest odpowiednia dla niemowląt"
+msgstr "Aplikacja %s jest odpowiednia dla maluchów"
 
 #. Translators: This is a dialogue title which indicates that an app is suitable
 #. * for children up to around age 5. The placeholder is the app name.
@@ -1054,7 +1055,7 @@ msgstr "Informacje o aktualizacji"
 
 #: src/gs-app-details-page.ui:27 src/gs-app-row.c:601
 msgid "Requires additional permissions"
-msgstr "Wymaga dodatkowych uprawnień."
+msgstr "Wymaga dodatkowych uprawnień"
 
 #: src/gs-app-reviews-dialog.c:135
 msgid "Invalid ratings data received from server"
@@ -1111,7 +1112,7 @@ msgstr "TRYB"
 
 #: src/gs-application.c:135
 msgid "Search for applications"
-msgstr "Wyszukaj aplikacje"
+msgstr "Wyszukuje aplikacje"
 
 #: src/gs-application.c:135
 msgid "SEARCH"
@@ -1202,7 +1203,8 @@ msgid "translator-credits"
 msgstr ""
 "Piotr Drąg <piotrdrag@gmail.com>, 2012-2025\n"
 "Aviary.pl <community-poland@mozilla.org>, 2012-2025\n"
-"Victoria Niedzielska <victorian@gnome.org>, 2026"
+"Victoria Niedzielska <victorian@gnome.org>, 2026\n"
+"Tomasz Bojanowski <tomasz@bojanowski.me>, 2026"
 
 #. TRANSLATORS: we tried to show an app that did not exist
 #: src/gs-application.c:666
@@ -1386,7 +1388,7 @@ msgstr "Dostarczane przez stronę trzecią"
 #. * It’s used in a context tile, so should be short.
 #: src/gs-app-context-bar.c:494
 msgid "Software no longer supported"
-msgstr "Oprogramowanie nie jest już wspierane"
+msgstr "Oprogramowanie jest bez wsparcia"
 
 #. Translators: This indicates an app’s source code is freely available, so can be audited for security.
 #. * It’s used in a context tile, so should be short.
@@ -1514,7 +1516,7 @@ msgstr "Do gry wymaga kontrolera"
 #. * short and in title case.
 #: src/gs-app-context-bar.c:737
 msgid "Adaptive"
-msgstr "Adaptacyjny"
+msgstr "Adaptacyjna"
 
 #: src/gs-app-context-bar.c:738
 msgid "Works on phones, tablets and desktops"
@@ -1843,7 +1845,7 @@ msgstr ""
 #. TRANSLATORS: this is button text to not ask about non-free content again
 #: src/gs-common.c:273
 msgid "Don’t _Warn Again"
-msgstr "_Bez ostrzegania ponownie"
+msgstr "Nie ostrzegaj pono_wnie"
 
 #. TRANSLATORS: button text
 #: src/gs-common.c:282
@@ -1890,7 +1892,7 @@ msgid "An app has been uninstalled"
 msgid_plural "Apps have been uninstalled"
 msgstr[0] "Odinstalowano aplikację"
 msgstr[1] "Odinstalowano aplikacje"
-msgstr[2] "Odinstalowano aplikacji"
+msgstr[2] "Odinstalowano aplikacje"
 
 #. TRANSLATORS: the new apps will not be run until we restart
 #: src/gs-common.c:813
@@ -2116,7 +2118,7 @@ msgstr "Gry przygodowe"
 #: lib/gs-desktop-data.c:99
 msgctxt "Menu of Games"
 msgid "Arcade"
-msgstr "Gry platformowe"
+msgstr "Gry zręcznościowe"
 
 #: lib/gs-desktop-data.c:102
 msgctxt "Menu of Games"
@@ -2256,7 +2258,7 @@ msgstr "Historyczne"
 #: lib/gs-desktop-data.c:210
 msgctxt "Menu of Reference"
 msgid "Lifestyle"
-msgstr "Luksusowe"
+msgstr "Styl życia"
 
 #: lib/gs-desktop-data.c:213
 msgctxt "Menu of Reference"
@@ -2540,13 +2542,13 @@ msgstr "Inne aplikacje od %s"
 #: src/gs-details-page.c:1463
 #, c-format
 msgid "Developer %s has proven the ownership of %s"
-msgstr "Autor %s dowiódł posiadanie aplikacji %s"
+msgstr "Autor %s dowiódł, że jest właścicielem aplikacji %s"
 
 #. Translators: the %s is replaced with the app id
 #: src/gs-details-page.c:1466
 #, c-format
 msgid "Developer has proven the ownership of %s"
-msgstr "Autor dowiódł posiadanie aplikacji %s"
+msgstr "Autor dowiódł, że jest właścicielem aplikacji %s"
 
 #. TRANSLATORS: we need a remote server to process
 #: src/gs-details-page.c:1821
@@ -2562,7 +2564,7 @@ msgstr ""
 msgid ""
 "This app is already provided by your distribution and should not be replaced."
 msgstr ""
-"Ta aplikacja jest już dostarczana przez Twoją dystrybucję i nie powinna być "
+"Ta aplikacja jest już dostarczana przez dystrybucję i nie powinna być "
 "zastąpiona."
 
 #: src/gs-details-page.c:1927
@@ -2679,8 +2681,8 @@ msgstr "Dodatki"
 #: src/gs-details-page.ui:606
 msgid "This app can only be used when there is an active internet connection."
 msgstr ""
-"Ta aplikacja może być używana tylko, kiedy dostępne jest aktywne połączenie "
-"internetowe."
+"Ta aplikacja może być używana tylko wtedy, kiedy dostępne jest aktywne "
+"połączenie internetowe."
 
 #: src/gs-details-page.ui:629
 msgid "Software Repository Included"
@@ -3454,7 +3456,7 @@ msgid ""
 "\n"
 "You may or may not be able to contribute to this app."
 msgstr ""
-"Ta aplikacja nie podaje na warunkach jakiej licencji jest tworzona i może "
+"Ta aplikacja nie podaje, na warunkach jakiej licencji jest tworzona i może "
 "być własnościowa. Może być niebezpieczna na trudne do wykrycia sposoby "
 "i może zmienić się niespodziewanie.\n"
 "\n"
@@ -3835,7 +3837,7 @@ msgid ""
 "features are therefore paused when on metered network connections and when "
 "power saver is on."
 msgstr ""
-"Wyszukiwanie i pobieranie aktualizacji używa dane i prąd. Z tego powodu "
+"Wyszukiwanie i pobieranie aktualizacji zużywa dane i energię. Z tego powodu "
 "funkcje automatycznego aktualizowania są wstrzymane podczas korzystania "
 "z taryfowych połączeń sieciowych i trybu oszczędzania energii."
 
@@ -3894,7 +3896,7 @@ msgid ""
 "Installed software is incompatible with %s, and will be automatically "
 "removed during upgrade."
 msgstr ""
-"Zainstalowane oprogramowanie jest niezgodna z systemem %s i zostanie "
+"Zainstalowane oprogramowanie jest niezgodne z systemem %s i zostanie "
 "automatycznie usunięte podczas aktualizacji systemu."
 
 #: src/gs-removal-dialog.ui:6
@@ -3988,7 +3990,7 @@ msgstr "Nie udało się wyszukać podobnych aplikacji"
 
 #: src/gs-repos-dialog.c:569 src/gs-repos-dialog.c:629
 msgid "Unable to load repositories"
-msgstr "Nie można załadować repozytoriów"
+msgstr "Nie można wczytać repozytoriów"
 
 #: src/gs-repos-dialog.c:685
 msgid "Enable New Repositories"
@@ -4019,7 +4021,7 @@ msgstr "Repozytoria Fedory dostarczane przez stronę trzecią"
 #: src/gs-repos-dialog.c:777 src/gs-repos-dialog.c:800
 msgid "Unable to load Fedora third party repositories"
 msgstr ""
-"Nie można załadować repozytoriów Fedory dostarczanych przez stronę trzecią"
+"Nie można wczytać repozytoriów Fedory dostarczanych przez stronę trzecią"
 
 #. TRANSLATORS: this is the fallback text we use if we can't
 #. figure out the name of the operating system
@@ -4539,7 +4541,7 @@ msgstr "Niezabezpieczone zależności"
 msgid ""
 "Software or its dependencies are no longer supported and may be insecure"
 msgstr ""
-"Oprogramowanie lub jego zależności nie są już wspierane, a jego "
+"Oprogramowanie lub jego zależności nie są już obsługiwane, a jego "
 "bezpieczeństwo może być niepewne"
 
 #: src/gs-safety-context-dialog.c:464
@@ -5581,7 +5583,7 @@ msgstr "W tym: %s, %s i %s."
 #. TRANSLATORS: this is when the current operating system version goes end-of-life
 #: src/gs-update-monitor.c:755
 msgid "System Has Reached End of Life"
-msgstr "System nie jest już wspierany"
+msgstr "System jest bez wsparcia"
 
 #. TRANSLATORS: this is the message dialog for the distro EOL notice
 #: src/gs-update-monitor.c:757
@@ -5685,7 +5687,7 @@ msgid ""
 "There were security issues with the update. Please consult your software "
 "provider for more details."
 msgstr ""
-"Aktualizacja zawiera błędy bezpieczeństwa. Proszę skontaktować się "
+"Wystąpiły problemy z zabezpieczeniami aktualizacji. Proszę skontaktować się "
 "z dostawcą oprogramowania, aby dowiedzieć się więcej."
 
 #. TRANSLATORS: we ran out of disk space
@@ -5738,7 +5740,7 @@ msgid ""
 "charges."
 msgstr ""
 "Wyszukiwanie aktualizacji na połączeniu komórkowym może spowodować "
-"naniesienie opłat."
+"naliczenie opłat."
 
 #. TRANSLATORS: this is a link to the control-center network panel
 #: src/gs-updates-page.c:856
@@ -5787,7 +5789,7 @@ msgid ""
 "charges"
 msgstr ""
 "Wyszukiwanie aktualizacji na połączeniu komórkowym może spowodować "
-"naniesienie opłat"
+"naliczenie opłat"
 
 #: src/gs-updates-page.ui:183
 msgid "_Check Anyway"
@@ -6008,7 +6010,7 @@ msgstr "Dodawanie, usuwanie i aktualizowanie oprogramowania na komputerze"
 #. Translators: Search terms to find this app. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 #: src/org.gnome.Software.desktop.in:11
 msgid "Updates;Upgrade;Sources;Repositories;Preferences;Install;Uninstall;Program;Software;App;Store;"
-msgstr "Aktualizacje;Aktualizuj;Zaktualizuj;Uaktualnienia;Uaktualnij;Update;Upgrade;Źródła;Źródło;Repozytoria;Repozytorium,Preferencje;Opcje;Ustawienia;Instalacja;Zainstaluj;Odinstaluj;Deinstalacja;Deinstaluj;Program;Oprogramowanie;Software;Aplikacja;Aplikacje;App;Apps;Sklep;Store;"
+msgstr "Aktualizacje;Aktualizuj;Zaktualizuj;Uaktualnienia;Uaktualnij;Update;Upgrade;Źródła;Źródło;Repozytoria;Repozytorium;Preferencje;Opcje;Ustawienia;Instalacja;Zainstaluj;Odinstaluj;Deinstalacja;Deinstaluj;Program;Oprogramowanie;Software;Aplikacja;Aplikacje;App;Apps;Sklep;Store;"
 
 #. Translators: The "%s" is replaced with an app name, like "NVIDIA Linux Graphics Driver".
 #. This is the first part of a system notification.
@@ -6393,7 +6395,7 @@ msgstr "Aktualizacja baterii %s"
 #: plugins/fwupd/gs-fwupd-app.c:268
 #, c-format
 msgid "%s Camera Update"
-msgstr "Aktualizacja aparatu %s"
+msgstr "Aktualizacja kamery %s"
 
 #. TRANSLATORS: TPM refers to a Trusted Platform Module
 #: plugins/fwupd/gs-fwupd-app.c:272
@@ -6648,3 +6650,96 @@ msgstr "Składnik systemu"
 #, c-format
 msgid "Removing sysupdate job '%s' failed with status %i"
 msgstr "Usunięcie zadania sysupdate „%s” się nie powiodło ze stanem %i"
+
+#: src/gs-application.c:164
+msgid "Show the updates page and start checking for available updates"
+msgstr ""
+"Wyświetla stronę aktualizacji i rozpoczyna wyszukiwanie dostępnych "
+"aktualizacji"
+
+#: src/gs-shortcuts-dialog.ui:13
+msgctxt "shortcut window"
+msgid "Navigation"
+msgstr "Nawigacja"
+
+#: src/gs-shortcuts-dialog.ui:17
+msgctxt "shortcut window"
+msgid "Navigate to Explore Page"
+msgstr "Przejście do strony odkrywania"
+
+#: src/gs-shortcuts-dialog.ui:23
+msgctxt "shortcut window"
+msgid "Navigate to Installed Page"
+msgstr "Przejście do strony zainstalowanych"
+
+#: src/gs-shortcuts-dialog.ui:29
+msgctxt "shortcut window"
+msgid "Navigate to Updates Page"
+msgstr "Przejście do strony aktualizacji"
+
+#: src/gs-shortcuts-dialog.ui:35
+msgctxt "shortcut window"
+msgid "Open Search Bar"
+msgstr "Otwarcie paska wyszukiwania"
+
+#: src/gs-shortcuts-dialog.ui:41
+msgctxt "shortcut window"
+msgid "Open Main Menu"
+msgstr "Otwarcie menu głównego"
+
+#: src/gs-shortcuts-dialog.ui:49
+msgctxt "shortcut window"
+msgid "Windows"
+msgstr "Okna"
+
+#: src/gs-shortcuts-dialog.ui:53
+msgctxt "shortcut window"
+msgid "Open Preferences"
+msgstr "Otwarcie preferencji"
+
+#: src/gs-shortcuts-dialog.ui:59
+msgctxt "shortcut window"
+msgid "Open Software Repositories"
+msgstr "Otwarcie repozytoriów oprogramowania"
+
+#: src/gs-shortcuts-dialog.ui:65
+msgctxt "shortcut window"
+msgid "Close Main Window"
+msgstr "Zamknięcie głównego okna"
+
+#: src/gs-shortcuts-dialog.ui:73
+msgctxt "shortcut window"
+msgid "Updates Page"
+msgstr "Strona aktualizacji"
+
+#: src/gs-shortcuts-dialog.ui:77
+msgctxt "shortcut window"
+msgid "Check for Updates"
+msgstr "Wyszukanie aktualizacji"
+
+#: src/gs-shortcuts-dialog.ui:85
+msgctxt "shortcut window"
+msgid "Help"
+msgstr "Pomoc"
+
+#: src/gs-shortcuts-dialog.ui:89
+msgctxt "shortcut window"
+msgid "Open Keyboard Shortcuts"
+msgstr "Otwarcie skrótów klawiszowych"
+
+#: src/gs-summary-tile.c:184
+msgid "Driver indicates that it supports the current system"
+msgstr "Sterownik zgłasza, że obsługuje bieżący system"
+
+#. TRANSLATORS: Notification title, keep it short. Context: it’s been a long time since updates were checked.
+#: src/gs-update-monitor.c:271
+msgid "Could Not Check for Updates Recently"
+msgstr "Ostatnio nie można było wyszukać aktualizacji"
+
+#: src/gs-update-monitor.c:272
+msgid ""
+"Updates may have been paused due to being on a metered network, power saver "
+"mode, or game mode"
+msgstr ""
+"Aktualizacje mogły zostać wstrzymane z powodu połączenia taryfowego, trybu "
+"oszczędzania energii lub trybu gier"

@@ -123,6 +123,13 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   Before, the picture came first, so the store showed another icon than the
   rest of the desktop, and never one of Tare's own drawings.
 
+## Translations
+
+- Taken from GNOME Software, as of 2026-12-28: a new Azerbaijani
+  translation, and newer Valencian, Czech, Indonesian, Georgian, Latvian,
+  Polish, Brazilian Portuguese, Romanian and Slovak ones, for the sentences
+  the store still has.
+
 ## Tests and documents
 
 - The test data is Debian's: the `os-release` file and the second source

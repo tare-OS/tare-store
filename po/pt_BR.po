@@ -16,21 +16,22 @@
 # Juliano de Souza Camargo <julianosc@pm.me>, 2024-2026.
 # Álvaro Burns <>, 2025-2026.
 # Luiggi R. Cardoso <lrc@gnome.org>, 2026.
+# Pedro Lucas <pedrolucasdev644@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: gnome-software\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnome-software/issues\n"
-"POT-Creation-Date: 2026-08-28 18:12+0000\n"
-"PO-Revision-Date: 2026-08-23 13:58-0300\n"
-"Last-Translator: Luiggi R. Cardoso <lrc@gnome.org>\n"
+"POT-Creation-Date: 2026-11-05 16:30+0000\n"
+"PO-Revision-Date: 2026-12-16 21:55-0300\n"
+"Last-Translator: Pedro Lucas <pedrolucasdev644@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <https://br.gnome.org/traducao/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Gtranslator 50.0\n"
+"X-Generator: Poedit 3.9\n"
 "X-Project-Style: gnome\n"
 "X-DL-Team: pt_BR\n"
 "X-DL-Module: gnome-software\n"
@@ -1238,7 +1239,8 @@ msgstr ""
 "Leônidas Araújo <lerousvellt@hotmail.com>\n"
 "Matheus Barbosa <mdpb.matheus@gmail.com>\n"
 "Juliano de Souza Camargo <julianosc@pm.me>\n"
-"Luiggi R. Cardoso <lrc@gnome.org>"
+"Luiggi R. Cardoso <lrc@gnome.org>\n"
+"Pedro Lucas <pedrolucasdev644@gmail.com>"
 
 #. TRANSLATORS: we tried to show an app that did not exist
 #: src/gs-application.c:679
