@@ -1225,6 +1225,12 @@ gs_extras_page_search_gstreamer_resources (GsExtrasPage *self, gchar **resources
 
 		parts = g_strsplit (resources[i], "|", 2);
 
+		/* "<name>|<what provides it>", from another program */
+		if (g_strv_length (parts) != 2) {
+			g_debug ("ignoring codec '%s', expected a | delimiter", resources[i]);
+			continue;
+		}
+
 		search_data = g_slice_new0 (SearchData);
 		search_data->title = g_strdup (parts[0]);
 		search_data->search = g_strdup (parts[1]);
