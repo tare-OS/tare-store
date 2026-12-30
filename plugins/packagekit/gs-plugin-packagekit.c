@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include "packagekit-common.h"
+#include "gs-packagekit-apt-hosts.h"
 #include "gs-packagekit-helper.h"
 #include "gs-packagekit-task.h"
 #include "gs-plugin-private.h"
@@ -66,6 +67,9 @@
 /* Timeout to trigger auto-prepare update after the prepared update had been invalidated */
 #define PREPARE_UPDATE_TIMEOUT_SECS 30
 
+/* Where apt keeps the Release file of every source it has read */
+#define APT_LISTS_DIR "/var/lib/apt/lists"
+
 struct _GsPluginPackagekit {
 	GsPlugin		 parent;
 
@@ -89,6 +93,10 @@ struct _GsPluginPackagekit {
 	GCancellable		*proxy_settings_cancellable;  /* (nullable) (owned) */
 
 	GHashTable		*cached_sources; /* (nullable) (owned) (element-type utf8 GsApp); sources by id, each value is weak reffed */
+
+	GHashTable		*apt_hosts;  /* (nullable) (owned) (element-type utf8 utf8); the hosts of the apt sources by origin; %NULL until they are read, and again once apt's lists change */
+	guint			 apt_hosts_generation;  /* raised when apt's lists change, so that hosts read before are not kept */
+	GFileMonitor		*monitor_apt_lists;
 };
 
 G_DEFINE_TYPE (GsPluginPackagekit, gs_plugin_packagekit, GS_TYPE_PLUGIN)
@@ -244,6 +252,8 @@ gs_plugin_packagekit_dispose (GObject *object)
 	g_clear_pointer (&self->prepared_updates, g_hash_table_unref);
 	g_clear_object (&self->monitor);
 	g_clear_object (&self->monitor_trigger);
+	g_clear_object (&self->monitor_apt_lists);
+	g_clear_pointer (&self->apt_hosts, g_hash_table_unref);
 	if (self->offline_properties_id != 0) {
 		g_dbus_connection_signal_unsubscribe (gs_plugin_get_system_bus_connection (GS_PLUGIN (self)),
 						      self->offline_properties_id);
@@ -2085,6 +2095,7 @@ typedef struct {
 	GsAppList *lookup_list;  /* (not nullable) (owned), of @resolve_list */
 	GsPluginRefineRequireFlags require_flags;
 	guint read_at;  /* gs_app_state_clock_now() when the refine started */
+	gboolean origin_hostnames_done;  /* the hosts of the apt sources were asked for */
 } RefineData;
 
 static void
@@ -2134,6 +2145,105 @@ refine_task_add_operation (GTask *refine_task)
 	return g_object_ref (refine_task);
 }
 
+static void refine_task_complete_operation (GTask *refine_task);
+static void refine_task_complete_operation_with_error (GTask  *refine_task,
+						       GError *error);
+
+/* Whether the refine is to give @app the host of its apt source: a package
+ * of this plugin which has none, and is not a file, whose row names the file */
+static gboolean
+refine_app_wants_origin_hostname (GsPluginPackagekit *self,
+                                  GsApp              *app)
+{
+	return gs_app_has_management_plugin (app, GS_PLUGIN (self)) &&
+	       !gs_app_has_quirk (app, GS_APP_QUIRK_IS_WILDCARD) &&
+	       gs_app_get_kind (app) != AS_COMPONENT_KIND_REPOSITORY &&
+	       gs_app_get_local_file (app) == NULL &&
+	       gs_app_get_origin_hostname (app) == NULL;
+}
+
+static void
+refine_origin_hostnames (GsPluginPackagekit *self,
+                         GsAppList          *list,
+                         GHashTable         *hosts)
+{
+	for (guint i = 0; i < gs_app_list_length (list); i++) {
+		GsApp *app = gs_app_list_index (list, i);
+
+		if (refine_app_wants_origin_hostname (self, app))
+			gs_packagekit_apt_hosts_refine_app (hosts, app);
+	}
+}
+
+static void
+apt_hosts_load_thread_cb (GTask        *task,
+                          gpointer      source_object,
+                          gpointer      task_data,
+                          GCancellable *cancellable)
+{
+	g_task_return_pointer (task,
+			       gs_packagekit_apt_hosts_load (APT_LISTS_DIR, cancellable),
+			       (GDestroyNotify) g_hash_table_unref);
+}
+
+static void
+refine_apt_hosts_loaded_cb (GObject      *source_object,
+                            GAsyncResult *result,
+                            gpointer      user_data)
+{
+	GsPluginPackagekit *self = GS_PLUGIN_PACKAGEKIT (source_object);
+	g_autoptr(GTask) refine_task = G_TASK (user_data);
+	RefineData *data = g_task_get_task_data (refine_task);
+	guint generation = GPOINTER_TO_UINT (g_task_get_task_data (G_TASK (result)));
+	g_autoptr(GHashTable) hosts = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	hosts = g_task_propagate_pointer (G_TASK (result), &local_error);
+	if (hosts == NULL) {
+		refine_task_complete_operation_with_error (refine_task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	/* kept for the next refine, unless the lists changed meanwhile */
+	if (generation == self->apt_hosts_generation && self->apt_hosts == NULL)
+		self->apt_hosts = g_hash_table_ref (hosts);
+
+	refine_origin_hostnames (self, data->full_list, hosts);
+	refine_task_complete_operation (refine_task);
+}
+
+/* Gives the apps of the refine the hosts of their apt sources. apt's lists
+ * are read for that, in a thread, the first time and after they changed.
+ *
+ * Returns: %TRUE if an operation of @refine_task was started for it */
+static gboolean
+refine_task_start_origin_hostnames (GTask *refine_task)
+{
+	GsPluginPackagekit *self = GS_PLUGIN_PACKAGEKIT (g_task_get_source_object (refine_task));
+	RefineData *data = g_task_get_task_data (refine_task);
+	g_autoptr(GTask) load_task = NULL;
+	gboolean wanted = FALSE;
+
+	if (self->apt_hosts != NULL) {
+		refine_origin_hostnames (self, data->full_list, self->apt_hosts);
+		return FALSE;
+	}
+
+	for (guint i = 0; i < gs_app_list_length (data->full_list) && !wanted; i++)
+		wanted = refine_app_wants_origin_hostname (self, gs_app_list_index (data->full_list, i));
+	if (!wanted)
+		return FALSE;
+
+	load_task = g_task_new (self, g_task_get_cancellable (refine_task),
+				refine_apt_hosts_loaded_cb,
+				refine_task_add_operation (refine_task));
+	g_task_set_source_tag (load_task, refine_task_start_origin_hostnames);
+	g_task_set_task_data (load_task, GUINT_TO_POINTER (self->apt_hosts_generation), NULL);
+	g_task_run_in_thread (load_task, apt_hosts_load_thread_cb);
+
+	return TRUE;
+}
+
 static void
 refine_task_complete_operation (GTask *refine_task)
 {
@@ -2145,6 +2255,17 @@ refine_task_complete_operation (GTask *refine_task)
 	/* Have all operations completed? */
 	if (data->n_pending_operations == 0) {
 		g_assert (!data->completed);
+
+		/* The hosts of the apt sources come last, as the package IDs
+		 * which the operations found say best where a package comes
+		 * from. */
+		if (data->error == NULL && !data->origin_hostnames_done &&
+		    (data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME) != 0) {
+			data->origin_hostnames_done = TRUE;
+			if (refine_task_start_origin_hostnames (refine_task))
+				return;
+		}
+
 		data->completed = TRUE;
 
 		if (data->error != NULL)
@@ -3414,6 +3535,21 @@ gs_plugin_packagekit_get_properties_cb (GObject *source_object,
 	}
 }
 
+/* apt read its sources again, or was given another: the hosts read from its
+ * lists are read again when they are next asked for */
+static void
+gs_plugin_packagekit_apt_lists_changed_cb (GFileMonitor      *monitor,
+                                           GFile             *file,
+                                           GFile             *other_file,
+                                           GFileMonitorEvent  event_type,
+                                           gpointer           user_data)
+{
+	GsPluginPackagekit *self = GS_PLUGIN_PACKAGEKIT (user_data);
+
+	g_clear_pointer (&self->apt_hosts, g_hash_table_unref);
+	self->apt_hosts_generation++;
+}
+
 static void
 gs_plugin_packagekit_setup_async (GsPlugin            *plugin,
                                   GCancellable        *cancellable,
@@ -3441,6 +3577,7 @@ setup_proxy_settings_cb (GObject      *source_object,
 	GsPluginPackagekit *self = g_task_get_source_object (task);
 	GCancellable *cancellable = g_task_get_cancellable (task);
 	g_autoptr(GFile) file_trigger = NULL;
+	g_autoptr(GFile) file_apt_lists = NULL;
 	g_autoptr(GError) local_error = NULL;
 
 	if (!reload_proxy_settings_finish (self, result, &local_error))
@@ -3459,6 +3596,18 @@ setup_proxy_settings_cb (GObject      *source_object,
 	g_signal_connect (self->monitor, "changed",
 			  G_CALLBACK (gs_plugin_packagekit_prepared_update_changed_cb),
 			  self);
+
+	/* the hosts of the apt sources follow apt's lists; without the
+	 * monitor they are only as old as the first time they were read */
+	file_apt_lists = g_file_new_for_path (APT_LISTS_DIR);
+	self->monitor_apt_lists = g_file_monitor_directory (file_apt_lists,
+							    G_FILE_MONITOR_NONE,
+							    NULL,
+							    NULL);
+	if (self->monitor_apt_lists != NULL)
+		g_signal_connect (self->monitor_apt_lists, "changed",
+				  G_CALLBACK (gs_plugin_packagekit_apt_lists_changed_cb),
+				  self);
 
 	/* A Flatpak sandbox can't see the trigger file in the root of the
 	 * host, so there watch the properties of PackageKit, which say the

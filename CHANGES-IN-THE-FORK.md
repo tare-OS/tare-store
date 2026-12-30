@@ -101,6 +101,11 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   says that they are the same, so the store listed such an app twice, and
   neither page offered the other source. The store installs a catalogue
   file, `data/catalog/tare-store-same-apps.xml`, which links the two IDs.
+- A package's source says which host it comes from, `deb.debian.org` or
+  `packages.microsoft.com`, as a Flatpak remote does. The store reads it
+  from the `Release` files apt keeps of its sources, in a thread. Before,
+  nothing named the host of a package's source, and every package's row in
+  the list of an app's sources read "Unknown source".
 
 ## Icons
 

@@ -4,6 +4,7 @@ packagekit_tests = {
   'packagekit': {
     'source': [
       'packagekit.c',
+      '../gs-packagekit-apt-hosts.c',
       '../packagekit-common.c',
     ],
   },
