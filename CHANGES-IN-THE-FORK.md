@@ -87,6 +87,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   package took the name of the distribution, so on Tare, which is made from
   Debian, Debian's packages read "Tare". The distribution's name is kept for
   the official packages it makes itself.
+- On Tare, the packages of Tare's own archive are official, as Debian's are.
+  Before, they counted as provided by a third party.
 
 ## Sources of an app
 
