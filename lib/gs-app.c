@@ -5152,6 +5152,7 @@ gs_app_dup_origin_ui (GsApp *app,
 	g_autoptr(GsOsRelease) os_release = NULL;
 	const gchar *origin_str = NULL;
 	gboolean official;
+	gboolean debian;
 
 	g_return_val_if_fail (GS_IS_APP (app), NULL);
 
@@ -5174,8 +5175,8 @@ gs_app_dup_origin_ui (GsApp *app,
 	 * distribution made from Debian: the distribution names only the
 	 * official packages it makes itself. The origin starts with the
 	 * archive's own name, as in "debian-forky-main" */
-	if (official && priv->origin != NULL &&
-	    g_str_has_prefix (priv->origin, "debian-"))
+	debian = priv->origin != NULL && g_str_has_prefix (priv->origin, "debian-");
+	if (official && debian)
 		origin_str = "Debian";
 
 	if (!origin_str) {
@@ -5190,6 +5191,14 @@ gs_app_dup_origin_ui (GsApp *app,
 				origin_str = "Flathub";
 			else if (g_strcmp0 (gs_app_get_origin (app), "flathub-beta") == 0)
 				origin_str = "Flathub Beta";
+			/* an apt source has no name to show but its origin,
+			 * which is an ID or a host: a package from one is
+			 * named after who makes the app, as a company's own
+			 * source for its app is. Never a package of Debian's,
+			 * which makes packages of the apps of others. */
+			else if (priv->bundle_kind == AS_BUNDLE_KIND_PACKAGE && !debian &&
+				 priv->developer_name != NULL && priv->developer_name[0] != '\0')
+				origin_str = priv->developer_name;
 			else
 				origin_str = gs_app_get_origin (app);
 		}

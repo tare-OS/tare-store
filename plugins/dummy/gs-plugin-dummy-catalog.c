@@ -64,8 +64,9 @@
  * every app has.
  *
  * An app can be a deb (deb=true): a package, with the packaging format deb,
- * as PackageKit's are. It can name the host of its source
- * (hostname=<host>), as the plugin of its source finds.
+ * as PackageKit's are. It can name who makes it (developer=<name>), as its
+ * catalogue entry does, and the host of its source (hostname=<host>), as
+ * the plugin of its source finds.
  *
  * An app can have a large picture (large_icon=true), have been released some days ago
  * (released_days_ago=<n>), have more launchers than its own
@@ -127,6 +128,7 @@ typedef struct {
 	gboolean	 large_icon;
 	gchar		*theme_icon;  /* (nullable), the icon name its catalogue entry gives */
 	gboolean	 deb;  /* a package, with the packaging format deb */
+	gchar		*developer;  /* (nullable), who makes the app */
 	gchar		*hostname;  /* (nullable), the host of its source */
 	gint		 released_days_ago;  /* < 0 when unset */
 	gchar		**provides;  /* (nullable), such as MIME types */
@@ -198,6 +200,7 @@ catalog_entry_free (CatalogEntry *entry)
 	g_strfreev (entry->screenshots);
 	g_free (entry->version);
 	g_free (entry->theme_icon);
+	g_free (entry->developer);
 	g_free (entry->hostname);
 	g_free (entry);
 }
@@ -497,6 +500,7 @@ catalog_load (GsPluginDummyCatalog  *self,
 		entry->large_icon = g_key_file_get_boolean (key_file, groups[i], "large_icon", NULL);
 		entry->theme_icon = g_key_file_get_string (key_file, groups[i], "theme_icon", NULL);
 		entry->deb = g_key_file_get_boolean (key_file, groups[i], "deb", NULL);
+		entry->developer = g_key_file_get_string (key_file, groups[i], "developer", NULL);
 		entry->hostname = g_key_file_get_string (key_file, groups[i], "hostname", NULL);
 		entry->released_days_ago = -1;
 		if (g_key_file_has_key (key_file, groups[i], "released_days_ago", NULL))
@@ -624,6 +628,8 @@ new_app (GsPluginDummyCatalog *self,
 	} else if (entry->origin != NULL) {
 		gs_app_set_metadata (app, "GnomeSoftware::PackagingFormat", "flatpak");
 	}
+	if (entry->developer != NULL)
+		gs_app_set_developer_name (app, entry->developer);
 	if (entry->hostname != NULL)
 		gs_app_set_origin_hostname (app, entry->hostname);
 	gs_app_set_version (app, entry->version != NULL ? entry->version : "1.0");

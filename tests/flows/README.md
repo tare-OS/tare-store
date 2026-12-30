@@ -256,6 +256,7 @@ not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop catego
 size the details page shows), `theme_icon=<name>` (the icon name its catalogue
 entry gives besides that picture, as a Debian package's does), `deb=true`
 (a package with the packaging format deb, as PackageKit's are),
+`developer=<name>` (who makes the app, as its catalogue entry says),
 `hostname=<host>` (the host of its source, as the plugin of the source
 finds it), `released_days_ago=<n>` (its release date,
 found by the overview's recent query for up to 30 days), `provides=<list>`

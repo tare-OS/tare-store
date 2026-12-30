@@ -175,6 +175,68 @@ gs_app_origin_ui_func (void)
 	g_assert_cmpstr (repo, ==, "Packages");
 }
 
+/* An apt source has no name to show but its origin, an ID or a host: a
+ * package from one is named after who makes the app, as a company's own
+ * source for its app is. Debian makes packages of the apps of others, so a
+ * package of Debian's never is. */
+static void
+gs_app_origin_ui_developer_func (void)
+{
+	g_autofree gchar *fn = NULL;
+	g_autofree gchar *named = NULL;
+	g_autofree gchar *nameless = NULL;
+	g_autofree gchar *debian = NULL;
+	g_autofree gchar *own = NULL;
+	g_autofree gchar *flatpak = NULL;
+	g_autoptr(GsApp) app_named = gs_app_new ("org.example.Named");
+	g_autoptr(GsApp) app_nameless = gs_app_new ("org.example.Nameless");
+	g_autoptr(GsApp) app_debian = gs_app_new ("org.example.Debian");
+	g_autoptr(GsApp) app_own = gs_app_new ("org.example.Own");
+	g_autoptr(GsApp) app_flatpak = gs_app_new ("org.example.Flatpak");
+
+	/* the distribution is the one of gs_os_release_func() */
+	fn = gs_test_get_filename (TESTDATADIR, "tests/os-release");
+	g_assert (fn != NULL);
+	g_setenv ("GS_TEST_OS_RELEASE_FILENAME", fn, TRUE);
+
+	/* a package whose catalogue says who makes the app */
+	gs_app_set_bundle_kind (app_named, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_named, "downloads.example.org");
+	gs_app_set_developer_name (app_named, "Example Labs");
+	named = gs_app_dup_origin_ui (app_named, FALSE);
+	g_assert_cmpstr (named, ==, "Example Labs");
+
+	/* one which does not: the origin, as before */
+	gs_app_set_bundle_kind (app_nameless, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_nameless, "downloads.example.org");
+	gs_app_set_developer_name (app_nameless, "");
+	nameless = gs_app_dup_origin_ui (app_nameless, FALSE);
+	g_assert_cmpstr (nameless, ==, "downloads.example.org");
+
+	/* a package of Debian's, where Debian's archive is not official or
+	 * the app is not known to be yet: never who makes the app */
+	gs_app_set_bundle_kind (app_debian, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_debian, "debian-forky-main");
+	gs_app_set_developer_name (app_debian, "The Example Project");
+	debian = gs_app_dup_origin_ui (app_debian, FALSE);
+	g_assert_cmpstr (debian, ==, "debian-forky-main");
+
+	/* an official package of the distribution's own: the distribution */
+	gs_app_set_bundle_kind (app_own, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_own, "tare-forky-main");
+	gs_app_set_developer_name (app_own, "The Example Project");
+	gs_app_add_quirk (app_own, GS_APP_QUIRK_PROVENANCE);
+	own = gs_app_dup_origin_ui (app_own, FALSE);
+	g_assert_cmpstr (own, ==, "Debian GNU/Linux");
+
+	/* not a package: a remote has its own name, or else its origin */
+	gs_app_set_bundle_kind (app_flatpak, AS_BUNDLE_KIND_FLATPAK);
+	gs_app_set_origin (app_flatpak, "example-remote");
+	gs_app_set_developer_name (app_flatpak, "Example Labs");
+	flatpak = gs_app_dup_origin_ui (app_flatpak, FALSE);
+	g_assert_cmpstr (flatpak, ==, "example-remote");
+}
+
 static void
 gs_utils_append_kv_func (void)
 {
@@ -1252,6 +1314,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/utils{host-schema-overrides}", gs_utils_host_schema_overrides_func);
 	g_test_add_func ("/gnome-software/lib/os-release", gs_os_release_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui", gs_app_origin_ui_func);
+	g_test_add_func ("/gnome-software/lib/app/origin-ui/developer", gs_app_origin_ui_developer_func);
 	g_test_add_func ("/gnome-software/lib/app", gs_app_func);
 	g_test_add_func ("/gnome-software/lib/app/progress-clamping", gs_app_progress_clamping_func);
 	g_test_add_func ("/gnome-software/lib/app/state-recover", gs_app_state_recover_func);

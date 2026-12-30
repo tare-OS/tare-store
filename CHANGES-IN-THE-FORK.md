@@ -109,6 +109,11 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - A source whose host is not known, or whose host is already its name, has
   no second line in that list. "Unknown source" read as a warning about a
   source the person added themselves.
+- A package from another source than Debian's or the distribution's is
+  named after who makes the app, when its catalogue says so: "Anthropic"
+  over `downloads.claude.ai`. Before, it was named by its origin, an ID such
+  as `code_stable-stable-main` or the host again. A package of Debian's is
+  never named so: Debian makes packages of the apps of others.
 
 ## Icons
 
