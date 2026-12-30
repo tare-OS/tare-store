@@ -852,6 +852,7 @@ gs_appstream_refine_app_relation (GsApp           *app,
 		} else if (g_str_equal (item_kind, "display_length")) {
 			const gchar *compare;
 			const gchar *side;
+			AsRelationCompare compare_kind = AS_RELATION_COMPARE_GE;
 #if !AS_CHECK_VERSION(1, 0, 0)
 			AsDisplayLengthKind display_length_kind;
 #endif
@@ -860,7 +861,17 @@ gs_appstream_refine_app_relation (GsApp           *app,
 			as_relation_set_item_kind (relation, AS_RELATION_ITEM_KIND_DISPLAY_LENGTH);
 
 			compare = xb_node_get_attr (child, "compare");
-			as_relation_set_compare (relation, (compare != NULL) ? as_relation_compare_from_string (compare) : AS_RELATION_COMPARE_GE);
+			if (compare != NULL)
+				compare_kind = as_relation_compare_from_string (compare);
+
+			/* the catalogue can write anything here, and what
+			 * evaluates the relation knows only these six */
+			if (compare_kind == AS_RELATION_COMPARE_UNKNOWN) {
+				g_debug ("Display length comparison ‘%s’ not known for %s; ignoring",
+					 compare, gs_app_get_id (app));
+				continue;
+			}
+			as_relation_set_compare (relation, compare_kind);
 
 #if AS_CHECK_VERSION(1, 0, 0)
 			side = xb_node_get_attr (child, "side");
