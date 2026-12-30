@@ -129,7 +129,9 @@ A predicate is `<path>=<value>`, `<path>!=<value>` or `<path>~<text>`
 where the path names a member of the frame (`mode`, `updates_badge` (the
 number on the Updates tab), `details.buttons`,
 `details.app.state`, `details.source` (`<origin>:<scope>` of the app
-shown), `details.addons` (the addon rows: `id`, `label`, the state label
+shown), `details.source_label` (the name of that source on the origin
+button), `details.safety` (what the safety tile says below its title),
+`details.addons` (the addon rows: `id`, `label`, the state label
 or none, `button`, `install` or `remove`, `(off)` while it cannot be
 pressed, and `progress`, `none`, `unknown` or a percentage),
 `details.carousel` (the screenshot carousel: `page`, the index of the one

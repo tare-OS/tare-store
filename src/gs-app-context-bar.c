@@ -464,8 +464,9 @@ update_safety_tile (GsAppContextBar *self)
 	 * installing something which is actively malicious. */
 	if (permissions == NULL &&
 	    gs_app_handle_has_quirk_or_app (self->handle, self->app, GS_APP_QUIRK_PROVENANCE)) {
-		/* It's a new key suggested at https://github.com/systemd/systemd/issues/27777 */
-		g_autofree gchar *name = g_get_os_info ("VENDOR_NAME");
+		/* whose package it is, Debian's or the distribution's: the
+		 * one who made the package is the one who checked it */
+		g_autofree gchar *name = gs_app_dup_origin_ui (self->app, FALSE);
 		if (name == NULL) {
 			/* Translators: This indicates that an app has been packaged
 			 * by the user’s distribution and is probably safe.
@@ -475,7 +476,8 @@ update_safety_tile (GsAppContextBar *self)
 			/* Translators: This indicates that an app has been packaged
 			 * by the user’s distribution and is probably safe.
 			 * It’s used in a context tile, so should be short.
-			 * The '%s' is replaced by the distribution name. */
+			 * The '%s' is replaced by the name of who made the
+			 * package: Debian or the distribution. */
 			reviewed_by = g_strdup_printf (_("Reviewed by %s"), name);
 		}
 
@@ -1118,3 +1120,15 @@ gs_app_context_bar_set_store (GsAppContextBar *self,
 	gs_app_context_bar_update_handle (self);
 	update_tiles (self);
 }
+
+#ifdef ENABLE_UI_TRACE
+/* Adds what the safety tile says below its title to the object being built,
+ * for the UI trace of the flow tests */
+void
+gs_app_context_bar_describe_ui (GsAppContextBar *self,
+                                JsonBuilder     *builder)
+{
+	json_builder_set_member_name (builder, "safety");
+	json_builder_add_string_value (builder, gtk_label_get_text (self->tiles[SAFETY_TILE].description));
+}
+#endif  /* ENABLE_UI_TRACE */

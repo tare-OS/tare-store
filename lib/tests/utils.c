@@ -127,6 +127,54 @@ gs_os_release_func (void)
 	g_assert_cmpstr (gs_os_release_get_pretty_name (os_release), ==, "Debian GNU/Linux 13 (trixie)");
 }
 
+/* An official package is named after whose it is: Debian for a package from
+ * Debian's archive, and the distribution only for the official packages it
+ * makes itself. Tare, made from Debian, showed "Tare" as the source of every
+ * package of Debian's. */
+static void
+gs_app_origin_ui_func (void)
+{
+	g_autofree gchar *fn = NULL;
+	g_autofree gchar *debian = NULL;
+	g_autofree gchar *own = NULL;
+	g_autofree gchar *third_party = NULL;
+	g_autofree gchar *repo = NULL;
+	g_autoptr(GsApp) app_debian = gs_app_new ("org.example.Debian");
+	g_autoptr(GsApp) app_own = gs_app_new ("org.example.Own");
+	g_autoptr(GsApp) app_third_party = gs_app_new ("org.example.ThirdParty");
+	g_autoptr(GsApp) app_repo = gs_app_new ("debian-forky-main");
+
+	/* the distribution is the one of gs_os_release_func() */
+	fn = gs_test_get_filename (TESTDATADIR, "tests/os-release");
+	g_assert (fn != NULL);
+	g_setenv ("GS_TEST_OS_RELEASE_FILENAME", fn, TRUE);
+
+	/* official, from Debian's archive */
+	gs_app_set_origin (app_debian, "debian-forky-main");
+	gs_app_add_quirk (app_debian, GS_APP_QUIRK_PROVENANCE);
+	debian = gs_app_dup_origin_ui (app_debian, FALSE);
+	g_assert_cmpstr (debian, ==, "Debian");
+
+	/* official, from the distribution's own archive */
+	gs_app_set_origin (app_own, "tare-forky-main");
+	gs_app_add_quirk (app_own, GS_APP_QUIRK_PROVENANCE);
+	own = gs_app_dup_origin_ui (app_own, FALSE);
+	g_assert_cmpstr (own, ==, "Debian GNU/Linux");
+
+	/* not official: the origin itself, whatever its name */
+	gs_app_set_origin (app_third_party, "debian-forky-main");
+	third_party = gs_app_dup_origin_ui (app_third_party, FALSE);
+	g_assert_cmpstr (third_party, ==, "debian-forky-main");
+
+	/* a repository is not named after whose its packages are */
+	gs_app_set_kind (app_repo, AS_COMPONENT_KIND_REPOSITORY);
+	gs_app_set_origin (app_repo, "debian-forky-main");
+	gs_app_set_origin_ui (app_repo, "Packages");
+	gs_app_add_quirk (app_repo, GS_APP_QUIRK_PROVENANCE);
+	repo = gs_app_dup_origin_ui (app_repo, FALSE);
+	g_assert_cmpstr (repo, ==, "Packages");
+}
+
 static void
 gs_utils_append_kv_func (void)
 {
@@ -1203,6 +1251,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/utils{append-kv}", gs_utils_append_kv_func);
 	g_test_add_func ("/gnome-software/lib/utils{host-schema-overrides}", gs_utils_host_schema_overrides_func);
 	g_test_add_func ("/gnome-software/lib/os-release", gs_os_release_func);
+	g_test_add_func ("/gnome-software/lib/app/origin-ui", gs_app_origin_ui_func);
 	g_test_add_func ("/gnome-software/lib/app", gs_app_func);
 	g_test_add_func ("/gnome-software/lib/app/progress-clamping", gs_app_progress_clamping_func);
 	g_test_add_func ("/gnome-software/lib/app/state-recover", gs_app_state_recover_func);

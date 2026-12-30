@@ -3934,6 +3934,13 @@ gs_details_page_describe_ui (GsDetailsPage *self,
 		json_builder_add_null_value (builder);
 	}
 
+	/* the name of that source, as the origin button shows it */
+	json_builder_set_member_name (builder, "source_label");
+	json_builder_add_string_value (builder, gtk_label_get_text (GTK_LABEL (self->origin_packaging_label)));
+
+	/* what the safety tile says of the app */
+	gs_app_context_bar_describe_ui (self->context_bar, builder);
+
 	/* the name of the icon in the header */
 	{
 		GIcon *icon = gtk_image_get_gicon (GTK_IMAGE (self->application_details_icon));

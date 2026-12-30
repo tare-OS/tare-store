@@ -167,13 +167,16 @@ update_permissions_list (GsSafetyContextDialog *self)
 		chosen_rating = GS_CONTEXT_DIALOG_ROW_IMPORTANCE_NEUTRAL;
 
 		if (gs_app_handle_has_quirk_or_app (self->handle, self->app, GS_APP_QUIRK_PROVENANCE)) {
-			/* It's a new key suggested at https://github.com/systemd/systemd/issues/27777 */
-			g_autofree gchar *vendor_name = g_get_os_info ("VENDOR_NAME");
+			/* whose package it is, Debian's or the distribution's:
+			 * the one who made the package is the one who
+			 * checked it */
+			g_autofree gchar *vendor_name = gs_app_dup_origin_ui (self->app, FALSE);
 			g_autofree gchar *reviewed_by = NULL;
 			if (vendor_name == NULL) {
 				reviewed_by = g_strdup (_("Reviewed by OS distributor"));
 			} else {
-				/* Translators: The '%s' is replaced by the distribution name. */
+				/* Translators: The '%s' is replaced by the name of who
+				 * made the package: Debian or the distribution. */
 				reviewed_by = g_strdup_printf (_("Reviewed by %s"), vendor_name);
 			}
 			add_permission_row (self->permissions_list, &chosen_rating,

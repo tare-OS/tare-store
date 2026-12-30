@@ -82,6 +82,11 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - A local package is taken to bring its own source when it ships a `.list`
   or `.sources` file in `/etc/apt/sources.list.d`, instead of a `.repo` file
   in `/etc/yum.repos.d`.
+- A package from Debian's archive is named as Debian's: its source reads
+  "Debian", and its safety tile "Reviewed by Debian". Before, every official
+  package took the name of the distribution, so on Tare, which is made from
+  Debian, Debian's packages read "Tare". The distribution's name is kept for
+  the official packages it makes itself.
 
 ## Sources of an app
 

@@ -14,6 +14,10 @@
 #include <glib-object.h>
 #include <gtk/gtk.h>
 
+#ifdef ENABLE_UI_TRACE
+#include <json-glib/json-glib.h>
+#endif
+
 #include "gs-app.h"
 #include "gs-store.h"
 
@@ -29,5 +33,10 @@ void		 gs_app_context_bar_set_app	(GsAppContextBar	*self,
 						 GsApp			*app);
 void		 gs_app_context_bar_set_store	(GsAppContextBar	*self,
 						 GsStore		*store);
+
+#ifdef ENABLE_UI_TRACE
+void		 gs_app_context_bar_describe_ui	(GsAppContextBar	*self,
+						 JsonBuilder		*builder);
+#endif
 
 G_END_DECLS

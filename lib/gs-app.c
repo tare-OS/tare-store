@@ -5151,12 +5151,14 @@ gs_app_dup_origin_ui (GsApp *app,
 	g_autoptr(GMutexLocker) locker = NULL;
 	g_autoptr(GsOsRelease) os_release = NULL;
 	const gchar *origin_str = NULL;
+	gboolean official;
 
 	g_return_val_if_fail (GS_IS_APP (app), NULL);
 
 	/* use the distro name for official packages */
-	if (gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE) &&
-	    gs_app_get_kind (app) != AS_COMPONENT_KIND_REPOSITORY) {
+	official = gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE) &&
+		   gs_app_get_kind (app) != AS_COMPONENT_KIND_REPOSITORY;
+	if (official) {
 		os_release = gs_os_release_new (NULL);
 		if (os_release != NULL) {
 			origin_str = gs_os_release_get_vendor_name (os_release);
@@ -5167,6 +5169,14 @@ gs_app_dup_origin_ui (GsApp *app,
 
 	priv = gs_app_get_instance_private (app);
 	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* but a package from Debian's archive is Debian's, on every
+	 * distribution made from Debian: the distribution names only the
+	 * official packages it makes itself. The origin starts with the
+	 * archive's own name, as in "debian-forky-main" */
+	if (official && priv->origin != NULL &&
+	    g_str_has_prefix (priv->origin, "debian-"))
+		origin_str = "Debian";
 
 	if (!origin_str) {
 		origin_str = priv->origin_ui;

@@ -1,0 +1,46 @@
+# F67: on a distribution made from Debian, Debian's archive and the
+# distribution's own are both official. A package from Debian's archive is
+# Debian's: the origin button of its details page says Debian, and its safety
+# tile that Debian reviewed it, where both gave the distribution's name to
+# every official package. A package from the distribution's own archive is
+# official too, and is not named after Debian.
+#
+# The permissions come late (slow_refine_ms), as a Flatpak's do: until then
+# the safety tile says who reviewed the app, as it does for a deb, which has
+# none.
+
+mark debian
+search Greeter
+wait search.stack=results
+details org.flows.Greeter
+wait details.stack=ready
+sleep 500
+
+mark own
+back
+search Welcome
+wait search.stack=results
+details org.flows.Welcome
+wait details.stack=ready
+sleep 500
+quit
+
+[expect]
+sequence details.source_label @debian Debian
+sequence details.safety @debian Reviewed by Debian
+sequence details.source_label @own (?!Debian$|tare-forky-main$).+
+sequence details.safety @own Reviewed by (?!Debian$|tare-forky-main$).+
+
+[settings]
+official-repos=['debian-*', 'tare-*']
+
+[catalog]
+slow_refine_ms=3000
+
+[app org.flows.Greeter@debian-forky-main]
+name=Greeter
+state=available
+
+[app org.flows.Welcome@tare-forky-main]
+name=Welcome
+state=available
