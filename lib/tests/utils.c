@@ -237,6 +237,83 @@ gs_app_origin_ui_developer_func (void)
 	g_assert_cmpstr (flatpak, ==, "example-remote");
 }
 
+/* The name of who makes the app is one the source gives itself, and it
+ * can give any. Where the name stands alone the host of the source goes
+ * with it, which the source does not choose. */
+static void
+gs_app_origin_ui_with_host_func (void)
+{
+	g_autofree gchar *fn = NULL;
+	g_autofree gchar *named = NULL;
+	g_autofree gchar *named_alone = NULL;
+	g_autofree gchar *hostless = NULL;
+	g_autofree gchar *nameless = NULL;
+	g_autofree gchar *impostor = NULL;
+	g_autofree gchar *own = NULL;
+	g_autofree gchar *flatpak = NULL;
+	g_autoptr(GsApp) app_named = gs_app_new ("org.example.Named");
+	g_autoptr(GsApp) app_hostless = gs_app_new ("org.example.Hostless");
+	g_autoptr(GsApp) app_nameless = gs_app_new ("org.example.Nameless");
+	g_autoptr(GsApp) app_impostor = gs_app_new ("org.example.Impostor");
+	g_autoptr(GsApp) app_own = gs_app_new ("org.example.Own");
+	g_autoptr(GsApp) app_flatpak = gs_app_new ("org.example.Flatpak");
+
+	fn = gs_test_get_filename (TESTDATADIR, "tests/os-release");
+	g_assert (fn != NULL);
+	g_setenv ("GS_TEST_OS_RELEASE_FILENAME", fn, TRUE);
+
+	/* named after who makes the app: the host follows the name */
+	gs_app_set_bundle_kind (app_named, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_named, "example-stable-main");
+	gs_app_set_origin_hostname (app_named, "downloads.example.org");
+	gs_app_set_developer_name (app_named, "Debian");
+	named = gs_app_dup_origin_ui_with_host (app_named, FALSE);
+	g_assert_cmpstr (named, ==, "Debian • downloads.example.org");
+
+	/* the name alone is for where the host is shown beside it */
+	named_alone = gs_app_dup_origin_ui (app_named, FALSE);
+	g_assert_cmpstr (named_alone, ==, "Debian");
+
+	/* no host known: the name is all there is */
+	gs_app_set_bundle_kind (app_hostless, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_hostless, "example-stable-main");
+	gs_app_set_developer_name (app_hostless, "Example Labs");
+	hostless = gs_app_dup_origin_ui_with_host (app_hostless, FALSE);
+	g_assert_cmpstr (hostless, ==, "Example Labs");
+
+	/* named by its origin, which is the host: not said twice */
+	gs_app_set_bundle_kind (app_nameless, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_nameless, "downloads.example.org");
+	gs_app_set_origin_hostname (app_nameless, "downloads.example.org");
+	nameless = gs_app_dup_origin_ui_with_host (app_nameless, FALSE);
+	g_assert_cmpstr (nameless, ==, "downloads.example.org");
+
+	/* named by its origin, which its source chose too: a source which
+	 * is not Debian's can give Debian's */
+	gs_app_set_bundle_kind (app_impostor, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_impostor, "debian-forky-main");
+	gs_app_set_origin_hostname (app_impostor, "apt.example.org");
+	gs_app_set_developer_name (app_impostor, "Debian");
+	impostor = gs_app_dup_origin_ui_with_host (app_impostor, FALSE);
+	g_assert_cmpstr (impostor, ==, "debian-forky-main • apt.example.org");
+
+	/* an official package is named by the store, not by its source */
+	gs_app_set_bundle_kind (app_own, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_own, "tare-forky-main");
+	gs_app_set_origin_hostname (app_own, "apt.example.org");
+	gs_app_set_developer_name (app_own, "The Example Project");
+	gs_app_add_quirk (app_own, GS_APP_QUIRK_PROVENANCE);
+	own = gs_app_dup_origin_ui_with_host (app_own, FALSE);
+	g_assert_cmpstr (own, ==, "Debian GNU/Linux");
+
+	/* not a package: as before */
+	gs_app_set_bundle_kind (app_flatpak, AS_BUNDLE_KIND_FLATPAK);
+	gs_app_set_origin (app_flatpak, "example-remote");
+	gs_app_set_origin_hostname (app_flatpak, "dl.example.org");
+	flatpak = gs_app_dup_origin_ui_with_host (app_flatpak, FALSE);
+	g_assert_cmpstr (flatpak, ==, "example-remote");
+}
+
 static void
 gs_utils_append_kv_func (void)
 {
@@ -1315,6 +1392,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/os-release", gs_os_release_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui", gs_app_origin_ui_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui/developer", gs_app_origin_ui_developer_func);
+	g_test_add_func ("/gnome-software/lib/app/origin-ui/with-host", gs_app_origin_ui_with_host_func);
 	g_test_add_func ("/gnome-software/lib/app", gs_app_func);
 	g_test_add_func ("/gnome-software/lib/app/progress-clamping", gs_app_progress_clamping_func);
 	g_test_add_func ("/gnome-software/lib/app/state-recover", gs_app_state_recover_func);

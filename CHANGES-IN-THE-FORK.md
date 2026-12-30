@@ -115,6 +115,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   over `downloads.claude.ai`. Before, it was named by its origin, an ID such
   as `code_stable-stable-main` or the host again. A package of Debian's is
   never named so: Debian makes packages of the apps of others.
+- Where such a name stands alone, on the origin button and in the safety
+  dialog, the host of the source follows it: "Anthropic •
+  downloads.claude.ai". The source chose the name, and could have chosen
+  "Debian".
 
 ## Icons
 

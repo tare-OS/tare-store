@@ -151,7 +151,7 @@ update_permissions_list (GsSafetyContextDialog *self)
 	/* the origin shown is derived from the app's quirks, state and local
 	 * file (gs_app_dup_origin_ui()), which the handle notifies as a
 	 * change of "origin-ui", "quirk" or "state" */
-	origin_ui = gs_app_dup_origin_ui (self->app, TRUE);
+	origin_ui = gs_app_dup_origin_ui_with_host (self->app, TRUE);
 	adw_action_row_set_subtitle (self->source_row, origin_ui);
 	adw_action_row_set_subtitle (self->license_row, license_subtitle (license));
 	if (permissions != NULL)

@@ -482,7 +482,7 @@ gs_details_page_update_origin_button (GsDetailsPage *self,
 		return;
 	}
 
-	origin_ui = gs_app_dup_origin_ui (self->app, FALSE);
+	origin_ui = gs_app_dup_origin_ui_with_host (self->app, FALSE);
 	gtk_label_set_text (GTK_LABEL (self->origin_packaging_label), origin_ui != NULL ? origin_ui : "");
 
 	gtk_widget_set_sensitive (self->origin_box, sensitive);

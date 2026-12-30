@@ -4,7 +4,9 @@
 # source nobody knows.
 #
 # - A deb whose catalogue names who makes the app is named after them, with
-#   the host of the source below, as a Flatpak remote is.
+#   the host of the source below, as a Flatpak remote is. On the button,
+#   where the name stands alone, the host follows it: the source chose the
+#   name, and could have chosen "Debian".
 # - A deb with no such name is named by its origin. When that is the host
 #   itself, the row has no second line to repeat it.
 # - A deb whose host is not known has no second line either.
@@ -42,7 +44,7 @@ sleep 700
 quit
 
 [expect]
-sequence details.source_label @named Example Labs
+sequence details.source_label @named Example Labs • downloads\.example\.org
 sequence details.sources @named Example Labs\|downloads\.example\.org
 sequence details.sources @host packages\.example\.com
 sequence details.sources @bare tool_stable-stable-main
