@@ -266,6 +266,76 @@ gs_plugins_core_provenance_func (GsPluginLoader *plugin_loader)
 	}
 }
 
+static gboolean
+refine_provenance (GsPluginLoader *plugin_loader,
+                   GsApp          *app)
+{
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+	g_autoptr(GError) error = NULL;
+	gboolean ret;
+
+	plugin_job = gs_plugin_job_refine_new_for_app (app,
+						       GS_PLUGIN_REFINE_FLAGS_NONE,
+						       GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	gs_test_flush_main_context ();
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	return gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE);
+}
+
+/* The origin of a package is what its source says of itself. Where the keys
+ * which sign the official repositories are set, a package with the origin
+ * of one is official only when the plugin of its source found such a key
+ * on the source, and no longer when it stops finding one. */
+static void
+gs_plugins_core_provenance_signed_func (GsPluginLoader *plugin_loader)
+{
+	const gchar * const keyrings[] = { "/usr/share/keyrings/example-archive-keyring.gpg", NULL };
+	g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
+	g_autoptr(GsApp) app_unsigned = gs_app_new ("unsigned");
+	g_autoptr(GsApp) app_signed = gs_app_new ("signed");
+	g_autoptr(GsApp) app_catalogue = gs_app_new ("catalogue");
+	g_autoptr(GsApp) app_other = gs_app_new ("other");
+
+	/* the plugin reads the keyrings when it is made */
+	g_settings_set_strv (settings, "official-repos-keyrings", keyrings);
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	/* a source which says "Debian" and has no such key */
+	gs_app_set_bundle_kind (app_unsigned, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_add_source_id (app_unsigned, "hello;2.12-1;amd64;debian-testing-main");
+	g_assert_false (refine_provenance (plugin_loader, app_unsigned));
+
+	/* the word of a catalogue */
+	gs_app_set_bundle_kind (app_catalogue, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_catalogue, "debian-forky-main");
+	g_assert_false (refine_provenance (plugin_loader, app_catalogue));
+
+	gs_app_set_bundle_kind (app_signed, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_add_source_id (app_signed, "hello;2.12-1;amd64;debian-testing-main");
+	gs_app_add_quirk (app_signed, GS_APP_QUIRK_SOURCE_VERIFIED);
+	g_assert_true (refine_provenance (plugin_loader, app_signed));
+
+	/* the package comes from another source now */
+	gs_app_remove_quirk (app_signed, GS_APP_QUIRK_SOURCE_VERIFIED);
+	g_assert_false (refine_provenance (plugin_loader, app_signed));
+
+	/* a signed source which is none of the official repositories */
+	gs_app_set_bundle_kind (app_other, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_add_source_id (app_other, "code;1.0;amd64;code_stable-stable-main");
+	gs_app_add_quirk (app_other, GS_APP_QUIRK_SOURCE_VERIFIED);
+	g_assert_false (refine_provenance (plugin_loader, app_other));
+
+	g_settings_reset (settings, "official-repos-keyrings");
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	/* without keyrings the origin decides, as before */
+	g_assert_true (refine_provenance (plugin_loader, app_unsigned));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -358,6 +428,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/core/provenance",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_provenance_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/provenance/signed",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_provenance_signed_func);
 	retval = g_test_run ();
 
 	/* Clean up. */

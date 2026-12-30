@@ -380,6 +380,8 @@ _as_component_quirk_flag_to_string (GsAppQuirk quirk)
 		return "hide-everywhere";
 	case GS_APP_QUIRK_DO_NOT_AUTO_UPDATE:
 		return "do-not-auto-update";
+	case GS_APP_QUIRK_SOURCE_VERIFIED:
+		return "source-verified";
 	default:
 		return NULL;
 	}

@@ -1,4 +1,5 @@
 [org.gnome.software]
 official-repos=['debian-*', 'tare-*']
+official-repos-keyrings=['/usr/share/keyrings/debian-archive-keyring.gpg', '/usr/share/keyrings/tare-archive-keyring.gpg']
 free-repos=['debian-*-main']
 free-repos-url='https://www.debian.org/social_contract#guidelines'

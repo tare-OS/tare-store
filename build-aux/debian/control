@@ -40,6 +40,7 @@ Depends:
  gsettings-desktop-schemas,
  libgtk3-perl,
  packagekit,
+ sqv,
 Suggests:
  apt-config-icons-hidpi,
 Conflicts:

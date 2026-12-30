@@ -260,7 +260,9 @@ entry gives besides that picture, as a Debian package's does), `deb=true`
 (a package with the packaging format deb, as PackageKit's are),
 `developer=<name>` (who makes the app, as its catalogue entry says),
 `hostname=<host>` (the host of its source, as the plugin of the source
-finds it), `released_days_ago=<n>` (its release date,
+finds it), `verified=true` (its source is signed by a key of the official
+repositories, as PackageKit's plugin finds when the setting
+`official-repos-keyrings` is not empty), `released_days_ago=<n>` (its release date,
 found by the overview's recent query for up to 30 days), `provides=<list>`
 (tags such as MIME types, found by the extras page) and
 `repository=<name>` (for `fake repository`), `addons=<list>` (the IDs

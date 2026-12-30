@@ -66,7 +66,8 @@
  * An app can be a deb (deb=true): a package, with the packaging format deb,
  * as PackageKit's are. It can name who makes it (developer=<name>), as its
  * catalogue entry does, and the host of its source (hostname=<host>), as
- * the plugin of its source finds.
+ * the plugin of its source finds. Its source can be signed by a key of the
+ * official repositories (verified=true), as PackageKit's plugin finds.
  *
  * An app can have a large picture (large_icon=true), have been released some days ago
  * (released_days_ago=<n>), have more launchers than its own
@@ -130,6 +131,7 @@ typedef struct {
 	gboolean	 deb;  /* a package, with the packaging format deb */
 	gchar		*developer;  /* (nullable), who makes the app */
 	gchar		*hostname;  /* (nullable), the host of its source */
+	gboolean	 verified;  /* its source is signed by a key of the official repositories */
 	gint		 released_days_ago;  /* < 0 when unset */
 	gchar		**provides;  /* (nullable), such as MIME types */
 	gchar		*repository;  /* (nullable) */
@@ -502,6 +504,7 @@ catalog_load (GsPluginDummyCatalog  *self,
 		entry->deb = g_key_file_get_boolean (key_file, groups[i], "deb", NULL);
 		entry->developer = g_key_file_get_string (key_file, groups[i], "developer", NULL);
 		entry->hostname = g_key_file_get_string (key_file, groups[i], "hostname", NULL);
+		entry->verified = g_key_file_get_boolean (key_file, groups[i], "verified", NULL);
 		entry->released_days_ago = -1;
 		if (g_key_file_has_key (key_file, groups[i], "released_days_ago", NULL))
 			entry->released_days_ago = MAX (0, g_key_file_get_integer (key_file, groups[i], "released_days_ago", NULL));
@@ -632,6 +635,8 @@ new_app (GsPluginDummyCatalog *self,
 		gs_app_set_developer_name (app, entry->developer);
 	if (entry->hostname != NULL)
 		gs_app_set_origin_hostname (app, entry->hostname);
+	if (entry->verified)
+		gs_app_add_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED);
 	gs_app_set_version (app, entry->version != NULL ? entry->version : "1.0");
 	gs_app_set_license (app, GS_APP_QUALITY_NORMAL, "GPL-2.0-or-later");
 	gs_app_set_metadata (app, "GnomeSoftware::Creator", gs_plugin_get_name (plugin));

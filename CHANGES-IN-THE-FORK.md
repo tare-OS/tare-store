@@ -94,6 +94,14 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   of an installed deb how it came to be installed, `manual:` or `auto:`,
   before its origin, where the store expected `installed:`, so a package
   with no catalogue entry matched none of the official repositories.
+- A package is official only when its source is signed by a key of the
+  official repositories: on Tare, Debian's archive key or Tare's. A source
+  writes its own origin, so any source could write "Debian" and have its
+  packages read "Reviewed by Debian". The store checks the `Release` file of
+  each apt source against the keyrings in the setting
+  `official-repos-keyrings`, with `sqv` as apt does, in a thread, when a
+  details page first asks. An origin which an unsigned source gives too is
+  official for neither. With no keyring set, the origin decides, as before.
 
 ## Sources of an app
 
