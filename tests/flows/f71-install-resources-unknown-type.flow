@@ -1,0 +1,29 @@
+# F71: another program asks the session installer the store offers on the
+# session bus for resources of a type the store does not look for; it only
+# knows `plasma-service`. The store answered the call, then said it had not
+# handled it, so the call was answered twice and freed twice: the store was
+# gone. It answers once, with an error, and goes on.
+
+mark modify
+dbus org.freedesktop.PackageKit.Modify.InstallResources (uint32 0, 'flow-type', ['flow-resource'], '')
+sleep 500
+
+mark modify2
+dbus org.freedesktop.PackageKit.Modify2.InstallResources ('flow-type', ['flow-resource'], '', '', @a{sv} {})
+sleep 500
+
+mark after
+mode installed
+wait mode=installed
+quit
+
+[expect]
+never mode=extras @modify
+never mode=extras @modify2
+eventually mode=installed @after
+
+[catalog]
+
+[app org.flows.Kept]
+name=Kept
+state=installed

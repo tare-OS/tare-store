@@ -1301,6 +1301,63 @@ step_remote (const gchar *arg)
 	return STEP_DONE;
 }
 
+static void
+step_dbus_done_cb (GObject      *source,
+                   GAsyncResult *result,
+                   gpointer      user_data)
+{
+	g_autoptr(GVariant) reply = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &local_error);
+
+	/* an error of the method is an answer too; only a call which reached
+	 * nothing proves nothing */
+	if (reply == NULL &&
+	    (g_error_matches (local_error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_OBJECT) ||
+	     g_error_matches (local_error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_INTERFACE) ||
+	     g_error_matches (local_error, G_DBUS_ERROR, G_DBUS_ERROR_NO_REPLY))) {
+		script_step_done (STEP_FAILED, local_error->message);
+		return;
+	}
+
+	script_step_done (STEP_DONE, NULL);
+}
+
+/* Calls a method of the session installer the store offers on the session
+ * bus as org.freedesktop.PackageKit, as another program does. @arg is
+ * "<interface>.<method> <arguments>", the arguments as the text of a
+ * GVariant tuple. The step ends with the answer. */
+static StepResult
+step_dbus (const gchar *arg)
+{
+	g_auto(GStrv) args = g_strsplit (arg != NULL ? arg : "", " ", 2);
+	GDBusConnection *connection = g_application_get_dbus_connection (g_application_get_default ());
+	g_autoptr(GVariant) parameters = NULL;
+	gchar *method;
+
+	if (connection == NULL || args[0] == NULL || args[1] == NULL)
+		return STEP_FAILED;
+
+	method = strrchr (args[0], '.');
+	if (method == NULL)
+		return STEP_FAILED;
+	*method++ = '\0';
+
+	parameters = g_variant_parse (NULL, args[1], NULL, NULL, NULL);
+	if (parameters == NULL || !g_variant_is_of_type (parameters, G_VARIANT_TYPE_TUPLE))
+		return STEP_FAILED;
+
+	/* by the connection's own name, which it has before the well-known one */
+	g_dbus_connection_call (connection,
+				g_dbus_connection_get_unique_name (connection),
+				"/org/freedesktop/PackageKit",
+				args[0], method, parameters,
+				NULL, G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+				step_dbus_done_cb, NULL);
+	return STEP_PENDING;
+}
+
 static StepResult
 step_wait (const gchar *arg)
 {
@@ -1474,6 +1531,8 @@ script_run_step (Step *step)
 		return gs_shell_focus_ui (trace->shell, step->arg) ? STEP_DONE : STEP_FAILED;
 	if (g_str_equal (step->cmd, "remote"))
 		return step_remote (step->arg);
+	if (g_str_equal (step->cmd, "dbus"))
+		return step_dbus (step->arg);
 	if (g_str_equal (step->cmd, "checkpoint")) {
 		write_checkpoint (step->arg);
 		return STEP_DONE;

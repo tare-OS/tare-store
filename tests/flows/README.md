@@ -121,6 +121,7 @@ Steps:
 | `scroll <page> <pixels>\|end` | scroll the visible page |
 | `focus <page>` | move the focus into the list of the visible page, as Tab does (`category`: the first tile of the grid) |
 | `remote <arguments>` | run a second `gnome-software <arguments>`, in the directory of the flow file, as another program does: `remote --local-filename=FILE` opens a file, `remote appstream://ID` a link |
+| `dbus <interface>.<method> <arguments>` | call a method of the session installer the store offers on the session bus as `org.freedesktop.PackageKit`, as another program does; the arguments are the text of a GVariant tuple: `dbus org.freedesktop.PackageKit.Modify.InstallResources (uint32 0, 'plasma-service', ['x'], '')`. The step ends with the answer, an error included |
 | `checkpoint [pages…]` | record every page, for invariant I3 |
 | `quit` | end the flow |
 
