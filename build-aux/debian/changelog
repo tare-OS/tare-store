@@ -1,3 +1,19 @@
+tare-store (1:1.1.0-1) unstable; urgency=medium
+
+  * Debian's packages are named as Debian's, and the distribution's name is
+    kept for the packages it makes itself. A third party's package shows its
+    developer and the host of its source.
+  * A package counts as official only when its apt source is signed by a key
+    in the archive keyrings of Debian or Tare. The package depends on sqv,
+    which checks the signatures.
+  * A catalogue links the Debian packages and the Flatpaks of the same app
+    that have different IDs, so that the store lists each app once.
+  * Requests from other programs that ended the store no longer do.
+  * The European Portuguese translation is complete, and other languages
+    have GNOME Software's newer translations.
+
+ -- Miguel Mariz <mordilloSan@users.noreply.github.com>  Wed, 30 Dec 2026 22:41:18 +0000
+
 tare-store (1:1.0.2-1) unstable; urgency=medium
 
   * The store is one package, tare-store, in place of the five that had the
