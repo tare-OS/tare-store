@@ -1,0 +1,22 @@
+# F74: another program asks for codecs and writes none of them as
+# "<name>|<what provides it>", so that the store has nothing to look for.
+# The page said it was unable to find the " you were searching for", with
+# a link to the documentation which led to "(null)", and the store logged a
+# critical. It says that the request named nothing, without a link.
+
+mark ask
+extras install-gstreamer-resources flow-codec-without-search
+wait extras.stack=no-results
+sleep 500
+quit
+
+[expect]
+eventually extras.stack=no-results&extras.text~nothing&extras.links= @ask
+never extras.text~Unable @ask
+never extras.links~null @ask
+
+[catalog]
+
+[app org.flows.CodecOne]
+name=Codec One
+provides=gstreamer1(decoder-video/x-flow)

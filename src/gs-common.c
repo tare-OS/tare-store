@@ -208,20 +208,6 @@ async_result_cb (GObject      *source_object,
 	g_main_context_wakeup (g_main_context_get_thread_default ());
 }
 
-static gboolean
-gs_common_app_is_from_official_repository (GsApp *app,
-					   GSettings *settings)
-{
-	g_auto(GStrv) official_repos = NULL;
-	const gchar *origin = gs_app_get_origin (app);
-
-	if (origin == NULL)
-		return FALSE;
-	official_repos = g_settings_get_strv (settings, "official-repos");
-	return official_repos &&
-	       gs_utils_strv_fnmatch ((gchar **) official_repos, origin);
-}
-
 void
 gs_app_notify_unavailable (GsApp     *app,
                            GtkWidget *parent,
@@ -233,6 +219,9 @@ gs_app_notify_unavailable (GsApp     *app,
 	const gchar *license;
 	gboolean already_enabled = FALSE;	/* FIXME */
 	g_autofree gchar *origin_ui = NULL;
+	g_autofree gchar *origin_escaped = NULL;
+	g_autofree gchar *name_escaped = NULL;
+	const gchar *name;
 	guint i;
 	struct {
 		const gchar	*str;
@@ -243,9 +232,9 @@ gs_app_notify_unavailable (GsApp     *app,
 		{ "Proprietary",	GS_APP_LICENSE_NONFREE },
 		{ NULL, 0 }
 	};
-	g_autoptr(GSettings) settings = NULL;
 	g_autoptr(GString) body = NULL;
 	const gchar *title;
+	gboolean official;
 
 	/* this is very crude */
 	license = gs_app_get_license (app);
@@ -259,17 +248,19 @@ gs_app_notify_unavailable (GsApp     *app,
 		hint = GS_APP_LICENSE_NONFREE | GS_APP_LICENSE_PATENT_CONCERN;
 	}
 
-	/* check if the user has already dismissed */
-	settings = g_settings_new ("org.gnome.software");
+	/* The origin is what a source says of itself, and any source can say
+	 * "Debian": whose the software is, is what the provenance plugin
+	 * found, as for the rest of the store. */
+	official = gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE);
 
 	if (already_enabled) {
-		title = gs_common_app_is_from_official_repository (app, settings) ?
+		title = official ?
 			/* TRANSLATORS: window title */
 			_("Install Software?") :
 			/* TRANSLATORS: window title */
 			_("Install Third-Party Software?");
 	} else {
-		title = gs_common_app_is_from_official_repository (app, settings) ?
+		title = official ?
 			/* TRANSLATORS: window title */
 			_("Enable Software Repository?") :
 			/* TRANSLATORS: window title */
@@ -278,6 +269,12 @@ gs_app_notify_unavailable (GsApp     *app,
 
 	body = g_string_new ("");
 	origin_ui = gs_app_dup_origin_ui_with_host (app, TRUE);
+
+	/* The body is markup, and both names are what the source says: they
+	 * are text, whatever they have in them. */
+	name = gs_app_get_name (app);
+	name_escaped = g_markup_escape_text (name != NULL ? name : "", -1);
+	origin_escaped = g_markup_escape_text (origin_ui != NULL ? origin_ui : "", -1);
 
 	if (hint & GS_APP_LICENSE_NONFREE) {
 		g_string_append_printf (body,
@@ -288,16 +285,16 @@ gs_app_notify_unavailable (GsApp     *app,
 					_("%s is not <a href=\"https://en.wikipedia.org/wiki/Free_and_open-source_software\">"
 					  "free and open source software</a>, "
 					  "and is provided by “%s”."),
-					gs_app_get_name (app),
-					origin_ui);
+					name_escaped,
+					origin_escaped);
 	} else {
 		g_string_append_printf (body,
 					/* TRANSLATORS: the replacements are as follows:
 					 * 1. App name, e.g. "Firefox"
 					 * 2. Software repository name, e.g. debian-backports */
 					_("%s is provided by “%s”."),
-					gs_app_get_name (app),
-					origin_ui);
+					name_escaped,
+					origin_escaped);
 	}
 
 	/* tell the use what needs to be done */
@@ -316,7 +313,7 @@ gs_app_notify_unavailable (GsApp     *app,
 						/* TRANSLATORS: Laws are geographical, urgh... */
 						_("It may be illegal to install "
 						  "or use %s in some countries."),
-						gs_app_get_name (app));
+						name_escaped);
 		} else {
 			g_string_append (body,
 					/* TRANSLATORS: Laws are geographical, urgh... */

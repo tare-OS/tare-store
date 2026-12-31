@@ -1,0 +1,59 @@
+# F76: the prompt shown before the repository of an app is enabled to
+# install it says whose software it is in its title. It went by the origin
+# alone, which a source writes itself, so a source calling itself Debian
+# had its packages offered as the distribution's own. It goes by what the
+# rest of the store does: where the keys which sign the official
+# repositories are set, a deb is official only from a source signed by one.
+#
+# - A deb with Debian's origin from a signed source: "Enable Software
+#   Repository?".
+# - A deb with Debian's origin from a source which is not signed: "Enable
+#   Third-Party Software Repository?".
+mark signed
+details org.flows.Greeter
+wait details.stack=ready
+wait jobs=0
+fake repository extra off
+wait details.app.state=unavailable 10
+click details.install
+wait dialog=true
+sleep 300
+click alert.cancel
+wait dialog=false
+
+mark unsigned
+back
+details org.flows.Welcome
+wait details.stack=ready
+wait details.app.state=unavailable 10
+wait jobs=0
+click details.install
+wait dialog=true
+sleep 300
+quit
+
+[expect]
+eventually alert.heading~Enable @signed
+never alert.heading~Third-Party @signed
+eventually alert.heading~Third-Party @unsigned
+
+[settings]
+official-repos=['debian-*']
+official-repos-keyrings=['/usr/share/keyrings/debian-archive-keyring.gpg']
+
+[catalog]
+
+[app org.flows.Greeter@debian-forky-main]
+name=Greeter
+deb=true
+verified=true
+developer=The Greeter Project
+hostname=deb.debian.org
+repository=extra
+
+[app org.flows.Welcome@debian-forky-main]
+name=Welcome
+deb=true
+developer=Debian
+hostname=apt.example.org
+repository=extra

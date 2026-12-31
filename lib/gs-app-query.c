@@ -412,6 +412,7 @@ gs_app_query_finalize (GObject *object)
 	g_clear_pointer (&self->released_since, g_date_time_unref);
 	g_clear_pointer (&self->keywords, g_strfreev);
 	g_clear_pointer (&self->provides_tag, g_free);
+	g_clear_pointer (&self->component_kinds, g_free);
 	g_clear_pointer (&self->is_langpack_for_locale, g_free);
 
 	G_OBJECT_CLASS (gs_app_query_parent_class)->finalize (object);

@@ -607,6 +607,8 @@ build_no_results_label (GsExtrasPage *self)
 	GsApp *app = NULL;
 	guint num = 0;
 	g_autofree gchar *codec_titles = NULL;
+	g_autofree gchar *titles = NULL;
+	g_autofree gchar *caller = NULL;
 	g_autofree gchar *url = NULL;
 	g_autoptr(GPtrArray) array = NULL;
 	GtkWidget *child;
@@ -626,20 +628,30 @@ build_no_results_label (GsExtrasPage *self)
 	}
 	g_ptr_array_add (array, NULL);
 
-	url = g_strdup_printf ("<a href=\"%s\">%s</a>",
-	                       gs_app_get_url_missing (app),
-                               /* TRANSLATORS: hyperlink title */
-                               _("the documentation"));
+	/* A request from another program can name nothing the store can
+	 * read: there is then no row to take the names and the link from. */
+	if (num == 0)
+		return g_strdup (_("The request named nothing to look for."));
 
-	codec_titles = build_comma_separated_list ((gchar **) array->pdata);
+	url = g_markup_printf_escaped ("<a href=\"%s\">%s</a>",
+	                               gs_app_get_url_missing (app),
+	                               /* TRANSLATORS: hyperlink title */
+	                               _("the documentation"));
+
+	/* The page shows its text as markup, and the names are those the
+	 * other program gave: they are text, whatever they have in them. */
+	titles = build_comma_separated_list ((gchar **) array->pdata);
+	codec_titles = g_markup_escape_text (titles, -1);
 	if (self->caller_app_name) {
+		caller = g_markup_escape_text (self->caller_app_name, -1);
+
 		/* TRANSLATORS: no codecs were found. The first %s will be replaced by actual codec name(s),
 		   the second %s is the app name, which requested the codecs, the third %s is a link titled "the documentation" */
 		return g_strdup_printf (ngettext ("Unable to find the %s requested by %s. Please see %s for more information.",
 						  "Unable to find the %s requested by %s. Please see %s for more information.",
 						  num),
 					codec_titles,
-					self->caller_app_name,
+					caller,
 					url);
 	}
 
@@ -1683,14 +1695,69 @@ gs_extras_page_class_init (GsExtrasPageClass *klass)
 }
 
 #ifdef ENABLE_UI_TRACE
+static GtkWidget *
+find_description_label (GtkWidget *widget)
+{
+	if (GTK_IS_LABEL (widget) && gtk_widget_has_css_class (widget, "description"))
+		return widget;
+
+	for (GtkWidget *child = gtk_widget_get_first_child (widget);
+	     child != NULL;
+	     child = gtk_widget_get_next_sibling (child)) {
+		GtkWidget *label = find_description_label (child);
+		if (label != NULL)
+			return label;
+	}
+
+	return NULL;
+}
+
+static void
+describe_link_start_cb (GMarkupParseContext  *context,
+                        const gchar          *element_name,
+                        const gchar         **attribute_names,
+                        const gchar         **attribute_values,
+                        gpointer              user_data,
+                        GError              **error)
+{
+	JsonBuilder *builder = user_data;
+
+	if (!g_str_equal (element_name, "a"))
+		return;
+
+	for (guint i = 0; attribute_names[i] != NULL; i++) {
+		if (g_str_equal (attribute_names[i], "href"))
+			json_builder_add_string_value (builder, attribute_values[i]);
+	}
+}
+
 /* Adds what the page shows to the object being built, for the UI trace of
  * the flow tests */
 void
 gs_extras_page_describe_ui (GsExtrasPage *self,
                             JsonBuilder  *builder)
 {
+	const GMarkupParser parser = { .start_element = describe_link_start_cb };
+	GtkWidget *label = find_description_label (GTK_WIDGET (self->no_results_page));
+	const gchar *text = (label != NULL) ? gtk_label_get_text (GTK_LABEL (label)) : "";
+	g_autoptr(GMarkupParseContext) context = NULL;
+	g_autofree gchar *document = NULL;
+
 	json_builder_set_member_name (builder, "stack");
 	json_builder_add_string_value (builder, gtk_stack_get_visible_child_name (GTK_STACK (self->stack)));
+
+	/* what the page of no results says under its title, and where its
+	 * links lead; a label which could not read its markup shows nothing */
+	json_builder_set_member_name (builder, "text");
+	json_builder_add_string_value (builder, text);
+	json_builder_set_member_name (builder, "links");
+	json_builder_begin_array (builder);
+	if (*text != '\0') {
+		document = g_strconcat ("<markup>", gtk_label_get_label (GTK_LABEL (label)), "</markup>", NULL);
+		context = g_markup_parse_context_new (&parser, 0, builder, NULL);
+		g_markup_parse_context_parse (context, document, -1, NULL);
+	}
+	json_builder_end_array (builder);
 	json_builder_set_member_name (builder, "rows");
 	json_builder_begin_array (builder);
 	for (GtkWidget *row = gtk_widget_get_first_child (self->list_box_results);
