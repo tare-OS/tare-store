@@ -219,6 +219,9 @@ gs_app_notify_unavailable (GsApp     *app,
 	const gchar *license;
 	gboolean already_enabled = FALSE;	/* FIXME */
 	g_autofree gchar *origin_ui = NULL;
+	g_autofree gchar *origin_escaped = NULL;
+	g_autofree gchar *name_escaped = NULL;
+	const gchar *name;
 	guint i;
 	struct {
 		const gchar	*str;
@@ -267,6 +270,12 @@ gs_app_notify_unavailable (GsApp     *app,
 	body = g_string_new ("");
 	origin_ui = gs_app_dup_origin_ui_with_host (app, TRUE);
 
+	/* The body is markup, and both names are what the source says: they
+	 * are text, whatever they have in them. */
+	name = gs_app_get_name (app);
+	name_escaped = g_markup_escape_text (name != NULL ? name : "", -1);
+	origin_escaped = g_markup_escape_text (origin_ui != NULL ? origin_ui : "", -1);
+
 	if (hint & GS_APP_LICENSE_NONFREE) {
 		g_string_append_printf (body,
 					/* TRANSLATORS: the replacements are as follows:
@@ -276,16 +285,16 @@ gs_app_notify_unavailable (GsApp     *app,
 					_("%s is not <a href=\"https://en.wikipedia.org/wiki/Free_and_open-source_software\">"
 					  "free and open source software</a>, "
 					  "and is provided by “%s”."),
-					gs_app_get_name (app),
-					origin_ui);
+					name_escaped,
+					origin_escaped);
 	} else {
 		g_string_append_printf (body,
 					/* TRANSLATORS: the replacements are as follows:
 					 * 1. App name, e.g. "Firefox"
 					 * 2. Software repository name, e.g. debian-backports */
 					_("%s is provided by “%s”."),
-					gs_app_get_name (app),
-					origin_ui);
+					name_escaped,
+					origin_escaped);
 	}
 
 	/* tell the use what needs to be done */
@@ -304,7 +313,7 @@ gs_app_notify_unavailable (GsApp     *app,
 						/* TRANSLATORS: Laws are geographical, urgh... */
 						_("It may be illegal to install "
 						  "or use %s in some countries."),
-						gs_app_get_name (app));
+						name_escaped);
 		} else {
 			g_string_append (body,
 					/* TRANSLATORS: Laws are geographical, urgh... */

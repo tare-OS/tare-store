@@ -23,19 +23,6 @@ To fix it, have the log writer print the level, or have the checker read
 the levels some other way. Either will turn up warnings in flows that pass
 today; each one needs a fix or a line in `tests/flows/stderr.ignore`.
 
-### The same prompt takes the app's and the source's name for markup
-
-The body of that prompt is shown as markup
-(`src/gs-common.c:329`), and the name of the app and the name of its
-source are put into it as they are (`src/gs-common.c:279-300`). Both come
-from the source. A name with "&" or "<" breaks the text, and one with tags
-could show a link of the source's choosing in a prompt about trust.
-
-Escape both with `g_markup_escape_text()` before they go in. The safety
-dialog had the same bug and has flow F72 for it; this prompt has no flow.
-
-Not reproduced in a run; read from the code.
-
 ### A repository is official by its ID alone
 
 The provenance plugin marks a repository as official when its ID matches

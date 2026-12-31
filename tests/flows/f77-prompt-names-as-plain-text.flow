@@ -1,0 +1,33 @@
+# F77: the prompt shown before the repository of an app is enabled to
+# install it names the app and its source in its body, which is markup.
+# Both names come from the source and went in as they were, so the tags in
+# a name were taken for markup: a source could show a link of its choosing
+# in a prompt about whom to trust. (With an "&" in a name the body could
+# not be read as markup at all: GTK warned and showed it as written, the
+# prompt's own link included.) The prompt shows both names as they are.
+
+mark open
+details org.flows.Paint
+wait details.stack=ready
+wait jobs=0
+fake repository extra off
+wait details.app.state=unavailable 10
+
+mark ask
+click details.install
+wait dialog=true
+sleep 300
+quit
+
+[expect]
+eventually alert.body~<b>Pro</b> @ask
+eventually alert.body~<i>Labs</i> @ask
+
+[catalog]
+
+[app org.flows.Paint@downloads.example.org]
+name=Paint <b>Pro</b>
+deb=true
+developer=White <i>Labs</i>
+hostname=downloads.example.org
+repository=extra
