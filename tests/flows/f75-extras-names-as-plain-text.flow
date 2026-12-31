@@ -1,0 +1,21 @@
+# F75: another program asks for a package which nothing provides, with a
+# name that has characters which mean something in markup. The page of no
+# results took the name for markup: with an "&" it said nothing under its
+# title, with a warning, and a name with tags could show a link of the
+# other program's choosing. It shows the name as it is.
+
+mark ask
+extras install-package-names black&white<b>bold</b>
+wait extras.stack=no-results
+sleep 500
+quit
+
+[expect]
+eventually extras.stack=no-results @ask
+eventually extras.text~white<b>bold</b> @ask
+
+[catalog]
+
+[app org.flows.CodecOne]
+name=Codec One
+provides=gstreamer1(decoder-video/x-flow)

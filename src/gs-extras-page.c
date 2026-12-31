@@ -607,6 +607,8 @@ build_no_results_label (GsExtrasPage *self)
 	GsApp *app = NULL;
 	guint num = 0;
 	g_autofree gchar *codec_titles = NULL;
+	g_autofree gchar *titles = NULL;
+	g_autofree gchar *caller = NULL;
 	g_autofree gchar *url = NULL;
 	g_autoptr(GPtrArray) array = NULL;
 	GtkWidget *child;
@@ -631,20 +633,25 @@ build_no_results_label (GsExtrasPage *self)
 	if (num == 0)
 		return g_strdup (_("The request named nothing to look for."));
 
-	url = g_strdup_printf ("<a href=\"%s\">%s</a>",
-	                       gs_app_get_url_missing (app),
-                               /* TRANSLATORS: hyperlink title */
-                               _("the documentation"));
+	url = g_markup_printf_escaped ("<a href=\"%s\">%s</a>",
+	                               gs_app_get_url_missing (app),
+	                               /* TRANSLATORS: hyperlink title */
+	                               _("the documentation"));
 
-	codec_titles = build_comma_separated_list ((gchar **) array->pdata);
+	/* The page shows its text as markup, and the names are those the
+	 * other program gave: they are text, whatever they have in them. */
+	titles = build_comma_separated_list ((gchar **) array->pdata);
+	codec_titles = g_markup_escape_text (titles, -1);
 	if (self->caller_app_name) {
+		caller = g_markup_escape_text (self->caller_app_name, -1);
+
 		/* TRANSLATORS: no codecs were found. The first %s will be replaced by actual codec name(s),
 		   the second %s is the app name, which requested the codecs, the third %s is a link titled "the documentation" */
 		return g_strdup_printf (ngettext ("Unable to find the %s requested by %s. Please see %s for more information.",
 						  "Unable to find the %s requested by %s. Please see %s for more information.",
 						  num),
 					codec_titles,
-					self->caller_app_name,
+					caller,
 					url);
 	}
 
