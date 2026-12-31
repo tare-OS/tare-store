@@ -3127,6 +3127,23 @@ gs_shell_describe_page_ui (GsShell     *self,
 	}
 }
 
+static GtkWidget *
+find_alert_body_label (GtkWidget *widget)
+{
+	if (GTK_IS_LABEL (widget) && gtk_widget_has_css_class (widget, "body"))
+		return widget;
+
+	for (GtkWidget *child = gtk_widget_get_first_child (widget);
+	     child != NULL;
+	     child = gtk_widget_get_next_sibling (child)) {
+		GtkWidget *label = find_alert_body_label (child);
+		if (label != NULL)
+			return label;
+	}
+
+	return NULL;
+}
+
 /* Adds the mode and what the visible page shows to the object being built,
  * for the UI trace of the flow tests */
 void
@@ -3142,6 +3159,19 @@ gs_shell_describe_ui (GsShell     *self,
 	json_builder_add_boolean_value (builder, dialog != NULL);
 	if (dialog != NULL && GS_IS_SAFETY_CONTEXT_DIALOG (dialog))
 		gs_safety_context_dialog_describe_ui (GS_SAFETY_CONTEXT_DIALOG (dialog), builder);
+	if (dialog != NULL && ADW_IS_ALERT_DIALOG (dialog)) {
+		GtkWidget *label = find_alert_body_label (GTK_WIDGET (dialog));
+
+		/* the body as the label shows it: nothing when it could not
+		 * read its markup */
+		json_builder_set_member_name (builder, "alert");
+		json_builder_begin_object (builder);
+		json_builder_set_member_name (builder, "heading");
+		json_builder_add_string_value (builder, adw_alert_dialog_get_heading (ADW_ALERT_DIALOG (dialog)));
+		json_builder_set_member_name (builder, "body");
+		json_builder_add_string_value (builder, (label != NULL) ? gtk_label_get_text (GTK_LABEL (label)) : "");
+		json_builder_end_object (builder);
+	}
 	json_builder_set_member_name (builder, "updates_badge");
 	json_builder_add_int_value (builder, gs_page_get_counter (self->pages[GS_SHELL_MODE_UPDATES]));
 	gs_shell_describe_page_ui (self, mode, builder);
@@ -3170,6 +3200,17 @@ gs_shell_click_ui (GsShell     *self,
                    const gchar *button)
 {
 	GsShellMode mode = gs_shell_get_mode (self);
+
+	/* "alert.cancel": the alert over the window, closed as its Cancel
+	 * closes it */
+	if (g_strcmp0 (page, "alert") == 0) {
+		AdwDialog *dialog = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (self));
+
+		if (dialog == NULL || !ADW_IS_ALERT_DIALOG (dialog) || g_strcmp0 (button, "cancel") != 0)
+			return FALSE;
+		adw_dialog_close (dialog);
+		return TRUE;
+	}
 
 	if (g_strcmp0 (page, page_name[mode]) != 0)
 		return FALSE;

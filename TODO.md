@@ -23,22 +23,6 @@ To fix it, have the log writer print the level, or have the checker read
 the levels some other way. Either will turn up warnings in flows that pass
 today; each one needs a fix or a line in `tests/flows/stderr.ignore`.
 
-### The install prompt decides "third party" by the origin alone
-
-`gs_common_app_is_from_official_repository()` (`src/gs-common.c:212`)
-matches the app's origin against the setting `official-repos`. It picks
-the title of the prompt shown before a non-free install or before a
-repository is enabled: "Install Software?" or "Install Third-Party
-Software?" (`src/gs-common.c:266-276`).
-
-A source writes its own origin, so a source that calls itself Debian gets
-the first title. The rest of the store no longer trusts the origin for
-this: a package is official only from a source signed by a key in
-`official-repos-keyrings`, which the provenance plugin records as
-`GS_APP_QUIRK_PROVENANCE`. The prompt should ask for that quirk.
-
-Not reproduced in a run; read from the code.
-
 ### The same prompt takes the app's and the source's name for markup
 
 The body of that prompt is shown as markup
