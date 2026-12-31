@@ -1,0 +1,50 @@
+# F73: a source writes its own origin, so any source could call itself
+# Debian and have its packages shown as Debian's: "Debian" on the origin
+# button and "Reviewed by Debian" on the safety tile. Where the keys which
+# sign the official repositories are set, a deb is official only when its
+# source is signed by one of them, which the plugin of the source finds.
+#
+# - A deb with Debian's origin from a signed source is Debian's.
+# - A deb with Debian's origin from a source which is not signed is a
+#   third party's: named by the origin its source gave with the host of the
+#   source after it, and reviewed by nobody.
+mark signed
+search Greeter
+wait search.stack=results
+details org.flows.Greeter
+wait details.stack=ready
+sleep 700
+
+mark unsigned
+back
+search Welcome
+wait search.stack=results
+details org.flows.Welcome
+wait details.stack=ready
+sleep 700
+quit
+
+[expect]
+sequence details.source_label @signed Debian
+sequence details.safety @signed Reviewed by Debian.*
+sequence details.source_label @unsigned debian-forky-main • apt\.example\.org
+sequence details.safety @unsigned Provided by a third party.*
+
+[settings]
+official-repos=['debian-*']
+official-repos-keyrings=['/usr/share/keyrings/debian-archive-keyring.gpg']
+
+[catalog]
+
+[app org.flows.Greeter@debian-forky-main]
+name=Greeter
+deb=true
+verified=true
+developer=The Greeter Project
+hostname=deb.debian.org
+
+[app org.flows.Welcome@debian-forky-main]
+name=Welcome
+deb=true
+developer=Debian
+hostname=apt.example.org

@@ -1,0 +1,5752 @@
+# Azerbaijani translation of GNOME Software.
+# Copyright (C) GNOME Software contributors
+# This file is distributed under the same license as the PACKAGE package.
+# Translated by Azerbaijani localization contributors, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: gnome-software\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 18:08+0000\n"
+"PO-Revision-Date: 2026-11-17 11:25+0400\n"
+"Last-Translator: Azerbaijani localization contributors\n"
+"Language-Team: Azerbaijani\n"
+"Language: az\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:7
+#: src/org.gnome.Software.desktop.in:2
+msgid "Tare Store"
+msgstr ""
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:8
+msgid "Install and update Debian packages and Flatpak apps on Tare"
+msgstr ""
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:10
+msgid ""
+"Tare Store is the software store of Tare, a GNOME desktop distribution built "
+"on Debian. It finds, installs, updates and removes Debian packages and "
+"Flatpak apps, and installs firmware updates."
+msgstr ""
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:15
+msgid "What it offers:"
+msgstr ""
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:17
+msgid ""
+"Debian's packages and the packages of any other apt source, next to Flatpak "
+"apps from Flathub and other remotes."
+msgstr ""
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:19
+msgid "Pages that open quickly, and search results that appear as you type."
+msgstr ""
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:21
+msgid ""
+"Screenshots that open full screen. Click a screenshot to see it over the "
+"whole window, zoom in on the details and move to the previous or next one."
+msgstr ""
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:24
+msgid ""
+"The same state and progress of an app on every page, in lists that update in "
+"place instead of reloading."
+msgstr ""
+
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:27
+msgid ""
+"Tare Store is a fork of Software Next, which is a fork of GNOME Software. It "
+"is not made or supported by either project or by the GNOME project, and it "
+"was developed with the help of generative AI. Please report problems to Tare "
+"Store."
+msgstr ""
+
+#. developer_name tag deprecated with Appstream 1.0
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:70
+#: data/metainfo/org.gnome.Software.metainfo.xml.in:72
+msgid "Tare"
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:5
+msgid "A list of compatible projects"
+msgstr "Uyğun layihələrin siyahısı"
+
+#: data/org.gnome.software.gschema.xml:6
+msgid ""
+"This is a list of compatible projects we should show such as GNOME, KDE and "
+"XFCE."
+msgstr ""
+"Bu, GNOME, KDE və XFCE kimi göstərilməli olan uyğun layihələrin siyahısıdır."
+
+#: data/org.gnome.software.gschema.xml:10
+msgid "Whether to manage updates and upgrades in Tare Store"
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:11
+msgid ""
+"If disabled, Tare Store will hide the updates panel, not perform any "
+"automatic updates actions or prompt for upgrades."
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:15
+msgid "Automatically download and install updates"
+msgstr "Yeniləmələri avtomatik endirmək və quraşdırmaq"
+
+#: data/org.gnome.software.gschema.xml:16
+msgid ""
+"If enabled, Tare Store automatically downloads software updates in the "
+"background, also installing ones that do not require a reboot."
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:20
+msgid "Notify the user about software updated in the background"
+msgstr ""
+"Arxa planda yenilənən proqram təminatı barədə istifadəçiyə bildiriş göndərmək"
+
+#: data/org.gnome.software.gschema.xml:21
+msgid ""
+"If enabled, Tare Store notifies the user about updates that happened whilst "
+"the user was idle."
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:25
+msgid "Whether to automatically refresh when on a metered connection"
+msgstr "Limitli bağlantıda avtomatik yenilənib-yenilənməməsi"
+
+#: data/org.gnome.software.gschema.xml:26
+msgid ""
+"If enabled, Tare Store automatically refreshes in the background even when "
+"using a metered connection (eventually downloading some metadata, checking "
+"for updates, etc., which may incur in costs for the user)."
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:30
+msgid "Whether it’s the very first run of Tare Store"
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:34
+msgid "Filter applications based on the default branch set for the remote"
+msgstr ""
+"Tətbiqləri uzaq mənbə üçün təyin edilmiş standart budağa əsasən süzgəcdən "
+"keçirmək"
+
+#: data/org.gnome.software.gschema.xml:38
+msgid "Non-free applications show a warning dialog before install"
+msgstr ""
+"Azad olmayan tətbiqləri quraşdırmazdan əvvəl xəbərdarlıq dialoqu göstərmək"
+
+#: data/org.gnome.software.gschema.xml:39
+msgid ""
+"When non-free applications are installed a warning dialog can be shown. This "
+"controls if that dialog is suppressed."
+msgstr ""
+"Azad olmayan tətbiqlər quraşdırılarkən xəbərdarlıq dialoqu göstərilə bilər. "
+"Bu seçim həmin dialoqun gizlədilib-gizlədilməyəcəyini müəyyən edir."
+
+#: data/org.gnome.software.gschema.xml:43
+msgid "The last update check timestamp"
+msgstr "Yeniləmələrin son yoxlanma vaxtı"
+
+#: data/org.gnome.software.gschema.xml:47
+msgid "The last update notification timestamp"
+msgstr "Yeniləmə barədə son bildirişin vaxtı"
+
+#: data/org.gnome.software.gschema.xml:51
+msgid "When the last update notification was shown"
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:52
+msgid "Updates are notified about at most once a day, also across restarts."
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:56
+msgid "The timestamp of the first security update, cleared after update"
+msgstr "İlk təhlükəsizlik yeniləməsinin vaxtı; yeniləmədən sonra sıfırlanır"
+
+#: data/org.gnome.software.gschema.xml:60
+msgid "The last update timestamp"
+msgstr "Son yeniləmə vaxtı"
+
+#: data/org.gnome.software.gschema.xml:64
+msgid "The age in seconds to verify the upstream screenshot is still valid"
+msgstr ""
+"Mənbədəki ekran görüntüsünün hələ də etibarlı olduğunu yoxlamaq üçün saniyə "
+"ilə müddət"
+
+#: data/org.gnome.software.gschema.xml:65
+msgid ""
+"Choosing a larger value will mean less round-trips to the remote server but "
+"updates to the screenshots may take longer to show to the user. A value of 0 "
+"means to never check the server if the image already exists in the cache."
+msgstr ""
+"Daha böyük dəyər seçildikdə uzaq serverə daha az sorğu göndəriləcək, lakin "
+"ekran görüntülərindəki dəyişikliklərin istifadəçiyə göstərilməsi gecikə "
+"bilər. Dəyər 0 olarsa, şəkil keşdə artıq mövcuddursa, server heç vaxt "
+"yoxlanılmayacaq."
+
+#: data/org.gnome.software.gschema.xml:74
+msgid "The server to use for application reviews"
+msgstr "Tətbiq rəyləri üçün istifadə ediləcək server"
+
+#: data/org.gnome.software.gschema.xml:78
+msgid "A list of official repositories that should not be considered 3rd party"
+msgstr "Üçüncü tərəf sayılmamalı olan rəsmi repozitoriyaların siyahısı"
+
+#: data/org.gnome.software.gschema.xml:82
+msgid "A list of required repositories that cannot be disabled or removed"
+msgstr ""
+"Söndürülməsi və ya silinməsi mümkün olmayan zəruri repozitoriyaların siyahısı"
+
+#: data/org.gnome.software.gschema.xml:86
+msgid "A list of official repositories that should be considered free software"
+msgstr "Azad proqram təminatı sayılmalı olan rəsmi repozitoriyaların siyahısı"
+
+#: data/org.gnome.software.gschema.xml:90
+msgid ""
+"The licence URL to use when an application should be considered free software"
+msgstr ""
+"Tətbiqin azad proqram təminatı sayılması üçün istifadə ediləcək lisenziya "
+"URL-si"
+
+#: data/org.gnome.software.gschema.xml:94
+msgid "Install bundled applications for all users on the system where possible"
+msgstr ""
+"Mümkün olduqda paketlənmiş tətbiqləri sistemdəki bütün istifadəçilər üçün "
+"quraşdırmaq"
+
+#: data/org.gnome.software.gschema.xml:98
+msgid "Allow access to the Software Repositories dialog"
+msgstr "Proqram təminatı repozitoriyaları dialoquna girişə icazə vermək"
+
+#: data/org.gnome.software.gschema.xml:102
+msgid "Show some UI elements informing the user that an app is non-free"
+msgstr "Tətbiqin azad olmadığını bildirən interfeys elementlərini göstərmək"
+
+#: data/org.gnome.software.gschema.xml:106
+msgid "Show the installed size for apps in the list of installed applications"
+msgstr ""
+"Quraşdırılmış tətbiqlərin siyahısında tətbiqlərin diskdə tutduğu yeri "
+"göstərmək"
+
+#: data/org.gnome.software.gschema.xml:110
+msgid ""
+"Priority order of packaging formats to prefer, with more important formats "
+"listed first. An empty array means the default order. Omitted formats are "
+"assumed to be listed last. Example packaging formats are: deb, flatpak, rpm, "
+"snap. The formats can be optionally specified with an origin name, divided "
+"by a colon, for example 'flatpak:flathub'."
+msgstr ""
+"Üstünlük verilən paket formatlarının vaciblik sırası; daha vacib formatlar "
+"əvvəl göstərilir. Boş massiv standart sıralama deməkdir. Göstərilməyən "
+"formatların siyahının sonunda olduğu qəbul edilir. Paket formatlarına misal: "
+"deb, flatpak, rpm, snap. İstəyə bağlı olaraq formatlar mənbə adı ilə, iki "
+"nöqtə vasitəsilə ayrıla bilər, məsələn, 'flatpak:flathub'."
+
+#: data/org.gnome.software.gschema.xml:114
+msgid "The timestamp of the last attempt to remove unused Flatpak runtimes"
+msgstr ""
+"İstifadə olunmayan Flatpak icra mühitlərini yığışdırmaq üçün son cəhdin "
+"vaxtı möhürü"
+
+#: data/org.gnome.software.gschema.xml:118
+msgid ""
+"Set to 'true' to show only freely licensed apps and hide any proprietary "
+"apps."
+msgstr ""
+"Yalnız azad lisenziyalı tətbiqləri göstərmək və bütün mülkiyyətli tətbiqləri "
+"gizlətmək üçün 'true' təyin edin."
+
+#: data/org.gnome.software.gschema.xml:122
+msgid ""
+"Set to 'true' to show only apps from developers whose identity has been "
+"verified."
+msgstr ""
+"Yalnız kimliyi təsdiqlənmiş tərtibatçıların tətbiqlərini göstərmək üçün "
+"'true' təyin edin."
+
+#: data/org.gnome.software.gschema.xml:126
+msgid ""
+"Whether Tare Store installed as a Flatpak asked to run in the background in "
+"place of the Software of the system"
+msgstr ""
+
+#: data/org.gnome.software.gschema.xml:130
+msgid "The timestamp of the last received historical updates."
+msgstr "Son alınmış əvvəlki yeniləmələrin vaxtı."
+
+#: src/gnome-software-local-file-flatpak.desktop.in:2
+msgid "Software Install (flatpak)"
+msgstr "Proqram təminatının quraşdırılması (flatpak)"
+
+#: src/gnome-software-local-file-flatpak.desktop.in:3
+#: src/gnome-software-local-file-fwupd.desktop.in:3
+#: src/gnome-software-local-file-packagekit.desktop.in:3
+msgid "Install selected software on the system"
+msgstr "Seçilmiş proqram təminatını sistemə quraşdırmaq"
+
+#: src/gnome-software-local-file-fwupd.desktop.in:2
+msgid "Software Install (firmware)"
+msgstr "Proqram təminatının quraşdırılması (mikroproqram)"
+
+#: src/gnome-software-local-file-packagekit.desktop.in:2
+msgid "Software Install (packages)"
+msgstr "Proqram təminatının quraşdırılması (paketlər)"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:139
+msgid "Cartoon Violence"
+msgstr "Cizgi filmi zorakılığı"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:141
+msgid "No information regarding cartoon violence"
+msgstr "Cizgi filmi zorakılığı barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:149
+msgid "Fantasy Violence"
+msgstr "Fantastik zorakılıq"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:151
+msgid "No information regarding fantasy violence"
+msgstr "Fantastik zorakılıq barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:159
+msgid "Realistic Violence"
+msgstr "Realistik zorakılıq"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:161
+msgid "No information regarding realistic violence"
+msgstr "Realistik zorakılıq barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:169
+msgid "Violence Depicting Bloodshed"
+msgstr "Qan tökülməsini əks etdirən zorakılıq"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:171
+msgid "No information regarding bloodshed"
+msgstr "Qan tökülməsi barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:179
+msgid "Sexual Violence"
+msgstr "Cinsi zorakılıq"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:181
+msgid "No information regarding sexual violence"
+msgstr "Cinsi zorakılıq barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:189
+msgid "Alcohol"
+msgstr "Alkoqol"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:191
+msgid "No information regarding references to alcohol"
+msgstr "Alkoqola istinadlar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:199
+msgid "Narcotics"
+msgstr "Narkotik maddələr"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:201
+msgid "No information regarding references to illicit drugs"
+msgstr "Qanunsuz narkotik maddələrə istinadlar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:209
+msgid "Tobacco"
+msgstr "Tütün"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:211
+msgid "No information regarding references to tobacco products"
+msgstr "Tütün məmulatlarına istinadlar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:219
+#: src/gs-age-rating-context-dialog.c:548
+msgid "Nudity"
+msgstr "Çılpaqlıq"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:221
+msgid "No information regarding nudity of any sort"
+msgstr "Hər hansı çılpaqlıq barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:229
+msgid "Sexual Themes"
+msgstr "Cinsi mövzular"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:231
+msgid "No information regarding references to or depictions of sexual nature"
+msgstr "Cinsi məzmunlu istinadlar və ya təsvirlər barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:239
+msgid "Profanity"
+msgstr "Söyüş"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:241
+msgid "No information regarding profanity of any kind"
+msgstr "Hər hansı söyüş barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:249
+msgid "Inappropriate Humor"
+msgstr "Uyğunsuz yumor"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:251
+msgid "No information regarding inappropriate humor"
+msgstr "Uyğunsuz yumor barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:259
+msgid "Discrimination"
+msgstr "Ayrı-seçkilik"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:261
+msgid "No information regarding discriminatory language of any kind"
+msgstr "Hər hansı ayrı-seçkilik xarakterli ifadə barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:269
+msgid "Advertising"
+msgstr "Reklam"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:271
+msgid "No information regarding advertising of any kind"
+msgstr "Hər hansı reklam barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:279
+msgid "Gambling"
+msgstr "Qumar"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:281
+msgid "No information regarding gambling of any kind"
+msgstr "Hər hansı qumar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:289
+msgid "Purchasing"
+msgstr "Alış-veriş"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:291
+msgid "No information regarding the ability to spend money"
+msgstr "Pul xərcləmə imkanları barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:299
+msgid "Chat Between Users"
+msgstr "İstifadəçilər arasında yazışma"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:301
+msgid "No information regarding ways to chat with other users"
+msgstr "Digər istifadəçilərlə yazışma üsulları barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:309
+msgid "Audio Chat Between Users"
+msgstr "İstifadəçilər arasında səsli söhbət"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:311
+msgid "No information regarding ways to talk with other users"
+msgstr "Digər istifadəçilərlə danışmaq üsulları barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:319
+msgid "Contact Details"
+msgstr "Əlaqə məlumatları"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:321
+msgid ""
+"No information regarding sharing of social network usernames or email "
+"addresses"
+msgstr ""
+"Sosial şəbəkə istifadəçi adlarının və ya e-poçt ünvanlarının paylaşılması "
+"barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:329
+msgid "Identifying Information"
+msgstr "Şəxsi identifikasiya məlumatları"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:331
+msgid "No information regarding sharing of user information with third parties"
+msgstr ""
+"İstifadəçi məlumatlarının üçüncü tərəflərlə paylaşılması barədə məlumat "
+"yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:339
+msgid "Location Sharing"
+msgstr "Məkan paylaşımı"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:341
+msgid "No information regarding sharing of physical location with other users"
+msgstr ""
+"Fiziki məkanın digər istifadəçilərlə paylaşılması barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:365
+msgid "Homosexuality"
+msgstr "Homoseksuallıq"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:367
+msgid "No information regarding references to homosexuality"
+msgstr "Homoseksuallığa istinadlar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:375
+msgid "Prostitution"
+msgstr "Fahişəlik"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:377
+msgid "No information regarding references to prostitution"
+msgstr "Fahişəliyə istinadlar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:385
+msgid "Adultery"
+msgstr "Zina"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:387
+msgid "No information regarding references to adultery"
+msgstr "Zinaya istinadlar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:395
+msgid "Sexualized Characters"
+msgstr "Seksuallaşdırılmış personajlar"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:397
+msgid "No information regarding sexualized characters"
+msgstr "Seksuallaşdırılmış personajlar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:405
+msgid "Desecration"
+msgstr "Müqəddəs dəyərlərin təhqiri"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:407
+msgid "No information regarding references to desecration"
+msgstr "Müqəddəs dəyərlərin təhqirinə istinadlar barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:415
+msgid "Human Remains"
+msgstr "İnsan qalıqları"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:417
+msgid "No information regarding visible dead human remains"
+msgstr "Görünən insan cəsədi qalıqları barədə məlumat yoxdur"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:425
+msgid "Slavery"
+msgstr "Köləlik"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:427
+msgid "No information regarding references to slavery"
+msgstr "Köləliyə istinadlar barədə məlumat yoxdur"
+
+#: src/gs-age-rating-context-dialog.c:499
+msgid "Does not include references to drugs"
+msgstr "Narkotik maddələrə istinad edilmir"
+
+#: src/gs-age-rating-context-dialog.c:501
+msgid ""
+"Does not include swearing, profanity, and other kinds of strong language"
+msgstr "Söyüş, təhqir və digər kobud ifadələr yoxdur"
+
+#: src/gs-age-rating-context-dialog.c:503
+msgid "Does not include ads or monetary transactions"
+msgstr "Reklam və ya pul əməliyyatları yoxdur"
+
+#: src/gs-age-rating-context-dialog.c:505
+msgid "Does not include sex or nudity"
+msgstr "Cinsi məzmun və ya çılpaqlıq yoxdur"
+
+#: src/gs-age-rating-context-dialog.c:507
+msgid "Does not include uncontrolled chat functionality"
+msgstr "Nəzarətsiz söhbət funksiyası yoxdur"
+
+#: src/gs-age-rating-context-dialog.c:509
+msgid "Does not include violence"
+msgstr "Zorakılıq yoxdur"
+
+#: src/gs-age-rating-context-dialog.c:542
+msgid "Drugs"
+msgstr "Narkotik maddələr"
+
+#: src/gs-age-rating-context-dialog.c:544
+msgid "Strong Language"
+msgstr "Kobud ifadələr"
+
+#: src/gs-age-rating-context-dialog.c:546
+msgid "Money"
+msgstr "Pul"
+
+#: src/gs-age-rating-context-dialog.c:550
+msgid "Social"
+msgstr "Sosial"
+
+#: src/gs-age-rating-context-dialog.c:552
+msgid "Violence"
+msgstr "Zorakılıq"
+
+#: src/gs-age-rating-context-dialog.c:664
+#, c-format
+msgid "%s • %s"
+msgstr "%s • %s"
+
+#: src/gs-age-rating-context-dialog.c:939
+msgctxt "Age rating"
+msgid "All"
+msgstr "Hamısı"
+
+#: src/gs-age-rating-context-dialog.c:952 src/gs-app-context-bar.c:215
+#: src/gs-storage-context-dialog.c:94
+msgid "?"
+msgstr "?"
+
+#: src/gs-age-rating-context-dialog.c:1013
+#, c-format
+msgid "%s has an unknown age rating"
+msgstr "%s üçün yaş reytinqi məlum deyil"
+
+#: src/gs-age-rating-context-dialog.c:1024
+#, c-format
+msgid "%s is suitable for everyone"
+msgstr "%s hər kəs üçün uyğundur"
+
+#: src/gs-age-rating-context-dialog.c:1028
+#, c-format
+msgid "%s is suitable for toddlers"
+msgstr "%s körpələr üçün uyğundur"
+
+#: src/gs-age-rating-context-dialog.c:1032
+#, c-format
+msgid "%s is suitable for young children"
+msgstr "%s azyaşlı uşaqlar üçün uyğundur"
+
+#: src/gs-age-rating-context-dialog.c:1036
+#, c-format
+msgid "%s is suitable for children"
+msgstr "%s uşaqlar üçün uyğundur"
+
+#: src/gs-age-rating-context-dialog.c:1040
+#, c-format
+msgid "%s is suitable for teenagers"
+msgstr "%s yeniyetmələr üçün uyğundur"
+
+#: src/gs-age-rating-context-dialog.c:1044
+#, c-format
+msgid "%s is suitable for adults"
+msgstr "%s böyüklər üçün uyğundur"
+
+#: src/gs-age-rating-context-dialog.c:1049
+#, c-format
+msgid "%s is suitable for %s"
+msgstr "%s %s üçün uyğundur"
+
+#. Translators: This is the title of the dialog which contains information about the suitability of an app for different ages.
+#. this one’s not a placeholder
+#: src/gs-age-rating-context-dialog.ui:6 src/gs-app-context-bar.ui:217
+msgid "Age Rating"
+msgstr "Yaş reytinqi"
+
+#: src/gs-age-rating-context-dialog.ui:61
+#: src/gs-hardware-support-context-dialog.ui:63
+#: src/gs-safety-context-dialog.ui:130
+msgid "_How to contribute missing information"
+msgstr "_Çatışmayan məlumatların əlavə edilməsinə necə töhfə vermək olar"
+
+#: lib/gs-app.c:5189
+msgid "Local file"
+msgstr "Yerli fayl"
+
+#. TRANSLATORS: the first %s is replaced with an origin name;
+#. the second %s is replaced with the packaging format.
+#. Example string: "Local file (RPM)"
+#: lib/gs-app.c:5216 src/gs-safety-context-dialog.c:643
+#, c-format
+msgid "%s (%s)"
+msgstr "%s (%s)"
+
+#. Translators: This is a heading for a row showing the package name of an app (such as ‘gnome-software-46.0-1’).
+#: lib/gs-app.c:5292 src/gs-safety-context-dialog.c:833
+#: src/gs-safety-context-dialog.ui:92
+msgid "Package"
+msgstr "Paket"
+
+#: src/gs-app-addon-row.c:111 src/gs-app-row.c:633
+msgid "Pending"
+msgstr "Gözləmədədir"
+
+#: src/gs-app-addon-row.c:115 src/gs-app-row.c:637 src/gs-details-page.c:631
+msgid "Pending install"
+msgstr "Quraşdırılmağı gözləyir"
+
+#: src/gs-app-addon-row.c:119 src/gs-app-row.c:641 src/gs-details-page.c:638
+msgid "Pending remove"
+msgstr "Silinməyi gözləyir"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * shows the status of an app being installed
+#: src/gs-app-addon-row.c:123 src/gs-app-row.c:300 src/gs-details-page.c:619
+msgid "Installing"
+msgstr "Quraşdırılır"
+
+#: src/gs-app-addon-row.c:127
+msgid "Removing"
+msgstr "Silinir"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * shows the status of an app being downloaded
+#: src/gs-app-addon-row.c:131 src/gs-app-row.c:314 src/gs-details-page.c:624
+#: src/gs-details-page.ui:321
+msgid "Downloading"
+msgstr "Endirilir"
+
+#. TRANSLATORS: button text
+#. TRANSLATORS: button text in the header when an app
+#. * can be installed
+#. TRANSLATORS: button text in the header when firmware
+#. * can be live-installed
+#. TRANSLATORS: update the fw
+#: src/gs-app-addon-row.ui:21 src/gs-common.c:339 src/gs-details-page.c:1405
+#: src/gs-details-page.c:1432 src/gs-details-page.ui:208 src/gs-page.c:560
+#: plugins/packagekit/gs-packagekit-task.c:149
+msgid "_Install"
+msgstr "_Quraşdır"
+
+#: src/gs-app-addon-row.ui:29 src/gs-details-page.c:1516
+msgid "_Uninstall…"
+msgstr "_Sil…"
+
+#: src/gs-app-details-page.c:60
+msgid "Network"
+msgstr "Şəbəkə"
+
+#: src/gs-app-details-page.c:60
+msgid "Can communicate over the network"
+msgstr "Şəbəkə vasitəsilə əlaqə yarada bilər"
+
+#: src/gs-app-details-page.c:61
+msgid "System Services"
+msgstr "Sistem xidmətləri"
+
+#: src/gs-app-details-page.c:61
+msgid "Can access D-Bus services on the system bus"
+msgstr "Sistem şinindəki D-Bus xidmətlərinə daxil ola bilər"
+
+#: src/gs-app-details-page.c:62
+msgid "Session Services"
+msgstr "Sessiya xidmətləri"
+
+#: src/gs-app-details-page.c:62
+msgid "Can access D-Bus services on the session bus"
+msgstr "Sessiya şinindəki D-Bus xidmətlərinə daxil ola bilər"
+
+#: src/gs-app-details-page.c:64 src/gs-app-details-page.c:65
+#: src/gs-app-details-page.c:66 src/gs-app-details-page.c:67
+msgid "Devices"
+msgstr "Cihazlar"
+
+#: src/gs-app-details-page.c:64
+msgid "Can access arbitrary devices such as webcams"
+msgstr "Veb-kameralar kimi müxtəlif cihazlara daxil ola bilər"
+
+#: src/gs-app-details-page.c:65 src/gs-app-context-bar.c:356
+#: src/gs-safety-context-dialog.c:248
+msgid "Can access input devices"
+msgstr "Giriş cihazlarına daxil ola bilər"
+
+#: src/gs-app-details-page.c:66 src/gs-app-context-bar.c:363
+msgid "Can access microphones and play audio"
+msgstr "Mikrofonlara daxil ola və səs oxuda bilər"
+
+#: src/gs-app-details-page.c:67
+msgid "Can access system device files"
+msgstr "Sistem cihaz fayllarına daxil ola bilər"
+
+#: src/gs-app-details-page.c:68
+msgid "Screen contents"
+msgstr "Ekran məzmunu"
+
+#: src/gs-app-details-page.c:68 src/gs-app-context-bar.c:377
+msgid "Can access screen contents"
+msgstr "Ekran məzmununa daxil ola bilər"
+
+#: src/gs-app-details-page.c:69 src/gs-app-details-page.c:70
+msgid "Home folder"
+msgstr "Ev qovluğu"
+
+#: src/gs-app-details-page.c:69 src/gs-app-details-page.c:71
+#: src/gs-app-details-page.c:74 src/gs-app-details-page.c:147
+msgid "Can view, edit and create files"
+msgstr "Fayllara baxa, onları redaktə edə və yarada bilər"
+
+#: src/gs-app-details-page.c:70 src/gs-app-details-page.c:72
+#: src/gs-app-details-page.c:75 src/gs-app-details-page.c:142
+msgid "Can view files"
+msgstr "Fayllara baxa bilər"
+
+#: src/gs-app-details-page.c:71 src/gs-app-details-page.c:72
+msgid "File system"
+msgstr "Fayl sistemi"
+
+#: src/gs-app-details-page.c:74 src/gs-app-details-page.c:75
+#: plugins/flatpak/gs-flatpak-utils.c:443
+msgid "Downloads folder"
+msgstr "Endirmələr qovluğu"
+
+#: src/gs-app-details-page.c:76
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: src/gs-app-details-page.c:76
+msgid "Can view and change any settings"
+msgstr "İstənilən ayara baxa və onu dəyişdirə bilər"
+
+#: src/gs-app-details-page.c:77
+msgid "Legacy display system"
+msgstr "Köhnə görüntüləmə sistemi"
+
+#: src/gs-app-details-page.c:77
+msgid "Uses an old, insecure display system"
+msgstr "Köhnə və təhlükəsiz olmayan görüntüləmə sistemindən istifadə edir"
+
+#: src/gs-app-details-page.c:78
+msgid "Sandbox escape"
+msgstr "İzolyasiya mühitindən çıxış"
+
+#: src/gs-app-details-page.c:78
+msgid "Can escape the sandbox and circumvent any other restrictions"
+msgstr "İzolyasiya mühitindən çıxaraq digər məhdudiyyətlərdən yan keçə bilər"
+
+#. TRANSLATORS: this is where the packager did not write
+#. * a description for the update
+#: src/gs-app-details-page.c:226
+msgid "No update description available."
+msgstr "Yeniləmənin təsviri mövcud deyil."
+
+#: src/gs-app-details-page.c:256
+msgid "Update Details"
+msgstr "Yeniləmə təfərrüatları"
+
+#: src/gs-app-details-page.ui:27 src/gs-app-row.c:709
+msgid "Requires additional permissions"
+msgstr "Əlavə icazələr tələb olunur"
+
+#: src/gs-app-reviews-dialog.c:134
+msgid "Invalid ratings data received from server"
+msgstr "Serverdən etibarsız reytinq məlumatları alındı"
+
+#: src/gs-app-reviews-dialog.c:137 src/gs-details-page.c:2976
+msgid "Could not communicate with ratings server"
+msgstr "Reytinq serveri ilə əlaqə qurmaq mümkün olmadı"
+
+#. Translators: Header of the section with other users' opinions about the app.
+#: src/gs-app-reviews-dialog.ui:6 src/gs-details-page.ui:1050
+msgid "Reviews"
+msgstr "Rəylər"
+
+#: src/gs-app-reviews-dialog.ui:23
+msgid "No reviews were found for this app."
+msgstr "Bu tətbiq üçün heç bir rəy tapılmadı."
+
+#: src/gs-app-reviews-dialog.ui:25
+msgid "No Reviews"
+msgstr "Rəy yoxdur"
+
+#: src/gs-app-version-history-dialog.ui:6 src/gs-details-page.ui:517
+msgid "Version History"
+msgstr "Versiya tarixçəsi"
+
+#: src/gs-app-version-history-row.c:138
+#, c-format
+msgid "Version %s"
+msgstr "Versiya %s"
+
+#: src/gs-app-version-history-row.c:145
+msgid "No details for this release"
+msgstr "Bu buraxılış haqqında təfərrüat yoxdur"
+
+#. TRANSLATORS: This is the date string with: day number, month name, year.
+#. i.e. "25 May 2012"
+#: src/gs-app-version-history-row.c:158 src/gs-review-row.c:64
+msgid "%e %B %Y"
+msgstr "%e %B %Y"
+
+#: src/gs-app-version-history-row.ui:38
+msgid "Installed"
+msgstr "Quraşdırılıb"
+
+#. TRANSLATORS: this is a command line option
+#: src/gs-application.c:141
+msgid "Start up mode: either ‘updates’, ‘updated’, ‘installed’ or ‘overview’"
+msgstr "Başlanğıc rejimi: ‘updates’, ‘updated’, ‘installed’ və ya ‘overview’"
+
+#: src/gs-application.c:141
+msgid "MODE"
+msgstr "REJİM"
+
+#: src/gs-application.c:143
+msgid "Search for applications"
+msgstr "Tətbiqləri axtarmaq"
+
+#: src/gs-application.c:143
+msgid "SEARCH"
+msgstr "AXTARIŞ"
+
+#: src/gs-application.c:145
+msgid "Show application details (using application ID)"
+msgstr "Tətbiqin təfərrüatlarını göstərmək (tətbiq identifikatoru ilə)"
+
+#: src/gs-application.c:145 src/gs-application.c:149 src/gs-application.c:151
+msgid "ID"
+msgstr "İD"
+
+#: src/gs-application.c:147
+msgid "Show application details (using package name)"
+msgstr "Tətbiqin təfərrüatlarını göstərmək (paket adı ilə)"
+
+#: src/gs-application.c:147
+msgid "PKGNAME"
+msgstr "PAKET_ADI"
+
+#: src/gs-application.c:149
+msgid "Install the application (using application ID)"
+msgstr "Tətbiqi quraşdırmaq (tətbiq identifikatoru ilə)"
+
+#: src/gs-application.c:151
+msgid "Uninstall the application (using application ID)"
+msgstr "Tətbiqi silmək (tətbiq identifikatoru ilə)"
+
+#: src/gs-application.c:153
+msgid "Open a local package file"
+msgstr "Yerli paket faylını açmaq"
+
+#: src/gs-application.c:153 src/gs-application.c:158
+msgid "FILENAME"
+msgstr "FAYL_ADI"
+
+#: src/gs-application.c:155
+msgid ""
+"The kind of interaction expected for this action: either ‘none’, ‘notify’, "
+"or ‘full’"
+msgstr ""
+"Bu əməliyyat üçün gözlənilən qarşılıqlı əlaqə növü: ‘none’, ‘notify’ və ya "
+"‘full’"
+
+#: src/gs-application.c:156
+msgid "INTERACTION"
+msgstr "QARŞILIQLI_ƏLAQƏ"
+
+#: src/gs-application.c:158
+msgid "Show a local metainfo or appdata file"
+msgstr "Yerli metainfo və ya appdata faylını göstərmək"
+
+#: src/gs-application.c:160
+msgid ""
+"Enable verbose debugging output (from the running instance, if already "
+"running)"
+msgstr ""
+"Ətraflı xəta ayırdetmə çıxışını aktivləşdirmək (artıq işləyirsə, işləyən "
+"nüsxədən)"
+
+#: src/gs-application.c:162
+msgid "Installs any pending updates in the background"
+msgstr "Gözləyən yeniləmələri arxa planda quraşdırır"
+
+#: src/gs-application.c:164
+msgid "Show the updates page and start checking for available updates"
+msgstr ""
+"Yeniləmələr səhifəsini göstərmək və mövcud yeniləmələri yoxlamağa başlamaq"
+
+#: src/gs-application.c:166
+msgid "Show preferences"
+msgstr "Tərcihləri göstərmək"
+
+#: src/gs-application.c:168
+msgid "Quit the running instance"
+msgstr "İşləyən nüsxədən çıxmaq"
+
+#: src/gs-application.c:170
+msgid "Prefer local file sources to AppStream"
+msgstr "AppStream əvəzinə yerli fayl mənbələrinə üstünlük vermək"
+
+#: src/gs-application.c:172
+msgid "Show version number"
+msgstr "Versiya nömrəsini göstərmək"
+
+#. TRANSLATORS: Heading of a dialog shown once by Tare Store installed as a Flatpak
+#: src/gs-application.c:250
+msgid "Run Tare Store in the Background?"
+msgstr ""
+
+#: src/gs-application.c:251
+msgid ""
+"The Software of the system starts with every login to check for updates and "
+"to find apps in searches. Tare Store can do that in its place. Nothing of "
+"the system is removed, and you can change this in Preferences."
+msgstr ""
+
+#. TRANSLATORS: button to keep the Software of the system in the background
+#: src/gs-application.c:256
+msgid "_Not Now"
+msgstr ""
+
+#. TRANSLATORS: button to run this Software in the background
+#: src/gs-application.c:258
+msgid "_Run in Background"
+msgstr ""
+
+#: src/gs-application.c:475
+#, c-format
+msgid "Copyright © 2016–%d GNOME Software contributors"
+msgstr "Müəllif hüquqları © 2016–%d GNOME Proqram təminatı töhfəçiləri"
+
+#: src/gs-application.c:493
+msgid "translator-credits"
+msgstr ""
+"translator-credits\n"
+"Nicat Xalid <nicat.m@pm.me>\n"
+"Huseyn Abdullazade"
+
+#. TRANSLATORS: we tried to show an app that did not exist
+#: src/gs-application.c:768
+msgid "Sorry! There are no details for that application."
+msgstr "Təəssüf ki, bu tətbiq haqqında təfərrüat yoxdur."
+
+#: src/gs-app-context-bar.c:170 src/gs-storage-context-dialog.c:142
+msgid "Installed Size"
+msgstr "Quraşdırılmış ölçü"
+
+#: src/gs-app-context-bar.c:173
+#, c-format
+msgid "Includes %s of data and %s of cache"
+msgstr "%s məlumat və %s keş daxildir"
+
+#: src/gs-app-context-bar.c:176
+#, c-format
+msgid "Includes %s of data"
+msgstr "%s məlumat daxildir"
+
+#: src/gs-app-context-bar.c:179
+#, c-format
+msgid "Includes %s of cache"
+msgstr "%s keş daxildir"
+
+#: src/gs-app-context-bar.c:182
+msgid "Cache and data usage unknown"
+msgstr "Keşin və məlumatların tutduğu yer məlum deyil"
+
+#: src/gs-app-context-bar.c:196 src/gs-storage-context-dialog.c:175
+msgid "Download Size"
+msgstr "Endirmə ölçüsü"
+
+#: src/gs-app-context-bar.c:200
+msgid "Needs no additional system downloads"
+msgstr "Əlavə sistem endirməsi tələb olunmur"
+
+#: src/gs-app-context-bar.c:202
+msgid "Needs an unknown size of additional system downloads"
+msgstr "Əlavə sistem endirməsinin ölçüsü məlum deyil"
+
+#: src/gs-app-context-bar.c:207
+#, c-format
+msgid "Needs %s of additional system downloads"
+msgstr "Əlavə olaraq %s sistem endirməsi tələb olunur"
+
+#: src/gs-app-context-bar.c:221
+msgid "Size is unknown"
+msgstr "Ölçü məlum deyil"
+
+#: src/gs-app-context-bar.c:304
+msgid "No permissions"
+msgstr "İcazə yoxdur"
+
+#: src/gs-app-context-bar.c:321
+msgid "Has network access"
+msgstr "Şəbəkəyə çıxış imkanı var"
+
+#: src/gs-app-context-bar.c:328
+msgid "Uses non-portal system services"
+msgstr "Portal vasitəsilə olmayan sistem xidmətlərindən istifadə edir"
+
+#: src/gs-app-context-bar.c:335
+msgid "Uses non-portal session services"
+msgstr "Portal vasitəsilə olmayan sessiya xidmətlərindən istifadə edir"
+
+#: src/gs-app-context-bar.c:342
+msgid "Can access some specific non-portal services"
+msgstr "Bəzi xüsusi qeyri-portal xidmətlərinə daxil ola bilər"
+
+#: src/gs-app-context-bar.c:349
+msgid "Can access hardware devices"
+msgstr "Avadanlıq cihazlarına daxil ola bilər"
+
+#: src/gs-app-context-bar.c:370
+msgid "Can access system devices"
+msgstr "Sistem cihazlarına daxil ola bilər"
+
+#: src/gs-app-context-bar.c:389
+msgid "Can read/write all your data"
+msgstr "Bütün məlumatlarınızı oxuya və dəyişdirə bilər"
+
+#: src/gs-app-context-bar.c:401
+msgid "Can read all your data"
+msgstr "Bütün məlumatlarınızı oxuya bilər"
+
+#: src/gs-app-context-bar.c:408
+msgid "Can read/write your downloads"
+msgstr "Endirmələrinizi oxuya və dəyişdirə bilər"
+
+#: src/gs-app-context-bar.c:415
+msgid "Can read your downloads"
+msgstr "Endirmələrinizi oxuya bilər"
+
+#: src/gs-app-context-bar.c:422
+msgid "Can access some specific files"
+msgstr "Bəzi xüsusi fayllara daxil ola bilər"
+
+#: src/gs-app-context-bar.c:429 src/gs-safety-context-dialog.c:296
+msgid "Can access and change user settings"
+msgstr "İstifadəçi ayarlarına daxil ola və onları dəyişdirə bilər"
+
+#: src/gs-app-context-bar.c:436 src/gs-safety-context-dialog.c:280
+msgid "Uses a legacy windowing system"
+msgstr "Köhnə pəncərə sistemindən istifadə edir"
+
+#: src/gs-app-context-bar.c:443 src/gs-safety-context-dialog.c:288
+msgid "Can acquire arbitrary permissions"
+msgstr "İstənilən icazəni əldə edə bilər"
+
+#: src/gs-app-context-bar.c:455
+msgid "Software developer is verified"
+msgstr "Proqram tərtibatçısının kimliyi təsdiqlənib"
+
+#: src/gs-app-context-bar.c:474 src/gs-safety-context-dialog.c:176
+msgid "Reviewed by OS distributor"
+msgstr "Əməliyyat sistemi distributoru tərəfindən nəzərdən keçirilib"
+
+#: src/gs-app-context-bar.c:481 src/gs-safety-context-dialog.c:180
+#, c-format
+msgid "Reviewed by %s"
+msgstr "%s tərəfindən nəzərdən keçirilib"
+
+#: src/gs-app-context-bar.c:497 src/gs-safety-context-dialog.c:194
+msgid "Provided by a third party"
+msgstr "Üçüncü tərəf tərəfindən təmin edilir"
+
+#: src/gs-app-context-bar.c:507
+msgid "Software no longer supported"
+msgstr "Bu proqram təminatı artıq dəstəklənmir"
+
+#: src/gs-app-context-bar.c:519
+msgid "Auditable code"
+msgstr "Yoxlanıla bilən kod"
+
+#: src/gs-app-context-bar.c:525
+msgid "Unknown license"
+msgstr "Naməlum lisenziya"
+
+#: src/gs-app-context-bar.c:532
+msgid "Proprietary code"
+msgstr "Mülkiyyətli kod"
+
+#: src/gs-app-context-bar.c:539
+msgid "Special license"
+msgstr "Xüsusi lisenziya"
+
+#: src/gs-app-context-bar.c:553 src/gs-app-context-bar.c:836
+msgid "; "
+msgstr "; "
+
+#: src/gs-app-context-bar.c:561
+msgid "Privileged"
+msgstr "Yüksək səlahiyyətli"
+
+#: src/gs-app-context-bar.c:568
+msgid "Safe"
+msgstr "Təhlükəsiz"
+
+#: src/gs-app-context-bar.c:575
+msgid "Probably Safe"
+msgstr "Çox güman ki, təhlükəsizdir"
+
+#: src/gs-app-context-bar.c:582
+msgid "Potentially Unsafe"
+msgstr "Potensial olaraq təhlükəlidir"
+
+#: src/gs-app-context-bar.c:589
+msgid "Unsafe"
+msgstr "Təhlükəlidir"
+
+#: src/gs-app-context-bar.c:667 src/gs-app-context-bar.c:699
+#: src/gs-hardware-support-context-dialog.c:619
+msgid "Mobile Only"
+msgstr "Yalnız mobil cihazlar üçün"
+
+#: src/gs-app-context-bar.c:668
+msgid "Only works on a small screen"
+msgstr "Yalnız kiçik ekranda işləyir"
+
+#: src/gs-app-context-bar.c:673 src/gs-app-context-bar.c:706
+#: src/gs-app-context-bar.c:713 src/gs-app-context-bar.c:763
+#: src/gs-app-context-bar.c:768 src/gs-hardware-support-context-dialog.c:599
+msgid "Desktop Only"
+msgstr "Yalnız masaüstü kompüterlər üçün"
+
+#: src/gs-app-context-bar.c:674
+msgid "Only works on a large screen"
+msgstr "Yalnız böyük ekranda işləyir"
+
+#: src/gs-app-context-bar.c:678 src/gs-hardware-support-context-dialog.c:637
+msgid "Screen Size Mismatch"
+msgstr "Ekran ölçüsü uyğun deyil"
+
+#: src/gs-app-context-bar.c:679 src/gs-hardware-support-context-dialog.c:638
+msgid "Doesn’t support your current screen size"
+msgstr "Cari ekran ölçünüzü dəstəkləmir"
+
+#: src/gs-app-context-bar.c:700 src/gs-hardware-support-context-dialog.c:690
+#: src/gs-hardware-support-context-dialog.c:696
+msgid "Requires a touchscreen"
+msgstr "Toxunma ekranı tələb olunur"
+
+#: src/gs-app-context-bar.c:707 src/gs-hardware-support-context-dialog.c:650
+#: src/gs-hardware-support-context-dialog.c:656
+msgid "Requires a keyboard"
+msgstr "Klaviatura tələb olunur"
+
+#: src/gs-app-context-bar.c:714
+msgid "Requires a mouse"
+msgstr "Siçan tələb olunur"
+
+#: src/gs-app-context-bar.c:725
+msgid "Gamepad Needed"
+msgstr "Oyun pultu tələb olunur"
+
+#: src/gs-app-context-bar.c:726
+msgid "Requires a gamepad to play"
+msgstr "Oynamaq üçün oyun pultu tələb olunur"
+
+#: src/gs-app-context-bar.c:750
+msgid "Adaptive"
+msgstr "Uyğunlaşan"
+
+#: src/gs-app-context-bar.c:751
+msgid "Works on phones, tablets and desktops"
+msgstr "Telefonlarda, planşetlərdə və kompüterlərdə işləyir"
+
+#: src/gs-app-context-bar.c:764
+msgid "Probably requires a keyboard or mouse"
+msgstr "Çox güman ki, klaviatura və ya siçan tələb olunur"
+
+#: src/gs-app-context-bar.c:769
+msgid "Works on desktops and laptops"
+msgstr "Masaüstü və dizüstü kompüterlərdə işləyir"
+
+#: src/gs-app-context-bar.c:811
+msgid "Contains no age-inappropriate content"
+msgstr "Yaşa uyğun olmayan məzmun yoxdur"
+
+#: src/gs-app-context-bar.c:859
+msgid "No age rating information available"
+msgstr "Yaş reytinqi barədə məlumat yoxdur"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * allows the app to be easily installed
+#: src/gs-app-row.c:241
+msgid "Visit Website"
+msgstr "Veb-sayta keç"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * allows the app to be easily installed.
+#. * The ellipsis indicates that further steps are required
+#: src/gs-app-row.c:247
+msgid "Install…"
+msgstr "Quraşdır…"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * allows to cancel a queued install of the app
+#: src/gs-app-row.c:255 src/gs-updates-section.ui:63
+msgid "Cancel"
+msgstr "Ləğv et"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * allows the app to be easily installed
+#: src/gs-app-row.c:263
+msgid "Install"
+msgstr "Quraşdır"
+
+#. TRANSLATORS: this is a button in the updates panel
+#: src/gs-app-row.c:272
+msgid "Download"
+msgstr "Endir"
+
+#. TRANSLATORS: this is a button in the updates panel
+#. * that allows the app to be easily updated live
+#: src/gs-app-row.c:276
+msgid "Update"
+msgstr "Yenilə"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * allows the app to be easily removed
+#: src/gs-app-row.c:283 src/gs-app-row.c:293
+msgid "Uninstall…"
+msgstr "Sil…"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * shows the status of an app being erased
+#: src/gs-app-row.c:307
+msgid "Uninstalling"
+msgstr "Silinir"
+
+#: src/gs-app-row.c:416 src/gs-app-row.ui:60
+msgid "Critical update"
+msgstr "Kritik yeniləmə"
+
+#. TRANSLATORS: during the update the device
+#. * will restart into a special update-only mode
+#: src/gs-app-row.c:503
+msgid "Device cannot be used during update."
+msgstr "Yeniləmə zamanı cihazdan istifadə etmək olmaz."
+
+#. TRANSLATORS: this refers to where the app came from
+#: src/gs-app-row.c:513 src/gs-shell-search-provider.c:295
+#, c-format
+msgid "Source: %s"
+msgstr "Mənbə: %s"
+
+#. TRANSLATORS: the version of an installed app and the size
+#. * it takes on disk, as "1.2.3 • 25 MB"
+#: src/gs-app-row.c:691
+#, c-format
+msgctxt "app-row"
+msgid "%s • %s"
+msgstr ""
+
+#: src/gs-app-row.c:716
+#, c-format
+msgid "Renamed from %s"
+msgstr "Əvvəlki adı: %s"
+
+#: src/gs-app-row.c:753 src/gs-details-page.ui:540
+msgid "Stopped Receiving Updates"
+msgstr "Yeniləmələrin alınması dayandırılıb"
+
+#: src/gs-app-row.ui:58 src/gs-os-update-page.c:143
+msgid "Critical Update"
+msgstr "Kritik yeniləmə"
+
+#: src/gs-app-row.ui:229
+msgctxt "Single app"
+msgid "Installed"
+msgstr "Quraşdırılıb"
+
+#: src/gs-app-translation-dialog.c:73
+#, c-format
+msgid "Help Translate %s"
+msgstr "%s tətbiqinin tərcüməsinə kömək edin"
+
+#: src/gs-app-translation-dialog.c:76
+#, c-format
+msgid ""
+"%s is designed, developed, and translated by an international community of "
+"contributors.\n"
+"\n"
+"This means that while it’s not yet available in your language, you can get "
+"involved and help translate it yourself."
+msgstr ""
+"%s beynəlxalq töhfəçilər icması tərəfindən layihələndirilir, hazırlanır və "
+"tərcümə olunur.\n"
+"\n"
+"Bu o deməkdir ki, tətbiq hələ sizin dilinizdə mövcud olmasa da, siz də "
+"qoşulub onun tərcüməsinə kömək edə bilərsiniz."
+
+#: src/gs-app-translation-dialog.ui:6
+msgid "Translations"
+msgstr "Tərcümələr"
+
+#: src/gs-app-translation-dialog.ui:87
+msgid "_Translation Website"
+msgstr "_Tərcümə veb-saytı"
+
+#: lib/gs-appstream.c:490
+msgid "Release notes"
+msgstr "Buraxılış qeydləri"
+
+#: src/gs-background-service.c:431 src/gs-background-service.c:458
+msgid "Tare Store Could Not Run in the Background"
+msgstr ""
+
+#: src/gs-background-service.c:432 src/gs-background-service.c:459
+msgid "The Software of the system keeps running in the background."
+msgstr ""
+
+#. TRANSLATORS: This is a description for entering user/password
+#: src/gs-basic-auth-dialog.c:88
+#, c-format
+msgid "Login required remote %s (realm %s)"
+msgstr "%s uzaq mənbəsinə giriş tələb olunur (sahə: %s)"
+
+#: src/gs-basic-auth-dialog.ui:6
+msgid "Login Required"
+msgstr "Daxil olmaq tələb olunur"
+
+#. TRANSLATORS: button text
+#: src/gs-basic-auth-dialog.ui:18 src/gs-common.c:332 src/gs-common.c:659
+#: src/gs-details-page.ui:296 src/gs-page.c:558 src/gs-remove-app-dialog.ui:14
+#: src/gs-repos-dialog.c:243 src/gs-repos-dialog.c:326
+#: src/gs-review-dialog.ui:24 src/gs-review-row.c:239 src/gs-review-row.c:263
+#: src/gs-updates-page.c:1029
+msgid "_Cancel"
+msgstr "_Ləğv et"
+
+#: src/gs-basic-auth-dialog.ui:27
+msgid "_Login"
+msgstr "_Daxil ol"
+
+#. Translators: Title for a login entry.
+#: src/gs-basic-auth-dialog.ui:45
+msgid "_User"
+msgstr "_İstifadəçi"
+
+#. Translators: Title for a login entry.
+#: src/gs-basic-auth-dialog.ui:54
+msgid "_Password"
+msgstr "_Şifrə"
+
+#. TRANSLATORS: this is where all apps that don't
+#. * fit in other groups are put
+#: lib/gs-category.c:147
+msgid "Other"
+msgstr "Digər"
+
+#. TRANSLATORS: this is a subcategory matching all the
+#. * different apps in the parent category, e.g. "Games"
+#: lib/gs-category.c:152
+msgctxt "Category"
+msgid "All"
+msgstr "Hamısı"
+
+#. Heading for recently updated apps on a category page
+#. Translators: This is a heading for software which has been recently released upstream.
+#: src/gs-category-page.ui:31 src/gs-overview-page.ui:60
+msgid "New & Updated"
+msgstr "Yeni və yenilənmiş"
+
+#. Heading for web apps on a category page
+#: src/gs-category-page.ui:60
+msgid "Picks from the Web"
+msgstr "Vebdən seçmələr"
+
+#. Heading for the rest of the apps on a category page
+#: src/gs-category-page.ui:88
+msgid "Other Software"
+msgstr "Digər proqram təminatı"
+
+#. TRANSLATORS: this is the summary of a notification that an app
+#. * has been successfully installed
+#. TRANSLATORS: this is the summary of a notification that a component
+#. * has been successfully installed
+#: src/gs-common.c:127 src/gs-common.c:150
+#, c-format
+msgid "%s Installed"
+msgstr "%s quraşdırılıb"
+
+#. TRANSLATORS: an app has been installed, but
+#. * needs a reboot to complete the installation
+#: src/gs-common.c:131 src/gs-common.c:154
+msgid "A restart is required for the changes to take effect"
+msgstr "Dəyişikliklərin qüvvəyə minməsi üçün yenidən başlatmaq lazımdır"
+
+#. TRANSLATORS: this is the body of a notification that an app
+#. * has been successfully installed
+#: src/gs-common.c:135
+msgid "The app is ready to be used"
+msgstr "Tətbiq istifadəyə hazırdır"
+
+#. TRANSLATORS: this is the summary of a notification that OS updates
+#. * have been successfully installed
+#: src/gs-common.c:143
+msgid "System Updates Installed"
+msgstr "Sistem yeniləmələri quraşdırıldı"
+
+#. TRANSLATORS: this is the body of a notification that OS updates
+#. * have been successfully installed
+#: src/gs-common.c:146
+msgid "Recently installed updates are available to review"
+msgstr "Son quraşdırılmış yeniləmələri nəzərdən keçirmək olar"
+
+#. TRANSLATORS: button text
+#: src/gs-common.c:165 src/gs-common.c:824
+msgid "Restart"
+msgstr "Yenidən başlat"
+
+#: src/gs-common.c:171
+msgid "Launch"
+msgstr "Başlat"
+
+#. TRANSLATORS: window title
+#: src/gs-common.c:268
+msgid "Install Software?"
+msgstr "Proqram təminatı quraşdırılsın?"
+
+#. TRANSLATORS: window title
+#: src/gs-common.c:270
+msgid "Install Third-Party Software?"
+msgstr "Üçüncü tərəf proqram təminatı quraşdırılsın?"
+
+#. TRANSLATORS: window title
+#: src/gs-common.c:274
+msgid "Enable Software Repository?"
+msgstr "Proqram təminatı repozitoriyası aktivləşdirilsin?"
+
+#. TRANSLATORS: window title
+#. TRANSLATORS: "Enable Third-Party Software Repository?" is
+#. * the confirmation dialog title
+#: src/gs-common.c:276 src/gs-repos-dialog.c:240
+msgid "Enable Third-Party Software Repository?"
+msgstr "Üçüncü tərəf proqram təminatı repozitoriyası aktivləşdirilsin?"
+
+#. TRANSLATORS: the replacements are as follows:
+#. * 1. App name, e.g. "Firefox"
+#. * 2. Software repository name, e.g. debian-backports
+#.
+#: src/gs-common.c:288
+#, c-format
+msgid ""
+"%s is not <a href=\"https://en.wikipedia.org/wiki/Free_and_open-"
+"source_software\">free and open source software</a>, and is provided by “%s”."
+msgstr ""
+"%s <a href=\"https://en.wikipedia.org/wiki/Free_and_open-"
+"source_software\">azad və açıq mənbəli proqram təminatı</a> deyil və \"%s\" "
+"tərəfindən təqdim edilir."
+
+#. TRANSLATORS: the replacements are as follows:
+#. * 1. App name, e.g. "Firefox"
+#. * 2. Software repository name, e.g. debian-backports
+#: src/gs-common.c:298
+#, c-format
+msgid "%s is provided by “%s”."
+msgstr "%s \"%s\" tərəfindən təqdim edilir."
+
+#: src/gs-common.c:307
+msgid "This software repository must be enabled to continue installation."
+msgstr ""
+"Quraşdırmaya davam etmək üçün bu proqram repozitoriyası aktivləşdirilməlidir."
+
+#. TRANSLATORS: Laws are geographical, urgh...
+#: src/gs-common.c:317
+#, c-format
+msgid "It may be illegal to install or use %s in some countries."
+msgstr "Bəzi ölkələrdə %s quraşdırmaq və ya istifadə etmək qanunsuz ola bilər."
+
+#. TRANSLATORS: Laws are geographical, urgh...
+#: src/gs-common.c:323
+msgid "It may be illegal to install or use this codec in some countries."
+msgstr ""
+"Bəzi ölkələrdə bu kodeki quraşdırmaq və ya istifadə etmək qanunsuz ola bilər."
+
+#. TRANSLATORS: this is button text to not ask about non-free content again
+#: src/gs-common.c:335
+msgid "Don’t _Warn Again"
+msgstr "Bir daha _xəbərdar etmə"
+
+#. TRANSLATORS: button text
+#: src/gs-common.c:344
+msgid "Enable and _Install"
+msgstr "Aktivləşdir və _quraşdır"
+
+#. TRANSLATORS: these are show_detailed_error messages from the
+#. * package manager no mortal is supposed to understand,
+#. * but google might know what they mean
+#: src/gs-common.c:476
+msgid "Detailed errors from the package manager follow:"
+msgstr "Paket menecerinin ətraflı xətaları aşağıda verilir:"
+
+#: src/gs-common.c:481 src/gs-safety-context-dialog.ui:67
+#: src/gs-updates-paused-banner.c:75 src/gs-utils-error-dialog-simple.ui:31
+msgid "Details"
+msgstr "Təfərrüatlar"
+
+#. TRANSLATORS: button text
+#: src/gs-common.c:539 src/gs-updates-paused-banner.c:62
+msgid "_Close"
+msgstr "_Bağla"
+
+#: src/gs-common.c:571
+msgid "Details copied to clipboard"
+msgstr "Təfərrüatlar mübadilə buferinə köçürüldü"
+
+#: src/gs-common.c:651
+msgid "_Accept"
+msgstr "_Qəbul et"
+
+#. TRANSLATORS: we've just live-updated some apps
+#: src/gs-common.c:799
+msgid "An update has been installed"
+msgid_plural "Updates have been installed"
+msgstr[0] "Yeniləmə quraşdırıldı"
+msgstr[1] "Yeniləmələr quraşdırıldı"
+
+#. TRANSLATORS: we've just uninstalled some apps
+#: src/gs-common.c:809
+msgid "An app has been uninstalled"
+msgid_plural "Apps have been uninstalled"
+msgstr[0] "Tətbiq silindi"
+msgstr[1] "Tətbiqlər silindi"
+
+#. TRANSLATORS: the new apps will not be run until we restart
+#: src/gs-common.c:815
+msgid "A restart is required for it to take effect"
+msgid_plural "A restart is required for them to take effect"
+msgstr[0] "Dəyişikliyin qüvvəyə minməsi üçün yenidən başlatmaq lazımdır"
+msgstr[1] "Dəyişikliklərin qüvvəyə minməsi üçün yenidən başlatmaq lazımdır"
+
+#. TRANSLATORS: button text
+#: src/gs-common.c:822
+msgid "Not Now"
+msgstr "İndi yox"
+
+#. TRANSLATORS: something happened less than a day ago
+#: src/gs-common.c:917
+msgid "Today"
+msgstr "Bu gün"
+
+#. TRANSLATORS: something happened more than a day ago but less than 2 days ago
+#: src/gs-common.c:920
+msgid "Yesterday"
+msgstr "Dünən"
+
+#: src/gs-common.c:922
+#, c-format
+msgid "%d day ago"
+msgid_plural "%d days ago"
+msgstr[0] "%d gün əvvəl"
+msgstr[1] "%d gün əvvəl"
+
+#: src/gs-common.c:926
+#, c-format
+msgid "%d week ago"
+msgid_plural "%d weeks ago"
+msgstr[0] "%d həftə əvvəl"
+msgstr[1] "%d həftə əvvəl"
+
+#: src/gs-common.c:930
+#, c-format
+msgid "%d month ago"
+msgid_plural "%d months ago"
+msgstr[0] "%d ay əvvəl"
+msgstr[1] "%d ay əvvəl"
+
+#: src/gs-common.c:934
+#, c-format
+msgid "%d year ago"
+msgid_plural "%d years ago"
+msgstr[0] "%d il əvvəl"
+msgstr[1] "%d il əvvəl"
+
+#. TRANSLATORS: something happened less than 5 minutes ago
+#: src/gs-common.c:991
+msgid "Just now"
+msgstr "İndicə"
+
+#: src/gs-common.c:993
+#, c-format
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] "%d dəqiqə əvvəl"
+msgstr[1] "%d dəqiqə əvvəl"
+
+#: src/gs-common.c:995
+#, c-format
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] "%d saat əvvəl"
+msgstr[1] "%d saat əvvəl"
+
+#: src/gs-common.c:1358
+#, c-format
+msgctxt "format-size"
+msgid "%s %s"
+msgstr "%s %s"
+
+#: src/gs-common.c:1488
+#, c-format
+msgid "Use the %s System Service"
+msgstr "%s sistem xidmətindən istifadə et"
+
+#: src/gs-common.c:1491
+#, c-format
+msgid "Use the %s Session Service"
+msgstr "%s sessiya xidmətindən istifadə et"
+
+#: src/gs-common.c:1494
+#, c-format
+msgid "Use the %s Service"
+msgstr "%s xidmətindən istifadə et"
+
+#: src/gs-common.c:1515
+msgid "Can see the non-portal service"
+msgstr "Qeyri-portal xidmətini görə bilər"
+
+#: src/gs-common.c:1517
+msgid "Can talk to the non-portal service"
+msgstr "Qeyri-portal xidməti ilə əlaqə saxlaya bilər"
+
+#: src/gs-common.c:1519
+msgid "Can own the non-portal service"
+msgstr "Qeyri-portal xidmətinə sahib ola bilər"
+
+#: lib/gs-desktop-data.c:16
+msgctxt "Menu of Graphics & Photography"
+msgid "All"
+msgstr "Hamısı"
+
+#: lib/gs-desktop-data.c:20
+msgctxt "Menu of Graphics & Photography"
+msgid "3D Graphics"
+msgstr "Üçölçülü qrafika"
+
+#: lib/gs-desktop-data.c:23
+msgctxt "Menu of Graphics & Photography"
+msgid "Photography"
+msgstr "Fotoqrafiya"
+
+#: lib/gs-desktop-data.c:26
+msgctxt "Menu of Graphics & Photography"
+msgid "Scanning"
+msgstr "Skan etmə"
+
+#: lib/gs-desktop-data.c:29
+msgctxt "Menu of Graphics & Photography"
+msgid "Vector Graphics"
+msgstr "Vektor qrafikası"
+
+#: lib/gs-desktop-data.c:32
+msgctxt "Menu of Graphics & Photography"
+msgid "Viewers"
+msgstr "Baxış proqramları"
+
+#: lib/gs-desktop-data.c:35
+msgctxt "Menu of Audio & Video"
+msgid "Audio Creation & Editing"
+msgstr "Səs yaratma və redaktə"
+
+#: lib/gs-desktop-data.c:41
+msgctxt "Menu of Audio & Video"
+msgid "Music Players"
+msgstr "Musiqi pleyerləri"
+
+#: lib/gs-desktop-data.c:49
+msgctxt "Menu of Productivity"
+msgid "All"
+msgstr "Hamısı"
+
+#: lib/gs-desktop-data.c:54
+msgctxt "Menu of Productivity"
+msgid "Calendar"
+msgstr "Təqvim"
+
+#: lib/gs-desktop-data.c:58
+msgctxt "Menu of Productivity"
+msgid "Database"
+msgstr "Verilənlər bazası"
+
+#: lib/gs-desktop-data.c:61
+msgctxt "Menu of Productivity"
+msgid "Finance"
+msgstr "Maliyyə"
+
+#: lib/gs-desktop-data.c:65
+msgctxt "Menu of Productivity"
+msgid "Word Processor"
+msgstr "Mətn prosessoru"
+
+#: lib/gs-desktop-data.c:69
+msgctxt "Menu of Utilities"
+msgid "Text Editors"
+msgstr "Mətn redaktorları"
+
+#: lib/gs-desktop-data.c:72
+msgctxt "Menu of Communication & News"
+msgid "Web Browsers"
+msgstr "Veb-brauzerlər"
+
+#: lib/gs-desktop-data.c:79
+msgctxt "Menu of Audio & Video"
+msgid "All"
+msgstr "Hamısı"
+
+#: lib/gs-desktop-data.c:82
+msgctxt "Menu of Games"
+msgid "Action"
+msgstr "Macəra"
+
+#: lib/gs-desktop-data.c:85
+msgctxt "Menu of Games"
+msgid "Adventure"
+msgstr "Macəra"
+
+#: lib/gs-desktop-data.c:88
+msgctxt "Menu of Games"
+msgid "Arcade"
+msgstr "Arkada"
+
+#: lib/gs-desktop-data.c:91
+msgctxt "Menu of Games"
+msgid "Blocks"
+msgstr "Bloklar"
+
+#: lib/gs-desktop-data.c:94
+msgctxt "Menu of Games"
+msgid "Board"
+msgstr "Stolüstü oyunlar"
+
+#: lib/gs-desktop-data.c:97
+msgctxt "Menu of Games"
+msgid "Card"
+msgstr "Kart oyunları"
+
+#: lib/gs-desktop-data.c:100
+msgctxt "Menu of Games"
+msgid "Emulators"
+msgstr "Emulyatorlar"
+
+#: lib/gs-desktop-data.c:103
+msgctxt "Menu of Games"
+msgid "Kids"
+msgstr "Uşaqlar üçün"
+
+#: lib/gs-desktop-data.c:106
+msgctxt "Menu of Games"
+msgid "Logic"
+msgstr "Məntiq"
+
+#: lib/gs-desktop-data.c:110
+msgctxt "Menu of Games"
+msgid "Role Playing"
+msgstr "Rol oyunları"
+
+#: lib/gs-desktop-data.c:113
+msgctxt "Menu of Games"
+msgid "Sports"
+msgstr "İdman"
+
+#: lib/gs-desktop-data.c:116
+msgctxt "Menu of Games"
+msgid "Strategy"
+msgstr "Strategiya"
+
+#: lib/gs-desktop-data.c:123
+msgctxt "Menu of Communication & News"
+msgid "All"
+msgstr "Hamısı"
+
+#: lib/gs-desktop-data.c:126
+msgctxt "Menu of Communication & News"
+msgid "Chat"
+msgstr "Söhbət"
+
+#: lib/gs-desktop-data.c:137
+msgctxt "Menu of Education & Science"
+msgid "All"
+msgstr "Hamısı"
+
+#: lib/gs-desktop-data.c:144
+msgctxt "Menu of Education & Science"
+msgid "Artificial Intelligence"
+msgstr "Süni intellekt"
+
+#: lib/gs-desktop-data.c:147
+msgctxt "Menu of Education & Science"
+msgid "Astronomy"
+msgstr "Astronomiya"
+
+#: lib/gs-desktop-data.c:151
+msgctxt "Menu of Education & Science"
+msgid "Chemistry"
+msgstr "Kimya"
+
+#: lib/gs-desktop-data.c:155
+msgctxt "Menu of Education & Science"
+msgid "Languages"
+msgstr "Dillər"
+
+#: lib/gs-desktop-data.c:159
+msgctxt "Menu of Education & Science"
+msgid "Math"
+msgstr "Riyaziyyat"
+
+#: lib/gs-desktop-data.c:166
+msgctxt "Menu of Communication & News"
+msgid "News"
+msgstr "Xəbərlər"
+
+#: lib/gs-desktop-data.c:170
+msgctxt "Menu of Education & Science"
+msgid "Robotics"
+msgstr "Robototexnika"
+
+#: lib/gs-desktop-data.c:173
+msgctxt "Menu of Art"
+msgid "Art"
+msgstr "İncəsənət"
+
+#: lib/gs-desktop-data.c:176
+msgctxt "Menu of Reference"
+msgid "Biography"
+msgstr "Bioqrafiya"
+
+#: lib/gs-desktop-data.c:179
+msgctxt "Menu of Reference"
+msgid "Comics"
+msgstr "Komikslər"
+
+#: lib/gs-desktop-data.c:182
+msgctxt "Menu of Reference"
+msgid "Fiction"
+msgstr "Bədii ədəbiyyat"
+
+#: lib/gs-desktop-data.c:185
+msgctxt "Menu of Reference"
+msgid "Health"
+msgstr "Sağlamlıq"
+
+#: lib/gs-desktop-data.c:188
+msgctxt "Menu of Reference"
+msgid "History"
+msgstr "Tarix"
+
+#: lib/gs-desktop-data.c:191
+msgctxt "Menu of Reference"
+msgid "Lifestyle"
+msgstr "Həyat tərzi"
+
+#: lib/gs-desktop-data.c:194
+msgctxt "Menu of Reference"
+msgid "Politics"
+msgstr "Siyasət"
+
+#: lib/gs-desktop-data.c:197
+msgctxt "Menu of Reference"
+msgid "Sports"
+msgstr "İdman"
+
+#: lib/gs-desktop-data.c:204
+msgctxt "Menu of Developer Tools"
+msgid "All"
+msgstr "Hamısı"
+
+#: lib/gs-desktop-data.c:207
+msgctxt "Menu of Developer Tools"
+msgid "Debuggers"
+msgstr "Xəta ayırdediciləri"
+
+#: lib/gs-desktop-data.c:210
+msgctxt "Menu of Developer Tools"
+msgid "IDEs"
+msgstr "İnteqrasiya olunmuş inkişaf mühitləri"
+
+#: lib/gs-desktop-data.c:218
+msgctxt "Menu of Add-ons"
+msgid "Codecs"
+msgstr "Kodeklər"
+
+#: lib/gs-desktop-data.c:225
+msgctxt "Menu of Add-ons"
+msgid "Hardware Drivers"
+msgstr "Avadanlıq sürücüləri"
+
+#: lib/gs-desktop-data.c:232
+msgctxt "Menu of Add-ons"
+msgid "Fonts"
+msgstr "Şriftlər"
+
+#: lib/gs-desktop-data.c:239
+msgctxt "Menu of Add-ons"
+msgid "Input Sources"
+msgstr "Daxiletmə mənbələri"
+
+#: lib/gs-desktop-data.c:246
+msgctxt "Menu of Add-ons"
+msgid "Language Packs"
+msgstr "Dil paketləri"
+
+#: lib/gs-desktop-data.c:253
+msgctxt "Menu of Add-ons"
+msgid "Localization"
+msgstr "Lokallaşdırma"
+
+#: lib/gs-desktop-data.c:263
+msgid "Create"
+msgstr "Yarat"
+
+#: lib/gs-desktop-data.c:265
+msgid "Work"
+msgstr "İşlə"
+
+#: lib/gs-desktop-data.c:267
+msgid "Play"
+msgstr "Oyna"
+
+#: lib/gs-desktop-data.c:269
+msgid "Socialize"
+msgstr "Ünsiyyət qur"
+
+#: lib/gs-desktop-data.c:271
+msgid "Learn"
+msgstr "Öyrən"
+
+#: lib/gs-desktop-data.c:273
+msgid "Develop"
+msgstr "Hazırla"
+
+#: lib/gs-desktop-data.c:276
+msgid "Codecs"
+msgstr "Kodeklər"
+
+#: lib/gs-desktop-data.c:278
+msgid "Hardware Drivers"
+msgstr "Avadanlıq sürücüləri"
+
+#: lib/gs-desktop-data.c:280
+msgid "Fonts"
+msgstr "Şriftlər"
+
+#: lib/gs-desktop-data.c:282
+msgid "Input Sources"
+msgstr "Daxiletmə mənbələri"
+
+#: lib/gs-desktop-data.c:284
+msgid "Language Packs"
+msgstr "Dil paketləri"
+
+#: lib/gs-desktop-data.c:286
+msgid "Localization"
+msgstr "Lokallaşdırma"
+
+#. TRANSLATORS: this is a what we use in notifications if the app's name is unknown
+#: src/gs-dbus-helper.c:312
+msgid "An app"
+msgstr "Bir tətbiq"
+
+#. TRANSLATORS: this is a notification displayed when an app needs additional MIME types.
+#: src/gs-dbus-helper.c:318
+#, c-format
+msgid "%s is requesting additional file format support."
+msgstr "%s əlavə fayl formatı dəstəyi istəyir."
+
+#. TRANSLATORS: notification title
+#: src/gs-dbus-helper.c:320
+msgid "Additional MIME Types Required"
+msgstr "Əlavə MIME növləri tələb olunur"
+
+#. TRANSLATORS: this is a notification displayed when an app needs additional fonts.
+#: src/gs-dbus-helper.c:324
+#, c-format
+msgid "%s is requesting additional fonts."
+msgstr "%s əlavə şriftlər istəyir."
+
+#. TRANSLATORS: notification title
+#: src/gs-dbus-helper.c:326
+msgid "Additional Fonts Required"
+msgstr "Əlavə şriftlər tələb olunur"
+
+#. TRANSLATORS: this is a notification displayed when an app needs additional codecs.
+#: src/gs-dbus-helper.c:330
+#, c-format
+msgid "%s is requesting additional multimedia codecs."
+msgstr "%s əlavə multimedia kodekləri istəyir."
+
+#. TRANSLATORS: notification title
+#: src/gs-dbus-helper.c:332
+msgid "Additional Multimedia Codecs Required"
+msgstr "Əlavə multimedia kodekləri tələb olunur"
+
+#. TRANSLATORS: this is a notification displayed when an app needs additional printer drivers.
+#: src/gs-dbus-helper.c:336
+#, c-format
+msgid "%s is requesting additional printer drivers."
+msgstr "%s əlavə printer sürücüləri istəyir."
+
+#. TRANSLATORS: notification title
+#: src/gs-dbus-helper.c:338
+msgid "Additional Printer Drivers Required"
+msgstr "Əlavə printer sürücüləri tələb olunur"
+
+#. TRANSLATORS: this is a notification displayed when an app wants to install additional packages.
+#: src/gs-dbus-helper.c:342
+#, c-format
+msgid "%s is requesting additional packages."
+msgstr "%s əlavə paketlər istəyir."
+
+#. TRANSLATORS: notification title
+#: src/gs-dbus-helper.c:344
+msgid "Additional Packages Required"
+msgstr "Əlavə paketlər tələb olunur"
+
+#. TRANSLATORS: this is a button that launches gnome-software
+#: src/gs-dbus-helper.c:359
+msgid "Find in Tare Store"
+msgstr ""
+
+#: src/gs-description-box.c:97 src/gs-description-box.c:359
+msgid "_Show More"
+msgstr "_Daha çox göstər"
+
+#: src/gs-description-box.c:97
+msgid "_Show Less"
+msgstr "_Daha az göstər"
+
+#: src/gs-details-page.c:614
+msgid "Removing…"
+msgstr "Silinir…"
+
+#: src/gs-details-page.c:629
+msgid "Requires restart to finish install"
+msgstr "Quraşdırmanı bitirmək üçün yenidən başlatmaq lazımdır"
+
+#: src/gs-details-page.c:636
+msgid "Requires restart to finish remove"
+msgstr "Silməyi bitirmək üçün yenidən başlatmaq lazımdır"
+
+#: src/gs-details-page.c:650 src/gs-details-page.c:703
+msgid "Uninstalling…"
+msgstr "Silinir…"
+
+#. TRANSLATORS: This is a label on top of the app's progress
+#. * bar to inform the user that the app should be installed soon
+#: src/gs-details-page.c:657
+msgid "Pending installation…"
+msgstr "Quraşdırma gözlənilir…"
+
+#. TRANSLATORS: This is a label on top of the app's progress
+#. * bar to inform the user that the app should be updated soon
+#: src/gs-details-page.c:664
+msgid "Pending update…"
+msgstr "Yeniləmə gözlənilir…"
+
+#: src/gs-details-page.c:697
+msgid "Downloading…"
+msgstr "Endirilir…"
+
+#: src/gs-details-page.c:700
+msgid "Preparing…"
+msgstr "Hazırlanır…"
+
+#: src/gs-details-page.c:782
+#, c-format
+msgid "%s is not installed, but it still has data present."
+msgstr "%s quraşdırılmayıb, lakin məlumatları hələ də qalır."
+
+#: src/gs-details-page.c:1422 src/gs-toast.c:65
+msgid "_Restart"
+msgstr "_Yenidən başlat"
+
+#. TRANSLATORS: this is a button that allows the apps to
+#. * be installed.
+#. * The ellipsis indicates that further steps are required,
+#. * e.g. enabling software repositories or the like
+#: src/gs-details-page.c:1446
+msgid "_Install…"
+msgstr "_Quraşdır…"
+
+#: src/gs-details-page.c:1661
+#, c-format
+msgid "%s will appear in US English"
+msgstr "%s ABŞ ingiliscəsində göstəriləcək"
+
+#: src/gs-details-page.c:1669
+msgid "This app will appear in US English"
+msgstr "Bu tətbiq ABŞ ingiliscəsində göstəriləcək"
+
+#: src/gs-details-page.c:1671
+msgid "This software will appear in US English"
+msgstr "Bu proqram təminatı ABŞ ingiliscəsində göstəriləcək"
+
+#: src/gs-details-page.c:1706 src/gs-details-page.ui:36
+msgid "Help _Translate"
+msgstr "_Tərcüməyə kömək et"
+
+#: src/gs-details-page.c:1748
+#, c-format
+msgid "Other Apps by %s"
+msgstr "%s tərtibatçısının digər tətbiqləri"
+
+#: src/gs-details-page.c:1786
+#, c-format
+msgid "Developer %s has proven the ownership of %s"
+msgstr "%s tərtibatçısı %s üzərində sahiblik hüququnu təsdiqləyib"
+
+#: src/gs-details-page.c:1789
+#, c-format
+msgid "Developer has proven the ownership of %s"
+msgstr "Tərtibatçı %s üzərində sahiblik hüququnu təsdiqləyib"
+
+#. TRANSLATORS: we need a remote server to process
+#: src/gs-details-page.c:2152
+msgid "You need internet access to write a review"
+msgstr "Rəy yazmaq üçün internet bağlantısı lazımdır"
+
+#: src/gs-details-page.c:2225
+msgid "This app is no longer receiving updates, including security fixes"
+msgstr ""
+"Bu tətbiq artıq təhlükəsizlik düzəlişləri də daxil olmaqla yeniləmələr almır"
+
+#: src/gs-details-page.c:2226
+msgid ""
+"This app is already provided by your distribution and should not be replaced."
+msgstr ""
+"Bu tətbiq artıq distributiviniz tərəfindən təmin edilir və "
+"dəyişdirilməməlidir."
+
+#: src/gs-details-page.c:2227
+msgid ""
+"This app doesn’t provide any links to a website, code repository or issue "
+"tracker."
+msgstr ""
+"Bu tətbiq veb-sayta, kod repozitoriyasına və ya xəta izləyicisinə heç bir "
+"keçid təqdim etmir."
+
+#: src/gs-details-page.c:2229
+msgid "This software is no longer receiving updates, including security fixes"
+msgstr ""
+"Bu proqram təminatı artıq təhlükəsizlik düzəlişləri də daxil olmaqla "
+"yeniləmələr almır"
+
+#: src/gs-details-page.c:2230
+msgid ""
+"This software is already provided by your distribution and should not be "
+"replaced."
+msgstr ""
+"Bu proqram təminatı artıq distributiviniz tərəfindən təmin edilir və "
+"dəyişdirilməməlidir."
+
+#: src/gs-details-page.c:2231
+msgid ""
+"This software doesn’t provide any links to a website, code repository or "
+"issue tracker."
+msgstr ""
+"Bu proqram təminatı veb-sayta, kod repozitoriyasına və ya xəta izləyicisinə "
+"heç bir keçid təqdim etmir."
+
+#: src/gs-details-page.c:2304
+#, c-format
+msgid ""
+"Tare Store failed to retrieve information for “%s” and is unable to show the "
+"details for this app."
+msgstr ""
+
+#: src/gs-details-page.c:2615
+#, c-format
+msgid ""
+"Tare Store could not load the file ‘%s’, as it’s not in a format supported "
+"by this system."
+msgstr ""
+
+#: src/gs-details-page.c:2617
+#, c-format
+msgid "Tare Store could not load the file ‘%s’."
+msgstr ""
+
+#: src/gs-details-page.c:2652
+#, c-format
+msgid ""
+"Tare Store could not load the URL ‘%s’, as it’s not in a format supported by "
+"this system."
+msgstr ""
+
+#: src/gs-details-page.c:2654
+#, c-format
+msgid "Tare Store could not load the URL ‘%s’."
+msgstr ""
+
+#: src/gs-details-page.c:2973
+msgid "Invalid review response received from server"
+msgstr "Serverdən etibarsız rəy cavabı alındı"
+
+#: src/gs-details-page.c:2983
+#, c-format
+msgid "Failed to submit review for “%s”: %s"
+msgstr "\"%s\" üçün rəyi göndərmək mümkün olmadı: %s"
+
+#: src/gs-details-page.c:2997
+msgid "Review submitted successfully"
+msgstr "Rəy uğurla göndərildi"
+
+#: src/gs-details-page.ui:7
+msgid "Details page"
+msgstr "Təfərrüatlar səhifəsi"
+
+#: src/gs-details-page.ui:22
+msgid "Loading App Details"
+msgstr "Tətbiqin təfərrüatları yüklənir"
+
+#: src/gs-details-page.ui:151
+msgid "Verified"
+msgstr "Təsdiqlənmiş"
+
+#. TRANSLATORS: A label for a button to execute the selected app.
+#: src/gs-details-page.ui:225
+msgid "_Open"
+msgstr "_Aç"
+
+#: src/gs-details-page.ui:241 plugins/packagekit/gs-packagekit-task.c:159
+msgid "_Update"
+msgstr "_Yenilə"
+
+#. TRANSLATORS: button text in the header when an app can be erased
+#: src/gs-details-page.ui:259 src/gs-details-page.ui:269
+msgid "Uninstall"
+msgstr "Sil"
+
+#: src/gs-details-page.ui:458 src/gs-installed-page.ui:126
+msgid "Add-ons"
+msgstr "Əlavələr"
+
+#: src/gs-details-page.ui:611
+msgid "This app can only be used when there is an active internet connection."
+msgstr ""
+"Bu tətbiqdən yalnız aktiv internet bağlantısı olduqda istifadə etmək olar."
+
+#: src/gs-details-page.ui:634
+msgid "Software Repository Included"
+msgstr "Proqram təminatı repozitoriyası daxildir"
+
+#: src/gs-details-page.ui:644
+msgid ""
+"This app includes a software repository which provides updates, as well as "
+"access to other software."
+msgstr ""
+"Bu tətbiq yeniləmələri və digər proqram təminatına çıxışı təmin edən "
+"repozitoriya ilə birlikdə gəlir."
+
+#: src/gs-details-page.ui:672
+msgid "No Software Repository Included"
+msgstr "Proqram təminatı repozitoriyası daxil deyil"
+
+#: src/gs-details-page.ui:682
+msgid ""
+"This app does not include a software repository. It will not be updated with "
+"new versions."
+msgstr ""
+"Bu tətbiqə proqram təminatı repozitoriyası daxil deyil. O, yeni versiyalara "
+"yenilənməyəcək."
+
+#. Translators: a repository file used for installing software has been discovered.
+#: src/gs-details-page.ui:741
+msgid "Software Repository Identified"
+msgstr "Proqram təminatı repozitoriyası müəyyən edilib"
+
+#: src/gs-details-page.ui:751
+msgid ""
+"Adding this software repository will give you access to additional software "
+"and upgrades."
+msgstr ""
+"Bu repozitoriyanı əlavə etməklə əlavə proqram təminatına və versiya "
+"yüksəltmələrinə çıxış əldə edəcəksiniz."
+
+#: src/gs-details-page.ui:758
+msgid "Only use software repositories that you trust."
+msgstr ""
+"Yalnız etibar etdiyiniz proqram təminatı repozitoriyalarından istifadə edin."
+
+#: src/gs-details-page.ui:799
+msgid "Clear app data"
+msgstr "Tətbiq məlumatlarını təmizlə"
+
+#: src/gs-details-page.ui:816
+msgid "D_elete Data"
+msgstr "_Məlumatları sil"
+
+#: src/gs-details-page.ui:892
+msgid "No Metadata"
+msgstr "Metadata yoxdur"
+
+#: src/gs-details-page.ui:929
+msgid "Project _Website"
+msgstr "Layihənin _veb-saytı"
+
+#: src/gs-details-page.ui:945
+msgid "_Donate"
+msgstr "_İanə et"
+
+#: src/gs-details-page.ui:961
+msgid "Contribute _Translations"
+msgstr "_Tərcümələrə töhfə ver"
+
+#: src/gs-details-page.ui:977
+msgid "_Report an Issue"
+msgstr "_Problem barədə məlumat ver"
+
+#: src/gs-details-page.ui:993
+msgid "_Help"
+msgstr "_Kömək"
+
+#. Translators: This is a verb, used on a button to ‘contact the developer’
+#: src/gs-details-page.ui:1009
+msgctxt "verb"
+msgid "_Contact"
+msgstr "_Əlaqə"
+
+#. Translators: Button opening a dialog where the users can write and publish their opinions about the apps.
+#: src/gs-details-page.ui:1090
+msgid "Write R_eview"
+msgstr "_Rəy yaz"
+
+#. Translators: Button opening a dialog showing all reviews for an app.
+#: src/gs-details-page.ui:1107
+msgid "All Reviews"
+msgstr "Bütün rəylər"
+
+#: src/gs-details-page.ui:1179
+msgid "Unable to Show App Details"
+msgstr "Tətbiqin təfərrüatlarını göstərmək mümkün deyil"
+
+#. TRANSLATORS: separator for a list of items
+#: src/gs-extras-page.c:229
+msgid " and "
+msgstr " və "
+
+#. TRANSLATORS: separator for a list of items
+#: src/gs-extras-page.c:232
+msgid ", "
+msgstr ", "
+
+#. TRANSLATORS: App window title for fonts installation.
+#. %s will be replaced by name of the script we're searching for.
+#: src/gs-extras-page.c:258
+#, c-format
+msgid "Available fonts for the %s script"
+msgid_plural "Available fonts for the %s scripts"
+msgstr[0] "%s yazı sistemi üçün mövcud şriftlər"
+msgstr[1] "%s yazı sistemləri üçün mövcud şriftlər"
+
+#. TRANSLATORS: App window title for codec installation.
+#. %s will be replaced by actual codec name(s)
+#: src/gs-extras-page.c:266
+#, c-format
+msgid "Available software for %s"
+msgid_plural "Available software for %s"
+msgstr[0] "%s üçün mövcud proqram təminatı"
+msgstr[1] "%s üçün mövcud proqram təminatı"
+
+#: src/gs-extras-page.c:312
+msgid "Requested software not found"
+msgstr "İstənilən proqram təminatı tapılmadı"
+
+#: src/gs-extras-page.c:314
+msgid "Failed to find requested software"
+msgstr "İstənilən proqram təminatını tapmaq mümkün olmadı"
+
+#: src/gs-extras-page.c:346
+msgid "Failed to find any search results."
+msgstr ""
+
+#. TRANSLATORS: This string is used for codecs that weren't found
+#: src/gs-extras-page.c:492
+#, c-format
+msgid "%s not found"
+msgstr "%s tapılmadı"
+
+#. TRANSLATORS: hyperlink title
+#: src/gs-extras-page.c:496
+msgid "on the website"
+msgstr "veb-saytda"
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:503
+#, c-format
+msgid "No apps are available that provide the file %s."
+msgstr "%s faylını təmin edən heç bir tətbiq yoxdur."
+
+#. TRANSLATORS: first %s is the codec name, and second %s is a
+#. * hyperlink with the "on the website" text
+#: src/gs-extras-page.c:507 src/gs-extras-page.c:518 src/gs-extras-page.c:529
+#, c-format
+msgid ""
+"Information about %s, as well as options for how to get missing apps might "
+"be found %s."
+msgstr ""
+"%s haqqında məlumatı və çatışmayan tətbiqləri əldə etməyin yollarını %s "
+"ünvanında tapa bilərsiniz."
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:514 src/gs-extras-page.c:536
+#, c-format
+msgid "No apps are available for %s support."
+msgstr "%s dəstəyi üçün heç bir tətbiq mövcud deyil."
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:525
+#, c-format
+msgid "%s is not available."
+msgstr "%s mövcud deyil."
+
+#. TRANSLATORS: first %s is the codec name, and second %s is a
+#. * hyperlink with the "on the website" text
+#: src/gs-extras-page.c:540
+#, c-format
+msgid ""
+"Information about %s, as well as options for how to get an app that can "
+"support this format might be found %s."
+msgstr ""
+"%s haqqında məlumatı və bu formatı dəstəkləyən tətbiqi əldə etməyin "
+"yollarını %s ünvanında tapa bilərsiniz."
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:547
+#, c-format
+msgid "No fonts are available for the %s script support."
+msgstr "%s yazı sistemi üçün şrift mövcud deyil."
+
+#. TRANSLATORS: first %s is the codec name, and second %s is a
+#. * hyperlink with the "on the website" text
+#: src/gs-extras-page.c:551
+#, c-format
+msgid ""
+"Information about %s, as well as options for how to get additional fonts "
+"might be found %s."
+msgstr ""
+"%s haqqında məlumatı və əlavə şriftləri əldə etməyin yollarını %s ünvanında "
+"tapa bilərsiniz."
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:558
+#, c-format
+msgid "No addon codecs are available for the %s format."
+msgstr "%s formatı üçün əlavə kodek yoxdur."
+
+#. TRANSLATORS: first %s is the codec name, and second %s is a
+#. * hyperlink with the "on the website" text
+#: src/gs-extras-page.c:562
+#, c-format
+msgid ""
+"Information about %s, as well as options for how to get a codec that can "
+"play this format might be found %s."
+msgstr ""
+"%s haqqında məlumatı və bu formatı oxuda bilən kodeki əldə etməyin yollarını "
+"%s ünvanında tapa bilərsiniz."
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:569
+#, c-format
+msgid "No Plasma resources are available for %s support."
+msgstr "%s dəstəyi üçün Plasma resursları mövcud deyil."
+
+#. TRANSLATORS: first %s is the codec name, and second %s is a
+#. * hyperlink with the "on the website" text
+#: src/gs-extras-page.c:573
+#, c-format
+msgid ""
+"Information about %s, as well as options for how to get additional Plasma "
+"resources might be found %s."
+msgstr ""
+"%s haqqında məlumatı və əlavə Plasma resurslarını əldə etməyin yollarını %s "
+"ünvanında tapa bilərsiniz."
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:580
+#, c-format
+msgid "No printer drivers are available for %s."
+msgstr "%s üçün printer sürücüsü yoxdur."
+
+#. TRANSLATORS: first %s is the codec name, and second %s is a
+#. * hyperlink with the "on the website" text
+#: src/gs-extras-page.c:584
+#, c-format
+msgid ""
+"Information about %s, as well as options for how to get a driver that "
+"supports this printer might be found %s."
+msgstr ""
+"%s haqqında məlumatı və bu printeri dəstəkləyən sürücünü əldə etməyin "
+"yollarını %s ünvanında tapa bilərsiniz."
+
+#. TRANSLATORS: hyperlink title
+#: src/gs-extras-page.c:630
+msgid "the documentation"
+msgstr "sənədlərdə"
+
+#. TRANSLATORS: no codecs were found. The first %s will be replaced by actual codec name(s),
+#. the second %s is the app name, which requested the codecs, the third %s is a link titled "the documentation"
+#: src/gs-extras-page.c:636
+#, c-format
+msgid ""
+"Unable to find the %s requested by %s. Please see %s for more information."
+msgid_plural ""
+"Unable to find the %s requested by %s. Please see %s for more information."
+msgstr[0] ""
+"%s tərəfindən tələb edilən %s tapılmadı. Ətraflı məlumat üçün %s ünvanına "
+"baxın."
+msgstr[1] ""
+"%s tərəfindən tələb edilən %s tapılmadı. Ətraflı məlumat üçün %s ünvanına "
+"baxın."
+
+#. TRANSLATORS: no codecs were found. First %s will be replaced by actual codec name(s), second %s is a link titled "the documentation"
+#: src/gs-extras-page.c:645
+#, c-format
+msgid ""
+"Unable to find the %s you were searching for. Please see %s for more "
+"information."
+msgid_plural ""
+"Unable to find the %s you were searching for. Please see %s for more "
+"information."
+msgstr[0] "Axtardığınız %s tapılmadı. Ətraflı məlumat üçün %s ünvanına baxın."
+msgstr[1] "Axtardığınız %s tapılmadı. Ətraflı məlumat üçün %s ünvanına baxın."
+
+#: src/gs-extras-page.c:1146
+#, c-format
+msgid "%s file format"
+msgstr "%s fayl formatı"
+
+#: src/gs-extras-page.c:1541
+msgid "Install _All"
+msgstr "_Hamısını quraşdır"
+
+#: src/gs-extras-page.c:1571
+msgid "Unable to Find Requested Software"
+msgstr "İstənilən proqram təminatını tapmaq mümkün deyil"
+
+#: src/gs-extras-page.ui:7
+msgid "Codecs page"
+msgstr "Kodeklər səhifəsi"
+
+#: src/gs-extras-page.ui:81
+msgid "No Results Found"
+msgstr "Nəticə tapılmadı"
+
+#: src/gs-extras-page.ui:93
+msgid "Unable To Perform Search"
+msgstr "Axtarışı yerinə yetirmək mümkün deyil"
+
+#: src/gs-hardware-support-context-dialog.c:593
+#: src/gs-hardware-support-context-dialog.c:602
+msgid "Desktop Support"
+msgstr "Masaüstü dəstəyi"
+
+#: src/gs-hardware-support-context-dialog.c:594
+#: src/gs-hardware-support-context-dialog.c:603
+msgid "Supports being used on a large screen"
+msgstr "Böyük ekranda istifadəni dəstəkləyir"
+
+#: src/gs-hardware-support-context-dialog.c:596
+msgid "Desktop Support Unknown"
+msgstr "Masaüstü dəstəyi məlum deyil"
+
+#: src/gs-hardware-support-context-dialog.c:597
+msgid "Not enough information to know if large screens are supported"
+msgstr ""
+"Böyük ekranların dəstəklənib-dəstəklənmədiyini müəyyən etmək üçün kifayət "
+"qədər məlumat yoxdur"
+
+#: src/gs-hardware-support-context-dialog.c:600
+msgid "Requires a large screen"
+msgstr "Böyük ekran tələb olunur"
+
+#: src/gs-hardware-support-context-dialog.c:605
+msgid "Desktop Not Supported"
+msgstr "Masaüstü kompüter dəstəklənmir"
+
+#: src/gs-hardware-support-context-dialog.c:606
+msgid "Cannot be used on a large screen"
+msgstr "Böyük ekranda istifadə edilə bilməz"
+
+#: src/gs-hardware-support-context-dialog.c:613
+#: src/gs-hardware-support-context-dialog.c:622
+msgid "Mobile Support"
+msgstr "Mobil cihaz dəstəyi"
+
+#: src/gs-hardware-support-context-dialog.c:614
+#: src/gs-hardware-support-context-dialog.c:623
+msgid "Supports being used on a small screen"
+msgstr "Kiçik ekranda istifadəni dəstəkləyir"
+
+#: src/gs-hardware-support-context-dialog.c:616
+msgid "Mobile Support Unknown"
+msgstr "Mobil cihaz dəstəyi məlum deyil"
+
+#: src/gs-hardware-support-context-dialog.c:617
+msgid "Not enough information to know if small screens are supported"
+msgstr ""
+"Kiçik ekranların dəstəklənib-dəstəklənmədiyini müəyyən etmək üçün kifayət "
+"qədər məlumat yoxdur"
+
+#: src/gs-hardware-support-context-dialog.c:620
+msgid "Requires a small screen"
+msgstr "Kiçik ekran tələb olunur"
+
+#: src/gs-hardware-support-context-dialog.c:625
+msgid "Mobile Not Supported"
+msgstr "Mobil cihaz dəstəklənmir"
+
+#: src/gs-hardware-support-context-dialog.c:626
+msgid "Cannot be used on a small screen"
+msgstr "Kiçik ekranda istifadə edilə bilməz"
+
+#: src/gs-hardware-support-context-dialog.c:649
+#: src/gs-hardware-support-context-dialog.c:658
+msgid "Keyboard Support"
+msgstr "Klaviatura dəstəyi"
+
+#: src/gs-hardware-support-context-dialog.c:652
+msgid "Keyboard Support Unknown"
+msgstr "Klaviatura dəstəyi məlum deyil"
+
+#: src/gs-hardware-support-context-dialog.c:653
+msgid "Not enough information to know if keyboards are supported"
+msgstr ""
+"Klaviaturaların dəstəklənib-dəstəklənmədiyini müəyyən etmək üçün kifayət "
+"qədər məlumat yoxdur"
+
+#: src/gs-hardware-support-context-dialog.c:655
+msgid "Keyboard Required"
+msgstr "Klaviatura tələb olunur"
+
+#: src/gs-hardware-support-context-dialog.c:659
+msgid "Supports keyboards"
+msgstr "Klaviaturaları dəstəkləyir"
+
+#: src/gs-hardware-support-context-dialog.c:661
+msgid "Keyboard Not Supported"
+msgstr "Klaviatura dəstəklənmir"
+
+#: src/gs-hardware-support-context-dialog.c:662
+msgid "Cannot be used with a keyboard"
+msgstr "Klaviatura ilə istifadə edilə bilməz"
+
+#: src/gs-hardware-support-context-dialog.c:669
+#: src/gs-hardware-support-context-dialog.c:678
+msgid "Mouse Support"
+msgstr "Siçan dəstəyi"
+
+#: src/gs-hardware-support-context-dialog.c:670
+#: src/gs-hardware-support-context-dialog.c:676
+msgid "Requires a mouse or pointing device"
+msgstr "Siçan və ya göstərici cihaz tələb olunur"
+
+#: src/gs-hardware-support-context-dialog.c:672
+msgid "Mouse Support Unknown"
+msgstr "Siçan dəstəyi məlum deyil"
+
+#: src/gs-hardware-support-context-dialog.c:673
+msgid ""
+"Not enough information to know if mice or pointing devices are supported"
+msgstr ""
+"Siçan və ya göstərici cihazların dəstəklənib-dəstəklənmədiyini müəyyən etmək "
+"üçün kifayət qədər məlumat yoxdur"
+
+#: src/gs-hardware-support-context-dialog.c:675
+msgid "Mouse Required"
+msgstr "Siçan tələb olunur"
+
+#: src/gs-hardware-support-context-dialog.c:679
+msgid "Supports mice and pointing devices"
+msgstr "Siçanları və göstərici cihazları dəstəkləyir"
+
+#: src/gs-hardware-support-context-dialog.c:681
+msgid "Mouse Not Supported"
+msgstr "Siçan dəstəklənmir"
+
+#: src/gs-hardware-support-context-dialog.c:682
+msgid "Cannot be used with a mouse or pointing device"
+msgstr "Siçan və ya göstərici cihazla istifadə edilə bilməz"
+
+#: src/gs-hardware-support-context-dialog.c:689
+#: src/gs-hardware-support-context-dialog.c:698
+msgid "Touchscreen Support"
+msgstr "Toxunma ekranı dəstəyi"
+
+#: src/gs-hardware-support-context-dialog.c:692
+msgid "Touchscreen Support Unknown"
+msgstr "Toxunma ekranı dəstəyi məlum deyil"
+
+#: src/gs-hardware-support-context-dialog.c:693
+msgid "Not enough information to know if touchscreens are supported"
+msgstr ""
+"Toxunma ekranlarının dəstəklənib-dəstəklənmədiyini müəyyən etmək üçün "
+"kifayət qədər məlumat yoxdur"
+
+#: src/gs-hardware-support-context-dialog.c:695
+msgid "Touchscreen Required"
+msgstr "Toxunma ekranı tələb olunur"
+
+#: src/gs-hardware-support-context-dialog.c:699
+msgid "Supports touchscreens"
+msgstr "Toxunma ekranlarını dəstəkləyir"
+
+#: src/gs-hardware-support-context-dialog.c:701
+msgid "Touchscreen Not Supported"
+msgstr "Toxunma ekranı dəstəklənmir"
+
+#: src/gs-hardware-support-context-dialog.c:702
+msgid "Cannot be used with a touchscreen"
+msgstr "Toxunma ekranı ilə istifadə edilə bilməz"
+
+#: src/gs-hardware-support-context-dialog.c:715
+msgid "Gamepad Required"
+msgstr "Oyun pultu tələb olunur"
+
+#: src/gs-hardware-support-context-dialog.c:716
+msgid "Requires a gamepad"
+msgstr "Oyun pultu tələb olunur"
+
+#: src/gs-hardware-support-context-dialog.c:718
+msgid "Gamepad Support"
+msgstr "Oyun pultu dəstəyi"
+
+#: src/gs-hardware-support-context-dialog.c:719
+msgid "Supports gamepads"
+msgstr "Oyun pultlarını dəstəkləyir"
+
+#: src/gs-hardware-support-context-dialog.c:728
+#, c-format
+msgid "%s probably works on this device"
+msgstr "%s yəqin ki, bu cihazda işləyəcək"
+
+#: src/gs-hardware-support-context-dialog.c:735
+#, c-format
+msgid "%s works on this device"
+msgstr "%s bu cihazda işləyir"
+
+#: src/gs-hardware-support-context-dialog.c:742
+#, c-format
+msgid "%s possibly works on this device"
+msgstr "%s bu cihazda işləyə bilər"
+
+#: src/gs-hardware-support-context-dialog.c:749
+#, c-format
+msgid "%s will not work properly on this device"
+msgstr "%s bu cihazda düzgün işləməyəcək"
+
+#: src/gs-hardware-support-context-dialog.c:756
+#, c-format
+msgid "%s will not work on this device"
+msgstr "%s bu cihazda işləməyəcək"
+
+#. Translators: This is the title of the dialog which contains information about the hardware support/requirements of an app
+#: src/gs-hardware-support-context-dialog.ui:6
+msgid "Hardware Support"
+msgstr "Avadanlıq dəstəyi"
+
+#: src/gs-installed-page.c:697
+msgctxt "List of installed apps"
+msgid "Installed"
+msgstr "Quraşdırılmışlar"
+
+#: src/gs-installed-page.ui:7
+msgid "Installed page"
+msgstr "Quraşdırılmışlar səhifəsi"
+
+#: src/gs-installed-page.ui:46
+msgid "In Progress"
+msgstr "Davam edir"
+
+#: src/gs-installed-page.ui:66 plugins/flatpak/gs-flatpak-utils.c:105
+msgid "Apps"
+msgstr "Tətbiqlər"
+
+#: src/gs-installed-page.ui:86
+msgid "Web Apps"
+msgstr "Veb tətbiqləri"
+
+#: src/gs-installed-page.ui:106
+msgid "System Apps"
+msgstr "Sistem tətbiqləri"
+
+#. TRANSLATORS: this is the subtitle of the installed updates dialog window.
+#. %s will be replaced by the date when the updates were installed.
+#. The date format is defined by the locale's preferred date representation
+#. ("%x" in strftime.)
+#: src/gs-installed-updates-dialog.c:123
+#, c-format
+msgid "Installed on %s"
+msgstr "%s tarixində quraşdırılıb"
+
+#. TRANSLATORS: this is the title of the installed updates dialog window.
+#: src/gs-installed-updates-dialog.ui:14
+msgid "Installed Updates"
+msgstr "Quraşdırılmış yeniləmələr"
+
+#: src/gs-installed-updates-dialog.ui:61
+msgid "No Updates Installed"
+msgstr "Quraşdırılmış yeniləmə yoxdur"
+
+#: src/gs-license-tile.c:109
+msgid "Community Built"
+msgstr "İcma tərəfindən hazırlanıb"
+
+#: src/gs-license-tile.c:120 src/gs-license-tile.ui:87
+msgid "_Get Involved"
+msgstr "_Qoşulun"
+
+#: src/gs-license-tile.c:128
+#, c-format
+msgid ""
+"This app is developed in the open by an international community, and "
+"released under the <a href=\"%s\">%s license</a>.\n"
+"\n"
+"You can participate and help make it even better."
+msgstr ""
+"Bu tətbiq beynəlxalq icma tərəfindən açıq şəkildə hazırlanır və <a "
+"href=\"%s\">%s lisenziyası</a> ilə yayımlanır.\n"
+"\n"
+"Siz də iştirak edərək onun daha yaxşı olmasına kömək edə bilərsiniz."
+
+#: src/gs-license-tile.c:135
+#, c-format
+msgid ""
+"This app is developed in the open by an international community, and "
+"released under the %s license.\n"
+"\n"
+"You can participate and help make it even better."
+msgstr ""
+"Bu tətbiq beynəlxalq icma tərəfindən açıq şəkildə hazırlanır və %s "
+"lisenziyası ilə yayımlanır.\n"
+"\n"
+"Siz də iştirak edərək onun daha yaxşı olmasına kömək edə bilərsiniz."
+
+#: src/gs-license-tile.c:142
+#, c-format
+msgid ""
+"This software is developed in the open by an international community, and "
+"released under the <a href=\"%s\">%s license</a>.\n"
+"\n"
+"You can participate and help make it even better."
+msgstr ""
+"Bu proqram təminatı beynəlxalq icma tərəfindən açıq şəkildə hazırlanır və <a "
+"href=\"%s\">%s lisenziyası</a> ilə yayımlanır.\n"
+"\n"
+"Siz də iştirak edərək onun daha yaxşı olmasına kömək edə bilərsiniz."
+
+#: src/gs-license-tile.c:149
+#, c-format
+msgid ""
+"This software is developed in the open by an international community, and "
+"released under the %s license.\n"
+"\n"
+"You can participate and help make it even better."
+msgstr ""
+"Bu proqram təminatı beynəlxalq icma tərəfindən açıq şəkildə hazırlanır və %s "
+"lisenziyası ilə yayımlanır.\n"
+"\n"
+"Siz də iştirak edərək onun daha yaxşı olmasına kömək edə bilərsiniz."
+
+#: src/gs-license-tile.c:155 src/gs-safety-context-dialog.c:495
+msgid "Unknown License"
+msgstr "Naməlum lisenziya"
+
+#: src/gs-license-tile.c:161 src/gs-license-tile.c:179
+#: src/gs-license-tile.c:203
+msgid "_Learn More"
+msgstr "_Daha ətraflı"
+
+#: src/gs-license-tile.c:164
+msgid ""
+"This app does not specify what license it is developed under, and may be "
+"proprietary. It may be insecure in ways that are hard to detect, and it may "
+"change without oversight.\n"
+"\n"
+"You may or may not be able to contribute to this app."
+msgstr ""
+"Bu tətbiqin hansı lisenziya ilə hazırlandığı göstərilməyib və o, mülkiyyətli "
+"ola bilər. Tətbiqdə aşkarlanması çətin olan təhlükəsizlik boşluqları ola "
+"bilər və o, nəzarətsiz dəyişdirilə bilər.\n"
+"\n"
+"Bu tətbiqin hazırlanmasına töhfə vermək imkanınız ola da bilər, olmaya da "
+"bilər."
+
+#: src/gs-license-tile.c:168
+msgid ""
+"This software does not specify what license it is developed under, and may "
+"be proprietary. It may be insecure in ways that are hard to detect, and it "
+"may change without oversight.\n"
+"\n"
+"You may or may not be able to contribute to this software."
+msgstr ""
+"Bu proqram təminatının hansı lisenziya ilə hazırlandığı göstərilməyib və o, "
+"mülkiyyətli ola bilər. Proqramda aşkarlanması çətin olan təhlükəsizlik "
+"boşluqları ola bilər və o, nəzarətsiz dəyişdirilə bilər.\n"
+"\n"
+"Bu proqram təminatının hazırlanmasına töhfə vermək imkanınız ola da bilər, "
+"olmaya da bilər."
+
+#: src/gs-license-tile.c:173 src/gs-safety-context-dialog.c:114
+msgid "Proprietary"
+msgstr "Mülkiyyətli"
+
+#: src/gs-license-tile.c:182
+msgid ""
+"This app is not developed in the open, so only its developers know how it "
+"works. It may be insecure in ways that are hard to detect, and it may change "
+"without oversight.\n"
+"\n"
+"You may not be able to contribute to this app."
+msgstr ""
+"Bu tətbiq açıq şəkildə hazırlanmadığından onun necə işlədiyini yalnız "
+"tərtibatçıları bilir. Tətbiqdə aşkarlanması çətin olan təhlükəsizlik "
+"boşluqları ola bilər və o, nəzarətsiz dəyişdirilə bilər.\n"
+"\n"
+"Bu tətbiqin hazırlanmasına töhfə verə bilməyə bilərsiniz."
+
+#: src/gs-license-tile.c:186
+msgid ""
+"This software is not developed in the open, so only its developers know how "
+"it works. It may be insecure in ways that are hard to detect, and it may "
+"change without oversight.\n"
+"\n"
+"You may not be able to contribute to this software."
+msgstr ""
+"Bu proqram təminatı açıq şəkildə hazırlanmadığından onun necə işlədiyini "
+"yalnız tərtibatçıları bilir. Proqramda aşkarlanması çətin olan təhlükəsizlik "
+"boşluqları ola bilər və o, nəzarətsiz dəyişdirilə bilər.\n"
+"\n"
+"Bu proqram təminatının hazırlanmasına töhfə verə bilməyə bilərsiniz."
+
+#: src/gs-license-tile.c:197 src/gs-safety-context-dialog.c:532
+msgid "Special License"
+msgstr "Xüsusi lisenziya"
+
+#: src/gs-license-tile.c:208
+#, c-format
+msgid ""
+"This app is developed under the special license <a href=\"%s\">%s</a>.\n"
+"\n"
+"You may or may not be able to contribute to this app."
+msgstr ""
+"Bu tətbiq xüsusi <a href=\"%s\">%s</a> lisenziyası ilə hazırlanır.\n"
+"\n"
+"Bu tətbiqin hazırlanmasına töhfə vermək imkanınız ola da bilər, olmaya da "
+"bilər."
+
+#: src/gs-license-tile.c:215
+#, c-format
+msgid ""
+"This app is developed under the special license “%s”.\n"
+"\n"
+"You may or may not be able to contribute to this app."
+msgstr ""
+"Bu tətbiq xüsusi \"%s\" lisenziyası ilə hazırlanır.\n"
+"\n"
+"Bu tətbiqin hazırlanmasına töhfə vermək imkanınız ola da bilər, olmaya da "
+"bilər."
+
+#: src/gs-license-tile.c:222
+#, c-format
+msgid ""
+"This software is developed under the special license <a href=\"%s\">%s</a>.\n"
+"\n"
+"You may or may not be able to contribute to this software."
+msgstr ""
+"Bu proqram təminatı xüsusi <a href=\"%s\">%s</a> lisenziyası ilə "
+"hazırlanır.\n"
+"\n"
+"Bu proqram təminatının hazırlanmasına töhfə vermək imkanınız ola da bilər, "
+"olmaya da bilər."
+
+#: src/gs-license-tile.c:230
+#, c-format
+msgid ""
+"This software is developed under the special license “%s”.\n"
+"\n"
+"You may or may not be able to contribute to this software."
+msgstr ""
+"Bu proqram təminatı xüsusi \"%s\" lisenziyası ilə hazırlanır.\n"
+"\n"
+"Bu proqram təminatının hazırlanmasına töhfə vermək imkanınız ola da bilər, "
+"olmaya da bilər."
+
+#. TRANSLATORS: initial start
+#: src/gs-loading-page.c:80
+msgid "Refreshing Data"
+msgstr "Məlumatlar yenilənir"
+
+#: src/gs-loading-page.ui:7
+msgid "Loading page"
+msgstr "Səhifə yüklənir"
+
+#: src/gs-loading-page.ui:12
+msgid "Starting Up"
+msgstr "Başladılır"
+
+#. TRANSLATORS: only run app as non-root user
+#: src/gs-main.c:40
+msgid "Tare Store should be run as a non-root user. Exiting…"
+msgstr ""
+
+#. Translators: It's like a beta version of the software, a test version
+#: src/gs-origin-popover-row.ui:105
+msgid "Beta"
+msgstr "Beta"
+
+#. Translators: It's an origin scope, 'User' or 'System' installation
+#: src/gs-origin-popover-row.ui:131
+msgid "User"
+msgstr "İstifadəçi"
+
+#. TRANSLATORS: This is the header for package additions during
+#. * a system update
+#: src/gs-os-update-page.c:242
+msgid "Additions"
+msgstr "Əlavələr"
+
+#. TRANSLATORS: This is the header for package removals during
+#. * a system update
+#: src/gs-os-update-page.c:246
+msgid "Removals"
+msgstr "Silinənlər"
+
+#. TRANSLATORS: This is the header for package updates during
+#. * a system update
+#: src/gs-os-update-page.c:250
+msgctxt "Packages to be updated during a system upgrade"
+msgid "Updates"
+msgstr "Yeniləmələr"
+
+#. TRANSLATORS: This is the header for package downgrades during
+#. * a system update
+#: src/gs-os-update-page.c:254
+msgid "Downgrades"
+msgstr "Əvvəlki versiyalara qayıtmalar"
+
+#: src/gs-overview-page.c:921
+msgid "Explore"
+msgstr "Kəşf et"
+
+#: src/gs-overview-page.ui:7
+msgid "Overview page"
+msgstr "İcmal səhifəsi"
+
+#. Translators: This is a heading for a section with all available apps.
+#: src/gs-overview-page.ui:85
+msgid "Available Apps"
+msgstr "Mövcud tətbiqlər"
+
+#. Translators: This is a heading for a list of categories.
+#: src/gs-overview-page.ui:112
+msgid "Other Categories"
+msgstr "Digər kateqoriyalar"
+
+#: src/gs-overview-page.ui:154
+msgid "No App Data Found"
+msgstr "Tətbiq məlumatı tapılmadı"
+
+#: lib/gs-plugin-loader.c:2133
+msgctxt "Distribution name"
+msgid "Unknown"
+msgstr "Naməlum"
+
+#. TRANSLATORS: button text
+#: src/gs-page.c:93
+msgid "_OK"
+msgstr "_Oldu"
+
+#: src/gs-page.c:365
+msgid "User declined installation"
+msgstr "İstifadəçi quraşdırmadan imtina etdi"
+
+#. TRANSLATORS: this is a prompt message, and
+#. * '%s' is an app summary, e.g. 'GNOME Clocks'
+#: src/gs-page.c:553
+#, c-format
+msgid "Prepare %s"
+msgstr "%s hazırlanır"
+
+#. TRANSLATORS: this is a prompt message, and '%s' is an
+#. * repository name, e.g. 'GNOME Nightly'
+#: src/gs-page.c:674
+#, c-format
+msgid "Are you sure you want to remove the %s repository?"
+msgstr "%s repozitoriyasını yığışdırmaq istədiyinizə əminsiniz?"
+
+#. TRANSLATORS: Longer dialog text. The placeholder is a repository name.
+#: src/gs-page.c:678
+#, c-format
+msgid ""
+"All apps from %s will be uninstalled, and you will have to re-install the "
+"repository to use them again."
+msgstr ""
+"%s mənbəyindən olan bütün tətbiqlər silinəcək. Onlardan yenidən istifadə "
+"etmək üçün repozitoriyanı təkrar quraşdırmalısınız."
+
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of an addon or an input method
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of a runtime
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of a font
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of a codec
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of a firmware
+#. TRANSLATORS: this is a prompt message, and '%s' is an
+#. * app summary, e.g. 'GNOME Clocks'
+#: src/gs-page.c:687 src/gs-page.c:698 src/gs-page.c:709 src/gs-page.c:720
+#: src/gs-page.c:731 src/gs-page.c:743
+#, c-format
+msgid "Uninstall %s?"
+msgstr "%s silinsin?"
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name
+#. * of an addon or an input method.
+#: src/gs-page.c:691 src/gs-page.c:750
+#, c-format
+msgid "It will not be possible to use %s after removal."
+msgstr "Silindikdən sonra %s istifadə edilə bilməyəcək."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name
+#. * of a runtime.
+#: src/gs-page.c:702
+#, c-format
+msgid ""
+"It will not be possible to use any apps which depend on %s after removal."
+msgstr ""
+"Silindikdən sonra %s ilə əlaqəli tətbiqlərdən istifadə etmək mümkün "
+"olmayacaq."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name of a font.
+#: src/gs-page.c:712
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal, and any documents which use "
+"it will appear in a different font."
+msgstr ""
+"Silindikdən sonra %s istifadə edilə bilməyəcək və ondan istifadə edən "
+"sənədlər başqa şriftlə görünəcək."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name of a codec.
+#: src/gs-page.c:723
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal. This may mean some media "
+"files will no longer be playable."
+msgstr ""
+"Silindikdən sonra %s istifadə edilə bilməyəcək. Nəticədə bəzi media faylları "
+"artıq oxudulmaya bilər."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name of a firmware
+#: src/gs-page.c:734
+#, c-format
+msgid ""
+"Hardware which depends on %s may no longer function correctly after removal."
+msgstr "Silindikdən sonra %s-dən asılı avadanlıq düzgün işləməyə bilər."
+
+#: src/gs-page.c:757
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal. It has not saved any app "
+"data or settings to disk."
+msgstr ""
+"Silindikdən sonra %s istifadə edilə bilməyəcək. O, diskdə heç bir tətbiq "
+"məlumatı və ya ayar saxlamayıb."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is
+#. * the name of an app.
+#: src/gs-page.c:763
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal. App data and settings will "
+"be kept on disk, to allow restoring the app in the future."
+msgstr ""
+"Silindikdən sonra %s istifadə edilə bilməyəcək. Gələcəkdə tətbiqi bərpa "
+"etmək üçün onun məlumatları və ayarları diskdə saxlanılacaq."
+
+#: src/gs-prefs-dialog.c:84
+msgid "Tare Store Could Not Stop Running in the Background"
+msgstr ""
+
+#: src/gs-prefs-dialog.c:85
+msgid "Tare Store keeps running in the background."
+msgstr ""
+
+#: src/gs-prefs-dialog.ui:6
+msgid "Preferences"
+msgstr "Tərcihlər"
+
+#: src/gs-prefs-dialog.ui:12
+msgid "Software Updates"
+msgstr "Proqram təminatı yeniləmələri"
+
+#: src/gs-prefs-dialog.ui:15 src/gs-safety-context-dialog.ui:108
+msgid "More Information"
+msgstr "Əlavə məlumat"
+
+#: src/gs-prefs-dialog.ui:26
+msgid ""
+"Checking for and downloading updates uses data and power. Automatic update "
+"features are therefore paused when on metered network connections and when "
+"power saver is on."
+msgstr ""
+"Yeniləmələrin yoxlanılması və endirilməsi internet trafikindən və enerjidən "
+"istifadə edir. Buna görə limitli şəbəkə bağlantılarında və enerji qənaəti "
+"aktiv olduqda avtomatik yeniləmə funksiyaları dayandırılır."
+
+#: src/gs-prefs-dialog.ui:42
+msgid "_Automatic"
+msgstr "_Avtomatik"
+
+#: src/gs-prefs-dialog.ui:43
+msgid "Automatically check for and download updates"
+msgstr "Yeniləmələri avtomatik yoxlamaq və endirmək"
+
+#: src/gs-prefs-dialog.ui:57
+msgid "_Manual"
+msgstr "_Əl ilə"
+
+#: src/gs-prefs-dialog.ui:58
+msgid "Checking for and downloading updates must be done manually"
+msgstr "Yeniləmələrin yoxlanılması və endirilməsi əl ilə aparılmalıdır"
+
+#: src/gs-prefs-dialog.ui:76
+msgid "Automatic Update _Notifications"
+msgstr "Avtomatik yeniləmə _bildirişləri"
+
+#: src/gs-prefs-dialog.ui:77
+msgid "Notify when updates have been automatically installed"
+msgstr "Yeniləmələr avtomatik quraşdırıldıqda bildiriş göndərmək"
+
+#: src/gs-prefs-dialog.ui:89
+msgid "Run in the _Background"
+msgstr ""
+
+#: src/gs-prefs-dialog.ui:90
+msgid ""
+"Check for updates and find apps in searches in place of the Software of the "
+"system"
+msgstr ""
+
+#: src/gs-prefs-dialog.ui:99
+msgid "Content Filters"
+msgstr "Məzmun süzgəcləri"
+
+#: src/gs-prefs-dialog.ui:102
+msgid "Only Show _Free Software"
+msgstr "Yalnız _azad proqramları göstər"
+
+#: src/gs-prefs-dialog.ui:103
+msgid "Hide proprietary software when browsing and searching"
+msgstr "Baxış və axtarış zamanı mülkiyyətli proqram təminatını gizlətmək"
+
+#: src/gs-prefs-dialog.ui:110
+msgid "Only Show _Verified Developers"
+msgstr "Yalnız _təsdiqlənmiş tərtibatçıları göstər"
+
+#: src/gs-prefs-dialog.ui:111
+msgid "Show only apps from developers whose identity has been verified"
+msgstr "Yalnız kimliyi təsdiqlənmiş tərtibatçıların tətbiqlərini göstərmək"
+
+#: src/gs-remove-app-dialog.ui:15
+msgid "_Uninstall"
+msgstr "_Sil"
+
+#: src/gs-remove-app-dialog.ui:19
+msgid "App Settings &amp; Data"
+msgstr "Tətbiq ayarları və məlumatları"
+
+#. Translators: this is part of section about deleting app's data, where the 'keep' means 'keep the data'
+#: src/gs-remove-app-dialog.ui:22
+msgid "_Keep"
+msgstr "_Saxla"
+
+#: src/gs-remove-app-dialog.ui:23
+msgid "Allows restoring app settings and content"
+msgstr "Tətbiqin ayarlarını və məzmununu bərpa etməyə imkan verir"
+
+#. Translators: this is part of section about deleting app's data
+#: src/gs-remove-app-dialog.ui:37
+msgid "_Delete"
+msgstr "_Sil"
+
+#: src/gs-remove-app-dialog.ui:38
+msgid "Permanently deletes data to save disk space"
+msgstr "Diskdə yerə qənaət etmək üçün məlumatları həmişəlik silir"
+
+#: src/gs-repos-dialog.c:119
+msgid "Unable to install repository"
+msgstr "Repozitoriyanı quraşdırmaq mümkün olmadı"
+
+#: src/gs-repos-dialog.c:123
+msgid "Unable to remove repository"
+msgstr "Repozitoriyanı yığışdırmaq mümkün olmadı"
+
+#: src/gs-repos-dialog.c:127
+msgid "Unable to enable repository"
+msgstr "Repozitoriyanı aktivləşdirmək mümkün olmadı"
+
+#: src/gs-repos-dialog.c:131
+msgid "Unable to disable repository"
+msgstr "Repozitoriyanı söndürmək mümkün olmadı"
+
+#. TRANSLATORS: button to accept the agreement
+#: src/gs-repos-dialog.c:245
+msgid "_Enable"
+msgstr "_Aktivləşdir"
+
+#. TRANSLATORS: The '%s' is replaced with a repository name, like "Debian Forky - main"
+#: src/gs-repos-dialog.c:319
+#, c-format
+msgid ""
+"Software that has been installed from “%s” will cease to receive updates."
+msgstr ""
+"\"%s\" mənbəyindən quraşdırılmış proqram təminatı artıq yeniləmə almayacaq."
+
+#: src/gs-repos-dialog.c:323
+msgid "Disable Repository?"
+msgstr "Repozitoriya söndürülsün?"
+
+#: src/gs-repos-dialog.c:323
+msgid "Remove Repository?"
+msgstr "Repozitoriya silinsin?"
+
+#. TRANSLATORS: this is button text to disable a repo
+#: src/gs-repos-dialog.c:330
+msgid "_Disable"
+msgstr "_Söndür"
+
+#. TRANSLATORS: this is button text to remove a repo
+#. TRANSLATORS: button text when
+#. * removing a review
+#: src/gs-repos-dialog.c:334 src/gs-review-row.c:266
+msgid "_Remove"
+msgstr "_Sil"
+
+#: src/gs-repos-dialog.c:485
+msgid "Unable to look up related apps"
+msgstr "Əlaqəli tətbiqləri tapmaq mümkün olmadı"
+
+#: src/gs-repos-dialog.c:511 src/gs-repos-dialog.c:581
+msgid "Unable to load repositories"
+msgstr "Repozitoriyaları yükləmək mümkün olmadı"
+
+#. TRANSLATORS: this is the fallback text we use if we can't
+#. figure out the name of the operating system
+#: src/gs-repos-dialog.c:664
+msgid "the operating system"
+msgstr "əməliyyat sistemi"
+
+#. TRANSLATORS: This is the description text displayed in the Software Repositories dialog.
+#. %s gets replaced by the name of the actual distro, e.g. Debian.
+#: src/gs-repos-dialog.c:726
+#, c-format
+msgid "These repositories supplement the default software provided by %s."
+msgstr ""
+"Bu repozitoriyalar %s tərəfindən təmin edilən standart proqram təminatını "
+"tamamlayır."
+
+#: src/gs-repos-dialog.ui:6
+msgid "Software Repositories"
+msgstr "Proqram təminatı repozitoriyaları"
+
+#: src/gs-repos-dialog.ui:41
+msgid "No Repositories"
+msgstr "Repozitoriya yoxdur"
+
+#. TRANSLATORS: This string states how many apps have been
+#. * installed from a particular repo, and is displayed on a row
+#. * describing that repo. The placeholder is the number of apps.
+#: src/gs-repo-row.c:147
+#, c-format
+msgid "%u app installed"
+msgid_plural "%u apps installed"
+msgstr[0] "%u tətbiq quraşdırılıb"
+msgstr[1] "%u tətbiq quraşdırılıb"
+
+#. TRANSLATORS: This string states how many add-ons have been
+#. * installed from a particular repo, and is displayed on a row
+#. * describing that repo. The placeholder is the number of add-ons.
+#: src/gs-repo-row.c:155
+#, c-format
+msgid "%u add-on installed"
+msgid_plural "%u add-ons installed"
+msgstr[0] "%u əlavə quraşdırılıb"
+msgstr[1] "%u əlavə quraşdırılıb"
+
+#. TRANSLATORS: This string is used to construct the 'X apps
+#. and Y add-ons installed' sentence, stating how many things have been
+#. * installed from a particular repo. It’s displayed on a row describing
+#. * that repo. The placeholder is the number of apps, and the translated
+#. * string will be substituted in for the first placeholder in the
+#. * string “%s and %s installed”.
+#: src/gs-repo-row.c:166
+#, c-format
+msgid "%u app"
+msgid_plural "%u apps"
+msgstr[0] "%u tətbiq"
+msgstr[1] "%u tətbiq"
+
+#. TRANSLATORS: This string is used to construct the 'X apps
+#. and Y add-ons installed' sentence, stating how many things have been
+#. * installed from a particular repo. It’s displayed on a row describing
+#. * that repo. The placeholder is the number of add-ons, and the translated
+#. * string will be substituted in for the second placeholder in the
+#. * string “%s and %s installed”.
+#: src/gs-repo-row.c:175
+#, c-format
+msgid "%u add-on"
+msgid_plural "%u add-ons"
+msgstr[0] "%u əlavə"
+msgstr[1] "%u əlavə"
+
+#. TRANSLATORS: This string is used to construct the 'X apps
+#. and Y add-ons installed' sentence, stating how many things have been
+#. * installed from a particular repo. It’s displayed on a row describing
+#. * that repo. The first placeholder is the translated string “%u app” or
+#. * “%u apps”. The second placeholder is the translated string “%u add-on”
+#. * or “%u add-ons”.
+#. *
+#. * The choice of plural form for this string is determined by the total
+#. * number of apps plus add-ons. For example,
+#. *  - “1 app and 2 add-ons installed” - uses count 3
+#. *  - “2 apps and 1 add-on installed” - uses count 3
+#. *  - “4 apps and 5 add-ons installed” - uses count 9
+#.
+#: src/gs-repo-row.c:191
+#, c-format
+msgid "%s and %s installed"
+msgid_plural "%s and %s installed"
+msgstr[0] "%s və %s quraşdırılıb"
+msgstr[1] "%s və %s quraşdırılıb"
+
+#: src/gs-repo-row.c:207
+msgid "Checking installed software…"
+msgstr "Quraşdırılmış proqram təminatı yoxlanılır…"
+
+#: src/gs-repo-row.c:215
+#, c-format
+msgctxt "repo-row"
+msgid "%s • %s"
+msgstr "%s • %s"
+
+#: src/gs-repo-row.c:365
+msgid "Remove"
+msgstr "Sil"
+
+#. TRANSLATORS: lighthearted star rating description;
+#. *		A really bad app
+#: src/gs-review-dialog.c:86
+msgid "Hate it"
+msgstr "Heç xoşuma gəlmir"
+
+#. TRANSLATORS: lighthearted star rating description;
+#. *		Not a great app
+#: src/gs-review-dialog.c:90
+msgid "Don’t like it"
+msgstr "Xoşuma gəlmir"
+
+#. TRANSLATORS: lighthearted star rating description;
+#. *		A fairly-good app
+#: src/gs-review-dialog.c:94
+msgid "It’s OK"
+msgstr "Pis deyil"
+
+#. TRANSLATORS: lighthearted star rating description;
+#. *		A good app
+#: src/gs-review-dialog.c:98
+msgid "Like it"
+msgstr "Xoşuma gəlir"
+
+#. TRANSLATORS: lighthearted star rating description;
+#. *		A really awesome app
+#: src/gs-review-dialog.c:102
+msgid "Love it"
+msgstr "Çox xoşuma gəlir"
+
+#. TRANSLATORS: lighthearted star rating description;
+#. *		No star has been clicked yet
+#: src/gs-review-dialog.c:106
+msgid "Select a Star to Leave a Rating"
+msgstr "Qiymət vermək üçün ulduz seçin"
+
+#. TRANSLATORS: the review can't just be copied and pasted
+#: src/gs-review-dialog.c:124
+msgid "Please take more time writing the review"
+msgstr "Zəhmət olmasa, rəyinizi yazmağa bir az da vaxt ayırın"
+
+#. TRANSLATORS: the review is not acceptable
+#: src/gs-review-dialog.c:127
+msgid "Please choose a star rating"
+msgstr "Zəhmət olmasa, ulduzla qiymətləndirin"
+
+#. TRANSLATORS: the review is not acceptable
+#: src/gs-review-dialog.c:130
+msgid "The summary is too short"
+msgstr "Qısa təsvir çox qısadır"
+
+#. TRANSLATORS: the review is not acceptable
+#: src/gs-review-dialog.c:133
+msgid "The summary is too long"
+msgstr "Qısa təsvir çox uzundur"
+
+#. TRANSLATORS: the review is not acceptable
+#: src/gs-review-dialog.c:136
+msgid "The description is too short"
+msgstr "Rəy mətni çox qısadır"
+
+#. TRANSLATORS: the review is not acceptable
+#: src/gs-review-dialog.c:139
+msgid "The description is too long"
+msgstr "Rəy mətni çox uzundur"
+
+#. Translators: Title of the dialog box where the users can write and publish their opinions about the apps.
+#: src/gs-review-dialog.ui:6
+msgid "Write a Review"
+msgstr "Rəy yaz"
+
+#. Translators: A button to publish the user's opinion about the app.
+#: src/gs-review-dialog.ui:32
+msgid "_Send"
+msgstr "_Göndər"
+
+#: src/gs-review-dialog.ui:42
+msgid ""
+"Please provide a rating, summary and review text. Reviews should not be used "
+"to report problems: instead, contact the developer or your support provider."
+msgstr ""
+"Zəhmət olmasa, qiymət, qısa təsvir və rəy mətni daxil edin. Problemləri "
+"bildirmək üçün rəylərdən istifadə etməyin; bunun əvəzinə tərtibatçı və ya "
+"dəstək təminatçısı ilə əlaqə saxlayın."
+
+#: src/gs-review-dialog.ui:76
+msgid "Review Summary"
+msgstr "Rəyin xülasəsi"
+
+#. Translators: This is where the users enter their opinions about the apps.
+#: src/gs-review-dialog.ui:110
+msgctxt "app review"
+msgid "Write a short review"
+msgstr "Qısa rəy yazın"
+
+#: src/gs-review-dialog.ui:152
+msgid ""
+"Find what data is sent in our <a href=\"https://odrs.gnome.org/"
+"privacy\">privacy policy</a>. The full name attached to your account will be "
+"shown publicly."
+msgstr ""
+"Hansı məlumatların göndərildiyini <a href=\"https://odrs.gnome.org/"
+"privacy\">məxfilik siyasətimizdə</a> öyrənə bilərsiniz. Hesabınıza bağlı tam "
+"ad ictimaiyyətə göstəriləcək."
+
+#: src/gs-review-histogram.c:72
+#, c-format
+msgid "%u review total"
+msgid_plural "%u reviews total"
+msgstr[0] "Cəmi %u rəy"
+msgstr[1] "Cəmi %u rəy"
+
+#: src/gs-review-histogram.ui:88
+msgid "out of 5 stars"
+msgstr "5 ulduzdan"
+
+#. TRANSLATORS: this is when a user doesn't specify a name
+#: src/gs-review-row.c:57
+msgctxt "Reviewer name"
+msgid "Unknown"
+msgstr "Naməlum"
+
+#. TRANSLATORS: we explain what the action is going to do
+#: src/gs-review-row.c:227
+msgid "You can report reviews for abusive, rude, or discriminatory behavior."
+msgstr ""
+"Təhqiramiz, kobud və ya ayrı-seçkilik xarakterli rəylər barədə şikayət edə "
+"bilərsiniz."
+
+#. TRANSLATORS: we ask the user if they really want to do this
+#: src/gs-review-row.c:232
+msgid ""
+"Once reported, a review will be hidden until it has been checked by an "
+"administrator."
+msgstr "Şikayət edildikdən sonra rəy administrator yoxlayanadək gizlədiləcək."
+
+#. TRANSLATORS: window title when reporting a user-submitted review
+#. * for moderation
+#: src/gs-review-row.c:237
+msgid "Report Review?"
+msgstr "Rəy barədə şikayət edilsin?"
+
+#. TRANSLATORS: button text when
+#. * * sending a review for moderation
+#: src/gs-review-row.c:242
+msgid "_Report"
+msgstr "_Şikayət et"
+
+#. TRANSLATORS: window title when the user attempts to remove their
+#. * review
+#: src/gs-review-row.c:258
+msgid "Remove Review?"
+msgstr "Rəy silinsin?"
+
+#. TRANSLATORS: we ask the user if they really want to do this
+#: src/gs-review-row.c:261
+msgid "Removing a review cannot be undone."
+msgstr "Rəyin silinməsini geri qaytarmaq mümkün deyil."
+
+#: src/gs-review-row.ui:81
+msgid "Your review"
+msgstr "Rəyiniz"
+
+#: src/gs-review-row.ui:102
+msgid "Like Review"
+msgstr "Rəyi bəyən"
+
+#: src/gs-review-row.ui:114
+msgid "Dislike Review"
+msgstr "Rəyi bəyənmə"
+
+#: src/gs-review-row.ui:130
+msgid "Report…"
+msgstr "Şikayət et…"
+
+#: src/gs-review-row.ui:143
+msgid "Remove…"
+msgstr "Sil…"
+
+#: src/gs-safety-context-dialog.c:111
+msgctxt "Unknown license"
+msgid "Unknown"
+msgstr "Naməlum"
+
+#: src/gs-safety-context-dialog.c:187
+msgid ""
+"App isn’t sandboxed but the distribution has checked that it is not malicious"
+msgstr ""
+"Tətbiq izolyasiya mühitində işləmir, lakin distributiv onun zərərli "
+"olmadığını yoxlayıb"
+
+#: src/gs-safety-context-dialog.c:195
+msgid "Check that you trust the vendor, as the app isn’t sandboxed"
+msgstr ""
+"Tətbiq izolyasiya mühitində işləmədiyi üçün təminatçıya etibar etdiyinizə "
+"əmin olun"
+
+#: src/gs-safety-context-dialog.c:213
+msgid "No Permissions"
+msgstr "İcazə yoxdur"
+
+#: src/gs-safety-context-dialog.c:214
+msgid "App is fully sandboxed"
+msgstr "Tətbiq tam izolyasiya mühitində işləyir"
+
+#: src/gs-safety-context-dialog.c:225
+msgid "Network Access"
+msgstr "Şəbəkəyə çıxış"
+
+#: src/gs-safety-context-dialog.c:226
+msgid "Can access the internet"
+msgstr "İnternetə daxil ola bilər"
+
+#: src/gs-safety-context-dialog.c:229
+msgid "No Network Access"
+msgstr "Şəbəkəyə çıxış yoxdur"
+
+#: src/gs-safety-context-dialog.c:230
+msgid "Cannot access the internet"
+msgstr "İnternetə daxil ola bilməz"
+
+#: src/gs-safety-context-dialog.c:236
+msgid "User Device Access"
+msgstr "İstifadəçi cihazlarına çıxış"
+
+#: src/gs-safety-context-dialog.c:237
+msgid "Can access devices such as webcams or gaming controllers"
+msgstr "Veb-kamera və oyun pultları kimi cihazlara daxil ola bilər"
+
+#: src/gs-safety-context-dialog.c:240
+msgid "No User Device Access"
+msgstr "İstifadəçi cihazlarına çıxış yoxdur"
+
+#: src/gs-safety-context-dialog.c:241
+msgid "Cannot access devices such as webcams or gaming controllers"
+msgstr "Veb-kamera və oyun pultları kimi cihazlara daxil ola bilməz"
+
+#: src/gs-safety-context-dialog.c:247
+msgid "Input Device Access"
+msgstr "Daxiletmə cihazlarına çıxış"
+
+#: src/gs-safety-context-dialog.c:255
+msgid "Microphone Access and Audio Playback"
+msgstr "Mikrofona çıxış və səs oxutma"
+
+#: src/gs-safety-context-dialog.c:256
+msgid "Can listen using microphones and play audio without asking permission"
+msgstr "İcazə istəmədən mikrofonlarla dinləyə və səs oxuda bilər"
+
+#: src/gs-safety-context-dialog.c:263
+msgid "System Device Access"
+msgstr "Sistem cihazlarına çıxış"
+
+#: src/gs-safety-context-dialog.c:264
+msgid "Can access system devices which require elevated permissions"
+msgstr "Yüksək səlahiyyət tələb edən sistem cihazlarına daxil ola bilər"
+
+#: src/gs-safety-context-dialog.c:271
+msgid "Screen Contents Access"
+msgstr "Ekran məzmununa çıxış"
+
+#: src/gs-safety-context-dialog.c:272
+msgid "Can access the contents of the screen or other windows"
+msgstr "Ekranın və ya digər pəncərələrin məzmununa daxil ola bilər"
+
+#: src/gs-safety-context-dialog.c:279
+msgid "Legacy Windowing System"
+msgstr "Köhnə pəncərə sistemi"
+
+#: src/gs-safety-context-dialog.c:287
+msgid "Arbitrary Permissions"
+msgstr "İstənilən icazələr"
+
+#: src/gs-safety-context-dialog.c:295
+msgid "User Settings"
+msgstr "İstifadəçi ayarları"
+
+#: src/gs-safety-context-dialog.c:307
+msgid "Full File System Read/Write Access"
+msgstr "Bütün fayl sisteminə oxuma/yazma çıxışı"
+
+#: src/gs-safety-context-dialog.c:308
+msgid "Can read and write all data on the file system"
+msgstr "Fayl sistemindəki bütün məlumatları oxuya və yaza bilər"
+
+#: src/gs-safety-context-dialog.c:316
+msgid "Home Folder Read/Write Access"
+msgstr "Ev qovluğuna oxuma/yazma çıxışı"
+
+#: src/gs-safety-context-dialog.c:317
+msgid "Can read and write all data in your home directory"
+msgstr "Ev qovluğunuzdakı bütün məlumatları oxuya və yaza bilər"
+
+#: src/gs-safety-context-dialog.c:325
+msgid "Full File System Read Access"
+msgstr "Bütün fayl sisteminə oxuma çıxışı"
+
+#: src/gs-safety-context-dialog.c:326
+msgid "Can read all data on the file system"
+msgstr "Fayl sistemindəki bütün məlumatları oxuya bilər"
+
+#: src/gs-safety-context-dialog.c:335
+msgid "Home Folder Read Access"
+msgstr "Ev qovluğuna oxuma çıxışı"
+
+#: src/gs-safety-context-dialog.c:336
+msgid "Can read all data in your home directory"
+msgstr "Ev qovluğunuzdakı bütün məlumatları oxuya bilər"
+
+#: src/gs-safety-context-dialog.c:345
+msgid "Download Folder Read/Write Access"
+msgstr "Endirmələr qovluğuna oxuma/yazma çıxışı"
+
+#: src/gs-safety-context-dialog.c:346
+msgid "Can read and write all data in your downloads directory"
+msgstr "Endirmələr qovluğunuzdakı bütün məlumatları oxuya və yaza bilər"
+
+#: src/gs-safety-context-dialog.c:357
+msgid "Download Folder Read Access"
+msgstr "Endirmələr qovluğuna oxuma çıxışı"
+
+#: src/gs-safety-context-dialog.c:358
+msgid "Can read all data in your downloads directory"
+msgstr "Endirmələr qovluğunuzdakı bütün məlumatları oxuya bilər"
+
+#: src/gs-safety-context-dialog.c:368
+msgid "Can read and write all data in the directory"
+msgstr "Qovluqdakı bütün məlumatları oxuya və yaza bilər"
+
+#: src/gs-safety-context-dialog.c:379
+msgid "Can read all data in the directory"
+msgstr "Qovluqdakı bütün məlumatları oxuya bilər"
+
+#: src/gs-safety-context-dialog.c:395
+msgid "No File System Access"
+msgstr "Fayl sisteminə çıxış yoxdur"
+
+#: src/gs-safety-context-dialog.c:396
+msgid "Cannot access the file system at all"
+msgstr "Fayl sisteminə ümumiyyətlə daxil ola bilməz"
+
+#: src/gs-safety-context-dialog.c:423
+msgid "Uses System Services"
+msgstr "Sistem xidmətlərindən istifadə edir"
+
+#: src/gs-safety-context-dialog.c:424
+msgid "Can request data from non-portal system services"
+msgstr "Portal vasitəsilə olmayan sistem xidmətlərindən məlumat istəyə bilər"
+
+#: src/gs-safety-context-dialog.c:431
+msgid "Uses Session Services"
+msgstr "Sessiya xidmətlərindən istifadə edir"
+
+#: src/gs-safety-context-dialog.c:432
+msgid "Can request data from non-portal session services"
+msgstr "Portal vasitəsilə olmayan sessiya xidmətlərindən məlumat istəyə bilər"
+
+#: src/gs-safety-context-dialog.c:460
+msgid "No Service Access"
+msgstr "Xidmətlərə çıxış yoxdur"
+
+#: src/gs-safety-context-dialog.c:461
+msgid "Cannot access non-portal session or system services at all"
+msgstr ""
+"Portal vasitəsilə olmayan sessiya və ya sistem xidmətlərinə ümumiyyətlə "
+"daxil ola bilməz"
+
+#: src/gs-safety-context-dialog.c:471
+msgid "App developer is verified"
+msgstr "Tətbiq tərtibatçısının kimliyi təsdiqlənib"
+
+#: src/gs-safety-context-dialog.c:472
+msgid "The developer of this app has been verified to be who they say they are"
+msgstr "Bu tətbiqin tərtibatçısının iddia etdiyi şəxs olduğu təsdiqlənib"
+
+#: src/gs-safety-context-dialog.c:483
+msgid "Insecure Dependencies"
+msgstr "Təhlükəsiz olmayan asılılıqlar"
+
+#: src/gs-safety-context-dialog.c:484
+msgid ""
+"Software or its dependencies are no longer supported and may be insecure"
+msgstr ""
+"Proqram təminatı və ya onun asılılıqları artıq dəstəklənmir və təhlükəsiz "
+"olmaya bilər"
+
+#: src/gs-safety-context-dialog.c:497
+msgid ""
+"This app does not specify what license it is developed under, and may be "
+"proprietary"
+msgstr ""
+"Bu tətbiqin hansı lisenziya ilə hazırlandığı göstərilməyib və o, mülkiyyətli "
+"ola bilər"
+
+#: src/gs-safety-context-dialog.c:498
+msgid ""
+"This software does not specify what license it is developed under, and may "
+"be proprietary"
+msgstr ""
+"Bu proqram təminatının hansı lisenziya ilə hazırlandığı göstərilməyib və o, "
+"mülkiyyətli ola bilər"
+
+#: src/gs-safety-context-dialog.c:511
+msgid "Proprietary Code"
+msgstr "Mülkiyyətli kod"
+
+#: src/gs-safety-context-dialog.c:512
+msgid ""
+"The source code is not public, so it cannot be independently audited and "
+"might be unsafe"
+msgstr ""
+"Mənbə kodu ictimai deyil; buna görə də müstəqil yoxlana bilmir və təhlükəli "
+"ola bilər"
+
+#: src/gs-safety-context-dialog.c:520
+#, c-format
+msgid "This app is developed under the special license “%s”"
+msgstr "Bu tətbiq xüsusi \"%s\" lisenziyası ilə hazırlanır"
+
+#: src/gs-safety-context-dialog.c:523
+#, c-format
+msgid "This software is developed under the special license “%s”"
+msgstr "Bu proqram təminatı xüsusi \"%s\" lisenziyası ilə hazırlanır"
+
+#: src/gs-safety-context-dialog.c:536
+msgid "Auditable Code"
+msgstr "Yoxlanıla bilən kod"
+
+#: src/gs-safety-context-dialog.c:537
+msgid ""
+"The source code is public and can be independently audited, which makes the "
+"app more likely to be safe"
+msgstr ""
+"Mənbə kodu ictimaidir və müstəqil yoxlana bilər; bu da tətbiqin təhlükəsiz "
+"olma ehtimalını artırır"
+
+#: src/gs-safety-context-dialog.c:546
+#, c-format
+msgid "%s is privileged"
+msgstr "%s yüksək səlahiyyətlidir"
+
+#: src/gs-safety-context-dialog.c:553
+#, c-format
+msgid "%s is safe"
+msgstr "%s təhlükəsizdir"
+
+#: src/gs-safety-context-dialog.c:560
+#, c-format
+msgid "%s is probably safe"
+msgstr "%s çox güman ki, təhlükəsizdir"
+
+#: src/gs-safety-context-dialog.c:567
+#, c-format
+msgid "%s is potentially unsafe"
+msgstr "%s potensial olaraq təhlükəlidir"
+
+#: src/gs-safety-context-dialog.c:574
+#, c-format
+msgid "%s is unsafe"
+msgstr "%s təhlükəlidir"
+
+#. Translators: This is the title of the dialog which contains information about the permissions of an app
+#: src/gs-safety-context-dialog.ui:6
+msgid "Safety"
+msgstr "Təhlükəsizlik"
+
+#: src/gs-safety-context-dialog.ui:70
+msgid "License"
+msgstr "Lisenziya"
+
+#. Translators: This is a heading for a row showing the origin/source of an app (such as ‘flathub’).
+#: src/gs-safety-context-dialog.ui:81
+msgid "Source"
+msgstr "Mənbə"
+
+#: src/gs-safety-context-dialog.ui:103
+msgid "SDK"
+msgstr "SDK"
+
+#: src/gs-safety-context-dialog.ui:152
+msgid ""
+"This app uses an outdated version of the software platform (SDK) and might "
+"contain bugs or security vulnerabilities which will not be fixed."
+msgstr ""
+"Bu tətbiq proqram platformasının (SDK) köhnəlmiş versiyasından istifadə edir "
+"və düzəldilməyəcək xətalar və ya təhlükəsizlik zəiflikləri ehtiva edə bilər."
+
+#. Translators: This is the accessible description for a button to go to the previous screenshot in the screenshot carousel.
+#: src/gs-screenshot-carousel.ui:46 src/gs-screenshot-viewer.ui:91
+msgid "Previous Screenshot"
+msgstr "Əvvəlki ekran görüntüsü"
+
+#. Translators: This is the accessible description for a button to go to the next screenshot in the screenshot carousel.
+#: src/gs-screenshot-carousel.ui:74 src/gs-screenshot-viewer.ui:101
+msgid "Next Screenshot"
+msgstr "Növbəti ekran görüntüsü"
+
+#. Translators: Shortened form of “no screenshots available” when showing an app’s details.
+#: src/gs-screenshot-carousel.ui:130
+msgid "No Screenshots"
+msgstr "Ekran görüntüsü yoxdur"
+
+#. TRANSLATORS: possibly image file corrupt or not an image
+#: src/gs-screenshot-image.c:420
+msgid "Failed to load image"
+msgstr "Şəkli yükləmək mümkün olmadı"
+
+#. TRANSLATORS: this is when we try to download a screenshot and
+#. * we get back 404
+#: src/gs-screenshot-image.c:517 src/gs-screenshot-image.c:566
+#: src/gs-screenshot-image.c:779
+msgid "Screenshot not found"
+msgstr "Ekran görüntüsü tapılmadı"
+
+#. TRANSLATORS: this is when we request a screenshot size that
+#. * the generator did not create or the parser did not add
+#: src/gs-screenshot-image.c:806
+msgid "Screenshot size not found"
+msgstr "Ekran görüntüsünün ölçüsü tapılmadı"
+
+#. TRANSLATORS: this is when we try create the cache directory
+#. * but we were out of space or permission was denied
+#: src/gs-screenshot-image.c:863
+msgid "Could not create cache"
+msgstr "Keş yaratmaq mümkün olmadı"
+
+#. TRANSLATORS: this is when we try to download a screenshot
+#. * that was not a valid URL
+#: src/gs-screenshot-image.c:877
+msgid "Screenshot not valid"
+msgstr "Ekran görüntüsü etibarsızdır"
+
+#. TRANSLATORS: this is when networking is not available
+#: src/gs-screenshot-image.c:918
+msgid "Screenshot not available"
+msgstr "Ekran görüntüsü mövcud deyil"
+
+#: src/gs-screenshot-image.ui:6
+msgid "Screenshot"
+msgstr "Ekran görüntüsü"
+
+#. Translators: The accessible name of the view showing the screenshots of an app enlarged.
+#: src/gs-screenshot-viewer.ui:9
+msgid "Screenshots"
+msgstr ""
+
+#: src/gs-screenshot-viewer.ui:35
+msgid "Back"
+msgstr ""
+
+#: src/gs-screenshot-viewer.ui:126
+msgid "Show Whole Screenshot"
+msgstr ""
+
+#: src/gs-screenshot-viewer.ui:138
+msgid "Zoom Out"
+msgstr ""
+
+#: src/gs-screenshot-viewer.ui:149
+msgid "Zoom In"
+msgstr ""
+
+#. TRANSLATORS: this is when there are too many search results
+#. * to show in in the search page
+#: src/gs-search-page.c:122
+#, c-format
+msgid "%u more match"
+msgid_plural "%u more matches"
+msgstr[0] "Daha %u uyğunluq"
+msgstr[1] "Daha %u uyğunluq"
+
+#: src/gs-search-page.ui:7
+msgid "Search page"
+msgstr "Axtarış səhifəsi"
+
+#: src/gs-search-page.ui:18
+msgid "Search for Apps"
+msgstr "Tətbiqləri axtar"
+
+#: src/gs-search-page.ui:39
+msgid "No App Found"
+msgstr "Tətbiq tapılmadı"
+
+#. TRANSLATORS: this is part of the in-app notification,
+#. * where the %s is the truncated hostname, e.g.
+#. * 'deb.debian.org'
+#. TRANSLATORS: this is part of the in-app notification,
+#. * where the %s is the origin id, e.g. 'debian'
+#. TRANSLATORS: this is part of the in-app notification,
+#. * where the %s is a multi-word localised app name
+#. * e.g. 'Getting things GNOME!"
+#: src/gs-shell.c:1251 src/gs-shell.c:1256 src/gs-shell.c:1271
+#: src/gs-shell.c:1275
+#, c-format
+msgid "“%s”"
+msgstr "\"%s\""
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1329 src/gs-shell.c:1381
+msgid "Unable to download updates"
+msgstr "Yeniləmələri endirmək mümkün olmadı"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1334
+msgid "Unable to download firmware updates"
+msgstr "Mikroproqram yeniləmələrini endirmək mümkün olmadı"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the source (e.g. "deb.debian.org")
+#: src/gs-shell.c:1337
+#, c-format
+msgid "Unable to download firmware updates from %s"
+msgstr "%s mənbəyindən mikroproqram yeniləmələrini endirmək mümkün olmadı"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the source (e.g. "deb.debian.org")
+#: src/gs-shell.c:1342
+#, c-format
+msgid "Unable to download updates from %s"
+msgstr "%s mənbəyindən yeniləmələri endirmək mümkün olmadı"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1349 src/gs-shell.c:1592
+msgid "Unable to update: internet access required"
+msgstr "Yeniləmək mümkün deyil: internet bağlantısı tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1352 src/gs-shell.c:1595
+msgid "Unable to update: not enough disk space"
+msgstr "Yeniləmək mümkün deyil: diskdə kifayət qədər yer yoxdur"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the source (e.g. "deb.debian.org")
+#: src/gs-shell.c:1357
+#, c-format
+msgid "Unable to download updates from %s: not enough disk space"
+msgstr ""
+"%s mənbəyindən yeniləmələri endirmək mümkün olmadı: diskdə kifayət qədər yer "
+"yoxdur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1363 src/gs-shell.c:1606
+msgid "Unable to update: authentication required"
+msgstr "Yeniləmək mümkün deyil: kimlik doğrulaması tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1367 src/gs-shell.c:1617
+msgid "Unable to update: invalid authentication"
+msgstr "Yeniləmək mümkün deyil: kimlik doğrulaması etibarsızdır"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1371 src/gs-shell.c:1628
+msgid "Unable to update: permission required"
+msgstr "Yeniləmək mümkün deyil: icazə tələb olunur"
+
+#: src/gs-shell.c:1372
+msgid ""
+"Unable to download updates: you do not have permission to install software"
+msgstr ""
+"Yeniləmələri endirmək mümkün deyil: proqram təminatı quraşdırmağa icazəniz "
+"yoxdur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1384
+msgid "Unable to get list of updates"
+msgstr "Yeniləmələr siyahısını almaq mümkün olmadı"
+
+#: src/gs-shell.c:1422
+msgid "Unable to install: download failed"
+msgstr "Quraşdırmaq mümkün deyil: endirmə alınmadı"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the first %s is the app name (e.g. "GIMP") and
+#. * the second %s is the origin, e.g. "Debian [debian.org]"
+#: src/gs-shell.c:1428
+#, c-format
+msgid "Unable to install %s: failed download from %s"
+msgstr "%s quraşdırıla bilmədi: %s mənbəyindən endirmə alınmadı"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1433
+#, c-format
+msgid "Unable to install %s: download failed"
+msgstr "%s quraşdırıla bilmədi: endirmə alınmadı"
+
+#: src/gs-shell.c:1439
+msgid "Unable to install: missing runtime"
+msgstr "Quraşdırmaq mümkün deyil: icra mühiti çatışmır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the first %s is the app name (e.g. "GIMP")
+#. * and the second %s is the name of the runtime, e.g.
+#. * "GNOME SDK [flatpak.gnome.org]"
+#: src/gs-shell.c:1446
+#, c-format
+msgid "Unable to install %s: runtime %s unavailable"
+msgstr "%s quraşdırıla bilmədi: %s icra mühiti mövcud deyil"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1450 src/gs-shell.c:1522
+#, c-format
+msgid "Unable to install %s"
+msgstr "%s quraşdırıla bilmədi"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1454 src/gs-shell.c:1527 src/gs-shell.c:1909
+msgid "Unable to install"
+msgstr "Quraşdırmaq mümkün olmadı"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1459
+msgid "Unable to install: internet access required"
+msgstr "Quraşdırmaq mümkün deyil: internet bağlantısı tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1462
+msgid "Unable to install: invalid app format"
+msgstr "Quraşdırmaq mümkün deyil: tətbiqin formatı etibarsızdır"
+
+#: src/gs-shell.c:1465
+msgid "Unable to install: not enough disk space"
+msgstr "Quraşdırmaq mümkün deyil: diskdə kifayət qədər yer yoxdur"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1469
+#, c-format
+msgid "Unable to install %s: not enough disk space"
+msgstr "%s quraşdırıla bilmədi: diskdə kifayət qədər yer yoxdur"
+
+#: src/gs-shell.c:1474
+msgid "Unable to install: authentication required"
+msgstr "Quraşdırmaq mümkün deyil: kimlik doğrulaması tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1477
+#, c-format
+msgid "Unable to install %s: authentication required"
+msgstr "%s quraşdırıla bilmədi: kimlik doğrulaması tələb olunur"
+
+#: src/gs-shell.c:1482
+msgid "Unable to install: invalid authentication"
+msgstr "Quraşdırmaq mümkün deyil: kimlik doğrulaması etibarsızdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1486
+#, c-format
+msgid "Unable to install %s: invalid authentication"
+msgstr "%s quraşdırıla bilmədi: kimlik doğrulaması etibarsızdır"
+
+#: src/gs-shell.c:1491
+msgid "Unable to install: permission required"
+msgstr "Quraşdırmaq mümkün deyil: icazə tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1495
+#, c-format
+msgid "Unable to install %s: permission required"
+msgstr "%s quraşdırıla bilmədi: icazə tələb olunur"
+
+#: src/gs-shell.c:1500
+msgid "Unable to install: device must be plugged in"
+msgstr "Quraşdırmaq mümkün deyil: cihaz elektrik şəbəkəsinə qoşulmalıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "Dell XPS 13")
+#: src/gs-shell.c:1504
+#, c-format
+msgid "Unable to install %s: device must be plugged in"
+msgstr "%s quraşdırıla bilmədi: cihaz elektrik şəbəkəsinə qoşulmalıdır"
+
+#: src/gs-shell.c:1508
+msgid "Unable to install: low battery"
+msgstr "Quraşdırmaq mümkün deyil: batareyanın səviyyəsi aşağıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "Dell XPS 13")
+#: src/gs-shell.c:1512
+#, c-format
+msgid "Unable to install %s: low battery"
+msgstr "%s quraşdırıla bilmədi: batareyanın səviyyəsi aşağıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the first %s is the app name (e.g. "GIMP") and
+#. * the second %s is the origin, e.g. "Debian" or
+#. * "Debian [debian.org]"
+#: src/gs-shell.c:1571
+#, c-format
+msgid "Unable to update %s from %s: download failed"
+msgstr "%s, %s mənbəyindən yenilənə bilmədi: endirmə alınmadı"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1577
+#, c-format
+msgid "Unable to update %s: download failed"
+msgstr "%s yenilənə bilmədi: endirmə alınmadı"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the origin, e.g. "Debian" or
+#. * "Debian [debian.org]"
+#: src/gs-shell.c:1584
+#, c-format
+msgid "Unable to install updates from %s: download failed"
+msgstr ""
+"%s mənbəyindən yeniləmələri quraşdırmaq mümkün olmadı: endirmə alınmadı"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1588
+msgid "Unable to update: download failed"
+msgstr "Yeniləmək mümkün deyil: endirmə alınmadı"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1600
+#, c-format
+msgid "Unable to update %s: not enough disk space"
+msgstr "%s yenilənə bilmədi: diskdə kifayət qədər yer yoxdur"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1611
+#, c-format
+msgid "Unable to update %s: authentication required"
+msgstr "%s yenilənə bilmədi: kimlik doğrulaması tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1622
+#, c-format
+msgid "Unable to update %s: invalid authentication"
+msgstr "%s yenilənə bilmədi: kimlik doğrulaması etibarsızdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1633
+#, c-format
+msgid "Unable to update %s: permission required"
+msgstr "%s yenilənə bilmədi: icazə tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1639
+msgid "Unable to update: device must be plugged in"
+msgstr "Yeniləmək mümkün deyil: cihaz elektrik şəbəkəsinə qoşulmalıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "Dell XPS 13")
+#: src/gs-shell.c:1644
+#, c-format
+msgid "Unable to update %s: device must be plugged in"
+msgstr "%s yenilənə bilmədi: cihaz elektrik şəbəkəsinə qoşulmalıdır"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1649
+msgid "Unable to update: low battery"
+msgstr "Yeniləmək mümkün deyil: batareyanın səviyyəsi aşağıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "Dell XPS 13")
+#: src/gs-shell.c:1654
+#, c-format
+msgid "Unable to update %s: low battery"
+msgstr "%s yenilənə bilmədi: batareyanın səviyyəsi aşağıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1665
+#, c-format
+msgid "Unable to update %s"
+msgstr "%s yenilənə bilmədi"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1669
+msgid "Unable to update"
+msgstr "Yeniləmək mümkün olmadı"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1707
+msgid "Unable to uninstall: authentication required"
+msgstr "Silmək mümkün deyil: kimlik doğrulaması tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1711
+#, c-format
+msgid "Unable to uninstall %s: authentication required"
+msgstr "%s silinə bilmədi: kimlik doğrulaması tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1717
+msgid "Unable to uninstall: invalid authentication"
+msgstr "Silmək mümkün deyil: kimlik doğrulaması etibarsızdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1721
+#, c-format
+msgid "Unable to uninstall %s: invalid authentication"
+msgstr "%s silinə bilmədi: kimlik doğrulaması etibarsızdır"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1727
+msgid "Unable to uninstall: permission required"
+msgstr "Silmək mümkün deyil: icazə tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1731
+#, c-format
+msgid "Unable to uninstall %s: permission required"
+msgstr "%s silinə bilmədi: icazə tələb olunur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1737
+msgid "Unable to uninstall: device must be plugged in"
+msgstr "Silmək mümkün deyil: cihaz elektrik şəbəkəsinə qoşulmalıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1741
+#, c-format
+msgid "Unable to uninstall %s: device must be plugged in"
+msgstr "%s silinə bilmədi: cihaz elektrik şəbəkəsinə qoşulmalıdır"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1746
+msgid "Unable to uninstall: low battery"
+msgstr "Silmək mümkün deyil: batareyanın səviyyəsi aşağıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1750
+#, c-format
+msgid "Unable to uninstall %s: low battery"
+msgstr "%s silinə bilmədi: batareyanın səviyyəsi aşağıdır"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1763
+#, c-format
+msgid "Unable to uninstall %s"
+msgstr "%s silinə bilmədi"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1768
+msgid "Unable to uninstall"
+msgstr ""
+
+#. TRANSLATORS: failure text for the in-app notification, where the '%s' is
+#. replaced with the app name (e.g. "GIMP")
+#: src/gs-shell.c:1806
+#, c-format
+msgid "Unable to launch %s"
+msgstr "%s başlatmaq mümkün olmadı"
+
+#. TRANSLATORS: failure text for the in-app notification
+#. TRANSLATORS: we failed to get a proper error code
+#: src/gs-shell.c:1811 src/gs-shell.c:1839 src/gs-shell.c:1883
+#: src/gs-shell.c:1927 src/gs-shell.c:1991
+msgid "Sorry, something went wrong"
+msgstr "Təəssüf ki, xəta baş verdi"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the first %s is the app name (e.g. "GIMP")
+#. * and the second %s is the name of the runtime, e.g.
+#. * "GNOME SDK [flatpak.gnome.org]"
+#: src/gs-shell.c:1819
+#, c-format
+msgid "Unable to launch %s: %s is not installed"
+msgstr "%s başlatmaq mümkün olmadı: %s quraşdırılmayıb"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1829 src/gs-shell.c:1873 src/gs-shell.c:1917
+#: src/gs-shell.c:1971
+msgid "Not enough disk space for operation"
+msgstr "Əməliyyat üçün diskdə kifayət qədər yer yoxdur"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1865
+msgid "Unable to install: file type not supported"
+msgstr "Quraşdırmaq mümkün deyil: fayl növü dəstəklənmir"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1869 src/gs-shell.c:1913
+msgid "Unable to install: authentication failed"
+msgstr "Quraşdırmaq mümkün deyil: kimlik doğrulaması uğursuz oldu"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * the %s is the origin, e.g. "Debian" or
+#. * "Debian [debian.org]"
+#: src/gs-shell.c:1960
+#, c-format
+msgid "Unable to contact %s"
+msgstr "%s ilə əlaqə qurmaq mümkün olmadı"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1966
+msgid "Download failed"
+msgstr "Endirmə uğursuz oldu"
+
+#. TRANSLATORS: failure text for the in-app notification, where the 'Software' means this app, aka 'GNOME Software'.
+#: src/gs-shell.c:1975
+msgid "Restart Tare Store to use new plugins"
+msgstr ""
+
+#. TRANSLATORS: need to be connected to the AC power
+#: src/gs-shell.c:1979
+msgid "Device needs to be plugged in"
+msgstr "Cihaz elektrik şəbəkəsinə qoşulmalıdır"
+
+#. TRANSLATORS: not enough juice to do this safely
+#: src/gs-shell.c:1982
+msgid "Battery level is too low"
+msgstr "Batareyanın səviyyəsi çox aşağıdır"
+
+#: src/gs-shell.ui:8
+msgid "_Software Repositories"
+msgstr "_Proqram təminatı repozitoriyaları"
+
+#: src/gs-shell.ui:15
+msgid "_Preferences"
+msgstr "_Tərcihlər"
+
+#: src/gs-shell.ui:19
+msgid "_Keyboard Shortcuts"
+msgstr "_Klaviatura qısayolları"
+
+#: src/gs-shell.ui:23
+msgid "_About Tare Store"
+msgstr ""
+
+#: src/gs-shell.ui:144 src/gs-shell.ui:146
+msgid "Search"
+msgstr "Axtar"
+
+#: src/gs-shell.ui:160 src/gs-shell.ui:162
+msgid "Main Menu"
+msgstr "Əsas menyu"
+
+#: src/gs-shell.ui:189
+msgid "Search apps"
+msgstr "Tətbiqləri axtar"
+
+#. Translators: A label for a button to show all available software.
+#: src/gs-shell.ui:215
+msgid "_Explore"
+msgstr "_Kəşf et"
+
+#. Translators: A label for a button to show only software which is already installed.
+#: src/gs-shell.ui:229
+msgctxt "List of installed apps"
+msgid "_Installed"
+msgstr "_Quraşdırılmışlar"
+
+#. Translators: A label for a button to show only updates which are available to install.
+#: src/gs-shell.ui:251
+msgctxt "Header bar button for list of apps to be updated"
+msgid "_Updates"
+msgstr "_Yeniləmələr"
+
+#: src/gs-shell.ui:289 src/gs-shell.ui:359
+msgid "Go back"
+msgstr "Geri qayıt"
+
+#: src/gs-shortcuts-dialog.ui:13
+msgctxt "shortcut window"
+msgid "Navigation"
+msgstr "Naviqasiya"
+
+#: src/gs-shortcuts-dialog.ui:17
+msgctxt "shortcut window"
+msgid "Navigate to Explore Page"
+msgstr "Kəşf et səhifəsinə keç"
+
+#: src/gs-shortcuts-dialog.ui:23
+msgctxt "shortcut window"
+msgid "Navigate to Installed Page"
+msgstr "Quraşdırılmışlar səhifəsinə keç"
+
+#: src/gs-shortcuts-dialog.ui:29
+msgctxt "shortcut window"
+msgid "Navigate to Updates Page"
+msgstr "Yeniləmələr səhifəsinə keç"
+
+#: src/gs-shortcuts-dialog.ui:35
+msgctxt "shortcut window"
+msgid "Open Search Bar"
+msgstr "Axtarış sətrini aç"
+
+#: src/gs-shortcuts-dialog.ui:41
+msgctxt "shortcut window"
+msgid "Open Main Menu"
+msgstr "Əsas menyunu aç"
+
+#: src/gs-shortcuts-dialog.ui:49
+msgctxt "shortcut window"
+msgid "Windows"
+msgstr "Pəncərələr"
+
+#: src/gs-shortcuts-dialog.ui:53
+msgctxt "shortcut window"
+msgid "Open Preferences"
+msgstr "Tərcihləri aç"
+
+#: src/gs-shortcuts-dialog.ui:59
+msgctxt "shortcut window"
+msgid "Open Software Repositories"
+msgstr "Proqram təminatı repozitoriyalarını aç"
+
+#: src/gs-shortcuts-dialog.ui:65
+msgctxt "shortcut window"
+msgid "Close Main Window"
+msgstr "Əsas pəncərəni bağla"
+
+#: src/gs-shortcuts-dialog.ui:73
+msgctxt "shortcut window"
+msgid "Updates Page"
+msgstr "Yeniləmələr səhifəsi"
+
+#: src/gs-shortcuts-dialog.ui:77
+msgctxt "shortcut window"
+msgid "Check for Updates"
+msgstr "Yeniləmələri yoxla"
+
+#: src/gs-shortcuts-dialog.ui:85
+msgctxt "shortcut window"
+msgid "Help"
+msgstr "Kömək"
+
+#: src/gs-shortcuts-dialog.ui:89
+msgctxt "shortcut window"
+msgid "Open Keyboard Shortcuts"
+msgstr "Klaviatura qısayollarını aç"
+
+#: src/gs-storage-context-dialog.c:100
+msgid "None"
+msgstr "Heç biri"
+
+#: src/gs-storage-context-dialog.c:148
+msgid "App Data"
+msgstr "Tətbiq məlumatları"
+
+#: src/gs-storage-context-dialog.c:149
+msgid "Data needed for the app to run"
+msgstr "Tətbiqin işləməsi üçün lazım olan məlumatlar"
+
+#: src/gs-storage-context-dialog.c:154
+msgid "User Data"
+msgstr "İstifadəçi məlumatları"
+
+#: src/gs-storage-context-dialog.c:155
+msgid "Data created by you in the app"
+msgstr "Tətbiqdə sizin yaratdığınız məlumatlar"
+
+#: src/gs-storage-context-dialog.c:162
+msgid "Cache Data"
+msgstr "Keş məlumatları"
+
+#: src/gs-storage-context-dialog.c:163
+msgid "Temporary cached data"
+msgstr "Müvəqqəti keş məlumatları"
+
+#: src/gs-storage-context-dialog.c:182
+msgid "The app itself"
+msgstr "Tətbiqin özü"
+
+#: src/gs-storage-context-dialog.c:187
+msgid "Required Dependencies"
+msgstr "Zəruri asılılıqlar"
+
+#: src/gs-storage-context-dialog.c:188
+msgid "Shared system components required by this app"
+msgstr "Bu tətbiq üçün tələb olunan ortaq sistem komponentləri"
+
+#: src/gs-storage-context-dialog.c:198
+msgctxt "Download size"
+msgid "Unknown"
+msgstr "Naməlum"
+
+#. TRANSLATORS: "<a href='#'>" and "</a>" should not be touched.
+#: src/gs-storage-context-dialog.c:284
+msgid "Cached data can be cleared from the <a href='#'>_app settings</a>"
+msgstr "Keş məlumatlarını <a href='#'>_tətbiq ayarlarından</a> təmizləmək olar"
+
+#. Translators: This is the title of the dialog which contains information about the storage or download size needed for an app
+#: src/gs-storage-context-dialog.ui:6
+msgid "Storage"
+msgstr "Yaddaş sahəsi"
+
+#: src/gs-summary-tile.c:148
+#, c-format
+msgid "%s (Installed)"
+msgstr "%s (Quraşdırılıb)"
+
+#: src/gs-summary-tile.c:153
+#, c-format
+msgid "%s (Installing)"
+msgstr "%s (Quraşdırılır)"
+
+#: src/gs-summary-tile.c:158
+#, c-format
+msgid "%s (Downloading)"
+msgstr "%s (Endirilir)"
+
+#: src/gs-summary-tile.c:163
+#, c-format
+msgid "%s (Removing)"
+msgstr "%s (Yığışdırılır)"
+
+#: src/gs-summary-tile.c:184
+msgid "Driver indicates that it supports the current system"
+msgstr "Sürücü cari sistemi dəstəklədiyini bildirir"
+
+#: src/gs-toast.c:58 src/gs-toast.c:68
+msgid "_Details"
+msgstr "_Təfərrüatlar"
+
+#: src/gs-toast.c:62
+msgid "_Examine"
+msgstr "_Yoxla"
+
+#: src/gs-toast.c:71
+msgid "_Show Review"
+msgstr "_Rəyi göstər"
+
+#: src/gs-update-monitor.c:249 src/gs-update-monitor.c:285
+msgid "Critical Updates Ready to Install"
+msgstr "Kritik yeniləmələr quraşdırılmağa hazırdır"
+
+#: src/gs-update-monitor.c:250 src/gs-update-monitor.c:286
+msgid "Install critical updates as soon as possible"
+msgstr "Kritik yeniləmələri mümkün qədər tez quraşdırın"
+
+#: src/gs-update-monitor.c:256 src/gs-update-monitor.c:296
+msgid "Updates Ready to Install"
+msgstr "Yeniləmələr quraşdırılmağa hazırdır"
+
+#: src/gs-update-monitor.c:257 src/gs-update-monitor.c:297
+msgid "Software updates are ready and waiting"
+msgstr "Proqram yeniləmələri hazırdır və quraşdırılmağı gözləyir"
+
+#. TRANSLATORS: Notification title, keep it short. Context: it’s been a long time since updates were checked.
+#: src/gs-update-monitor.c:271
+msgid "Could Not Check for Updates Recently"
+msgstr "Son vaxtlar yeniləmələri yoxlamaq mümkün olmayıb"
+
+#: src/gs-update-monitor.c:272
+msgid ""
+"Updates may have been paused due to being on a metered network, power saver "
+"mode, or game mode"
+msgstr ""
+"Limitli şəbəkə, enerji qənaəti rejimi və ya oyun rejimi səbəbindən "
+"yeniləmələr dayandırılmış ola bilər"
+
+#: src/gs-update-monitor.c:278 src/gs-updates-page.ui:247
+#: src/gs-updates-page.ui:250
+msgid "Check for Updates"
+msgstr "Yeniləmələri yoxla"
+
+#: src/gs-update-monitor.c:289
+msgid "Critical Updates Available to Download"
+msgstr "Kritik yeniləmələri endirmək mümkündür"
+
+#: src/gs-update-monitor.c:290
+msgid "Download critical updates as soon as possible"
+msgstr "Kritik yeniləmələri mümkün qədər tez endirin"
+
+#: src/gs-update-monitor.c:306
+msgid "Updates Available to Download"
+msgstr "Yeniləmələri endirmək mümkündür"
+
+#: src/gs-update-monitor.c:307
+msgid "Software updates can be downloaded"
+msgstr "Proqram təminatı yeniləmələri endirilə bilər"
+
+#. TRANSLATORS: apps were auto-updated and restart is required
+#: src/gs-update-monitor.c:437
+#, c-format
+msgid "%u App Updated — Restart Required"
+msgid_plural "%u Apps Updated — Restart Required"
+msgstr[0] "%u tətbiq yeniləndi — yenidən başlatmaq lazımdır"
+msgstr[1] "%u tətbiq yeniləndi — yenidən başlatmaq lazımdır"
+
+#. TRANSLATORS: apps were auto-updated
+#: src/gs-update-monitor.c:443
+#, c-format
+msgid "%u App Updated"
+msgid_plural "%u Apps Updated"
+msgstr[0] "%u tətbiq yeniləndi"
+msgstr[1] "%u tətbiq yeniləndi"
+
+#. TRANSLATORS: %1 is an app name, e.g. Firefox
+#: src/gs-update-monitor.c:454
+#, c-format
+msgid "%s has been updated."
+msgstr "%s yeniləndi."
+
+#. TRANSLATORS: the app needs restarting
+#: src/gs-update-monitor.c:457
+msgid "Please restart the app."
+msgstr "Zəhmət olmasa, tətbiqi yenidən başladın."
+
+#. TRANSLATORS: %1 and %2 are both app names, e.g. Firefox
+#: src/gs-update-monitor.c:465
+#, c-format
+msgid "%s and %s have been updated."
+msgstr "%s və %s yeniləndi."
+
+#. TRANSLATORS: at least one app needs restarting
+#: src/gs-update-monitor.c:471 src/gs-update-monitor.c:490
+#, c-format
+msgid "%u app requires a restart."
+msgid_plural "%u apps require a restart."
+msgstr[0] "%u tətbiqin yenidən başladılması tələb olunur."
+msgstr[1] "%u tətbiqin yenidən başladılması tələb olunur."
+
+#. TRANSLATORS: %1, %2 and %3 are all app names, e.g. Firefox
+#: src/gs-update-monitor.c:483
+#, c-format
+msgid "Includes %s, %s and %s."
+msgstr "%s, %s və %s daxildir."
+
+#. TRANSLATORS: this is when the current operating system version goes end-of-life
+#: src/gs-update-monitor.c:814
+msgid "System Has Reached End of Life"
+msgstr "Sistemin dəstək müddəti başa çatıb"
+
+#. TRANSLATORS: this is the message dialog for the distro EOL notice
+#: src/gs-update-monitor.c:816
+msgid "Upgrade to continue receiving updates"
+msgstr "Yeniləmələri almağa davam etmək üçün versiyanı yüksəldin"
+
+#. TRANSLATORS: title when we offline updates have failed
+#: src/gs-update-monitor.c:1308
+msgid "Software Updates Failed"
+msgstr "Proqram təminatı yeniləmələri uğursuz oldu"
+
+#. TRANSLATORS: message when we offline updates have failed
+#: src/gs-update-monitor.c:1310
+msgid "Prepared updates were not installed"
+msgstr "Hazırlanmış yeniləmələr quraşdırılmadı"
+
+#: src/gs-update-monitor.c:1311
+msgid "Show Details"
+msgstr "Təfərrüatları göstər"
+
+#. TRANSLATORS: title when we've done offline updates
+#: src/gs-update-monitor.c:1355
+msgid "Software Update Installed"
+msgid_plural "Software Updates Installed"
+msgstr[0] "Proqram yeniləməsi quraşdırıldı"
+msgstr[1] "Proqram yeniləmələri quraşdırıldı"
+
+#. TRANSLATORS: message when we've done offline updates
+#: src/gs-update-monitor.c:1359
+msgid "An important operating system update has been installed."
+msgid_plural "Important operating system updates have been installed."
+msgstr[0] "Əməliyyat sisteminin vacib yeniləməsi quraşdırıldı."
+msgstr[1] "Əməliyyat sisteminin vacib yeniləmələri quraşdırıldı."
+
+#. TRANSLATORS: Button to look at the updates that were installed.
+#. * Note that it has nothing to do with the app reviews, the
+#. * users can't express their opinions here. In some languages
+#. * "Review (evaluate) something" is a different translation than
+#. * "Review (browse) something."
+#: src/gs-update-monitor.c:1370
+msgctxt "updates"
+msgid "Review"
+msgstr "Nəzərdən keçir"
+
+#. TRANSLATORS: this is when the offline update failed
+#: src/gs-update-monitor.c:1421
+msgid "Failed To Update"
+msgstr "Yeniləmə uğursuz oldu"
+
+#. TRANSLATORS: the user must have updated manually after
+#. * the updates were prepared
+#: src/gs-update-monitor.c:1426
+msgid "The system was already up to date."
+msgstr "Sistem artıq ən son versiyadadır."
+
+#. TRANSLATORS: the user aborted the update manually
+#: src/gs-update-monitor.c:1431
+msgid "The update was cancelled."
+msgstr "Yeniləmə ləğv edildi."
+
+#. TRANSLATORS: the package manager needed to download
+#. * something with no network available
+#: src/gs-update-monitor.c:1436
+msgid ""
+"Internet access was required but wasn’t available. Please make sure that you "
+"have internet access and try again."
+msgstr ""
+"İnternet bağlantısı tələb olunurdu, lakin mövcud deyildi. İnternetə "
+"qoşulduğunuzdan əmin olun və yenidən cəhd edin."
+
+#. TRANSLATORS: if the package is not signed correctly
+#: src/gs-update-monitor.c:1441
+msgid ""
+"There were security issues with the update. Please consult your software "
+"provider for more details."
+msgstr ""
+"Yeniləmə ilə bağlı təhlükəsizlik problemləri yarandı. Ətraflı məlumat üçün "
+"proqram təminatı təminatçınızla əlaqə saxlayın."
+
+#. TRANSLATORS: we ran out of disk space
+#: src/gs-update-monitor.c:1446
+msgid ""
+"There wasn’t enough disk space. Please free up some space and try again."
+msgstr ""
+"Diskdə kifayət qədər yer yox idi. Bir qədər yer boşaldın və yenidən cəhd "
+"edin."
+
+#. TRANSLATORS: We didn't handle the error type
+#: src/gs-update-monitor.c:1450
+msgid ""
+"We’re sorry: the update failed to install. Please wait for another update "
+"and try again. If the problem persists, contact your software provider."
+msgstr ""
+"Təəssüf ki, yeniləməni quraşdırmaq mümkün olmadı. Növbəti yeniləməni "
+"gözləyin və yenidən cəhd edin. Problem davam edərsə, proqram təminatı "
+"təminatçınızla əlaqə saxlayın."
+
+#. TRANSLATORS: This is the time when we last checked for updates
+#: src/gs-updates-page.c:337
+#, c-format
+msgid "Last checked: %s"
+msgstr "Son yoxlama: %s"
+
+#. TRANSLATORS:  the first %s is the distro name, e.g. 'Debian'
+#. * and the second %s is the distro version, e.g. '25'
+#: src/gs-updates-page.c:753
+#, c-format
+msgid "%s %s has stopped receiving critical software updates"
+msgstr "%s %s artıq kritik proqram yeniləmələri almır"
+
+#. TRANSLATORS: This message is meant to tell users that they need to upgrade
+#. * or else their distro will not get important updates.
+#: src/gs-updates-page.c:759
+msgid "Your operating system has stopped receiving critical software updates"
+msgstr "Əməliyyat sisteminiz artıq kritik proqram yeniləmələri almır"
+
+#. TRANSLATORS: this is to explain that downloading updates may cost money
+#: src/gs-updates-page.c:1025
+msgid "Charges May Apply"
+msgstr "Əlavə ödəniş tutula bilər"
+
+#. TRANSLATORS: we need network to do the updates check
+#: src/gs-updates-page.c:1027
+msgid ""
+"Checking for updates while using mobile broadband could cause you to incur "
+"charges."
+msgstr ""
+"Mobil genişzolaqlı bağlantıdan istifadə edərkən yeniləmələrin yoxlanılması "
+"əlavə xərc yarada bilər."
+
+#. TRANSLATORS: this is a link to the control-center network panel
+#: src/gs-updates-page.c:1031
+msgid "Check _Anyway"
+msgstr "_Yenə də yoxla"
+
+#: src/gs-updates-page.c:1162
+msgctxt "Apps to be updated"
+msgid "Updates"
+msgstr "Yeniləmələr"
+
+#: src/gs-updates-page.ui:7
+msgid "Updates page"
+msgstr "Yeniləmələr səhifəsi"
+
+#. TRANSLATORS: the updates panel is starting up.
+#: src/gs-updates-page.ui:28
+msgid "Loading Updates"
+msgstr "Yeniləmələr yüklənir"
+
+#. TRANSLATORS: the updates panel is starting up.
+#: src/gs-updates-page.ui:29
+msgid "This could take a while"
+msgstr "Bu, bir qədər vaxt apara bilər"
+
+#. TRANSLATORS: This means all software (plural) installed on this system is up to date.
+#: src/gs-updates-page.ui:126
+msgid "Up to Date"
+msgstr "Ən son versiyadır"
+
+#: src/gs-updates-page.ui:164
+msgid "Use Mobile Data?"
+msgstr "Mobil internet istifadə edilsin?"
+
+#: src/gs-updates-page.ui:165
+msgid ""
+"Checking for updates when using mobile broadband could cause you to incur "
+"charges"
+msgstr ""
+"Mobil genişzolaqlı bağlantıdan istifadə edərkən yeniləmələrin yoxlanılması "
+"əlavə xərc yarada bilər"
+
+#: src/gs-updates-page.ui:168
+msgid "_Check Anyway"
+msgstr "_Yenə də yoxla"
+
+#: src/gs-updates-page.ui:187
+msgid "No Connection"
+msgstr "Bağlantı yoxdur"
+
+#: src/gs-updates-page.ui:188
+msgid "Go online to check for updates"
+msgstr "Yeniləmələri yoxlamaq üçün internetə qoşulun"
+
+#: src/gs-updates-page.ui:191
+msgid "_Network Settings"
+msgstr "_Şəbəkə ayarları"
+
+#: src/gs-updates-page.ui:211 src/gs-updates-page.ui:225
+msgid "Error"
+msgstr "Xəta"
+
+#: src/gs-updates-page.ui:226
+msgid "Updates are automatically managed"
+msgstr "Yeniləmələr avtomatik idarə olunur"
+
+#: src/gs-updates-page.ui:274 src/gs-updates-page.ui:277
+msgid "Stop"
+msgstr "Dayandır"
+
+#: src/gs-updates-paused-banner.c:44
+msgid "Software Updates Paused"
+msgstr "Proqram təminatı yeniləmələri dayandırılıb"
+
+#: src/gs-updates-paused-banner.c:47
+msgid ""
+"Automatic software updates have been paused for the following reasons:\n"
+msgstr ""
+"Avtomatik proqram yeniləmələri aşağıdakı səbəblərə görə dayandırılıb:\n"
+
+#: src/gs-updates-paused-banner.c:49
+msgid ""
+"\n"
+"• The current network connection is metered"
+msgstr ""
+"\n"
+"• Cari şəbəkə bağlantısı limitlidir"
+
+#: src/gs-updates-paused-banner.c:51
+msgid ""
+"\n"
+"• Power saver mode is active"
+msgstr ""
+"\n"
+"• Enerji qənaəti rejimi aktivdir"
+
+#: src/gs-updates-paused-banner.c:53
+msgid ""
+"\n"
+"• Game mode is active"
+msgstr ""
+"\n"
+"• Oyun rejimi aktivdir"
+
+#: src/gs-updates-paused-banner.c:77
+msgid "Software updates paused"
+msgstr "Proqram təminatı yeniləmələri dayandırılıb"
+
+#: src/gs-updates-paused-banner.c:82
+msgid "Network connection is metered — software updates paused"
+msgstr "Şəbəkə bağlantısı limitlidir — proqram yeniləmələri dayandırılıb"
+
+#: src/gs-updates-paused-banner.c:84
+msgid "Power saver mode is active — software updates paused"
+msgstr "Enerji qənaəti rejimi aktivdir — proqram yeniləmələri dayandırılıb"
+
+#: src/gs-updates-paused-banner.c:86
+msgid "Game mode is active — software updates paused"
+msgstr "Oyun rejimi aktivdir — proqram yeniləmələri dayandırılıb"
+
+#. TRANSLATORS: This is the button for installing all
+#. * offline updates
+#: src/gs-updates-section.c:492
+msgid "_Restart & Update…"
+msgstr "_Yenidən başlat və yenilə…"
+
+#. TRANSLATORS: This is the button for upgrading all
+#. * online-updatable apps
+#: src/gs-updates-section.c:498
+msgid "U_pdate All"
+msgstr "_Hamısını yenilə"
+
+#: src/gs-updates-section.c:576
+msgid "Software Updates Downloaded"
+msgstr "Proqram təminatı yeniləmələri endirildi"
+
+#: src/gs-updates-section.c:577
+msgid "Updates are ready to be installed"
+msgstr "Yeniləmələr quraşdırılmağa hazırdır"
+
+#. TRANSLATORS: This is the header for system firmware that
+#. * requires a reboot to apply
+#: src/gs-updates-section.c:752
+msgid "Integrated Firmware"
+msgstr "İnteqrasiya olunmuş mikroproqram"
+
+#. TRANSLATORS: This is the header for offline OS and offline
+#. * app updates that require a reboot to apply
+#: src/gs-updates-section.c:757
+msgid "Requires Restart"
+msgstr "Yenidən başlatmaq lazımdır"
+
+#. TRANSLATORS: This is the header for online runtime and
+#. * app updates, typically flatpaks or snaps
+#: src/gs-updates-section.c:762
+msgid "App Updates"
+msgstr "Tətbiq yeniləmələri"
+
+#. TRANSLATORS: This is the header for device firmware that can
+#. * be installed online
+#: src/gs-updates-section.c:767
+msgid "Device Firmware"
+msgstr "Cihazın mikroproqramı"
+
+#: src/gs-updates-section.ui:33 plugins/packagekit/gs-packagekit-task.c:154
+msgid "_Download"
+msgstr "_Endir"
+
+#: src/gs-utils-error-dialog-simple.ui:4
+msgid "Error Details"
+msgstr "Xəta təfərrüatları"
+
+#: src/gs-utils-error-dialog-simple.ui:34
+msgid "Copy Details"
+msgstr "Təfərrüatları köçür"
+
+#: lib/gs-utils.c:743
+#, c-format
+msgid "Failed to delete file “%s”: %s"
+msgstr "\"%s\" faylını silmək mümkün olmadı: %s"
+
+#: lib/gs-utils.c:754
+#, c-format
+msgid "Failed to delete directory “%s”: %s"
+msgstr "\"%s\" qovluğunu silmək mümkün olmadı: %s"
+
+#: src/org.gnome.Software.desktop.in:3
+msgid "Add, remove or update software on this computer"
+msgstr ""
+"Bu kompüterdə proqram təminatını əlavə edin, yığışdırın və ya yeniləyin"
+
+#: src/org.gnome.Software.desktop.in:11
+msgid "Updates;Upgrade;Sources;Repositories;Preferences;Install;Uninstall;Program;Software;App;Store;"
+msgstr ""
+"Yeniləmələr;Versiya "
+"yüksəltməsi;Mənbələr;Repozitoriyalar;Tərcihlər;Quraşdır;Sil;Proqram;Proqram "
+"təminatı;Tətbiq;Mağaza;"
+
+#. TRANSLATORS: this is a group of updates that are not
+#. * packages and are not shown in the main list
+#: plugins/core/gs-plugin-generic-updates.c:81
+msgid "System Updates"
+msgstr "Sistem yeniləmələri"
+
+#. TRANSLATORS: this is a longer description of the
+#. * "System Updates" string
+#: plugins/core/gs-plugin-generic-updates.c:86
+msgid ""
+"General system updates, such as security or bug fixes, and performance "
+"improvements."
+msgstr ""
+"Təhlükəsizlik və xəta düzəlişləri, həmçinin performans təkmilləşdirmələri "
+"kimi ümumi sistem yeniləmələri."
+
+#: plugins/flatpak/org.gnome.Software.Plugin.Flatpak.metainfo.xml.in:6
+msgid "Flatpak Support"
+msgstr "Flatpak dəstəyi"
+
+#: plugins/flatpak/org.gnome.Software.Plugin.Flatpak.metainfo.xml.in:7
+msgid "Flatpak is a framework for desktop apps on Linux"
+msgstr "Flatpak Linux-da masaüstü tətbiqlər üçün çərçivədir"
+
+#. TRANSLATORS: status text when downloading new metadata
+#: plugins/flatpak/gs-flatpak.c:1790
+#, c-format
+msgid "Getting flatpak metadata for %s…"
+msgstr "%s üçün Flatpak metadatası alınır…"
+
+#: plugins/flatpak/gs-flatpak.c:4395
+#, c-format
+msgid "Failed to refine addon ‘%s’: %s"
+msgstr "\"%s\" əlavəsini dəqiqləşdirmək mümkün olmadı: %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:94
+msgid "User Installation"
+msgstr "İstifadəçi üçün quraşdırma"
+
+#: plugins/flatpak/gs-flatpak-utils.c:94
+msgid "System Installation"
+msgstr "Sistem üzrə quraşdırma"
+
+#: plugins/flatpak/gs-flatpak-utils.c:271
+msgid "App ID"
+msgstr "Tətbiq İD-si"
+
+#: plugins/flatpak/gs-flatpak-utils.c:435
+#, c-format
+msgid "System folder %s"
+msgstr "Sistem qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:436
+#: plugins/flatpak/gs-flatpak-utils.c:437
+#, c-format
+msgid "Home subfolder %s"
+msgstr "Ev alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:438
+msgid "Host system folders"
+msgstr "Əsas sistem qovluqları"
+
+#: plugins/flatpak/gs-flatpak-utils.c:439
+msgid "Host system configuration from /etc"
+msgstr "/etc qovluğundan əsas sistem konfiqurasiyası"
+
+#: plugins/flatpak/gs-flatpak-utils.c:440
+msgid "Desktop folder"
+msgstr "İş masası qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:440
+#, c-format
+msgid "Desktop subfolder %s"
+msgstr "İş masası alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:441
+msgid "Documents folder"
+msgstr "Sənədlər qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:441
+#, c-format
+msgid "Documents subfolder %s"
+msgstr "Sənədlər alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:443
+#, c-format
+msgid "Downloads subfolder %s"
+msgstr "Endirmələr alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:444
+msgid "Music folder"
+msgstr "Musiqi qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:444
+#, c-format
+msgid "Music subfolder %s"
+msgstr "Musiqi alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:445
+msgid "Pictures folder"
+msgstr "Şəkillər qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:445
+#, c-format
+msgid "Pictures subfolder %s"
+msgstr "Şəkillər alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:446
+msgid "Public Share folder"
+msgstr "İctimai paylaşım qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:446
+#, c-format
+msgid "Public Share subfolder %s"
+msgstr "İctimai paylaşım alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:447
+msgid "Videos folder"
+msgstr "Videolar qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:447
+#, c-format
+msgid "Videos subfolder %s"
+msgstr "Videolar alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:448
+msgid "Templates folder"
+msgstr "Şablonlar qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:448
+#, c-format
+msgid "Templates subfolder %s"
+msgstr "Şablonlar alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:449
+msgid "User cache folder"
+msgstr "İstifadəçi keşi qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:449
+#, c-format
+msgid "User cache subfolder %s"
+msgstr "İstifadəçi keşi alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:450
+msgid "User configuration folder"
+msgstr "İstifadəçi konfiqurasiyası qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:450
+#, c-format
+msgid "User configuration subfolder %s"
+msgstr "İstifadəçi konfiqurasiyası alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:451
+msgid "User data folder"
+msgstr "İstifadəçi məlumatları qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:451
+#, c-format
+msgid "User data subfolder %s"
+msgstr "İstifadəçi məlumatları alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:452
+msgid "User runtime folder"
+msgstr "İstifadəçi icra mühiti qovluğu"
+
+#: plugins/flatpak/gs-flatpak-utils.c:452
+#, c-format
+msgid "User runtime subfolder %s"
+msgstr "İstifadəçi icra mühiti alt qovluğu %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:510
+#, c-format
+msgid "Filesystem access to %s"
+msgstr "%s üçün fayl sisteminə çıxış"
+
+#: plugins/flatpak/gs-plugin-flatpak.c:1542
+#, c-format
+msgid "Failed to add to uninstall for addon ‘%s’: %s"
+msgstr "\"%s\" əlavəsini silinmə siyahısına əlavə etmək mümkün olmadı: %s"
+
+#: plugins/flatpak/gs-plugin-flatpak.c:2189
+#, c-format
+msgid ""
+"Remote “%s” doesn't allow install of “%s”, possibly due to its filter. "
+"Remove the filter and repeat the install. Detailed error: %s"
+msgstr ""
+"\"%s\" uzaq mənbəyi, ehtimal ki, süzgəcinə görə \"%s\" quraşdırılmasına "
+"icazə vermir. Süzgəci yığışdırın və quraşdırmanı təkrarlayın. Xətanın "
+"təfərrüatları: %s"
+
+#. TRANSLATORS: as in laptop battery power
+#: plugins/fwupd/gs-fwupd-app.c:70
+msgid "System power is too low to perform the update"
+msgstr "Yeniləmə üçün sistemin enerji səviyyəsi çox aşağıdır"
+
+#. TRANSLATORS: as in laptop battery power
+#: plugins/fwupd/gs-fwupd-app.c:74
+#, c-format
+msgid "System power is too low to perform the update (%u%%, requires %u%%)"
+msgstr ""
+"Yeniləmə üçün sistemin enerji səviyyəsi çox aşağıdır (%u%%, tələb olunur: "
+"%u%%)"
+
+#. TRANSLATORS: for example, a Bluetooth mouse that is in powersave mode
+#: plugins/fwupd/gs-fwupd-app.c:80
+msgid "Device is unreachable, or out of wireless range"
+msgstr ""
+"Cihaza qoşulmaq mümkün deyil və ya o, simsiz şəbəkənin əhatə dairəsindən "
+"kənardadır"
+
+#. TRANSLATORS: for example the batteries *inside* the Bluetooth mouse
+#: plugins/fwupd/gs-fwupd-app.c:86
+msgid "Device battery power is too low"
+msgstr "Cihazın batareya səviyyəsi çox aşağıdır"
+
+#. TRANSLATORS: for example the batteries *inside* the Bluetooth mouse
+#: plugins/fwupd/gs-fwupd-app.c:89
+#, c-format
+msgid "Device battery power is too low (%u%%, requires %u%%)"
+msgstr "Cihazın batareya səviyyəsi çox aşağıdır (%u%%, tələb olunur: %u%%)"
+
+#. TRANSLATORS: usually this is when we're waiting for a reboot
+#: plugins/fwupd/gs-fwupd-app.c:95
+msgid "Device is waiting for the update to be applied"
+msgstr "Cihaz yeniləmənin tətbiq olunmasını gözləyir"
+
+#. TRANSLATORS: as in, wired mains power for a laptop
+#: plugins/fwupd/gs-fwupd-app.c:99
+msgid "Device requires AC power to be connected"
+msgstr "Cihaz elektrik şəbəkəsinə qoşulmalıdır"
+
+#. TRANSLATORS: lid means "laptop top cover"
+#: plugins/fwupd/gs-fwupd-app.c:103
+msgid "Device cannot be used while the lid is closed"
+msgstr "Qapaq bağlı olarkən cihazdan istifadə etmək mümkün deyil"
+
+#. TRANSLATORS: a specific part of hardware,
+#. * the first %s is the device name, e.g. 'Unifying Receiver`
+#: plugins/fwupd/gs-fwupd-app.c:212
+#, c-format
+msgid "%s Device Update"
+msgstr "%s cihaz yeniləməsi"
+
+#. TRANSLATORS: the entire system, e.g. all internal devices,
+#. * the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:217
+#, c-format
+msgid "%s System Update"
+msgstr "%s sistem yeniləməsi"
+
+#. TRANSLATORS: the EC is typically the keyboard controller chip,
+#. * the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:222
+#, c-format
+msgid "%s Embedded Controller Update"
+msgstr "%s daxili nəzarətçi yeniləməsi"
+
+#. TRANSLATORS: ME stands for Management Engine, the Intel AMT thing,
+#. * the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:227
+#, c-format
+msgid "%s ME Update"
+msgstr "%s ME yeniləməsi"
+
+#. TRANSLATORS: ME stands for Management Engine (with Intel AMT),
+#. * where the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:232
+#, c-format
+msgid "%s Corporate ME Update"
+msgstr "%s korporativ ME yeniləməsi"
+
+#. TRANSLATORS: ME stands for Management Engine, where
+#. * the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:237
+#, c-format
+msgid "%s Consumer ME Update"
+msgstr "%s istehlakçı ME yeniləməsi"
+
+#. TRANSLATORS: the controller is a device that has other devices
+#. * plugged into it, for example ThunderBolt, FireWire or USB,
+#. * the first %s is the device name, e.g. 'Intel ThunderBolt`
+#: plugins/fwupd/gs-fwupd-app.c:243
+#, c-format
+msgid "%s Controller Update"
+msgstr "%s nəzarətçi yeniləməsi"
+
+#. TRANSLATORS: the Thunderbolt controller is a device that
+#. * has other high speed Thunderbolt devices plugged into it;
+#. * the first %s is the system name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:249
+#, c-format
+msgid "%s Thunderbolt Controller Update"
+msgstr "%s Thunderbolt nəzarətçisi yeniləməsi"
+
+#. TRANSLATORS: the CPU microcode is firmware loaded onto the CPU
+#. * at system bootup
+#: plugins/fwupd/gs-fwupd-app.c:254
+#, c-format
+msgid "%s CPU Microcode Update"
+msgstr "%s prosessor mikrokodu yeniləməsi"
+
+#. TRANSLATORS: configuration refers to hardware state,
+#. * e.g. a security database or a default power value
+#: plugins/fwupd/gs-fwupd-app.c:259
+#, c-format
+msgid "%s Configuration Update"
+msgstr "%s konfiqurasiya yeniləməsi"
+
+#. TRANSLATORS: battery refers to the system power source
+#: plugins/fwupd/gs-fwupd-app.c:263
+#, c-format
+msgid "%s Battery Update"
+msgstr "%s batareya yeniləməsi"
+
+#. TRANSLATORS: camera can refer to the laptop internal
+#. * camera in the bezel or external USB webcam
+#: plugins/fwupd/gs-fwupd-app.c:268
+#, c-format
+msgid "%s Camera Update"
+msgstr "%s kamera yeniləməsi"
+
+#. TRANSLATORS: TPM refers to a Trusted Platform Module
+#: plugins/fwupd/gs-fwupd-app.c:272
+#, c-format
+msgid "%s TPM Update"
+msgstr "%s TPM yeniləməsi"
+
+#. TRANSLATORS: TouchPad refers to a flat input device
+#: plugins/fwupd/gs-fwupd-app.c:276
+#, c-format
+msgid "%s Touchpad Update"
+msgstr "%s toxunma paneli yeniləməsi"
+
+#. TRANSLATORS: Mouse refers to a handheld input device
+#: plugins/fwupd/gs-fwupd-app.c:280
+#, c-format
+msgid "%s Mouse Update"
+msgstr "%s siçan yeniləməsi"
+
+#. TRANSLATORS: Keyboard refers to an input device for typing
+#: plugins/fwupd/gs-fwupd-app.c:284
+#, c-format
+msgid "%s Keyboard Update"
+msgstr "%s klaviatura yeniləməsi"
+
+#. TRANSLATORS: Storage Controller is typically a RAID or SAS adapter
+#: plugins/fwupd/gs-fwupd-app.c:288
+#, c-format
+msgid "%s Storage Controller Update"
+msgstr "%s yaddaş qurğusu nəzarətçisi yeniləməsi"
+
+#. TRANSLATORS: Network Interface refers to the physical
+#. * PCI card, not the logical wired connection
+#: plugins/fwupd/gs-fwupd-app.c:293
+#, c-format
+msgid "%s Network Interface Update"
+msgstr "%s şəbəkə interfeysi yeniləməsi"
+
+#. TRANSLATORS: Video Display refers to the laptop internal display or
+#. * external monitor
+#: plugins/fwupd/gs-fwupd-app.c:298
+#, c-format
+msgid "%s Display Update"
+msgstr "%s ekran yeniləməsi"
+
+#. TRANSLATORS: BMC refers to baseboard management controller which
+#. * is the device that updates all the other firmware on the system
+#: plugins/fwupd/gs-fwupd-app.c:303
+#, c-format
+msgid "%s BMC Update"
+msgstr "%s BMC yeniləməsi"
+
+#. TRANSLATORS: Receiver refers to a radio device, e.g. a tiny Bluetooth
+#. * device that stays in the USB port so the wireless peripheral works
+#: plugins/fwupd/gs-fwupd-app.c:308
+#, c-format
+msgid "%s USB Receiver Update"
+msgstr "%s USB qəbuledicisi yeniləməsi"
+
+#. TRANSLATORS: drive refers to a storage device, e.g. SATA disk
+#: plugins/fwupd/gs-fwupd-app.c:312
+#, c-format
+msgid "%s Drive Update"
+msgstr "%s disk yeniləməsi"
+
+#. TRANSLATORS: flash refers to solid state storage, e.g. UFS or eMMC
+#: plugins/fwupd/gs-fwupd-app.c:316
+#, c-format
+msgid "%s Flash Drive Update"
+msgstr "%s fləş yaddaş yeniləməsi"
+
+#. TRANSLATORS: SSD refers to a Solid State Drive, e.g. non-rotating
+#. * SATA or NVMe disk
+#: plugins/fwupd/gs-fwupd-app.c:321
+#, c-format
+msgid "%s SSD Update"
+msgstr "%s SSD yeniləməsi"
+
+#. TRANSLATORS: GPU refers to a Graphics Processing Unit, e.g.
+#. * the "video card"
+#: plugins/fwupd/gs-fwupd-app.c:326
+#, c-format
+msgid "%s GPU Update"
+msgstr "%s qrafik prosessor (GPU) yeniləməsi"
+
+#. TRANSLATORS: Dock refers to the port replicator hardware laptops are
+#. * cradled in, or lowered onto
+#: plugins/fwupd/gs-fwupd-app.c:331
+#, c-format
+msgid "%s Dock Update"
+msgstr "%s dok-stansiya yeniləməsi"
+
+#. TRANSLATORS: Dock refers to the port replicator device connected
+#. * by plugging in a USB cable -- which may or may not also provide power
+#: plugins/fwupd/gs-fwupd-app.c:336
+#, c-format
+msgid "%s USB Dock Update"
+msgstr "%s USB dok-stansiya yeniləməsi"
+
+#: plugins/fwupd/gs-plugin-fwupd.c:922
+msgid "Firmware"
+msgstr "Mikroproqram"
+
+#: plugins/fwupd/gs-plugin-fwupd.c:1922
+msgid "Firmware update could not be applied: "
+msgstr "Mikroproqram yeniləməsini tətbiq etmək mümkün olmadı: "
+
+#: plugins/fwupd/org.gnome.Software.Plugin.Fwupd.metainfo.xml.in:6
+msgid "Firmware Upgrade Support"
+msgstr "Mikroproqram versiyasını yüksəltmə dəstəyi"
+
+#: plugins/fwupd/org.gnome.Software.Plugin.Fwupd.metainfo.xml.in:7
+msgid "Provides support for firmware upgrades"
+msgstr "Mikroproqram versiyasını yüksəltmə dəstəyini təmin edir"
+
+#: plugins/packagekit/gs-packagekit-task.c:147
+msgid "Install Unsigned Software?"
+msgstr "İmzalanmamış proqram təminatı quraşdırılsın?"
+
+#: plugins/packagekit/gs-packagekit-task.c:148
+msgid ""
+"Software that is to be installed is not signed. It will not be possible to "
+"verify the origin of updates to this software, or whether updates have been "
+"tampered with."
+msgstr ""
+"Quraşdırılacaq proqram təminatı imzalanmayıb. Bu proqram təminatının "
+"yeniləmələrinin mənbəyini və ya yeniləmələrə müdaxilə edilib-edilmədiyini "
+"yoxlamaq mümkün olmayacaq."
+
+#: plugins/packagekit/gs-packagekit-task.c:152
+msgid "Download Unsigned Software?"
+msgstr "İmzalanmamış proqram təminatı endirilsin?"
+
+#: plugins/packagekit/gs-packagekit-task.c:153
+msgid ""
+"Unsigned updates are available. Without a signature, it is not possible to "
+"verify the origin of the update, or whether it has been tampered with."
+msgstr ""
+"İmzalanmamış yeniləmələr mövcuddur. Rəqəmsal imza olmadan yeniləmənin "
+"mənbəyini və ya onun dəyişdirilib-dəyişdirilmədiyini yoxlamaq mümkün deyil."
+
+#: plugins/packagekit/gs-packagekit-task.c:157
+msgid "Update Unsigned Software?"
+msgstr "İmzalanmamış proqram təminatı yenilənsin?"
+
+#: plugins/packagekit/gs-packagekit-task.c:158
+msgid ""
+"Unsigned updates are available. Without a signature, it is not possible to "
+"verify the origin of the update, or whether it has been tampered with. "
+"Software updates will be disabled until unsigned updates are either removed "
+"or updated."
+msgstr ""
+"İmzalanmamış yeniləmələr mövcuddur. Rəqəmsal imza olmadan yeniləmənin "
+"mənbəyini və ya onun dəyişdirilib-dəyişdirilmədiyini yoxlamaq mümkün deyil. "
+"İmzalanmamış yeniləmələr yığışdırılana və ya yenilənənə qədər proqram "
+"yeniləmələri söndürüləcək."
+
+#: plugins/packagekit/gs-packagekit-task.c:224
+#, c-format
+msgid "Do you want to import key %s?"
+msgstr "%s açarını idxal etmək istəyirsiniz?"
+
+#: plugins/packagekit/gs-packagekit-task.c:231
+#, c-format
+msgid "Key %s"
+msgstr "%s açarı"
+
+#: plugins/packagekit/gs-packagekit-task.c:245
+#, c-format
+msgid "Key user: %s"
+msgstr "Açarın istifadəçisi: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:247
+#, c-format
+msgid "Fingerprint: %s"
+msgstr "Barmaq izi: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:249
+#, c-format
+msgid "From: %s"
+msgstr "Mənbə: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:255
+msgid "Import Key"
+msgstr "Açarı idxal et"
+
+#: plugins/packagekit/gs-packagekit-task.c:256
+msgid "Do you want to import keys?"
+msgstr "Açarları idxal etmək istəyirsiniz?"
+
+#: plugins/packagekit/gs-packagekit-task.c:258
+msgid "_Import Key"
+msgstr "_Açarı idxal et"
+
+#: plugins/packagekit/gs-plugin-packagekit.c:1492
+msgid "Failed to install updates: "
+msgstr "Yeniləmələri quraşdırmaq mümkün olmadı: "
+
+#: plugins/packagekit/gs-plugin-packagekit.c:1586
+msgid "Packages"
+msgstr "Paketlər"

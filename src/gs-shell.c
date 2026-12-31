@@ -31,6 +31,7 @@
 #include "gs-category-page.h"
 #include "gs-extras-page.h"
 #include "gs-repos-dialog.h"
+#include "gs-safety-context-dialog.h"
 #include "gs-prefs-dialog.h"
 #include "gs-screenshot-viewer.h"
 #include "gs-toast.h"
@@ -2479,6 +2480,12 @@ gs_shell_show_category (GsShell *shell, GsCategory *category)
 
 void gs_shell_show_extras_search (GsShell *shell, const gchar *mode, gchar **resources, const gchar *desktop_id, const gchar *ident)
 {
+	/* any program of the session can ask, with any mode */
+	if (gs_extras_page_mode_from_string (mode) == GS_EXTRAS_PAGE_MODE_UNKNOWN) {
+		g_debug ("ignoring a request for extras with the unknown mode '%s'", mode);
+		return;
+	}
+
 	save_back_entry (shell);
 	gs_extras_page_search (GS_EXTRAS_PAGE (shell->pages[GS_SHELL_MODE_EXTRAS]), mode, resources, desktop_id, ident);
 	gs_shell_change_mode (shell, GS_SHELL_MODE_EXTRAS, NULL, TRUE);
@@ -3127,11 +3134,14 @@ gs_shell_describe_ui (GsShell     *self,
                       JsonBuilder *builder)
 {
 	GsShellMode mode = gs_shell_get_mode (self);
+	AdwDialog *dialog = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (self));
 
 	json_builder_set_member_name (builder, "mode");
 	json_builder_add_string_value (builder, page_name[mode]);
 	json_builder_set_member_name (builder, "dialog");
-	json_builder_add_boolean_value (builder, adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (self)) != NULL);
+	json_builder_add_boolean_value (builder, dialog != NULL);
+	if (dialog != NULL && GS_IS_SAFETY_CONTEXT_DIALOG (dialog))
+		gs_safety_context_dialog_describe_ui (GS_SAFETY_CONTEXT_DIALOG (dialog), builder);
 	json_builder_set_member_name (builder, "updates_badge");
 	json_builder_add_int_value (builder, gs_page_get_counter (self->pages[GS_SHELL_MODE_UPDATES]));
 	gs_shell_describe_page_ui (self, mode, builder);

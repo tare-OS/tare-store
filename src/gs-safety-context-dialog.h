@@ -14,6 +14,10 @@
 #include <glib-object.h>
 #include <gtk/gtk.h>
 
+#ifdef ENABLE_UI_TRACE
+#include <json-glib/json-glib.h>
+#endif
+
 #include "gs-app.h"
 #include "gs-info-window.h"
 #include "gs-store.h"
@@ -31,5 +35,10 @@ void			 gs_safety_context_dialog_set_app	(GsSafetyContextDialog	*self,
 								 GsApp			*app);
 void			 gs_safety_context_dialog_set_store	(GsSafetyContextDialog	*self,
 								 GsStore		*store);
+
+#ifdef ENABLE_UI_TRACE
+void			 gs_safety_context_dialog_describe_ui	(GsSafetyContextDialog	*self,
+								 JsonBuilder		*builder);
+#endif
 
 G_END_DECLS

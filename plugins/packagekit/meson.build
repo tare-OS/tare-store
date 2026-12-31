@@ -9,6 +9,7 @@ gs_plugin_packagekit = shared_module(
   'gs_plugin_packagekit',
   sources : [
     'gs-plugin-packagekit.c',
+    'gs-packagekit-apt-hosts.c',
     'gs-packagekit-helper.c',
     'gs-packagekit-task.c',
     'packagekit-common.c',
@@ -18,3 +19,5 @@ gs_plugin_packagekit = shared_module(
   c_args : cargs,
   dependencies : deps,
 )
+
+subdir('tests')

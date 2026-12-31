@@ -63,6 +63,12 @@
  * (theme_icon=<name>), as a Debian package's does, besides the picture
  * every app has.
  *
+ * An app can be a deb (deb=true): a package, with the packaging format deb,
+ * as PackageKit's are. It can name who makes it (developer=<name>), as its
+ * catalogue entry does, and the host of its source (hostname=<host>), as
+ * the plugin of its source finds. Its source can be signed by a key of the
+ * official repositories (verified=true), as PackageKit's plugin finds.
+ *
  * An app can have a large picture (large_icon=true), have been released some days ago
  * (released_days_ago=<n>), have more launchers than its own
  * (launchers=<list>, exported as <id>.<launcher>.desktop with
@@ -122,6 +128,10 @@ typedef struct {
 	gchar		**categories;  /* (nullable), desktop categories */
 	gboolean	 large_icon;
 	gchar		*theme_icon;  /* (nullable), the icon name its catalogue entry gives */
+	gboolean	 deb;  /* a package, with the packaging format deb */
+	gchar		*developer;  /* (nullable), who makes the app */
+	gchar		*hostname;  /* (nullable), the host of its source */
+	gboolean	 verified;  /* its source is signed by a key of the official repositories */
 	gint		 released_days_ago;  /* < 0 when unset */
 	gchar		**provides;  /* (nullable), such as MIME types */
 	gchar		*repository;  /* (nullable) */
@@ -192,6 +202,8 @@ catalog_entry_free (CatalogEntry *entry)
 	g_strfreev (entry->screenshots);
 	g_free (entry->version);
 	g_free (entry->theme_icon);
+	g_free (entry->developer);
+	g_free (entry->hostname);
 	g_free (entry);
 }
 
@@ -489,6 +501,10 @@ catalog_load (GsPluginDummyCatalog  *self,
 		entry->categories = g_key_file_get_string_list (key_file, groups[i], "categories", NULL, NULL);
 		entry->large_icon = g_key_file_get_boolean (key_file, groups[i], "large_icon", NULL);
 		entry->theme_icon = g_key_file_get_string (key_file, groups[i], "theme_icon", NULL);
+		entry->deb = g_key_file_get_boolean (key_file, groups[i], "deb", NULL);
+		entry->developer = g_key_file_get_string (key_file, groups[i], "developer", NULL);
+		entry->hostname = g_key_file_get_string (key_file, groups[i], "hostname", NULL);
+		entry->verified = g_key_file_get_boolean (key_file, groups[i], "verified", NULL);
 		entry->released_days_ago = -1;
 		if (g_key_file_has_key (key_file, groups[i], "released_days_ago", NULL))
 			entry->released_days_ago = MAX (0, g_key_file_get_integer (key_file, groups[i], "released_days_ago", NULL));
@@ -607,9 +623,20 @@ new_app (GsPluginDummyCatalog *self,
 	gs_app_set_summary (app, GS_APP_QUALITY_NORMAL, entry->summary);
 	gs_app_set_description (app, GS_APP_QUALITY_NORMAL, entry->summary);
 	gs_app_set_origin (app, entry->origin != NULL ? entry->origin : "dummy-catalog");
-	/* another source is a flatpak, which a packaging-format-preference names */
-	if (entry->origin != NULL)
+	/* another source is a flatpak, which a packaging-format-preference
+	 * names, unless it is a deb */
+	if (entry->deb) {
+		gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_PACKAGE);
+		gs_app_set_metadata (app, "GnomeSoftware::PackagingFormat", "deb");
+	} else if (entry->origin != NULL) {
 		gs_app_set_metadata (app, "GnomeSoftware::PackagingFormat", "flatpak");
+	}
+	if (entry->developer != NULL)
+		gs_app_set_developer_name (app, entry->developer);
+	if (entry->hostname != NULL)
+		gs_app_set_origin_hostname (app, entry->hostname);
+	if (entry->verified)
+		gs_app_add_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED);
 	gs_app_set_version (app, entry->version != NULL ? entry->version : "1.0");
 	gs_app_set_license (app, GS_APP_QUALITY_NORMAL, "GPL-2.0-or-later");
 	gs_app_set_metadata (app, "GnomeSoftware::Creator", gs_plugin_get_name (plugin));

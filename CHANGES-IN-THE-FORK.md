@@ -19,7 +19,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   and provides their names.
 - Sentences in the app, its settings schema and its help pages that named
   the app say Tare Store. The translation files have the new English text,
-  so their translations still apply, with the old name in them.
+  so their translations still apply, with the old name in them. The European
+  Portuguese one says Tare Store, and has the sentences the fork added.
 - The app ID stays `org.gnome.Software` and the program `gnome-software`.
 - Versions start again at 1.0.0. The Debian package carries an epoch, so the
   `gnome-software` it provides is newer than Debian's. An app that names the
@@ -82,6 +83,53 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - A local package is taken to bring its own source when it ships a `.list`
   or `.sources` file in `/etc/apt/sources.list.d`, instead of a `.repo` file
   in `/etc/yum.repos.d`.
+- A package from Debian's archive is named as Debian's: its source reads
+  "Debian", and its safety tile "Reviewed by Debian". Before, every official
+  package took the name of the distribution, so on Tare, which is made from
+  Debian, Debian's packages read "Tare". The distribution's name is kept for
+  the official packages it makes itself.
+- On Tare, the packages of Tare's own archive are official, as Debian's are.
+  Before, they counted as provided by a third party.
+- An installed package is official when its repository is. PackageKit says
+  of an installed deb how it came to be installed, `manual:` or `auto:`,
+  before its origin, where the store expected `installed:`, so a package
+  with no catalogue entry matched none of the official repositories.
+- A package is official only when its source is signed by a key of the
+  official repositories: on Tare, Debian's archive key or Tare's. A source
+  writes its own origin, so any source could write "Debian" and have its
+  packages read "Reviewed by Debian". The store checks the `Release` file of
+  each apt source against the keyrings in the setting
+  `official-repos-keyrings`, with `sqv` as apt does, in a thread, when a
+  details page first asks. An origin which an unsigned source gives too is
+  official for neither. With no keyring set, the origin decides, as before.
+
+## Sources of an app
+
+- The Debian package and the Flatpak of VS Code, Claude and Firefox are one
+  app with several sources. Their IDs differ, and nothing in their metadata
+  says that they are the same, so the store listed such an app twice, and
+  neither page offered the other source. The store installs a catalogue
+  file, `data/catalog/tare-store-same-apps.xml`, which links the two IDs.
+- A package's source says which host it comes from, `deb.debian.org` or
+  `packages.microsoft.com`, as a Flatpak remote does. The store reads it
+  from the `Release` files apt keeps of its sources, in a thread. Before,
+  nothing named the host of a package's source, and every package's row in
+  the list of an app's sources read "Unknown source".
+- A source whose host is not known, or whose host is already its name, has
+  no second line in that list. "Unknown source" read as a warning about a
+  source the person added themselves.
+- A package from another source than Debian's or the distribution's is
+  named after who makes the app, when its catalogue says so: "Anthropic"
+  over `downloads.claude.ai`. Before, it was named by its origin, an ID such
+  as `code_stable-stable-main` or the host again. A package of Debian's is
+  never named so: Debian makes packages of the apps of others.
+- Where such a name stands alone, on the origin button and in the safety
+  dialog, the host of the source follows it: "Anthropic •
+  downloads.claude.ai". The source chose the name, and could have chosen
+  "Debian".
+- The safety dialog shows the name of a source, a licence and a package
+  name as they are written. It took them for markup, so a name with "&" left
+  its row empty, and one with tags could show a link there.
 
 ## Icons
 
@@ -90,6 +138,13 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   it large enough for the place. The catalogue's picture is used otherwise.
   Before, the picture came first, so the store showed another icon than the
   rest of the desktop, and never one of Tare's own drawings.
+
+## Translations
+
+- Taken from GNOME Software, as of 2026-12-28: a new Azerbaijani
+  translation, and newer Valencian, Czech, Indonesian, Georgian, Latvian,
+  Polish, Brazilian Portuguese, Romanian and Slovak ones, for the sentences
+  the store still has.
 
 ## Tests and documents
 

@@ -28,7 +28,8 @@ on them.
 
 The translations were made for the name "Software". Their sentences still
 apply, but they call the app by that name's translation, such as "Logiciels"
-in French, until someone updates them.
+in French, until someone updates them. The European Portuguese one is up to
+date.
 
 The code is on `main`, and the next release is prepared on its release
 branch, `dev/vX.Y.Z`. The store left Software Next's `next` branch at commit
@@ -105,9 +106,6 @@ Seen on a Tare installation with Software Next's Flatpak build:
 - Removing a package shows no progress for a long time, although the removal
   itself takes about a second.
 - Package updates are held for the next restart.
-- Packages show "Unknown source". Nothing names a package's apt source yet:
-  the plugin that did so read `/etc/yum.repos.d`, which Debian does not
-  have, and was removed.
 
 ## Building
 

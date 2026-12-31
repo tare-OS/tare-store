@@ -1,0 +1,28 @@
+# F72: the safety dialog of a deb from a source which names who makes the
+# app with characters that mean something in markup. The rows of the
+# dialog took their text for markup: "Black & White" left the Source row
+# empty, with a warning, and a name with tags could show a link there.
+# The rows show their text as it is, and the host of the source after the
+# name the source chose.
+
+mark open
+details org.flows.Paint
+wait details.stack=ready
+wait jobs=0
+
+mark dialog
+click details.safety
+wait dialog=true
+sleep 500
+quit
+
+[expect]
+eventually safety_dialog.source~<b>Labs</b> • downloads.example.org @dialog
+
+[catalog]
+
+[app org.flows.Paint@downloads.example.org]
+name=Paint
+deb=true
+developer=Black & White <b>Labs</b>
+hostname=downloads.example.org

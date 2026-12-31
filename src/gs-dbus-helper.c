@@ -561,19 +561,22 @@ handle_modify_install_resources (GsPackageKitModify	 *object,
                                  const gchar		 *arg_interaction,
                                  gpointer		  user_data)
 {
-	gboolean ret;
-
 	g_debug ("****** Modify.InstallResources");
 
-	if (g_strcmp0 (arg_type, "plasma-service") == 0) {
-		notify_search_resources (GS_EXTRAS_PAGE_MODE_INSTALL_PLASMA_RESOURCES, NULL, arg_resources, NULL);
-		ret = TRUE;
-	} else {
-		ret = FALSE;
+	/* answered here: on FALSE the skeleton answers the call too */
+	if (g_strcmp0 (arg_type, "plasma-service") != 0) {
+		g_dbus_method_invocation_return_error (invocation,
+						       G_IO_ERROR,
+						       G_IO_ERROR_NOT_SUPPORTED,
+						       "cannot install resources of type '%s'",
+						       arg_type);
+		return TRUE;
 	}
+
+	notify_search_resources (GS_EXTRAS_PAGE_MODE_INSTALL_PLASMA_RESOURCES, NULL, arg_resources, NULL);
 	gs_package_kit_modify_complete_install_resources (object, invocation);
 
-	return ret;
+	return TRUE;
 }
 
 static gboolean
@@ -704,20 +707,22 @@ handle_modify2_install_resources (GsPackageKitModify2	 *object,
                                   GVariant		 *arg_platform_data,
                                   gpointer		  user_data)
 {
-	gboolean ret;
-
 	g_debug ("****** Modify2.InstallResources");
 
-	if (g_strcmp0 (arg_type, "plasma-service") == 0) {
-		install_resources (GS_EXTRAS_PAGE_MODE_INSTALL_PLASMA_RESOURCES, arg_resources, arg_interaction, arg_desktop_id, arg_platform_data,
-			gs_package_kit_modify2_complete_install_resources, object, invocation);
-		ret = TRUE;
-	} else {
-		ret = FALSE;
-		gs_package_kit_modify2_complete_install_resources (object, invocation);
+	/* answered here: on FALSE the skeleton answers the call too */
+	if (g_strcmp0 (arg_type, "plasma-service") != 0) {
+		g_dbus_method_invocation_return_error (invocation,
+						       G_IO_ERROR,
+						       G_IO_ERROR_NOT_SUPPORTED,
+						       "cannot install resources of type '%s'",
+						       arg_type);
+		return TRUE;
 	}
 
-	return ret;
+	install_resources (GS_EXTRAS_PAGE_MODE_INSTALL_PLASMA_RESOURCES, arg_resources, arg_interaction, arg_desktop_id, arg_platform_data,
+		gs_package_kit_modify2_complete_install_resources, object, invocation);
+
+	return TRUE;
 }
 
 static gboolean

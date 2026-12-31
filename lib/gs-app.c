@@ -380,6 +380,8 @@ _as_component_quirk_flag_to_string (GsAppQuirk quirk)
 		return "hide-everywhere";
 	case GS_APP_QUIRK_DO_NOT_AUTO_UPDATE:
 		return "do-not-auto-update";
+	case GS_APP_QUIRK_SOURCE_VERIFIED:
+		return "source-verified";
 	default:
 		return NULL;
 	}
@@ -5131,32 +5133,26 @@ gs_app_set_from_unique_id (GsApp *app, const gchar *unique_id, AsComponentKind k
 		gs_app_set_branch (app, split[4]);
 }
 
-/**
- * gs_app_dup_origin_ui:
- * @app: a #GsApp
- * @with_packaging_format: %TRUE, to include also packaging format
- *
- * Gets the package origin that's suitable for UI use, i.e. the value of
- * #GsApp:origin-ui.
- *
- * Returns: (not nullable) (transfer full): The package origin for UI use
- *
- * Since: 43
- **/
-gchar *
-gs_app_dup_origin_ui (GsApp *app,
-		      gboolean with_packaging_format)
+static gchar *
+gs_app_dup_origin_ui_internal (GsApp *app,
+			       gboolean with_packaging_format,
+			       gboolean with_host)
 {
 	GsAppPrivate *priv;
 	g_autoptr(GMutexLocker) locker = NULL;
 	g_autoptr(GsOsRelease) os_release = NULL;
+	g_autofree gchar *origin_and_host = NULL;
 	const gchar *origin_str = NULL;
+	gboolean official;
+	gboolean debian;
+	gboolean self_named = FALSE;
 
 	g_return_val_if_fail (GS_IS_APP (app), NULL);
 
 	/* use the distro name for official packages */
-	if (gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE) &&
-	    gs_app_get_kind (app) != AS_COMPONENT_KIND_REPOSITORY) {
+	official = gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE) &&
+		   gs_app_get_kind (app) != AS_COMPONENT_KIND_REPOSITORY;
+	if (official) {
 		os_release = gs_os_release_new (NULL);
 		if (os_release != NULL) {
 			origin_str = gs_os_release_get_vendor_name (os_release);
@@ -5167,6 +5163,14 @@ gs_app_dup_origin_ui (GsApp *app,
 
 	priv = gs_app_get_instance_private (app);
 	locker = g_mutex_locker_new (&priv->mutex);
+
+	/* but a package from Debian's archive is Debian's, on every
+	 * distribution made from Debian: the distribution names only the
+	 * official packages it makes itself. The origin starts with the
+	 * archive's own name, as in "debian-forky-main" */
+	debian = priv->origin != NULL && g_str_has_prefix (priv->origin, "debian-");
+	if (official && debian)
+		origin_str = "Debian";
 
 	if (!origin_str) {
 		origin_str = priv->origin_ui;
@@ -5180,9 +5184,33 @@ gs_app_dup_origin_ui (GsApp *app,
 				origin_str = "Flathub";
 			else if (g_strcmp0 (gs_app_get_origin (app), "flathub-beta") == 0)
 				origin_str = "Flathub Beta";
-			else
+			/* an apt source has no name to show but its origin,
+			 * which is an ID or a host: a package from one is
+			 * named after who makes the app, as a company's own
+			 * source for its app is. Never a package of Debian's,
+			 * which makes packages of the apps of others. */
+			else if (priv->bundle_kind == AS_BUNDLE_KIND_PACKAGE && !debian &&
+				 priv->developer_name != NULL && priv->developer_name[0] != '\0') {
+				origin_str = priv->developer_name;
+				self_named = TRUE;
+			} else {
 				origin_str = gs_app_get_origin (app);
+
+				/* the origin of an apt source is its own
+				 * word as well: one which is not Debian's
+				 * can have "debian-forky-main" */
+				self_named = (priv->bundle_kind == AS_BUNDLE_KIND_PACKAGE);
+			}
 		}
+	}
+
+	/* the source gave itself that name, and can give itself any: the
+	 * host is where the package does come from */
+	if (with_host && self_named && origin_str != NULL &&
+	    priv->origin_hostname != NULL && priv->origin_hostname[0] != '\0' &&
+	    g_strcmp0 (origin_str, priv->origin_hostname) != 0) {
+		origin_and_host = g_strdup_printf ("%s • %s", origin_str, priv->origin_hostname);
+		origin_str = origin_and_host;
 	}
 
 	if (with_packaging_format) {
@@ -5199,6 +5227,47 @@ gs_app_dup_origin_ui (GsApp *app,
 	}
 
 	return g_strdup (origin_str);
+}
+
+/**
+ * gs_app_dup_origin_ui:
+ * @app: a #GsApp
+ * @with_packaging_format: %TRUE, to include also packaging format
+ *
+ * Gets the package origin that's suitable for UI use, i.e. the value of
+ * #GsApp:origin-ui.
+ *
+ * Returns: (not nullable) (transfer full): The package origin for UI use
+ *
+ * Since: 43
+ **/
+gchar *
+gs_app_dup_origin_ui (GsApp *app,
+		      gboolean with_packaging_format)
+{
+	return gs_app_dup_origin_ui_internal (app, with_packaging_format, FALSE);
+}
+
+/**
+ * gs_app_dup_origin_ui_with_host:
+ * @app: a #GsApp
+ * @with_packaging_format: %TRUE, to include also packaging format
+ *
+ * Gets the package origin for UI use as gs_app_dup_origin_ui() does, for
+ * where nothing beside it says which host the source is on. A package
+ * which is not official is named after who makes the app, or by the origin
+ * of its source: both are names its source chose, so the host of the source
+ * follows, as in "Example Labs • downloads.example.org".
+ *
+ * Returns: (not nullable) (transfer full): The package origin for UI use
+ *
+ * Since: 52
+ **/
+gchar *
+gs_app_dup_origin_ui_with_host (GsApp *app,
+				gboolean with_packaging_format)
+{
+	return gs_app_dup_origin_ui_internal (app, with_packaging_format, TRUE);
 }
 
 /**

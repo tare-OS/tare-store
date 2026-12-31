@@ -1,0 +1,19 @@
+Origin: Tare
+Suite: forky
+Codename: forky
+
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: Padded
+Label: Padded
+Suite: stable
+Codename: stable
+Components: main
+-----BEGIN PGP SIGNATURE-----
+
+iHQEARYKAB0WIQSKpP8YW3LvqDZqWgAHOF5XVi7HwwUCazV1mAAKCRAHOF5XVi7H
+w4FLAP4rmEVol8hmWsQCFDqUtY4ft4yV65y9HqcPBXR9MRUT8wD4tc95fNoNNM0r
+RujQq/nLk9O/3uoDTVht1pHTOD53Bg==
+=2keq
+-----END PGP SIGNATURE-----

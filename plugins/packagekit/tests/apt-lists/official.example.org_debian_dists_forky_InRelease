@@ -1,0 +1,16 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: Debian
+Label: Debian
+Suite: testing
+Codename: forky
+Components: main
+Description: a test source
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQSKpP8YW3LvqDZqWgAHOF5XVi7HwwUCazV1gAAKCRAHOF5XVi7H
+w+Z1AP9pfwsRk7QJKGN2eN+fc5olWegey9FSgRfnz4R2vsC/nwD+JtClS8zRheDu
+gDzxwshECtUMaDXms6R7fTtsnHTOHw0=
+=6++w
+-----END PGP SIGNATURE-----

@@ -11,6 +11,10 @@
 #include "gnome-software-private.h"
 #include <gtk/gtk.h>
 
+#ifdef ENABLE_UI_TRACE
+#include <json-glib/json-glib.h>
+#endif
+
 G_BEGIN_DECLS
 
 #define GS_TYPE_ORIGIN_POPOVER_ROW (gs_origin_popover_row_get_type ())
@@ -26,5 +30,10 @@ GtkWidget	*gs_origin_popover_row_new		(GsApp			*app);
 GsApp		*gs_origin_popover_row_get_app		(GsOriginPopoverRow	*row);
 void		 gs_origin_popover_row_set_selected	(GsOriginPopoverRow	*row,
 							 gboolean		 selected);
+
+#ifdef ENABLE_UI_TRACE
+void		 gs_origin_popover_row_describe_ui	(GsOriginPopoverRow	*row,
+							 JsonBuilder		*builder);
+#endif
 
 G_END_DECLS

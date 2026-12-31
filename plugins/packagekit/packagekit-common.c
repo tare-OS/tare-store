@@ -357,13 +357,27 @@ gs_plugin_packagekit_resolve_packages_app (GsPlugin *plugin,
 	}
 }
 
+/* The origin in the @data of a package ID. An installed package has
+ * something before it: "installed:" or, from the apt backend, how the
+ * package came to be installed, "manual:" or "auto:". Returns @data itself
+ * when it has none of them. */
+const gchar *
+gs_plugin_packagekit_data_get_origin (const gchar *data)
+{
+	const gchar * const prefixes[] = { "installed:", "manual:", "auto:" };
+
+	for (gsize i = 0; i < G_N_ELEMENTS (prefixes); i++) {
+		if (g_str_has_prefix (data, prefixes[i]))
+			return data + strlen (prefixes[i]);
+	}
+	return data;
+}
+
 void
 gs_plugin_packagekit_set_metadata_from_package (GsPlugin *plugin,
                                                 GsApp *app,
                                                 PkPackage *package)
 {
-	const gchar *data;
-
 	gs_plugin_packagekit_set_packaging_format (plugin, app);
 	gs_app_set_management_plugin (app, plugin);
 	gs_app_add_source (app, pk_package_get_name (package));
@@ -371,12 +385,8 @@ gs_plugin_packagekit_set_metadata_from_package (GsPlugin *plugin,
 	gs_plugin_packagekit_set_package_name (app, package);
 
 	/* set origin */
-	if (gs_app_get_origin (app) == NULL) {
-		data = pk_package_get_data (package);
-		if (g_str_has_prefix (data, "installed:"))
-			data += 10;
-		gs_app_set_origin (app, data);
-	}
+	if (gs_app_get_origin (app) == NULL)
+		gs_app_set_origin (app, gs_plugin_packagekit_data_get_origin (pk_package_get_data (package)));
 
 	/* set unavailable state */
 	if (pk_package_get_info (package) == PK_INFO_ENUM_UNAVAILABLE) {

@@ -137,6 +137,7 @@ typedef enum {
  * @GS_APP_QUIRK_DO_NOT_AUTO_UPDATE:	The app should not be automatically updated
  * @GS_APP_QUIRK_FROM_DEVELOPMENT_REPOSITORY: The app is from a development/beta repository (Since: 49)
  * @GS_APP_QUIRK_HARDWARE_MATCHED:	The app provides support for hardware attached to this system (Since: 52)
+ * @GS_APP_QUIRK_SOURCE_VERIFIED:	The source the app comes from is signed by a key of the official repositories (Since: 52)
  *
  * The application attributes.
  **/
@@ -162,6 +163,7 @@ typedef enum {
 	GS_APP_QUIRK_DO_NOT_AUTO_UPDATE	= 1 << 17,	/* Since: 3.36 */
 	GS_APP_QUIRK_FROM_DEVELOPMENT_REPOSITORY = 1 << 18,	/* Since: 49 */
 	GS_APP_QUIRK_HARDWARE_MATCHED   = 1 << 19,	/* Since: 52 */
+	GS_APP_QUIRK_SOURCE_VERIFIED	= 1 << 20,	/* Since: 52 */
 	GS_APP_QUIRK_LAST  /*< skip >*/
 } GsAppQuirk;
 
@@ -468,6 +470,8 @@ void		 gs_app_remove_quirk		(GsApp		*app,
 gboolean	 gs_app_is_installed		(GsApp		*app);
 gboolean	 gs_app_is_updatable		(GsApp		*app);
 gchar		*gs_app_dup_origin_ui		(GsApp		*app,
+						 gboolean	 with_packaging_format);
+gchar		*gs_app_dup_origin_ui_with_host	(GsApp		*app,
 						 gboolean	 with_packaging_format);
 void		 gs_app_set_origin_ui		(GsApp		*app,
 						 const gchar	*origin_ui);

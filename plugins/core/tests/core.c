@@ -20,6 +20,7 @@ const gchar * const allowlist[] = {
 	"generic-updates",
 	"icons",
 	"os-release",
+	"provenance",
 	NULL
 };
 
@@ -219,6 +220,122 @@ gs_plugins_core_generic_updates_func (GsPluginLoader *plugin_loader)
 	}
 }
 
+/* An app whose own origin is none of the official repositories is official
+ * all the same when its package comes from one, which the data of the
+ * package's ID names. An installed package has something before the origin
+ * there, which is no part of it: "installed:" or, from PackageKit's apt
+ * backend, how the package came to be installed. */
+static void
+gs_plugins_core_provenance_func (GsPluginLoader *plugin_loader)
+{
+	const struct {
+		const gchar *source_id;
+		gboolean official;
+	} vectors[] = {
+		{ "hello;2.12-1;amd64;debian-testing-main", TRUE },
+		{ "hello;2.12-1;amd64;installed:debian-testing-main", TRUE },
+		{ "hello;2.12-1;amd64;manual:debian-testing-main", TRUE },
+		{ "hello;2.12-1;amd64;auto:debian-testing-main", TRUE },
+		{ "hello;2.12-1;amd64;manual:code_stable-stable-main", FALSE },
+		{ "hello;2.12-1;amd64;manual:local", FALSE },
+	};
+
+	/* drop all caches */
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	for (gsize i = 0; i < G_N_ELEMENTS (vectors); i++) {
+		g_autofree gchar *id = g_strdup_printf ("hello%" G_GSIZE_FORMAT, i);
+		g_autoptr(GsApp) app = gs_app_new (id);
+		g_autoptr(GsPluginJob) plugin_job = NULL;
+		g_autoptr(GError) error = NULL;
+		gboolean ret;
+
+		g_test_message ("%s", vectors[i].source_id);
+
+		gs_app_add_source_id (app, vectors[i].source_id);
+		plugin_job = gs_plugin_job_refine_new_for_app (app,
+							       GS_PLUGIN_REFINE_FLAGS_NONE,
+							       GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE);
+		ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+		gs_test_flush_main_context ();
+		g_assert_no_error (error);
+		g_assert_true (ret);
+
+		g_assert_cmpint (gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE), ==, vectors[i].official);
+	}
+}
+
+static gboolean
+refine_provenance (GsPluginLoader *plugin_loader,
+                   GsApp          *app)
+{
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+	g_autoptr(GError) error = NULL;
+	gboolean ret;
+
+	plugin_job = gs_plugin_job_refine_new_for_app (app,
+						       GS_PLUGIN_REFINE_FLAGS_NONE,
+						       GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	gs_test_flush_main_context ();
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	return gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE);
+}
+
+/* The origin of a package is what its source says of itself. Where the keys
+ * which sign the official repositories are set, a package with the origin
+ * of one is official only when the plugin of its source found such a key
+ * on the source, and no longer when it stops finding one. */
+static void
+gs_plugins_core_provenance_signed_func (GsPluginLoader *plugin_loader)
+{
+	const gchar * const keyrings[] = { "/usr/share/keyrings/example-archive-keyring.gpg", NULL };
+	g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
+	g_autoptr(GsApp) app_unsigned = gs_app_new ("unsigned");
+	g_autoptr(GsApp) app_signed = gs_app_new ("signed");
+	g_autoptr(GsApp) app_catalogue = gs_app_new ("catalogue");
+	g_autoptr(GsApp) app_other = gs_app_new ("other");
+
+	/* the plugin reads the keyrings when it is made */
+	g_settings_set_strv (settings, "official-repos-keyrings", keyrings);
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	/* a source which says "Debian" and has no such key */
+	gs_app_set_bundle_kind (app_unsigned, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_add_source_id (app_unsigned, "hello;2.12-1;amd64;debian-testing-main");
+	g_assert_false (refine_provenance (plugin_loader, app_unsigned));
+
+	/* the word of a catalogue */
+	gs_app_set_bundle_kind (app_catalogue, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_set_origin (app_catalogue, "debian-forky-main");
+	g_assert_false (refine_provenance (plugin_loader, app_catalogue));
+
+	gs_app_set_bundle_kind (app_signed, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_add_source_id (app_signed, "hello;2.12-1;amd64;debian-testing-main");
+	gs_app_add_quirk (app_signed, GS_APP_QUIRK_SOURCE_VERIFIED);
+	g_assert_true (refine_provenance (plugin_loader, app_signed));
+
+	/* the package comes from another source now */
+	gs_app_remove_quirk (app_signed, GS_APP_QUIRK_SOURCE_VERIFIED);
+	g_assert_false (refine_provenance (plugin_loader, app_signed));
+
+	/* a signed source which is none of the official repositories */
+	gs_app_set_bundle_kind (app_other, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_add_source_id (app_other, "code;1.0;amd64;code_stable-stable-main");
+	gs_app_add_quirk (app_other, GS_APP_QUIRK_SOURCE_VERIFIED);
+	g_assert_false (refine_provenance (plugin_loader, app_other));
+
+	g_settings_reset (settings, "official-repos-keyrings");
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	/* without keyrings the origin decides, as before */
+	g_assert_true (refine_provenance (plugin_loader, app_unsigned));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -251,6 +368,10 @@ main (int argc, char **argv)
 	g_assert_nonnull (os_release_filename);
 	g_setenv ("GS_TEST_OS_RELEASE_FILENAME", os_release_filename, TRUE);
 
+	/* the official repositories, as the provenance plugin reads them
+	 * when it is made */
+	g_setenv ("GS_TEST_PROVENANCE_SOURCES", "debian-*", TRUE);
+
 	/* fake some data */
 	xml = "<?xml version=\"1.0\"?>\n"
 		"<components origin=\"yellow\" version=\"0.9\">\n"
@@ -266,6 +387,16 @@ main (int argc, char **argv)
 		"    <name>Debian GNU/Linux</name>\n"
 		"    <summary>The universal operating system</summary>\n"
 		"    <pkgname>base-files</pkgname>\n"
+		"  </component>\n"
+		/* a component without an ID: the index of the components
+		 * by ID took its NULL as a key and crashed on the first
+		 * refine, and the search for "yellow", which matches it,
+		 * never ended */
+		"  <component type=\"desktop\">\n"
+		"    <id/>\n"
+		"    <name>nameless</name>\n"
+		"    <summary>A component whose ID is empty</summary>\n"
+		"    <pkgname>nameless</pkgname>\n"
 		"  </component>\n"
 		"  <info>\n"
 		"    <scope>user</scope>\n"
@@ -294,6 +425,12 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/core/generic-updates",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_generic_updates_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/provenance",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_provenance_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/provenance/signed",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_provenance_signed_func);
 	retval = g_test_run ();
 
 	/* Clean up. */

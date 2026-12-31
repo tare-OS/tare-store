@@ -4,23 +4,22 @@
 #
 # Jordi Mas i Hernandez <jmas@softcatala.org>, 2013, 2015, 2016, 2017
 # Gil Forcada <gilforcada@guifi.net>, 2014.
-#
+# Xavi Ivars <xavi.ivars@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: https://bugzilla.gnome.org/enter_bug.cgi?product=gnome-"
-"software&keywords=I18N+L10N&component=General\n"
-"POT-Creation-Date: 2017-09-30 08:23+0000\n"
-"PO-Revision-Date: 2017-08-21 09:10+0200\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnome-software/issues\n"
+"POT-Creation-Date: 2026-10-22 10:19+0000\n"
+"PO-Revision-Date: 2026-12-04 17:45+0000\n"
 "Last-Translator: Xavi Ivars <xavi.ivars@gmail.com>\n"
 "Language-Team: Catalan <tradgnome@softcatala.org>\n"
-"Language: ca-valencia\n"
+"Language: ca@valencia\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Id-Version: gnome-software master\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Poedit 2.0.1\n"
+"X-Generator: Minairó 1.17.0\n"
 
 #: data/appdata/org.gnome.Software.appdata.xml.in:7
 msgid "GNOME Software"
@@ -203,7 +202,7 @@ msgstr "La marca horària de l'última actualització"
 #: data/org.gnome.software.gschema.xml:68
 msgid "The age in seconds to verify the upstream screenshot is still valid"
 msgstr ""
-"El temps en segons per verificar si la captura de pantalla font és encara "
+"El temps en segons per a verificar si la captura de pantalla font és encara "
 "vàlida"
 
 #: data/org.gnome.software.gschema.xml:69
@@ -212,18 +211,18 @@ msgid ""
 "updates to the screenshots may take longer to show to the user. A value of 0 "
 "means to never check the server if the image already exists in the cache."
 msgstr ""
-"Si escolliu un valor gran hi haurà menys connexions al servidor remot però "
+"Si escolliu un valor gran hi hauran menys connexions al servidor remot però "
 "les captures de pantalla poden trigar més temps a mostrar-se actualitzades a "
-"l'usuari. Un valor de 0 significa que no es comprovi mai el servidor si "
+"l'usuari. Un valor de 0 significa que no es comprove mai el servidor si "
 "existeix una imatge en la memòria cau."
 
 #: data/org.gnome.software.gschema.xml:78
 msgid "The server to use for application reviews"
-msgstr "El servidor a utilitzar per les ressenyes d'aplicacions"
+msgstr "El servidor a utilitzar per a les ressenyes d'aplicacions"
 
 #: data/org.gnome.software.gschema.xml:82
 msgid "The minimum karma score for reviews"
-msgstr "La puntuació de karma mínima per les ressenyes"
+msgstr "La puntuació de karma mínima per a les ressenyes"
 
 #: data/org.gnome.software.gschema.xml:83
 msgid "Reviews with karma less than this number will not be shown."
@@ -249,8 +248,8 @@ msgstr ""
 #: data/org.gnome.software.gschema.xml:99
 msgid "Install bundled applications for all users on the system where possible"
 msgstr ""
-"Instal·la paquets d'aplicacions per a tots els usuaris del sistema quan "
-"siga possible "
+"Instal·la paquets d'aplicacions per a tots els usuaris del sistema quan siga "
+"possible"
 
 #: data/org.gnome.software.gschema.xml:103
 msgid "Show the folder management UI"
@@ -262,7 +261,7 @@ msgstr "Permet l'accés al diàleg fonts de programari"
 
 #: data/org.gnome.software.gschema.xml:111
 msgid "Offer upgrades for pre-releases"
-msgstr "Ofereix actualitzacions per versions preliminars"
+msgstr "Ofereix actualitzacions per a versions preliminars"
 
 #: data/org.gnome.software.gschema.xml:115
 msgid "Show some UI elements informing the user that an app is non-free"
@@ -335,7 +334,7 @@ msgstr "Programari"
 #: src/gnome-software.ui:43 src/gs-sources-dialog.ui:23
 #: src/gs-update-dialog.ui:21
 msgid "Go back"
-msgstr "Vés arrere"
+msgstr "Ves arrere"
 
 #. Translators: A label for a button to show all available software.
 #: src/gnome-software.ui:77
@@ -354,7 +353,7 @@ msgstr "Act_ualitzacions"
 
 #: src/gnome-software.ui:251
 msgid "Search"
-msgstr "Busca"
+msgstr "Cerca"
 
 #. button in the info bar
 #: src/gnome-software.ui:350 src/gs-sources-dialog.ui:6
@@ -437,7 +436,7 @@ msgstr "MODE"
 
 #: src/gs-application.c:101
 msgid "Search for applications"
-msgstr "Busca aplicacions"
+msgstr "Cerca aplicacions"
 
 #: src/gs-application.c:101
 msgid "SEARCH"
@@ -476,8 +475,8 @@ msgid ""
 "The kind of interaction expected for this action: either ‘none’, ‘notify’, "
 "or ‘full’"
 msgstr ""
-"El tipus d'interacció que s'espera per esta acció: ‘none’, ‘notify’, o "
-"‘full’"
+"El tipus d'interacció que s'espera per a esta acció: ‘none’, ‘notify’, o ‘"
+"full’"
 
 #: src/gs-application.c:114
 msgid "Show verbose debugging information"
@@ -501,7 +500,12 @@ msgstr "Mostra el número de versió"
 
 #: src/gs-application.c:306
 msgid "translator-credits"
-msgstr "Jordi Mas i Hernàndez <jmas@softcatala.org>, 2013-2017"
+msgstr ""
+"Jordi Mas i Hernàndez <jmas@softcatala.org>, 2013-2024\n"
+"Miquel-Àngel Burgos i Fradeja <miquel.angel.burgos@gmail.com>, 2020\n"
+"Francesc Busquets <francesc@gmail.com>, 2025\n"
+"Victor Dargallo <victordargallo@disroot.org>\n"
+"Xavi Ivars <xavi.ivars@gmail.com>, 2026"
 
 #. TRANSLATORS: this is the title of the about window, e.g.
 #. * 'About Software' or 'About Application Installer' where the %s is
@@ -527,7 +531,7 @@ msgstr "Visiteu el lloc web"
 #. * The ellipsis indicates that further steps are required
 #: src/gs-app-row.c:176
 msgid "Install…"
-msgstr "Instal·la..."
+msgstr "Instal·la…"
 
 #. TRANSLATORS: this is a button next to the search results that
 #. * allows to cancel a queued install of the application
@@ -669,7 +673,7 @@ msgstr "S'han instal·lat les actualitzacions del SO"
 #: src/gs-common.c:138
 msgid "Recently installed updates are available to review"
 msgstr ""
-"Les actualitzacions instal·lades recentment estan disponibles per ser "
+"Les actualitzacions instal·lades recentment estan disponibles per a ser "
 "revisades"
 
 #. TRANSLATORS: this is the summary of a notification that an application
@@ -710,9 +714,8 @@ msgid ""
 "%s is not <a href=\"https://en.wikipedia.org/wiki/Free_and_open-"
 "source_software\">free and open source software</a>, and is provided by “%s”."
 msgstr ""
-"%s no és <a href=\"https://en.wikipedia.org/wiki/Free_and_open-"
-"source_software\">programari lliure o de codi obert</a>, i es proporciona "
-"amb «%s»."
+"%s no és <a href=\"https://ca.wikipedia.org/wiki/FOSS\">programari lliure o "
+"de codi obert</a>, i es proporciona amb «%s»."
 
 #. TRANSLATORS: the replacements are as follows:
 #. * 1. Application name, e.g. "Firefox"
@@ -720,7 +723,7 @@ msgstr ""
 #: src/gs-common.c:242
 #, c-format
 msgid "%s is provided by “%s”."
-msgstr "%s es proporciona amb «%s»."
+msgstr "%s es proporcionat per «%s»."
 
 #. TRANSLATORS: a software source is a repo
 #: src/gs-common.c:252
@@ -1191,7 +1194,7 @@ msgstr "_Actualitza"
 #. * e.g. enabling software sources or the like
 #: src/gs-details-page.c:326
 msgid "_Install…"
-msgstr "_Instal·la..."
+msgstr "_Instal·la…"
 
 #. TRANSLATORS: button text in the header when an application can be erased
 #: src/gs-details-page.c:373 src/gs-details-page.ui:242
@@ -1339,7 +1342,7 @@ msgstr "Lloc _web"
 
 #: src/gs-details-page.ui:579
 msgid "_Donate"
-msgstr "_Fes un donatiu"
+msgstr "_Feu un donatiu"
 
 #: src/gs-details-page.ui:713
 msgid "Localized in your Language"
@@ -1379,7 +1382,7 @@ msgstr "Categoria"
 
 #: src/gs-details-page.ui:934
 msgid "Installed Size"
-msgstr "Mida instal·lat"
+msgstr "Mida una vegada instal·lada"
 
 #: src/gs-details-page.ui:967
 msgid "Download Size"
@@ -1712,8 +1715,8 @@ msgid ""
 "Information about %s, as well as options for how to get additional fonts "
 "might be found %s."
 msgstr ""
-"Informació sobre %s, així com opcions per saber com obtindre tipus de lletra "
-"addicionals poden trobar-se %s."
+"Informació sobre %s, així com opcions per a saber com obtindre tipus de "
+"lletra addicionals poden trobar-se %s."
 
 #. TRANSLATORS: this is when we know about an application or
 #. * addon, but it can't be listed for some reason
@@ -1730,7 +1733,7 @@ msgid ""
 "Information about %s, as well as options for how to get a codec that can "
 "play this format might be found %s."
 msgstr ""
-"Informació sobre %s, així com opcions per saber com obtindre un còdec que "
+"Informació sobre %s, així com opcions per a saber com obtindre un còdec que "
 "puga reproduir este format poden trobar-se %s."
 
 #. TRANSLATORS: this is when we know about an application or
@@ -1748,15 +1751,15 @@ msgid ""
 "Information about %s, as well as options for how to get additional Plasma "
 "resources might be found %s."
 msgstr ""
-"Informació sobre %s, així com opcions per saber com obtindre recursos Plasma "
-"addicionals poden trobar-se %s."
+"Informació sobre %s, així com opcions per a saber com obtindre recursos "
+"Plasma addicionals poden trobar-se %s."
 
 #. TRANSLATORS: this is when we know about an application or
 #. * addon, but it can't be listed for some reason
 #: src/gs-extras-page.c:410
 #, c-format
 msgid "No printer drivers are available for %s."
-msgstr "No s'ha trobat cap controlador d'impressora per %s."
+msgstr "No s'ha trobat cap controlador d'impressora per a %s."
 
 #. TRANSLATORS: first %s is the codec name, and second %s is a
 #. * hyperlink with the "on the website" text
@@ -1766,8 +1769,8 @@ msgid ""
 "Information about %s, as well as options for how to get a driver that "
 "supports this printer might be found %s."
 msgstr ""
-"Informació sobre %s, així com opcions per saber com obtindre un controlador "
-"per esta impressora poden trobar-se %s."
+"Informació sobre %s, així com opcions per a saber com obtindre un "
+"controlador per a esta impressora poden trobar-se %s."
 
 #. TRANSLATORS: hyperlink title
 #: src/gs-extras-page.c:459
@@ -2157,7 +2160,7 @@ msgstr "_Continua"
 #. *		A really bad application
 #: src/gs-review-dialog.c:98
 msgid "Hate it"
-msgstr "L'odio"
+msgstr "L'odie"
 
 #. TRANSLATORS: lighthearted star rating description;
 #. *		Not a great application
@@ -2181,12 +2184,12 @@ msgstr "M'agrada"
 #. *		A really awesome application
 #: src/gs-review-dialog.c:114
 msgid "Love it"
-msgstr "N'estic enamorat"
+msgstr "M'encanta"
 
 #. TRANSLATORS: the review can't just be copied and pasted
 #: src/gs-review-dialog.c:136
 msgid "Please take more time writing the review"
-msgstr "Preneu-vos més temps per escriure la ressenya"
+msgstr "Preneu-vos més temps per a escriure la ressenya"
 
 #. TRANSLATORS: the review is not acceptable
 #: src/gs-review-dialog.c:140
@@ -2262,8 +2265,8 @@ msgid ""
 "Once reported, a review will be hidden until it has been checked by an "
 "administrator."
 msgstr ""
-"Un cop heu informat, la ressenya s'ocultarà fins que un administrador la "
-"revisi."
+"Un colp heu informat, la ressenya s'ocultarà fins que un administrador la "
+"revise."
 
 #. TRANSLATORS: window title when
 #. * reporting a user-submitted review
@@ -2298,11 +2301,11 @@ msgstr "Pse"
 
 #: src/gs-review-row.ui:196
 msgid "Report…"
-msgstr "Informeu..."
+msgstr "Informeu…"
 
 #: src/gs-review-row.ui:211
 msgid "Remove…"
-msgstr "Suprimeix..."
+msgstr "Suprimeix…"
 
 #. TRANSLATORS: this is when we try to download a screenshot and
 #. * we get back 404
@@ -2353,7 +2356,7 @@ msgstr[1] "%u coincidències més"
 
 #: src/gs-search-page.ui:7
 msgid "Search page"
-msgstr "Pàgina de busca"
+msgstr "Pàgina de cerca"
 
 #: src/gs-search-page.ui:54
 msgid "No Application Found"
@@ -2370,15 +2373,14 @@ msgstr "No s'ha trobat cap aplicació"
 #: src/gs-shell.c:806 src/gs-shell.c:811 src/gs-shell.c:826 src/gs-shell.c:830
 #, c-format
 msgid "“%s”"
-msgstr "{%s}"
+msgstr "«%s»"
 
 #. TRANSLATORS: failure text for the in-app notification,
 #. * where the %s is the source (e.g. "alt.fedoraproject.org")
 #: src/gs-shell.c:858
 #, c-format
 msgid "Unable to download firmware updates from %s"
-msgstr ""
-"No s'han pogut baixar les actualitzacions del microprogramari des de %s"
+msgstr "No s'han pogut baixar actualitzacions de microprogramari des de %s"
 
 #. TRANSLATORS: failure text for the in-app notification,
 #. * where the %s is the source (e.g. "alt.fedoraproject.org")
@@ -2572,7 +2574,7 @@ msgstr ""
 #: src/gs-shell.c:1137
 #, c-format
 msgid "Unable to update %s: not enough disk space"
-msgstr "No s'ha pogut actualitzar %s: no hi havia prou espai al disc"
+msgstr "No s'ha pogut actualitzar %s: no hi ha prou espai al disc"
 
 #. TRANSLATORS: failure text for the in-app notification,
 #. * where the %s is the application name (e.g. "GIMP")
@@ -2636,7 +2638,7 @@ msgstr ""
 #: src/gs-shell.c:1242
 #, c-format
 msgid "Unable to upgrade to %s: not enough disk space"
-msgstr "No s'ha pogut actualitzar %s: no hi havia prou espai al disc"
+msgstr "No s'ha pogut actualitzar a %s: no hi ha prou espai al disc"
 
 #. TRANSLATORS: failure text for the in-app notification,
 #. * where the %s is the distro name (e.g. "Fedora 25")
@@ -2671,7 +2673,7 @@ msgstr "No s'ha pogut actualitzar %s: cal estar connectat al corrent"
 #: src/gs-shell.c:1281
 #, c-format
 msgid "Unable to upgrade to %s"
-msgstr "No s'ha pogut actualitzar a %s"
+msgstr "No es pot actualitzar a %s"
 
 #. TRANSLATORS: failure text for the in-app notification,
 #. * where the %s is the application name (e.g. "GIMP")
@@ -2726,7 +2728,7 @@ msgstr ""
 #. TRANSLATORS: we failed to get a proper error code
 #: src/gs-shell.c:1412 src/gs-shell.c:1460 src/gs-shell.c:1527
 msgid "Sorry, something went wrong"
-msgstr "No ha funcionat"
+msgstr "S'ha produït un error"
 
 #. TRANSLATORS: failure text for the in-app notification
 #: src/gs-shell.c:1447
@@ -2992,7 +2994,7 @@ msgstr "Actualitzeu-vos per continuar rebent actualitzacions de seguretat."
 #: src/gs-update-monitor.c:305
 #, c-format
 msgid "A new version of %s is available to install"
-msgstr "Una nova versió de %s està disponible per instal·lar"
+msgstr "Una nova versió de %s està disponible per a instal·lar"
 
 #. TRANSLATORS: this is a distro upgrade
 #: src/gs-update-monitor.c:309
@@ -3144,7 +3146,7 @@ msgstr "Fa dues setmanes"
 #. i.e. "25 May 2012"
 #: src/gs-updates-page.c:305
 msgid "%e %B %Y"
-msgstr "%e de %B de %Y"
+msgstr "%e %B de %Y"
 
 #. TRANSLATORS: the updates are being downloaded
 #: src/gs-updates-page.c:318
@@ -3233,7 +3235,7 @@ msgstr "_Reinicia i actualitza"
 #. TRANSLATORS: all updates will be installed
 #: src/gs-updates-page.c:990
 msgid "U_pdate All"
-msgstr "_Actualitza-ho tot"
+msgstr "A_ctualitza-ho tot"
 
 #. TRANSLATORS:  the first %s is the distro name, e.g. 'Fedora'
 #. * and the second %s is the distro version, e.g. '25'
@@ -3319,7 +3321,7 @@ msgstr "_Comprova de totes formes"
 
 #: src/gs-updates-page.ui:300
 msgid "Go online to check for updates"
-msgstr "Connecta't per comprovar si hi ha actualitzacions"
+msgstr "Connecteu-vos per a comprovar si hi ha actualitzacions"
 
 #: src/gs-updates-page.ui:311
 msgid "_Network Settings"
@@ -3356,7 +3358,7 @@ msgstr "%s %s preparat per instal·lar-se"
 
 #: src/gs-upgrade-banner.ui:32
 msgid "A major upgrade, with new features and added polish."
-msgstr "Una actualització major, amb noves funcionalitat i més polida."
+msgstr "Una actualització major, amb noves funcionalitats i més polida."
 
 #: src/gs-upgrade-banner.ui:52
 msgid "_Learn More"
@@ -3388,9 +3390,7 @@ msgstr "org.gnome.Software"
 msgid ""
 "Updates;Upgrade;Sources;Repositories;Preferences;Install;Uninstall;Program;"
 "Software;App;Store;"
-msgstr ""
-"Actualitzacions;Actualització;Fonts;Dipòsits;Preferències;Instal·lació;"
-"Desinstal·lació;Aplicació;Programa;Apli;Botiga;"
+msgstr "Actualitzacions;Actualització;Fonts;Repositoris;Preferències;Instal·lació;Desinstal·lació;Aplicació;Programa;Apli;Botiga;"
 
 #: src/org.gnome.Software.Editor.desktop.in:4
 msgid "Design the featured banners for GNOME Software"
@@ -3674,7 +3674,7 @@ msgstr "Notícies"
 #: plugins/core/gs-desktop-common.c:251
 msgctxt "Menu of Communication & News"
 msgid "Web Browsers"
-msgstr "Navegador web"
+msgstr "Navegadors web"
 
 #: plugins/core/gs-desktop-common.c:259
 msgctxt "Menu of Utilities"
@@ -3815,11 +3815,11 @@ msgstr "S'estan baixant les imatges destacades…"
 
 #: plugins/epiphany/org.gnome.Software.Plugin.Epiphany.metainfo.xml.in:6
 msgid "Web Apps Support"
-msgstr "Compatibilitat amb Web Apps"
+msgstr "Compatibilitat amb aplicacions Web"
 
 #: plugins/epiphany/org.gnome.Software.Plugin.Epiphany.metainfo.xml.in:7
 msgid "Run popular web applications in a browser"
-msgstr "Executeu aplicacions populars al navegador"
+msgstr "Executa aplicacions web populars en un navegador"
 
 #. TRANSLATORS: tool that is used when copying profiles system-wide
 #: plugins/external-appstream/gs-install-appstream.c:118
@@ -3828,7 +3828,7 @@ msgstr "L'instal·lador d'AppStream del Programari del GNOME"
 
 #: plugins/external-appstream/gs-install-appstream.c:120
 msgid "Failed to parse command line arguments"
-msgstr "Ha fallat l'anàlisi dels arguments de la línia d'ordes"
+msgstr "Ha fallat l'anàlisi dels arguments de la línia d'ordres"
 
 #. TRANSLATORS: user did not specify a valid filename
 #: plugins/external-appstream/gs-install-appstream.c:127
@@ -3838,7 +3838,7 @@ msgstr "Heu d'especificar un nom de fitxer exactament"
 #. TRANSLATORS: only able to install files as root
 #: plugins/external-appstream/gs-install-appstream.c:134
 msgid "This program can only be used by the root user"
-msgstr "Este programa només pot ser utilitzat per l'usuari root"
+msgstr "Este programa només pot ser utilitzat per l'usuari primari"
 
 #. TRANSLATORS: error details
 #: plugins/external-appstream/gs-install-appstream.c:142
@@ -3874,7 +3874,7 @@ msgstr "Flatpak és un espai de treball per aplicacions d'escriptori a Linux"
 #: plugins/flatpak/gs-flatpak.c:563
 #, c-format
 msgid "Getting flatpak metadata for %s…"
-msgstr "S'estan obtenint les metadades del flatpak per %s…"
+msgstr "S'estan obtenint les metadades del flatpak per a %s…"
 
 #. TRANSLATORS: status text when downloading the RuntimeRepo
 #: plugins/flatpak/gs-flatpak.c:2617
@@ -3952,6 +3952,4066 @@ msgstr "Compatibilitat amb Steam"
 #: plugins/steam/org.gnome.Software.Plugin.Steam.metainfo.xml.in:7
 msgid "The ultimate entertainment platform from Valve"
 msgstr "La plataforma d'entreteniment de Valve"
+
+#: data/org.gnome.software.gschema.xml:15
+msgid "Automatically download and install updates"
+msgstr "Baixa i instal·la les actualitzacions automàticament"
+
+#: data/org.gnome.software.gschema.xml:20
+msgid "Notify the user about software updated in the background"
+msgstr ""
+"Notifica a l'usuari que hi ha una actualització de programari en segon pla"
+
+#: data/org.gnome.software.gschema.xml:47
+msgid "The last update notification timestamp"
+msgstr "La marca horària de l'última notificació d'actualització"
+
+#: data/org.gnome.software.gschema.xml:78
+msgid "A list of official repositories that should not be considered 3rd party"
+msgstr ""
+"Una llista de repositoris oficials que no han de ser considerats de terceres "
+"parts"
+
+#: data/org.gnome.software.gschema.xml:82
+msgid "A list of required repositories that cannot be disabled or removed"
+msgstr ""
+"Una llista de repositoris obligatoris que no es poden deshabilitar ni "
+"eliminar"
+
+#: data/org.gnome.software.gschema.xml:86
+msgid "A list of official repositories that should be considered free software"
+msgstr ""
+"Una llista de repositoris oficials que han de ser considerats de programari "
+"lliure"
+
+#: data/org.gnome.software.gschema.xml:98
+msgid "Allow access to the Software Repositories dialog"
+msgstr "Permet l'accés al diàleg repositoris de programari"
+
+#: data/org.gnome.software.gschema.xml:110
+msgid ""
+"Priority order of packaging formats to prefer, with more important formats "
+"listed first. An empty array means the default order. Omitted formats are "
+"assumed to be listed last. Example packaging formats are: deb, flatpak, rpm, "
+"snap. The formats can be optionally specified with an origin name, divided "
+"by a colon, for example 'flatpak:flathub'."
+msgstr ""
+"Ordre de prioritat dels formats d'empaquetat a preferir, amb els formats més "
+"importants llistats primer. Una matriu buida significa l'ordre "
+"predeterminat. S'assumeix que els formats omesos són els últims. Exemples de "
+"formats d'empaquetat són: deb, flatpak, rpm, snap."
+
+#: data/org.gnome.software.gschema.xml:114
+msgid "The timestamp of the last attempt to remove unused Flatpak runtimes"
+msgstr ""
+"La marca horària de l'últim intent d'eliminar els entorns d'execució de "
+"Flatpak no utilitzats"
+
+#: data/org.gnome.software.gschema.xml:118
+msgid ""
+"Set to 'true' to show only freely licensed apps and hide any proprietary "
+"apps."
+msgstr ""
+"Establiu-ho a «true» per a mostrar només les aplicacions amb llicència "
+"lliure i ocultar qualsevol aplicació propietària."
+
+#: data/org.gnome.software.gschema.xml:122
+msgid ""
+"Set to 'true' to show only apps from developers whose identity has been "
+"verified."
+msgstr ""
+"Establiu-ho a «true» per a mostrar només les aplicacions dels "
+"desenvolupadors la identitat dels quals s'ha verificat."
+
+#: data/org.gnome.software.gschema.xml:130
+msgid "The timestamp of the last received historical updates."
+msgstr "La marca horària de l'última actualització històrica rebuda."
+
+#: src/gnome-software-local-file-flatpak.desktop.in:2
+msgid "Software Install (flatpak)"
+msgstr "Instal·lació de programari (flatpak)"
+
+#: src/gnome-software-local-file-fwupd.desktop.in:2
+msgid "Software Install (firmware)"
+msgstr "Instal·lació de programari (firmware)"
+
+#: src/gnome-software-local-file-packagekit.desktop.in:2
+msgid "Software Install (packages)"
+msgstr "Instal·lació de programari (paquets)"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:139
+msgid "Cartoon Violence"
+msgstr "Violència en còmics"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:141
+msgid "No information regarding cartoon violence"
+msgstr "No hi ha informació sobre violència de dibuixos animats"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:149
+msgid "Fantasy Violence"
+msgstr "Violència de fantasia"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:151
+msgid "No information regarding fantasy violence"
+msgstr "No hi ha informació sobre violència de fantasia"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:159
+msgid "Realistic Violence"
+msgstr "Violència realista"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:161
+msgid "No information regarding realistic violence"
+msgstr "No hi ha informació sobre violència realista"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:169
+msgid "Violence Depicting Bloodshed"
+msgstr "Violència que descriu matances"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:171
+msgid "No information regarding bloodshed"
+msgstr "No hi ha informació sobre vessament de sang"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:179
+msgid "Sexual Violence"
+msgstr "Violència sexual"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:181
+msgid "No information regarding sexual violence"
+msgstr "No hi ha informació sobre violència sexual"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:189
+msgid "Alcohol"
+msgstr "Alcohol"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:191
+msgid "No information regarding references to alcohol"
+msgstr "No hi ha informació sobre referències a l'alcohol"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:199
+msgid "Narcotics"
+msgstr "Drogues"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:201
+msgid "No information regarding references to illicit drugs"
+msgstr "No hi ha informació sobre referències a drogues il·legals"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:209
+msgid "Tobacco"
+msgstr "Tabac"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:211
+msgid "No information regarding references to tobacco products"
+msgstr "No hi ha informació sobre referències a productes del tabac"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:219
+#: src/gs-age-rating-context-dialog.c:548
+msgid "Nudity"
+msgstr "Nuesa"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:221
+msgid "No information regarding nudity of any sort"
+msgstr "No hi ha informació sobre nuesa de cap tipus"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:229
+msgid "Sexual Themes"
+msgstr "Temes sexuals"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:231
+msgid "No information regarding references to or depictions of sexual nature"
+msgstr ""
+"No hi ha informació sobre referències o representacions de caràcter sexual"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:239
+msgid "Profanity"
+msgstr "Blasfèmia"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:241
+msgid "No information regarding profanity of any kind"
+msgstr "No hi ha informació sobre llenguatge obscé de cap tipus"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:249
+msgid "Inappropriate Humor"
+msgstr "Humor inapropiat"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:251
+msgid "No information regarding inappropriate humor"
+msgstr "No hi ha informació sobre humor inadequat"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:259
+msgid "Discrimination"
+msgstr "Discriminació"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:261
+msgid "No information regarding discriminatory language of any kind"
+msgstr "No hi ha informació sobre llenguatge discriminatori de cap tipus"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:269
+msgid "Advertising"
+msgstr "Publicitat"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:271
+msgid "No information regarding advertising of any kind"
+msgstr "No hi ha informació relativa a publicitat de cap tipus"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:279
+msgid "Gambling"
+msgstr "Apostes"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:281
+msgid "No information regarding gambling of any kind"
+msgstr "No hi ha informació sobre joc de cap tipus"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:289
+msgid "Purchasing"
+msgstr "Compres"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:291
+msgid "No information regarding the ability to spend money"
+msgstr "No hi ha informació sobre capacitat de gastar diners"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:299
+msgid "Chat Between Users"
+msgstr "Xat entre usuaris"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:301
+msgid "No information regarding ways to chat with other users"
+msgstr "No hi ha informació sobre com xatejar amb altres usuaris"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:309
+msgid "Audio Chat Between Users"
+msgstr "Xat d'àudio entre usuaris"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:311
+msgid "No information regarding ways to talk with other users"
+msgstr "No hi ha informació sobre com parlar amb altres usuaris"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:319
+msgid "Contact Details"
+msgstr "Detalls de contacte"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:321
+msgid ""
+"No information regarding sharing of social network usernames or email "
+"addresses"
+msgstr ""
+"No hi ha informació sobre intercanvi de noms d'usuari de xarxes socials o "
+"adreces de correu electrònic"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:329
+msgid "Identifying Information"
+msgstr "Informació d'identificació"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:331
+msgid "No information regarding sharing of user information with third parties"
+msgstr ""
+"No hi ha informació sobre intercanvi d'informació de l'usuari amb tercers"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:339
+msgid "Location Sharing"
+msgstr "Compartició de la ubicació"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:341
+msgid "No information regarding sharing of physical location with other users"
+msgstr ""
+"No hi ha informació sobre ús compartit d'ubicació física amb altres usuaris"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:365
+msgid "Homosexuality"
+msgstr "Homosexualitat"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:367
+msgid "No information regarding references to homosexuality"
+msgstr "No hi ha informació sobre referències a l'homosexualitat"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:375
+msgid "Prostitution"
+msgstr "Prostitució"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:377
+msgid "No information regarding references to prostitution"
+msgstr "No hi ha informació sobre referències a la prostitució"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:385
+msgid "Adultery"
+msgstr "Adulteri"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:387
+msgid "No information regarding references to adultery"
+msgstr "No hi ha informació sobre referències a l'adulteri"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:395
+msgid "Sexualized Characters"
+msgstr "Personatges sexualitzats"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:397
+msgid "No information regarding sexualized characters"
+msgstr "No hi ha informació sobre personatges sexualitzats"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:405
+msgid "Desecration"
+msgstr "Profanació"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:407
+msgid "No information regarding references to desecration"
+msgstr "No hi ha informació sobre referències a la profanació"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:415
+msgid "Human Remains"
+msgstr "Restes humanes"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:417
+msgid "No information regarding visible dead human remains"
+msgstr "No hi ha informació sobre les restes humanes mortes visibles"
+
+#. TRANSLATORS: content rating title, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:425
+msgid "Slavery"
+msgstr "Esclavitud"
+
+#. TRANSLATORS: content rating description, see https://hughsie.github.io/oars/
+#: src/gs-age-rating-context-dialog.c:427
+msgid "No information regarding references to slavery"
+msgstr "No hi ha informació sobre referències a l'esclavitud"
+
+#: src/gs-age-rating-context-dialog.c:499
+msgid "Does not include references to drugs"
+msgstr "No inclou referències a drogues"
+
+#: src/gs-age-rating-context-dialog.c:501
+msgid ""
+"Does not include swearing, profanity, and other kinds of strong language"
+msgstr "No inclou paraulotes, blasfèmies i altres tipus de llenguatge fort"
+
+#: src/gs-age-rating-context-dialog.c:503
+msgid "Does not include ads or monetary transactions"
+msgstr "No inclou anuncis ni transaccions monetàries"
+
+#: src/gs-age-rating-context-dialog.c:505
+msgid "Does not include sex or nudity"
+msgstr "No inclou sexe ni nuesa"
+
+#: src/gs-age-rating-context-dialog.c:507
+msgid "Does not include uncontrolled chat functionality"
+msgstr "No inclou funcionalitat de xat no controlada"
+
+#: src/gs-age-rating-context-dialog.c:509
+msgid "Does not include violence"
+msgstr "No inclou violència"
+
+#: src/gs-age-rating-context-dialog.c:542
+msgid "Drugs"
+msgstr "Drogues"
+
+#: src/gs-age-rating-context-dialog.c:544
+msgid "Strong Language"
+msgstr "Llenguatge groller"
+
+#: src/gs-age-rating-context-dialog.c:546
+msgid "Money"
+msgstr "Diners"
+
+#: src/gs-age-rating-context-dialog.c:550
+msgid "Social"
+msgstr "Social"
+
+#: src/gs-age-rating-context-dialog.c:552
+msgid "Violence"
+msgstr "Violència"
+
+#: src/gs-age-rating-context-dialog.c:664
+#, c-format
+msgid "%s • %s"
+msgstr "%s • %s"
+
+#: src/gs-age-rating-context-dialog.c:939
+msgctxt "Age rating"
+msgid "All"
+msgstr "Tothom"
+
+#: src/gs-age-rating-context-dialog.c:952 src/gs-app-context-bar.c:215
+#: src/gs-storage-context-dialog.c:94
+msgid "?"
+msgstr "?"
+
+#: src/gs-age-rating-context-dialog.c:1013
+#, c-format
+msgid "%s has an unknown age rating"
+msgstr "%s té una qualificació d'edat desconeguda"
+
+#: src/gs-age-rating-context-dialog.c:1024
+#, c-format
+msgid "%s is suitable for everyone"
+msgstr "%s és adequat per a tothom"
+
+#: src/gs-age-rating-context-dialog.c:1028
+#, c-format
+msgid "%s is suitable for toddlers"
+msgstr "%s és adequat per als infants fins als 3 anys"
+
+#: src/gs-age-rating-context-dialog.c:1032
+#, c-format
+msgid "%s is suitable for young children"
+msgstr "%s és adequat per a infants fins als 5 anys"
+
+#: src/gs-age-rating-context-dialog.c:1036
+#, c-format
+msgid "%s is suitable for children"
+msgstr "%s és adequat per a infants"
+
+#: src/gs-age-rating-context-dialog.c:1040
+#, c-format
+msgid "%s is suitable for teenagers"
+msgstr "%s és adequat per a adolescents"
+
+#: src/gs-age-rating-context-dialog.c:1044
+#, c-format
+msgid "%s is suitable for adults"
+msgstr "%s és adequat per a adults"
+
+#: src/gs-age-rating-context-dialog.c:1049
+#, c-format
+msgid "%s is suitable for %s"
+msgstr "%s és adequat per a %s"
+
+#: src/gs-age-rating-context-dialog.ui:61
+#: src/gs-hardware-support-context-dialog.ui:63
+#: src/gs-safety-context-dialog.ui:130
+msgid "_How to contribute missing information"
+msgstr "_Com afegir-hi la informació que falta"
+
+#: lib/gs-app.c:5189
+msgid "Local file"
+msgstr "Fitxer local"
+
+#. TRANSLATORS: the first %s is replaced with an origin name;
+#. the second %s is replaced with the packaging format.
+#. Example string: "Local file (RPM)"
+#: lib/gs-app.c:5216 src/gs-safety-context-dialog.c:643
+#, c-format
+msgid "%s (%s)"
+msgstr "%s (%s)"
+
+#. Translators: This is a heading for a row showing the package name of an app (such as ‘gnome-software-46.0-1’).
+#: lib/gs-app.c:5292 src/gs-safety-context-dialog.c:833
+#: src/gs-safety-context-dialog.ui:92
+msgid "Package"
+msgstr "Paquet"
+
+#: src/gs-app-addon-row.c:115 src/gs-app-row.c:637 src/gs-details-page.c:631
+msgid "Pending install"
+msgstr "Instal·lació pendent"
+
+#: src/gs-app-addon-row.c:119 src/gs-app-row.c:641 src/gs-details-page.c:638
+msgid "Pending remove"
+msgstr "Eliminació pendent"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * shows the status of an app being downloaded
+#: src/gs-app-addon-row.c:131 src/gs-app-row.c:314 src/gs-details-page.c:624
+#: src/gs-details-page.ui:321
+msgid "Downloading"
+msgstr "S'està baixant"
+
+#: src/gs-app-addon-row.ui:29 src/gs-details-page.c:1516
+msgid "_Uninstall…"
+msgstr "_Desinstal·la…"
+
+#: src/gs-app-details-page.c:60
+msgid "Network"
+msgstr "Xarxa"
+
+#: src/gs-app-details-page.c:60
+msgid "Can communicate over the network"
+msgstr "Es pot comunicar per la xarxa"
+
+#: src/gs-app-details-page.c:61
+msgid "System Services"
+msgstr "Serveis del sistema"
+
+#: src/gs-app-details-page.c:61
+msgid "Can access D-Bus services on the system bus"
+msgstr "Pot accedir als serveis D-Bus al bus del sistema"
+
+#: src/gs-app-details-page.c:62
+msgid "Session Services"
+msgstr "Serveis de sessió"
+
+#: src/gs-app-details-page.c:62
+msgid "Can access D-Bus services on the session bus"
+msgstr "Pot accedir als serveis D-Bus al bus de la sessió"
+
+#: src/gs-app-details-page.c:64 src/gs-app-details-page.c:65
+#: src/gs-app-details-page.c:66 src/gs-app-details-page.c:67
+msgid "Devices"
+msgstr "Dispositius"
+
+#: src/gs-app-details-page.c:64
+msgid "Can access arbitrary devices such as webcams"
+msgstr "Pot accedir a dispositius arbitraris com ara càmeres web"
+
+#: src/gs-app-details-page.c:65 src/gs-app-context-bar.c:356
+#: src/gs-safety-context-dialog.c:248
+msgid "Can access input devices"
+msgstr "Pot accedir als dispositius d'entrada"
+
+#: src/gs-app-details-page.c:66 src/gs-app-context-bar.c:363
+msgid "Can access microphones and play audio"
+msgstr "Pot accedir als micròfons i reproduir sons"
+
+#: src/gs-app-details-page.c:67
+msgid "Can access system device files"
+msgstr "Pot accedir a fitxers de dispositiu del sistema"
+
+#: src/gs-app-details-page.c:68
+msgid "Screen contents"
+msgstr "Continguts de la pantalla"
+
+#: src/gs-app-details-page.c:68 src/gs-app-context-bar.c:377
+msgid "Can access screen contents"
+msgstr "Pot accedir als continguts de la pantalla"
+
+#: src/gs-app-details-page.c:69 src/gs-app-details-page.c:70
+msgid "Home folder"
+msgstr "Carpeta d'usuari"
+
+#: src/gs-app-details-page.c:69 src/gs-app-details-page.c:71
+#: src/gs-app-details-page.c:74 src/gs-app-details-page.c:147
+msgid "Can view, edit and create files"
+msgstr "Pot veure, editar i crear fitxers"
+
+#: src/gs-app-details-page.c:70 src/gs-app-details-page.c:72
+#: src/gs-app-details-page.c:75 src/gs-app-details-page.c:142
+msgid "Can view files"
+msgstr "Pot veure fitxers"
+
+#: src/gs-app-details-page.c:71 src/gs-app-details-page.c:72
+msgid "File system"
+msgstr "Sistema de fitxers"
+
+#: src/gs-app-details-page.c:74 src/gs-app-details-page.c:75
+#: plugins/flatpak/gs-flatpak-utils.c:443
+msgid "Downloads folder"
+msgstr "Carpeta de baixades"
+
+#: src/gs-app-details-page.c:76
+msgid "Settings"
+msgstr "Paràmetres"
+
+#: src/gs-app-details-page.c:76
+msgid "Can view and change any settings"
+msgstr "Pot veure i canviar qualsevol paràmetre"
+
+#: src/gs-app-details-page.c:77
+msgid "Legacy display system"
+msgstr "Sistema de visualització antic"
+
+#: src/gs-app-details-page.c:77
+msgid "Uses an old, insecure display system"
+msgstr "Usa un sistema antic i insegur de visualització"
+
+#: src/gs-app-details-page.c:78
+msgid "Sandbox escape"
+msgstr "Escapa de l'espai aïllat"
+
+#: src/gs-app-details-page.c:78
+msgid "Can escape the sandbox and circumvent any other restrictions"
+msgstr "Pot escapar-se de l'espai aïllat i eludir qualsevol altra restricció"
+
+#: src/gs-app-details-page.c:256
+msgid "Update Details"
+msgstr "Detalls de l'actualització"
+
+#: src/gs-app-details-page.ui:27 src/gs-app-row.c:709
+msgid "Requires additional permissions"
+msgstr "Requereix permisos addicionals"
+
+#: src/gs-app-reviews-dialog.c:134
+msgid "Invalid ratings data received from server"
+msgstr "S'ha rebut una resposta incorrecta del servidor de puntuacions"
+
+#: src/gs-app-reviews-dialog.c:137 src/gs-details-page.c:2976
+msgid "Could not communicate with ratings server"
+msgstr "No s'ha pogut connectar amb el servidor de puntuacions"
+
+#: src/gs-app-reviews-dialog.ui:23
+msgid "No reviews were found for this app."
+msgstr "No s'han trobat ressenyes per a esta aplicació."
+
+#: src/gs-app-reviews-dialog.ui:25
+msgid "No Reviews"
+msgstr "Cap ressenya"
+
+#: src/gs-app-version-history-dialog.ui:6 src/gs-details-page.ui:517
+msgid "Version History"
+msgstr "Historial de versions"
+
+#: src/gs-app-version-history-row.c:138
+#, c-format
+msgid "Version %s"
+msgstr "Versió %s"
+
+#: src/gs-app-version-history-row.c:145
+msgid "No details for this release"
+msgstr "No hi ha detalls per a esta versió"
+
+#: src/gs-application.c:151
+msgid "Uninstall the application (using application ID)"
+msgstr "Desinstal·la l'aplicació (utilitzant l'ID d'aplicació)"
+
+#: src/gs-application.c:156
+msgid "INTERACTION"
+msgstr "INTERACCIÓ"
+
+#: src/gs-application.c:158
+msgid "Show a local metainfo or appdata file"
+msgstr "Mostra un fitxer local de metainfo o appdata"
+
+#: src/gs-application.c:160
+msgid ""
+"Enable verbose debugging output (from the running instance, if already "
+"running)"
+msgstr ""
+"Activa l'eixida de depuració detallada (des de la instància en execució, si "
+"ja s'està executant)"
+
+#: src/gs-application.c:162
+msgid "Installs any pending updates in the background"
+msgstr "Instal·la les actualitzacions pendents en segon pla"
+
+#: src/gs-application.c:164
+msgid "Show the updates page and start checking for available updates"
+msgstr ""
+"Mostra la pàgina d'actualitzacions i comença a comprovar si hi ha "
+"actualitzacions disponibles"
+
+#: src/gs-application.c:166
+msgid "Show preferences"
+msgstr "Mostra les preferències"
+
+#: src/gs-application.c:475
+#, c-format
+msgid "Copyright © 2016–%d GNOME Software contributors"
+msgstr "Copyright © 2016-%d Contribuïdors de Programari del GNOME"
+
+#. TRANSLATORS: we tried to show an app that did not exist
+#: src/gs-application.c:768
+msgid "Sorry! There are no details for that application."
+msgstr "No hi ha detalls per a esta aplicació."
+
+#: src/gs-app-context-bar.c:173
+#, c-format
+msgid "Includes %s of data and %s of cache"
+msgstr "Inclou %s de dades i %s de memòria cau"
+
+#: src/gs-app-context-bar.c:176
+#, c-format
+msgid "Includes %s of data"
+msgstr "Inclou %s de dades"
+
+#: src/gs-app-context-bar.c:179
+#, c-format
+msgid "Includes %s of cache"
+msgstr "Inclou %s de memòria cau"
+
+#: src/gs-app-context-bar.c:182
+msgid "Cache and data usage unknown"
+msgstr "Es desconeix l'ús de la memòria cau i de les dades"
+
+#: src/gs-app-context-bar.c:200
+msgid "Needs no additional system downloads"
+msgstr "No cal cap baixada addicional del sistema"
+
+#: src/gs-app-context-bar.c:202
+msgid "Needs an unknown size of additional system downloads"
+msgstr "Necessita baixades del sistema addicionals de mida desconeguda"
+
+#: src/gs-app-context-bar.c:207
+#, c-format
+msgid "Needs %s of additional system downloads"
+msgstr "Necessita %s de baixades addicionals del sistema"
+
+#: src/gs-app-context-bar.c:221
+msgid "Size is unknown"
+msgstr "La mida és desconeguda"
+
+#: src/gs-app-context-bar.c:304
+msgid "No permissions"
+msgstr "Sense permisos"
+
+#: src/gs-app-context-bar.c:321
+msgid "Has network access"
+msgstr "Té accés a xarxa"
+
+#: src/gs-app-context-bar.c:328
+msgid "Uses non-portal system services"
+msgstr "Usa serveis del sistema sense portal"
+
+#: src/gs-app-context-bar.c:335
+msgid "Uses non-portal session services"
+msgstr "Usa serveis de sessió sense portal"
+
+#: src/gs-app-context-bar.c:342
+msgid "Can access some specific non-portal services"
+msgstr "Pot accedir a alguns fitxers específics sense portal"
+
+#: src/gs-app-context-bar.c:349
+msgid "Can access hardware devices"
+msgstr "Pot accedir a dispositius de maquinari"
+
+#: src/gs-app-context-bar.c:370
+msgid "Can access system devices"
+msgstr "Pot accedir a dispositius del sistema"
+
+#: src/gs-app-context-bar.c:389
+msgid "Can read/write all your data"
+msgstr "Pot llegir/escriure totes les vostres dades"
+
+#: src/gs-app-context-bar.c:401
+msgid "Can read all your data"
+msgstr "Pot llegir totes les vostres dades"
+
+#: src/gs-app-context-bar.c:408
+msgid "Can read/write your downloads"
+msgstr "Pot llegir/escriure les vostres baixades"
+
+#: src/gs-app-context-bar.c:415
+msgid "Can read your downloads"
+msgstr "Pot llegir les vostres baixades"
+
+#: src/gs-app-context-bar.c:422
+msgid "Can access some specific files"
+msgstr "Pot accedir a alguns fitxers específics"
+
+#: src/gs-app-context-bar.c:429 src/gs-safety-context-dialog.c:296
+msgid "Can access and change user settings"
+msgstr "Pot accedir i canviar la configuració de l'usuari"
+
+#: src/gs-app-context-bar.c:436 src/gs-safety-context-dialog.c:280
+msgid "Uses a legacy windowing system"
+msgstr "Usa un sistema antic de finestres"
+
+#: src/gs-app-context-bar.c:443 src/gs-safety-context-dialog.c:288
+msgid "Can acquire arbitrary permissions"
+msgstr "Pot adquirir permisos de forma arbitrària"
+
+#: src/gs-app-context-bar.c:455
+msgid "Software developer is verified"
+msgstr "El desenvolupador de l'aplicació està verificat"
+
+#: src/gs-app-context-bar.c:474 src/gs-safety-context-dialog.c:176
+msgid "Reviewed by OS distributor"
+msgstr "Revisat per un distribuïdor del SO"
+
+#: src/gs-app-context-bar.c:481 src/gs-safety-context-dialog.c:180
+#, c-format
+msgid "Reviewed by %s"
+msgstr "Revisat per %s"
+
+#: src/gs-app-context-bar.c:497 src/gs-safety-context-dialog.c:194
+msgid "Provided by a third party"
+msgstr "Proporcionada per un tercer"
+
+#: src/gs-app-context-bar.c:507
+msgid "Software no longer supported"
+msgstr "El programari ja no és compatible"
+
+#: src/gs-app-context-bar.c:519
+msgid "Auditable code"
+msgstr "Codi auditable"
+
+#: src/gs-app-context-bar.c:525
+msgid "Unknown license"
+msgstr "Llicència desconeguda"
+
+#: src/gs-app-context-bar.c:532
+msgid "Proprietary code"
+msgstr "Codi privatiu"
+
+#: src/gs-app-context-bar.c:539
+msgid "Special license"
+msgstr "Llicència especial"
+
+#: src/gs-app-context-bar.c:553 src/gs-app-context-bar.c:836
+msgid "; "
+msgstr "; "
+
+#: src/gs-app-context-bar.c:561
+msgid "Privileged"
+msgstr "Privilegiada"
+
+#: src/gs-app-context-bar.c:568
+msgid "Safe"
+msgstr "Segura"
+
+#: src/gs-app-context-bar.c:575
+msgid "Probably Safe"
+msgstr "Probablement segura"
+
+#: src/gs-app-context-bar.c:582
+msgid "Potentially Unsafe"
+msgstr "Potencialment insegura"
+
+#: src/gs-app-context-bar.c:589
+msgid "Unsafe"
+msgstr "Insegura"
+
+#: src/gs-app-context-bar.c:667 src/gs-app-context-bar.c:699
+#: src/gs-hardware-support-context-dialog.c:619
+msgid "Mobile Only"
+msgstr "Només mòbil"
+
+#: src/gs-app-context-bar.c:668
+msgid "Only works on a small screen"
+msgstr "Només funciona en una pantalla petita"
+
+#: src/gs-app-context-bar.c:673 src/gs-app-context-bar.c:706
+#: src/gs-app-context-bar.c:713 src/gs-app-context-bar.c:763
+#: src/gs-app-context-bar.c:768 src/gs-hardware-support-context-dialog.c:599
+msgid "Desktop Only"
+msgstr "Només en escriptori"
+
+#: src/gs-app-context-bar.c:674
+msgid "Only works on a large screen"
+msgstr "Només funciona en una pantalla gran"
+
+#: src/gs-app-context-bar.c:678 src/gs-hardware-support-context-dialog.c:637
+msgid "Screen Size Mismatch"
+msgstr "La mida de la pantalla no coincideix"
+
+#: src/gs-app-context-bar.c:679 src/gs-hardware-support-context-dialog.c:638
+msgid "Doesn’t support your current screen size"
+msgstr "No és compatible amb la mida de la pantalla actual"
+
+#: src/gs-app-context-bar.c:700 src/gs-hardware-support-context-dialog.c:690
+#: src/gs-hardware-support-context-dialog.c:696
+msgid "Requires a touchscreen"
+msgstr "Requereix una pantalla tàctil"
+
+#: src/gs-app-context-bar.c:707 src/gs-hardware-support-context-dialog.c:650
+#: src/gs-hardware-support-context-dialog.c:656
+msgid "Requires a keyboard"
+msgstr "Requereix un teclat"
+
+#: src/gs-app-context-bar.c:714
+msgid "Requires a mouse"
+msgstr "Requereix un ratolí"
+
+#: src/gs-app-context-bar.c:725
+msgid "Gamepad Needed"
+msgstr "Cal un comandament de joc"
+
+#: src/gs-app-context-bar.c:726
+msgid "Requires a gamepad to play"
+msgstr "Requereix un comandament de joc per a jugar"
+
+#: src/gs-app-context-bar.c:750
+msgid "Adaptive"
+msgstr "Adaptativa"
+
+#: src/gs-app-context-bar.c:751
+msgid "Works on phones, tablets and desktops"
+msgstr "Funciona en telèfons, tauletes i escriptoris"
+
+#: src/gs-app-context-bar.c:764
+msgid "Probably requires a keyboard or mouse"
+msgstr "Probablement requereix un teclat o un ratolí"
+
+#: src/gs-app-context-bar.c:769
+msgid "Works on desktops and laptops"
+msgstr "Funciona en escriptoris i portàtils"
+
+#: src/gs-app-context-bar.c:811
+msgid "Contains no age-inappropriate content"
+msgstr "No conté cap contingut inapropiat per a menors"
+
+#: src/gs-app-context-bar.c:859
+msgid "No age rating information available"
+msgstr "No hi ha informació de puntuació d'edat disponible"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * allows the app to be easily installed
+#: src/gs-app-row.c:241
+msgid "Visit Website"
+msgstr "Visiteu el lloc web"
+
+#. TRANSLATORS: this is a button in the updates panel
+#: src/gs-app-row.c:272
+msgid "Download"
+msgstr "Baixa"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * allows the app to be easily removed
+#: src/gs-app-row.c:283 src/gs-app-row.c:293
+msgid "Uninstall…"
+msgstr "Desinstal·la…"
+
+#. TRANSLATORS: this is a button next to the search results that
+#. * shows the status of an app being erased
+#: src/gs-app-row.c:307
+msgid "Uninstalling"
+msgstr "Desinstal·lació"
+
+#: src/gs-app-row.c:416 src/gs-app-row.ui:60
+msgid "Critical update"
+msgstr "Actualització crítica"
+
+#. TRANSLATORS: this refers to where the app came from
+#: src/gs-app-row.c:513 src/gs-shell-search-provider.c:295
+#, c-format
+msgid "Source: %s"
+msgstr "Font: %s"
+
+#: src/gs-app-row.c:716
+#, c-format
+msgid "Renamed from %s"
+msgstr "S'ha canviat el nom de %s"
+
+#: src/gs-app-row.c:753 src/gs-details-page.ui:540
+msgid "Stopped Receiving Updates"
+msgstr "S'ha parat de rebre actualitzacions"
+
+#: src/gs-app-row.ui:58 src/gs-os-update-page.c:143
+msgid "Critical Update"
+msgstr "Actualització crítica"
+
+#: src/gs-app-row.ui:229
+msgctxt "Single app"
+msgid "Installed"
+msgstr "Instal·lat"
+
+#: src/gs-app-translation-dialog.c:73
+#, c-format
+msgid "Help Translate %s"
+msgstr "Ajudeu a traduir %s"
+
+#: src/gs-app-translation-dialog.c:76
+#, c-format
+msgid ""
+"%s is designed, developed, and translated by an international community of "
+"contributors.\n"
+"\n"
+"This means that while it’s not yet available in your language, you can get "
+"involved and help translate it yourself."
+msgstr ""
+"%s està dissenyat, desenvolupat i traduït per una comunitat internacional de "
+"col·laboradors.\n"
+"\n"
+"Això vol dir que encara que no estiga disponible en la vostra llengua, podeu "
+"implicar-vos i ajudar a traduir-lo vosaltres mateixos."
+
+#: src/gs-app-translation-dialog.ui:6
+msgid "Translations"
+msgstr "Traduccions"
+
+#: src/gs-app-translation-dialog.ui:87
+msgid "_Translation Website"
+msgstr "_Lloc web de la traducció"
+
+#: lib/gs-appstream.c:490
+msgid "Release notes"
+msgstr "Notes de la versió"
+
+#. TRANSLATORS: This is a description for entering user/password
+#: src/gs-basic-auth-dialog.c:88
+#, c-format
+msgid "Login required remote %s (realm %s)"
+msgstr "Cal autenticació pel remot %s (regne %s)"
+
+#: src/gs-basic-auth-dialog.ui:6
+msgid "Login Required"
+msgstr "Cal autenticació"
+
+#: src/gs-basic-auth-dialog.ui:27
+msgid "_Login"
+msgstr "_Entra"
+
+#. Translators: Title for a login entry.
+#: src/gs-basic-auth-dialog.ui:45
+msgid "_User"
+msgstr "_Usuari"
+
+#. Translators: Title for a login entry.
+#: src/gs-basic-auth-dialog.ui:54
+msgid "_Password"
+msgstr "_Contrasenya"
+
+#. TRANSLATORS: this is a subcategory matching all the
+#. * different apps in the parent category, e.g. "Games"
+#: lib/gs-category.c:152
+msgctxt "Category"
+msgid "All"
+msgstr "Tot"
+
+#. Heading for recently updated apps on a category page
+#. Translators: This is a heading for software which has been recently released upstream.
+#: src/gs-category-page.ui:31 src/gs-overview-page.ui:60
+msgid "New & Updated"
+msgstr "Nou i actualitzat"
+
+#. Heading for web apps on a category page
+#: src/gs-category-page.ui:60
+msgid "Picks from the Web"
+msgstr "Selecció d'aplicacions web"
+
+#. Heading for the rest of the apps on a category page
+#: src/gs-category-page.ui:88
+msgid "Other Software"
+msgstr "Altre programari"
+
+#. TRANSLATORS: this is the summary of a notification that an app
+#. * has been successfully installed
+#. TRANSLATORS: this is the summary of a notification that a component
+#. * has been successfully installed
+#: src/gs-common.c:127 src/gs-common.c:150
+#, c-format
+msgid "%s Installed"
+msgstr "%s instal·lat"
+
+#. TRANSLATORS: an app has been installed, but
+#. * needs a reboot to complete the installation
+#: src/gs-common.c:131 src/gs-common.c:154
+msgid "A restart is required for the changes to take effect"
+msgstr "És necessari reiniciar per a què els canvis tinguen efecte"
+
+#. TRANSLATORS: this is the body of a notification that an app
+#. * has been successfully installed
+#: src/gs-common.c:135
+msgid "The app is ready to be used"
+msgstr "L'aplicació ja està a punt per a fer-se servir"
+
+#. TRANSLATORS: this is the summary of a notification that OS updates
+#. * have been successfully installed
+#: src/gs-common.c:143
+msgid "System Updates Installed"
+msgstr "S'han instal·lat les actualitzacions del sistema"
+
+#. TRANSLATORS: window title
+#: src/gs-common.c:268
+msgid "Install Software?"
+msgstr "Voleu instal·lar programari?"
+
+#. TRANSLATORS: window title
+#: src/gs-common.c:274
+msgid "Enable Software Repository?"
+msgstr "Voleu habilitar el repositori de programari?"
+
+#. TRANSLATORS: window title
+#. TRANSLATORS: "Enable Third-Party Software Repository?" is
+#. * the confirmation dialog title
+#: src/gs-common.c:276 src/gs-repos-dialog.c:240
+msgid "Enable Third-Party Software Repository?"
+msgstr "Voleu habilitar els repositoris de programari de tercers?"
+
+#: src/gs-common.c:307
+msgid "This software repository must be enabled to continue installation."
+msgstr ""
+"Cal habilitar este repositori de programari per a poder continuar amb la "
+"instal·lació."
+
+#. TRANSLATORS: this is button text to not ask about non-free content again
+#: src/gs-common.c:335
+msgid "Don’t _Warn Again"
+msgstr "_No tornes a avisar-me"
+
+#. TRANSLATORS: button text
+#: src/gs-common.c:344
+msgid "Enable and _Install"
+msgstr "H_abilita i instal·la"
+
+#. TRANSLATORS: button text
+#: src/gs-common.c:539 src/gs-updates-paused-banner.c:62
+msgid "_Close"
+msgstr "_Tanca"
+
+#: src/gs-common.c:571
+msgid "Details copied to clipboard"
+msgstr "S'han copiat els detalls al porta-retalls"
+
+#: src/gs-common.c:651
+msgid "_Accept"
+msgstr "Acce_pta"
+
+#. TRANSLATORS: we've just live-updated some apps
+#: src/gs-common.c:799
+msgid "An update has been installed"
+msgid_plural "Updates have been installed"
+msgstr[0] "S'ha instal·lat una actualització"
+msgstr[1] "S'han instal·lat actualitzacions"
+
+#. TRANSLATORS: we've just uninstalled some apps
+#: src/gs-common.c:809
+msgid "An app has been uninstalled"
+msgid_plural "Apps have been uninstalled"
+msgstr[0] "S'ha desinstal·lat una aplicació"
+msgstr[1] "S'han desinstal·lat algunes aplicacions"
+
+#. TRANSLATORS: the new apps will not be run until we restart
+#: src/gs-common.c:815
+msgid "A restart is required for it to take effect"
+msgid_plural "A restart is required for them to take effect"
+msgstr[0] "És necessari reiniciar per a què el canvi tinga efecte"
+msgstr[1] "És necessari reiniciar per a què els canvis tinguen efecte"
+
+#. TRANSLATORS: something happened less than a day ago
+#: src/gs-common.c:917
+msgid "Today"
+msgstr "Hui"
+
+#. TRANSLATORS: something happened more than a day ago but less than 2 days ago
+#: src/gs-common.c:920
+msgid "Yesterday"
+msgstr "Ahir"
+
+#: src/gs-common.c:922
+#, c-format
+msgid "%d day ago"
+msgid_plural "%d days ago"
+msgstr[0] "Fa %d dia"
+msgstr[1] "Fa %d dies"
+
+#: src/gs-common.c:926
+#, c-format
+msgid "%d week ago"
+msgid_plural "%d weeks ago"
+msgstr[0] "Fa %d setmana"
+msgstr[1] "Fa %d setmanes"
+
+#: src/gs-common.c:930
+#, c-format
+msgid "%d month ago"
+msgid_plural "%d months ago"
+msgstr[0] "Fa %d mes"
+msgstr[1] "Fa %d mesos"
+
+#: src/gs-common.c:934
+#, c-format
+msgid "%d year ago"
+msgid_plural "%d years ago"
+msgstr[0] "Fa %d any"
+msgstr[1] "Fa %d anys"
+
+#. TRANSLATORS: something happened less than 5 minutes ago
+#: src/gs-common.c:991
+msgid "Just now"
+msgstr "Ara mateix"
+
+#: src/gs-common.c:993
+#, c-format
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] "Fa %d minut"
+msgstr[1] "Fa %d minuts"
+
+#: src/gs-common.c:995
+#, c-format
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] "Fa %d hora"
+msgstr[1] "Fa %d hores"
+
+#: src/gs-common.c:1358
+#, c-format
+msgctxt "format-size"
+msgid "%s %s"
+msgstr "%s %s"
+
+#: src/gs-common.c:1488
+#, c-format
+msgid "Use the %s System Service"
+msgstr "Usa el servei del sistema %s"
+
+#: src/gs-common.c:1491
+#, c-format
+msgid "Use the %s Session Service"
+msgstr "Usa el servei de sessió %s"
+
+#: src/gs-common.c:1494
+#, c-format
+msgid "Use the %s Service"
+msgstr "Usa el servei %s"
+
+#: src/gs-common.c:1515
+msgid "Can see the non-portal service"
+msgstr "Pot veure el servei sense portal"
+
+#: src/gs-common.c:1517
+msgid "Can talk to the non-portal service"
+msgstr "Pot comunicar-se amb el servei sense portal"
+
+#: src/gs-common.c:1519
+msgid "Can own the non-portal service"
+msgstr "Pot gestionar el servei sense portal"
+
+#: lib/gs-desktop-data.c:263
+msgid "Create"
+msgstr "Creació"
+
+#: lib/gs-desktop-data.c:265
+msgid "Work"
+msgstr "Treball"
+
+#: lib/gs-desktop-data.c:267
+msgid "Play"
+msgstr "Jocs"
+
+#: lib/gs-desktop-data.c:269
+msgid "Socialize"
+msgstr "Socialització"
+
+#: lib/gs-desktop-data.c:271
+msgid "Learn"
+msgstr "Aprendre"
+
+#: lib/gs-desktop-data.c:273
+msgid "Develop"
+msgstr "Desenvolupament"
+
+#: lib/gs-desktop-data.c:276
+msgid "Codecs"
+msgstr "Còdecs"
+
+#: lib/gs-desktop-data.c:278
+msgid "Hardware Drivers"
+msgstr "Controladors de maquinari"
+
+#: lib/gs-desktop-data.c:280
+msgid "Fonts"
+msgstr "Tipus de lletra"
+
+#: lib/gs-desktop-data.c:282
+msgid "Input Sources"
+msgstr "Fonts d'entrada"
+
+#: lib/gs-desktop-data.c:284
+msgid "Language Packs"
+msgstr "Paquets d'idioma"
+
+#: lib/gs-desktop-data.c:286
+msgid "Localization"
+msgstr "Localització"
+
+#. TRANSLATORS: this is a what we use in notifications if the app's name is unknown
+#: src/gs-dbus-helper.c:312
+msgid "An app"
+msgstr "Una aplicació"
+
+#: src/gs-description-box.c:97
+msgid "_Show Less"
+msgstr "_Mostra'n menys"
+
+#: src/gs-details-page.c:629
+msgid "Requires restart to finish install"
+msgstr "Requereix reiniciar per a acabar la instal·lació"
+
+#: src/gs-details-page.c:636
+msgid "Requires restart to finish remove"
+msgstr "Requereix reiniciar per a finalitzar la supressió"
+
+#: src/gs-details-page.c:650 src/gs-details-page.c:703
+msgid "Uninstalling…"
+msgstr "S'està desinstal·lant…"
+
+#. TRANSLATORS: This is a label on top of the app's progress
+#. * bar to inform the user that the app should be installed soon
+#: src/gs-details-page.c:657
+msgid "Pending installation…"
+msgstr "Pendent d'instal·lació…"
+
+#. TRANSLATORS: This is a label on top of the app's progress
+#. * bar to inform the user that the app should be updated soon
+#: src/gs-details-page.c:664
+msgid "Pending update…"
+msgstr "Pendent d'actualització…"
+
+#: src/gs-details-page.c:697
+msgid "Downloading…"
+msgstr "S'està baixant…"
+
+#: src/gs-details-page.c:700
+msgid "Preparing…"
+msgstr "S'està preparant…"
+
+#: src/gs-details-page.c:782
+#, c-format
+msgid "%s is not installed, but it still has data present."
+msgstr "%s no està instal·lat, però encara en queden dades."
+
+#: src/gs-details-page.c:1422 src/gs-toast.c:65
+msgid "_Restart"
+msgstr "_Reinicia"
+
+#: src/gs-details-page.c:1661
+#, c-format
+msgid "%s will appear in US English"
+msgstr "%s apareixerà en anglés americà"
+
+#: src/gs-details-page.c:1669
+msgid "This app will appear in US English"
+msgstr "Esta aplicació apareixerà en anglés americà"
+
+#: src/gs-details-page.c:1671
+msgid "This software will appear in US English"
+msgstr "Este programari apareixerà en anglés americà"
+
+#: src/gs-details-page.c:1706 src/gs-details-page.ui:36
+msgid "Help _Translate"
+msgstr "_Ajudeu a traduir-la"
+
+#: src/gs-details-page.c:1748
+#, c-format
+msgid "Other Apps by %s"
+msgstr "Altres aplicacions de %s"
+
+#: src/gs-details-page.c:1786
+#, c-format
+msgid "Developer %s has proven the ownership of %s"
+msgstr "El desenvolupador %s ha demostrat la propietat de %s"
+
+#: src/gs-details-page.c:1789
+#, c-format
+msgid "Developer has proven the ownership of %s"
+msgstr "El desenvolupador ha demostrat la propietat de %s"
+
+#: src/gs-details-page.c:2225
+msgid "This app is no longer receiving updates, including security fixes"
+msgstr ""
+"Esta aplicació ja no rep actualitzacions, ni tampoc correccions de seguretat"
+
+#: src/gs-details-page.c:2226
+msgid ""
+"This app is already provided by your distribution and should not be replaced."
+msgstr ""
+"Esta aplicació ja es proporciona amb la vostra distribució i no heu de "
+"substituir-la."
+
+#: src/gs-details-page.c:2227
+msgid ""
+"This app doesn’t provide any links to a website, code repository or issue "
+"tracker."
+msgstr ""
+"Esta aplicació no proporciona cap enllaç a un lloc web, repositori de codi o "
+"sistema de gestió d'incidents."
+
+#: src/gs-details-page.c:2229
+msgid "This software is no longer receiving updates, including security fixes"
+msgstr ""
+"Este programari ja no rep actualitzacions, ni tampoc correccions de seguretat"
+
+#: src/gs-details-page.c:2231
+msgid ""
+"This software doesn’t provide any links to a website, code repository or "
+"issue tracker."
+msgstr ""
+"Este programari no proporciona cap enllaç a un lloc web, repositori de codi "
+"o sistema de gestió d'incidents."
+
+#: src/gs-details-page.c:2973
+msgid "Invalid review response received from server"
+msgstr "S'ha rebut una resposta incorrecta del servidor de ressenyes"
+
+#: src/gs-details-page.c:2983
+#, c-format
+msgid "Failed to submit review for “%s”: %s"
+msgstr "No s'ha pogut enviar la ressenya de «%s»: %s"
+
+#: src/gs-details-page.c:2997
+msgid "Review submitted successfully"
+msgstr "La ressenya s’ha enviat correctament"
+
+#: src/gs-details-page.ui:22
+msgid "Loading App Details"
+msgstr "S'estan carregant els detalls de l'aplicació"
+
+#: src/gs-details-page.ui:151
+msgid "Verified"
+msgstr "Verificat"
+
+#. TRANSLATORS: button text in the header when an app can be erased
+#: src/gs-details-page.ui:259 src/gs-details-page.ui:269
+msgid "Uninstall"
+msgstr "Desinstal·la"
+
+#: src/gs-details-page.ui:611
+msgid "This app can only be used when there is an active internet connection."
+msgstr ""
+"Esta aplicació només es pot fer servir si hi ha una connexió activa a "
+"Internet."
+
+#: src/gs-details-page.ui:634
+msgid "Software Repository Included"
+msgstr "S'inclou repositori de programari"
+
+#: src/gs-details-page.ui:644
+msgid ""
+"This app includes a software repository which provides updates, as well as "
+"access to other software."
+msgstr ""
+"L'aplicació inclou un repositori de programari que proporciona "
+"actualitzacions així com accés a altre programari."
+
+#: src/gs-details-page.ui:672
+msgid "No Software Repository Included"
+msgstr "No s'inclouen repositoris de programari"
+
+#: src/gs-details-page.ui:682
+msgid ""
+"This app does not include a software repository. It will not be updated with "
+"new versions."
+msgstr ""
+"L'aplicació no inclou cap repositori de programari. No s'actualitzarà a "
+"versions més noves."
+
+#. Translators: a repository file used for installing software has been discovered.
+#: src/gs-details-page.ui:741
+msgid "Software Repository Identified"
+msgstr "S'ha identificat un repositori de programari"
+
+#: src/gs-details-page.ui:751
+msgid ""
+"Adding this software repository will give you access to additional software "
+"and upgrades."
+msgstr ""
+"En afegir este repositori de programari tindreu accés a programari i "
+"actualitzacions addicionals."
+
+#: src/gs-details-page.ui:758
+msgid "Only use software repositories that you trust."
+msgstr "Utilitzeu només fonts de programari de confiança."
+
+#: src/gs-details-page.ui:799
+msgid "Clear app data"
+msgstr "Elimina les dades de l'aplicació"
+
+#: src/gs-details-page.ui:816
+msgid "D_elete Data"
+msgstr "_Esborra les dades"
+
+#: src/gs-details-page.ui:892
+msgid "No Metadata"
+msgstr "Sense metadades"
+
+#: src/gs-details-page.ui:929
+msgid "Project _Website"
+msgstr "Lloc _web del projecte"
+
+#: src/gs-details-page.ui:961
+msgid "Contribute _Translations"
+msgstr "_Col·laboreu a la traducció"
+
+#: src/gs-details-page.ui:977
+msgid "_Report an Issue"
+msgstr "_Informeu d'un problema"
+
+#: src/gs-details-page.ui:993
+msgid "_Help"
+msgstr "_Ajuda"
+
+#. Translators: This is a verb, used on a button to ‘contact the developer’
+#: src/gs-details-page.ui:1009
+msgctxt "verb"
+msgid "_Contact"
+msgstr "_Contacteu"
+
+#. Translators: Button opening a dialog where the users can write and publish their opinions about the apps.
+#: src/gs-details-page.ui:1090
+msgid "Write R_eview"
+msgstr "_Escriviu una ressenya"
+
+#. Translators: Button opening a dialog showing all reviews for an app.
+#: src/gs-details-page.ui:1107
+msgid "All Reviews"
+msgstr "Totes les ressenyes"
+
+#: src/gs-details-page.ui:1179
+msgid "Unable to Show App Details"
+msgstr "No es poden mostrar els detalls de l'aplicació"
+
+#: src/gs-extras-page.c:312
+msgid "Requested software not found"
+msgstr "No s'ha trobat el programari sol·licitat"
+
+#: src/gs-extras-page.c:314
+msgid "Failed to find requested software"
+msgstr "No s'ha pogut trobar el programari demanat"
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:503
+#, c-format
+msgid "No apps are available that provide the file %s."
+msgstr "No s'ha trobat cap aplicació disponible que proporcione el fitxer %s."
+
+#. TRANSLATORS: first %s is the codec name, and second %s is a
+#. * hyperlink with the "on the website" text
+#: src/gs-extras-page.c:507 src/gs-extras-page.c:518 src/gs-extras-page.c:529
+#, c-format
+msgid ""
+"Information about %s, as well as options for how to get missing apps might "
+"be found %s."
+msgstr ""
+"Informació sobre %s, així com opcions per a saber com obtindre aplicacions "
+"que falten poden trobar-se %s."
+
+#. TRANSLATORS: this is when we know about an app or
+#. * addon, but it can't be listed for some reason
+#: src/gs-extras-page.c:514 src/gs-extras-page.c:536
+#, c-format
+msgid "No apps are available for %s support."
+msgstr ""
+"No s'ha trobat cap aplicació disponible per a la compatibilitat amb %s."
+
+#. TRANSLATORS: first %s is the codec name, and second %s is a
+#. * hyperlink with the "on the website" text
+#: src/gs-extras-page.c:540
+#, c-format
+msgid ""
+"Information about %s, as well as options for how to get an app that can "
+"support this format might be found %s."
+msgstr ""
+"Informació sobre %s, així com opcions per a saber com obtindre una aplicació "
+"que puga reproduir este format poden trobar-se %s."
+
+#. TRANSLATORS: hyperlink title
+#: src/gs-extras-page.c:630
+msgid "the documentation"
+msgstr "la documentació"
+
+#. TRANSLATORS: no codecs were found. The first %s will be replaced by actual codec name(s),
+#. the second %s is the app name, which requested the codecs, the third %s is a link titled "the documentation"
+#: src/gs-extras-page.c:636
+#, c-format
+msgid ""
+"Unable to find the %s requested by %s. Please see %s for more information."
+msgid_plural ""
+"Unable to find the %s requested by %s. Please see %s for more information."
+msgstr[0] ""
+"No s'ha pogut trobar %s sol·licitat per %s. Per a més informació consulteu "
+"%s."
+msgstr[1] ""
+"No s'han pogut trobar %s sol·licitades per %s. Per a més informació "
+"consulteu %s."
+
+#. TRANSLATORS: no codecs were found. First %s will be replaced by actual codec name(s), second %s is a link titled "the documentation"
+#: src/gs-extras-page.c:645
+#, c-format
+msgid ""
+"Unable to find the %s you were searching for. Please see %s for more "
+"information."
+msgid_plural ""
+"Unable to find the %s you were searching for. Please see %s for more "
+"information."
+msgstr[0] ""
+"No s'han pogut trobar %s que cercàveu. Per a més informació consulteu %s."
+msgstr[1] ""
+"No s'han pogut trobar %s que cercàveu. Per a més informació consulteu %s."
+
+#: src/gs-extras-page.c:1541
+msgid "Install _All"
+msgstr "Instal·la-ho _Tot"
+
+#: src/gs-extras-page.ui:81
+msgid "No Results Found"
+msgstr "No s'ha trobat cap resultat"
+
+#: src/gs-extras-page.ui:93
+msgid "Unable To Perform Search"
+msgstr "No s'ha pogut realitzar la cerca"
+
+#: src/gs-hardware-support-context-dialog.c:593
+#: src/gs-hardware-support-context-dialog.c:602
+msgid "Desktop Support"
+msgstr "Compatibilitat amb escriptori"
+
+#: src/gs-hardware-support-context-dialog.c:594
+#: src/gs-hardware-support-context-dialog.c:603
+msgid "Supports being used on a large screen"
+msgstr "Es pot utilitzar en una pantalla gran"
+
+#: src/gs-hardware-support-context-dialog.c:596
+msgid "Desktop Support Unknown"
+msgstr "Compatibilitat amb escriptori desconeguda"
+
+#: src/gs-hardware-support-context-dialog.c:597
+msgid "Not enough information to know if large screens are supported"
+msgstr ""
+"No hi ha prou informació per a saber si és compatible amb pantalles grans"
+
+#: src/gs-hardware-support-context-dialog.c:600
+msgid "Requires a large screen"
+msgstr "Requereix una pantalla gran"
+
+#: src/gs-hardware-support-context-dialog.c:605
+msgid "Desktop Not Supported"
+msgstr "No és compatible amb escriptori"
+
+#: src/gs-hardware-support-context-dialog.c:606
+msgid "Cannot be used on a large screen"
+msgstr "No pot ser usat en una pantalla gran"
+
+#: src/gs-hardware-support-context-dialog.c:613
+#: src/gs-hardware-support-context-dialog.c:622
+msgid "Mobile Support"
+msgstr "Compatibilitat amb mòbil"
+
+#: src/gs-hardware-support-context-dialog.c:614
+#: src/gs-hardware-support-context-dialog.c:623
+msgid "Supports being used on a small screen"
+msgstr "Es pot utilitzar en una pantalla petita"
+
+#: src/gs-hardware-support-context-dialog.c:616
+msgid "Mobile Support Unknown"
+msgstr "Compatibilitat amb mòbil desconeguda"
+
+#: src/gs-hardware-support-context-dialog.c:617
+msgid "Not enough information to know if small screens are supported"
+msgstr ""
+"No hi ha prou informació per a saber si és compatible amb pantalles petites"
+
+#: src/gs-hardware-support-context-dialog.c:620
+msgid "Requires a small screen"
+msgstr "Requereix una pantalla petita"
+
+#: src/gs-hardware-support-context-dialog.c:625
+msgid "Mobile Not Supported"
+msgstr "No és compatible amb mòbil"
+
+#: src/gs-hardware-support-context-dialog.c:626
+msgid "Cannot be used on a small screen"
+msgstr "No es pot utilitzar amb una pantalla petita"
+
+#: src/gs-hardware-support-context-dialog.c:649
+#: src/gs-hardware-support-context-dialog.c:658
+msgid "Keyboard Support"
+msgstr "Compatibilitat de teclat"
+
+#: src/gs-hardware-support-context-dialog.c:652
+msgid "Keyboard Support Unknown"
+msgstr "Compatibilitat de teclat desconeguda"
+
+#: src/gs-hardware-support-context-dialog.c:653
+msgid "Not enough information to know if keyboards are supported"
+msgstr "No hi ha prou informació per a saber si és compatible amb teclats"
+
+#: src/gs-hardware-support-context-dialog.c:655
+msgid "Keyboard Required"
+msgstr "Requereix teclat"
+
+#: src/gs-hardware-support-context-dialog.c:659
+msgid "Supports keyboards"
+msgstr "Compatible amb teclats"
+
+#: src/gs-hardware-support-context-dialog.c:661
+msgid "Keyboard Not Supported"
+msgstr "No és compatible amb teclat"
+
+#: src/gs-hardware-support-context-dialog.c:662
+msgid "Cannot be used with a keyboard"
+msgstr "No es pot usar amb un teclat"
+
+#: src/gs-hardware-support-context-dialog.c:669
+#: src/gs-hardware-support-context-dialog.c:678
+msgid "Mouse Support"
+msgstr "Compatibilitat amb ratolí"
+
+#: src/gs-hardware-support-context-dialog.c:670
+#: src/gs-hardware-support-context-dialog.c:676
+msgid "Requires a mouse or pointing device"
+msgstr "Requereix un ratolí o un dispositiu assenyalador"
+
+#: src/gs-hardware-support-context-dialog.c:672
+msgid "Mouse Support Unknown"
+msgstr "Compatibilitat amb ratolí desconeguda"
+
+#: src/gs-hardware-support-context-dialog.c:673
+msgid ""
+"Not enough information to know if mice or pointing devices are supported"
+msgstr ""
+"No hi ha prou informació per a saber si és compatible amb ratolins o "
+"dispositius assenyaladors"
+
+#: src/gs-hardware-support-context-dialog.c:675
+msgid "Mouse Required"
+msgstr "Requereix un ratolí"
+
+#: src/gs-hardware-support-context-dialog.c:679
+msgid "Supports mice and pointing devices"
+msgstr "És compatible amb ratolins i dispositius assenyaladors"
+
+#: src/gs-hardware-support-context-dialog.c:681
+msgid "Mouse Not Supported"
+msgstr "No és compatible amb ratolí"
+
+#: src/gs-hardware-support-context-dialog.c:682
+msgid "Cannot be used with a mouse or pointing device"
+msgstr "No es pot usar amb un ratolí o un dispositiu assenyalador"
+
+#: src/gs-hardware-support-context-dialog.c:689
+#: src/gs-hardware-support-context-dialog.c:698
+msgid "Touchscreen Support"
+msgstr "Compatibilitat amb pantalla tàctil"
+
+#: src/gs-hardware-support-context-dialog.c:692
+msgid "Touchscreen Support Unknown"
+msgstr "Compatibilitat amb pantalla tàctil desconeguda"
+
+#: src/gs-hardware-support-context-dialog.c:693
+msgid "Not enough information to know if touchscreens are supported"
+msgstr ""
+"No hi ha prou informació per a saber si és compatible amb pantalles tàctils"
+
+#: src/gs-hardware-support-context-dialog.c:695
+msgid "Touchscreen Required"
+msgstr "Requereix pantalla tàctil"
+
+#: src/gs-hardware-support-context-dialog.c:699
+msgid "Supports touchscreens"
+msgstr "Compatible amb pantalla tàctil"
+
+#: src/gs-hardware-support-context-dialog.c:701
+msgid "Touchscreen Not Supported"
+msgstr "No és compatible amb pantalla tàctil"
+
+#: src/gs-hardware-support-context-dialog.c:702
+msgid "Cannot be used with a touchscreen"
+msgstr "No pot ser usat en una pantalla tàctil"
+
+#: src/gs-hardware-support-context-dialog.c:715
+msgid "Gamepad Required"
+msgstr "Requereix un comandament de joc"
+
+#: src/gs-hardware-support-context-dialog.c:716
+msgid "Requires a gamepad"
+msgstr "Requereix un comandament de joc"
+
+#: src/gs-hardware-support-context-dialog.c:718
+msgid "Gamepad Support"
+msgstr "Compatibilitat amb comandament de joc"
+
+#: src/gs-hardware-support-context-dialog.c:719
+msgid "Supports gamepads"
+msgstr "Compatible amb comandaments de joc"
+
+#: src/gs-hardware-support-context-dialog.c:728
+#, c-format
+msgid "%s probably works on this device"
+msgstr "%s probablement funciona en este dispositiu"
+
+#: src/gs-hardware-support-context-dialog.c:735
+#, c-format
+msgid "%s works on this device"
+msgstr "%s funciona en este dispositiu"
+
+#: src/gs-hardware-support-context-dialog.c:742
+#, c-format
+msgid "%s possibly works on this device"
+msgstr "%s probablement funciona en este dispositiu"
+
+#: src/gs-hardware-support-context-dialog.c:749
+#, c-format
+msgid "%s will not work properly on this device"
+msgstr "%s no funcionarà correctament en este dispositiu"
+
+#: src/gs-hardware-support-context-dialog.c:756
+#, c-format
+msgid "%s will not work on this device"
+msgstr "%s no funcionarà en este dispositiu"
+
+#. Translators: This is the title of the dialog which contains information about the hardware support/requirements of an app
+#: src/gs-hardware-support-context-dialog.ui:6
+msgid "Hardware Support"
+msgstr "Compatibilitat amb maquinari"
+
+#: src/gs-installed-page.c:697
+msgctxt "List of installed apps"
+msgid "Installed"
+msgstr "Instal·lat"
+
+#: src/gs-installed-page.ui:46
+msgid "In Progress"
+msgstr "En curs"
+
+#: src/gs-installed-page.ui:66 plugins/flatpak/gs-flatpak-utils.c:105
+msgid "Apps"
+msgstr "Aplicacions"
+
+#: src/gs-installed-page.ui:86
+msgid "Web Apps"
+msgstr "Aplicacions web"
+
+#: src/gs-installed-page.ui:106
+msgid "System Apps"
+msgstr "Aplicacions del sistema"
+
+#: src/gs-installed-updates-dialog.ui:61
+msgid "No Updates Installed"
+msgstr "No s'han instal·lat actualitzacions"
+
+#: src/gs-license-tile.c:109
+msgid "Community Built"
+msgstr "Creat per la comunitat"
+
+#: src/gs-license-tile.c:120 src/gs-license-tile.ui:87
+msgid "_Get Involved"
+msgstr "_Involucreu-vos-hi"
+
+#: src/gs-license-tile.c:128
+#, c-format
+msgid ""
+"This app is developed in the open by an international community, and "
+"released under the <a href=\"%s\">%s license</a>.\n"
+"\n"
+"You can participate and help make it even better."
+msgstr ""
+"Esta aplicació es desenvolupa en obert per una comunitat internacional, i es "
+"publica sota la <a href=\"%s\">llicència %s</a>.\n"
+"\n"
+"Podeu participar i ajudar a millorar-la encara més."
+
+#: src/gs-license-tile.c:135
+#, c-format
+msgid ""
+"This app is developed in the open by an international community, and "
+"released under the %s license.\n"
+"\n"
+"You can participate and help make it even better."
+msgstr ""
+"Esta aplicació es desenvolupa en obert per una comunitat internacional, i es "
+"publica sota la llicència %s.\n"
+"\n"
+"Podeu participar i ajudar a millorar-la encara més."
+
+#: src/gs-license-tile.c:142
+#, c-format
+msgid ""
+"This software is developed in the open by an international community, and "
+"released under the <a href=\"%s\">%s license</a>.\n"
+"\n"
+"You can participate and help make it even better."
+msgstr ""
+"Este programari es desenvolupa en obert per una comunitat internacional, i "
+"es publica sota la <a href=\"%s\">llicència %s</a>.\n"
+"\n"
+"Podeu participar i ajudar a millorar-lo encara més."
+
+#: src/gs-license-tile.c:149
+#, c-format
+msgid ""
+"This software is developed in the open by an international community, and "
+"released under the %s license.\n"
+"\n"
+"You can participate and help make it even better."
+msgstr ""
+"Este programari es desenvolupa en obert per una comunitat internacional, i "
+"es publica sota la llicència %s.\n"
+"\n"
+"Podeu participar i ajudar a millorar-lo encara més."
+
+#: src/gs-license-tile.c:155 src/gs-safety-context-dialog.c:495
+msgid "Unknown License"
+msgstr "Llicència desconeguda"
+
+#: src/gs-license-tile.c:164
+msgid ""
+"This app does not specify what license it is developed under, and may be "
+"proprietary. It may be insecure in ways that are hard to detect, and it may "
+"change without oversight.\n"
+"\n"
+"You may or may not be able to contribute to this app."
+msgstr ""
+"Esta aplicació no especifica amb quina llicència es desenvolupa i podria ser "
+"propietària. Pot ser insegura en formes difícils de detectar, i pot canviar "
+"sense supervisió.\n"
+"\n"
+"És possible que no pugueu contribuir a esta aplicació."
+
+#: src/gs-license-tile.c:168
+msgid ""
+"This software does not specify what license it is developed under, and may "
+"be proprietary. It may be insecure in ways that are hard to detect, and it "
+"may change without oversight.\n"
+"\n"
+"You may or may not be able to contribute to this software."
+msgstr ""
+"Este programari no especifica amb quina llicència es desenvolupa i podria "
+"ser propietària. Pot ser insegur en formes difícils de detectar, i pot "
+"canviar sense supervisió.\n"
+"\n"
+"És possible que no pugueu contribuir a este programari."
+
+#: src/gs-license-tile.c:182
+msgid ""
+"This app is not developed in the open, so only its developers know how it "
+"works. It may be insecure in ways that are hard to detect, and it may change "
+"without oversight.\n"
+"\n"
+"You may not be able to contribute to this app."
+msgstr ""
+"Esta aplicació no està desenvolupada en obert, de manera que només els seus "
+"desenvolupadors saben com funciona. Pot ser insegura en formes difícils de "
+"detectar, i pot canviar sense supervisió.\n"
+"\n"
+"És possible que no pugueu contribuir a esta aplicació."
+
+#: src/gs-license-tile.c:186
+msgid ""
+"This software is not developed in the open, so only its developers know how "
+"it works. It may be insecure in ways that are hard to detect, and it may "
+"change without oversight.\n"
+"\n"
+"You may not be able to contribute to this software."
+msgstr ""
+"Este programari no es desenvolupa en obert, de manera que només els seus "
+"desenvolupadors saben com funciona. Podria ser insegur, o fer activament "
+"coses inadequades que són difícils de detectar o previndre.\n"
+"\n"
+"Potser no podeu contribuir a este programari."
+
+#: src/gs-license-tile.c:197 src/gs-safety-context-dialog.c:532
+msgid "Special License"
+msgstr "Llicència especial"
+
+#: src/gs-license-tile.c:208
+#, c-format
+msgid ""
+"This app is developed under the special license <a href=\"%s\">%s</a>.\n"
+"\n"
+"You may or may not be able to contribute to this app."
+msgstr ""
+"Esta aplicació es desenvolupa sota la llicència especial <a href=\"%s\">%s</"
+"a>.\n"
+"\n"
+"És possible que no pugueu contribuir a esta aplicació."
+
+#: src/gs-license-tile.c:215
+#, c-format
+msgid ""
+"This app is developed under the special license “%s”.\n"
+"\n"
+"You may or may not be able to contribute to this app."
+msgstr ""
+"Esta aplicació es desenvolupa sota la llicència especial «%s».\n"
+"\n"
+"És possible que no pugueu contribuir a esta aplicació."
+
+#: src/gs-license-tile.c:222
+#, c-format
+msgid ""
+"This software is developed under the special license <a href=\"%s\">%s</a>.\n"
+"\n"
+"You may or may not be able to contribute to this software."
+msgstr ""
+"Este programari es desenvolupa sota la llicència especial <a href=\"%s\">%s</"
+"a>.\n"
+"\n"
+"És possible que no pugueu contribuir a este programari."
+
+#: src/gs-license-tile.c:230
+#, c-format
+msgid ""
+"This software is developed under the special license “%s”.\n"
+"\n"
+"You may or may not be able to contribute to this software."
+msgstr ""
+"Este programari es desenvolupa sota la llicència especial «%s».\n"
+"\n"
+"És possible que no pugueu contribuir a este programari."
+
+#. TRANSLATORS: initial start
+#: src/gs-loading-page.c:80
+msgid "Refreshing Data"
+msgstr "S'estan actualitzant les dades"
+
+#: src/gs-loading-page.ui:12
+msgid "Starting Up"
+msgstr "S'està iniciant"
+
+#. Translators: It's like a beta version of the software, a test version
+#: src/gs-origin-popover-row.ui:105
+msgid "Beta"
+msgstr "Beta"
+
+#. Translators: It's an origin scope, 'User' or 'System' installation
+#: src/gs-origin-popover-row.ui:131
+msgid "User"
+msgstr "Usuari"
+
+#. TRANSLATORS: This is the header for package updates during
+#. * a system update
+#: src/gs-os-update-page.c:250
+msgctxt "Packages to be updated during a system upgrade"
+msgid "Updates"
+msgstr "Actualitzacions"
+
+#: src/gs-overview-page.c:921
+msgid "Explore"
+msgstr "Explora"
+
+#. Translators: This is a heading for a section with all available apps.
+#: src/gs-overview-page.ui:85
+msgid "Available Apps"
+msgstr "Aplicacions disponibles"
+
+#. Translators: This is a heading for a list of categories.
+#: src/gs-overview-page.ui:112
+msgid "Other Categories"
+msgstr "Altres categories"
+
+#: src/gs-overview-page.ui:154
+msgid "No App Data Found"
+msgstr "No s'ha trobat cap dada de l'aplicació"
+
+#: lib/gs-plugin-loader.c:2133
+msgctxt "Distribution name"
+msgid "Unknown"
+msgstr "Desconeguda"
+
+#. TRANSLATORS: button text
+#: src/gs-page.c:93
+msgid "_OK"
+msgstr "_D'acord"
+
+#: src/gs-page.c:365
+msgid "User declined installation"
+msgstr "L'usuari ha refusat la instal·lació"
+
+#. TRANSLATORS: this is a prompt message, and '%s' is an
+#. * repository name, e.g. 'GNOME Nightly'
+#: src/gs-page.c:674
+#, c-format
+msgid "Are you sure you want to remove the %s repository?"
+msgstr "Esteu segur de voler suprimir el repositori %s?"
+
+#. TRANSLATORS: Longer dialog text. The placeholder is a repository name.
+#: src/gs-page.c:678
+#, c-format
+msgid ""
+"All apps from %s will be uninstalled, and you will have to re-install the "
+"repository to use them again."
+msgstr ""
+"Es desinstal·laran totes les aplicacions de %s, i haureu de tornar a "
+"instal·lar el repositori per a tornar-les a utilitzar."
+
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of an addon or an input method
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of a runtime
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of a font
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of a codec
+#. TRANSLATORS: this is a prompt message, and '%s' is the
+#. * name of a firmware
+#. TRANSLATORS: this is a prompt message, and '%s' is an
+#. * app summary, e.g. 'GNOME Clocks'
+#: src/gs-page.c:687 src/gs-page.c:698 src/gs-page.c:709 src/gs-page.c:720
+#: src/gs-page.c:731 src/gs-page.c:743
+#, c-format
+msgid "Uninstall %s?"
+msgstr "Voleu desinstal·lar %s?"
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name
+#. * of an addon or an input method.
+#: src/gs-page.c:691 src/gs-page.c:750
+#, c-format
+msgid "It will not be possible to use %s after removal."
+msgstr "No es podrà usar %s després d'eliminar-lo."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name
+#. * of a runtime.
+#: src/gs-page.c:702
+#, c-format
+msgid ""
+"It will not be possible to use any apps which depend on %s after removal."
+msgstr ""
+"No es podrà usar cap aplicació que depenga de %s després d'eliminar-lo."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name of a font.
+#: src/gs-page.c:712
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal, and any documents which use "
+"it will appear in a different font."
+msgstr ""
+"No es podrà usar %s després d'eliminar-lo, i els documents que l'usen es "
+"mostraran amb un tipus de lletra diferent."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name of a codec.
+#: src/gs-page.c:723
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal. This may mean some media "
+"files will no longer be playable."
+msgstr ""
+"No es podrà usar %s després d'eliminar-lo. Això pot implicar que alguns "
+"fitxers multimèdia no es puguen reproduir."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is the name of a firmware
+#: src/gs-page.c:734
+#, c-format
+msgid ""
+"Hardware which depends on %s may no longer function correctly after removal."
+msgstr ""
+"El maquinari que depén de %s pot deixar de funcionar correctament després de "
+"l'eliminació."
+
+#: src/gs-page.c:757
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal. It has not saved any app "
+"data or settings to disk."
+msgstr ""
+"No es podrà utilitzar %s després de l'eliminació. No s'ha guardat cap dada o "
+"configuració de l'aplicació al disc."
+
+#. TRANSLATORS: Longer dialog text. The placeholder is
+#. * the name of an app.
+#: src/gs-page.c:763
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal. App data and settings will "
+"be kept on disk, to allow restoring the app in the future."
+msgstr ""
+"No es podrà usar %s després d'eliminar-lo. Les dades i configuració de "
+"l'aplicació romandran al disc per tal de permetre restaurar l'aplicació en "
+"el futur."
+
+#: src/gs-prefs-dialog.ui:6
+msgid "Preferences"
+msgstr "Preferències"
+
+#: src/gs-prefs-dialog.ui:12
+msgid "Software Updates"
+msgstr "Actualitzacions de programari"
+
+#: src/gs-prefs-dialog.ui:26
+msgid ""
+"Checking for and downloading updates uses data and power. Automatic update "
+"features are therefore paused when on metered network connections and when "
+"power saver is on."
+msgstr ""
+"La comprovació i descàrrega d'actualitzacions utilitza dades i energia. Per "
+"tant, les funcions d'actualització automàtica es posen en pausa quan es "
+"troba a les connexions de xarxa limitades i quan l'estalvi d'energia està "
+"activat."
+
+#: src/gs-prefs-dialog.ui:42
+msgid "_Automatic"
+msgstr "_Automàtic"
+
+#: src/gs-prefs-dialog.ui:43
+msgid "Automatically check for and download updates"
+msgstr "Comprova i baixa automàticament les actualitzacions"
+
+#: src/gs-prefs-dialog.ui:57
+msgid "_Manual"
+msgstr "_Manual"
+
+#: src/gs-prefs-dialog.ui:58
+msgid "Checking for and downloading updates must be done manually"
+msgstr "La comprovació i baixada d'actualitzacions s'ha de fer manualment"
+
+#: src/gs-prefs-dialog.ui:76
+msgid "Automatic Update _Notifications"
+msgstr "_Notificacions de les actualitzacions automàtiques"
+
+#: src/gs-prefs-dialog.ui:77
+msgid "Notify when updates have been automatically installed"
+msgstr "Notifica quan les actualitzacions s'hagen instal·lat automàticament"
+
+#: src/gs-prefs-dialog.ui:99
+msgid "Content Filters"
+msgstr "Filtres de contingut"
+
+#: src/gs-prefs-dialog.ui:102
+msgid "Only Show _Free Software"
+msgstr "Mostra només el programari _lliure"
+
+#: src/gs-prefs-dialog.ui:103
+msgid "Hide proprietary software when browsing and searching"
+msgstr "Oculta el programari privatiu en navegar i cercar"
+
+#: src/gs-prefs-dialog.ui:110
+msgid "Only Show _Verified Developers"
+msgstr "Mostra només els desenvolupadors _verificats"
+
+#: src/gs-prefs-dialog.ui:111
+msgid "Show only apps from developers whose identity has been verified"
+msgstr ""
+"Mostra només les aplicacions dels desenvolupadors la identitat dels quals "
+"s'ha verificat"
+
+#: src/gs-remove-app-dialog.ui:15
+msgid "_Uninstall"
+msgstr "_Desinstal·la"
+
+#: src/gs-remove-app-dialog.ui:19
+msgid "App Settings &amp; Data"
+msgstr "Configuració i dades de l'aplicació"
+
+#. Translators: this is part of section about deleting app's data, where the 'keep' means 'keep the data'
+#: src/gs-remove-app-dialog.ui:22
+msgid "_Keep"
+msgstr "_Conserva"
+
+#: src/gs-remove-app-dialog.ui:23
+msgid "Allows restoring app settings and content"
+msgstr "Permet restaurar la configuració i el contingut de l'aplicació"
+
+#. Translators: this is part of section about deleting app's data
+#: src/gs-remove-app-dialog.ui:37
+msgid "_Delete"
+msgstr "_Esborra"
+
+#: src/gs-remove-app-dialog.ui:38
+msgid "Permanently deletes data to save disk space"
+msgstr "Esborra permanentment les dades per a guanyar espai de disc"
+
+#: src/gs-repos-dialog.c:119
+msgid "Unable to install repository"
+msgstr "No s'ha pogut instal·lar el repositori"
+
+#: src/gs-repos-dialog.c:123
+msgid "Unable to remove repository"
+msgstr "No s'ha pogut eliminar el repositori"
+
+#: src/gs-repos-dialog.c:127
+msgid "Unable to enable repository"
+msgstr "No s'ha pogut habilitar el repositori"
+
+#: src/gs-repos-dialog.c:131
+msgid "Unable to disable repository"
+msgstr "No s'ha pogut desactivar el repositori"
+
+#. TRANSLATORS: button to accept the agreement
+#: src/gs-repos-dialog.c:245
+msgid "_Enable"
+msgstr "_Habilita"
+
+#. TRANSLATORS: The '%s' is replaced with a repository name, like "Debian Forky - main"
+#: src/gs-repos-dialog.c:319
+#, c-format
+msgid ""
+"Software that has been installed from “%s” will cease to receive updates."
+msgstr ""
+"El programari que s'ha instal·lat des de «%s» deixarà de rebre "
+"actualitzacions."
+
+#: src/gs-repos-dialog.c:323
+msgid "Disable Repository?"
+msgstr "Voleu inhabilitar el repositori?"
+
+#: src/gs-repos-dialog.c:323
+msgid "Remove Repository?"
+msgstr "Voleu suprimir el repositori?"
+
+#. TRANSLATORS: this is button text to disable a repo
+#: src/gs-repos-dialog.c:330
+msgid "_Disable"
+msgstr "_Inhabilita"
+
+#: src/gs-repos-dialog.c:485
+msgid "Unable to look up related apps"
+msgstr "No s'han pogut cercar aplicacions relacionades"
+
+#: src/gs-repos-dialog.c:511 src/gs-repos-dialog.c:581
+msgid "Unable to load repositories"
+msgstr "No s'han pogut carregar els dipòsits"
+
+#. TRANSLATORS: This is the description text displayed in the Software Repositories dialog.
+#. %s gets replaced by the name of the actual distro, e.g. Debian.
+#: src/gs-repos-dialog.c:726
+#, c-format
+msgid "These repositories supplement the default software provided by %s."
+msgstr ""
+"Estos repositoris complementen el programari per defecte proveït per %s."
+
+#: src/gs-repos-dialog.ui:6
+msgid "Software Repositories"
+msgstr "Repositoris de programari"
+
+#: src/gs-repos-dialog.ui:41
+msgid "No Repositories"
+msgstr "Cap repositori"
+
+#. TRANSLATORS: This string states how many apps have been
+#. * installed from a particular repo, and is displayed on a row
+#. * describing that repo. The placeholder is the number of apps.
+#: src/gs-repo-row.c:147
+#, c-format
+msgid "%u app installed"
+msgid_plural "%u apps installed"
+msgstr[0] "S'ha instal·lat %u aplicació"
+msgstr[1] "S'han instal·lat %u aplicacions"
+
+#. TRANSLATORS: This string is used to construct the 'X apps
+#. and Y add-ons installed' sentence, stating how many things have been
+#. * installed from a particular repo. It’s displayed on a row describing
+#. * that repo. The placeholder is the number of apps, and the translated
+#. * string will be substituted in for the first placeholder in the
+#. * string “%s and %s installed”.
+#: src/gs-repo-row.c:166
+#, c-format
+msgid "%u app"
+msgid_plural "%u apps"
+msgstr[0] "%u aplicació"
+msgstr[1] "%u aplicacions"
+
+#: src/gs-repo-row.c:207
+msgid "Checking installed software…"
+msgstr "Comprovant el programari instal·lat…"
+
+#: src/gs-repo-row.c:215
+#, c-format
+msgctxt "repo-row"
+msgid "%s • %s"
+msgstr "%s • %s"
+
+#. TRANSLATORS: lighthearted star rating description;
+#. *		No star has been clicked yet
+#: src/gs-review-dialog.c:106
+msgid "Select a Star to Leave a Rating"
+msgstr "Seleccioneu una estrella per a deixar una valoració"
+
+#. Translators: Title of the dialog box where the users can write and publish their opinions about the apps.
+#: src/gs-review-dialog.ui:6
+msgid "Write a Review"
+msgstr "Escriviu una ressenya"
+
+#. Translators: A button to publish the user's opinion about the app.
+#: src/gs-review-dialog.ui:32
+msgid "_Send"
+msgstr "_Envia"
+
+#: src/gs-review-dialog.ui:42
+msgid ""
+"Please provide a rating, summary and review text. Reviews should not be used "
+"to report problems: instead, contact the developer or your support provider."
+msgstr ""
+"Proporcioneu una valoració, un resum i una ressenya. Les ressenyes no s'han "
+"d'utilitzar per a informar de problemes: en lloc d'això, poseu-vos en "
+"contacte amb el desenvolupador o el vostre proveïdor de suport."
+
+#: src/gs-review-dialog.ui:76
+msgid "Review Summary"
+msgstr "Resum de la ressenya"
+
+#. Translators: This is where the users enter their opinions about the apps.
+#: src/gs-review-dialog.ui:110
+msgctxt "app review"
+msgid "Write a short review"
+msgstr "Escriviu una ressenya curta"
+
+#: src/gs-review-dialog.ui:152
+msgid ""
+"Find what data is sent in our <a href=\"https://odrs.gnome.org/"
+"privacy\">privacy policy</a>. The full name attached to your account will be "
+"shown publicly."
+msgstr ""
+"Conegueu quines dades s'envien en la nostra <a href=\"https://odrs.gnome.org/"
+"privacy\">política de privadesa</a>. El vostre nom complet relacionat amb el "
+"vostre compte es mostrarà públicament."
+
+#: src/gs-review-histogram.c:72
+#, c-format
+msgid "%u review total"
+msgid_plural "%u reviews total"
+msgstr[0] "%u ressenya en total"
+msgstr[1] "%u ressenyes en total"
+
+#: src/gs-review-histogram.ui:88
+msgid "out of 5 stars"
+msgstr "de 5 estrelles"
+
+#. TRANSLATORS: this is when a user doesn't specify a name
+#: src/gs-review-row.c:57
+msgctxt "Reviewer name"
+msgid "Unknown"
+msgstr "Desconegut"
+
+#. TRANSLATORS: button text when
+#. * * sending a review for moderation
+#: src/gs-review-row.c:242
+msgid "_Report"
+msgstr "_Informe"
+
+#. TRANSLATORS: window title when the user attempts to remove their
+#. * review
+#: src/gs-review-row.c:258
+msgid "Remove Review?"
+msgstr "Voleu esborrar una ressenya?"
+
+#. TRANSLATORS: we ask the user if they really want to do this
+#: src/gs-review-row.c:261
+msgid "Removing a review cannot be undone."
+msgstr "No es pot desfer l'eliminació d'una revisió."
+
+#: src/gs-review-row.ui:81
+msgid "Your review"
+msgstr "La vostra ressenya"
+
+#: src/gs-review-row.ui:102
+msgid "Like Review"
+msgstr "M'agrada la ressenya"
+
+#: src/gs-review-row.ui:114
+msgid "Dislike Review"
+msgstr "Em desagrada la ressenya"
+
+#: src/gs-safety-context-dialog.c:111
+msgctxt "Unknown license"
+msgid "Unknown"
+msgstr "Desconeguda"
+
+#: src/gs-safety-context-dialog.c:187
+msgid ""
+"App isn’t sandboxed but the distribution has checked that it is not malicious"
+msgstr ""
+"L'aplicació no està en un espai aïllat, però la distribució ha comprovat que "
+"no és maliciosa"
+
+#: src/gs-safety-context-dialog.c:195
+msgid "Check that you trust the vendor, as the app isn’t sandboxed"
+msgstr ""
+"Comproveu que confieu en el proveïdor, ja que l'aplicació no està en un "
+"espai aïllat"
+
+#: src/gs-safety-context-dialog.c:213
+msgid "No Permissions"
+msgstr "Cap permís"
+
+#: src/gs-safety-context-dialog.c:214
+msgid "App is fully sandboxed"
+msgstr "Esta aplicació està completament en un espai aïllat"
+
+#: src/gs-safety-context-dialog.c:225
+msgid "Network Access"
+msgstr "Accés a xarxa"
+
+#: src/gs-safety-context-dialog.c:226
+msgid "Can access the internet"
+msgstr "Pot accedir a Internet"
+
+#: src/gs-safety-context-dialog.c:229
+msgid "No Network Access"
+msgstr "Sense accés a xarxa"
+
+#: src/gs-safety-context-dialog.c:230
+msgid "Cannot access the internet"
+msgstr "No pot accedir a Internet"
+
+#: src/gs-safety-context-dialog.c:236
+msgid "User Device Access"
+msgstr "Accés al dispositiu d'usuari"
+
+#: src/gs-safety-context-dialog.c:237
+msgid "Can access devices such as webcams or gaming controllers"
+msgstr "Pot accedir a dispositius com ara càmeres web o controladors de joc"
+
+#: src/gs-safety-context-dialog.c:240
+msgid "No User Device Access"
+msgstr "Sense accés a dispositius de l'usuari"
+
+#: src/gs-safety-context-dialog.c:241
+msgid "Cannot access devices such as webcams or gaming controllers"
+msgstr ""
+"No pot accedir als dispositius com ara càmeres web o controladors de jocs"
+
+#: src/gs-safety-context-dialog.c:247
+msgid "Input Device Access"
+msgstr "Accés al dispositiu d'entrada"
+
+#: src/gs-safety-context-dialog.c:255
+msgid "Microphone Access and Audio Playback"
+msgstr "Accés al micròfon i reproducció de sons"
+
+#: src/gs-safety-context-dialog.c:256
+msgid "Can listen using microphones and play audio without asking permission"
+msgstr ""
+"Pot escoltar utilitzant micròfons i reproduir sons sense demanar permís"
+
+#: src/gs-safety-context-dialog.c:263
+msgid "System Device Access"
+msgstr "Accés a dispositius del sistema"
+
+#: src/gs-safety-context-dialog.c:264
+msgid "Can access system devices which require elevated permissions"
+msgstr "Pot accedir a dispositius del sistema que requereixen permisos elevats"
+
+#: src/gs-safety-context-dialog.c:271
+msgid "Screen Contents Access"
+msgstr "Accés al contingut de la pantalla"
+
+#: src/gs-safety-context-dialog.c:272
+msgid "Can access the contents of the screen or other windows"
+msgstr "Pot accedir als continguts de la pantalla o d'altres finestres"
+
+#: src/gs-safety-context-dialog.c:279
+msgid "Legacy Windowing System"
+msgstr "Sistema antic de finestres"
+
+#: src/gs-safety-context-dialog.c:287
+msgid "Arbitrary Permissions"
+msgstr "Permisos arbitraris"
+
+#: src/gs-safety-context-dialog.c:295
+msgid "User Settings"
+msgstr "Paràmetres de l'usuari"
+
+#: src/gs-safety-context-dialog.c:307
+msgid "Full File System Read/Write Access"
+msgstr "Accés complet de lectura/escriptura al sistema de fitxers"
+
+#: src/gs-safety-context-dialog.c:308
+msgid "Can read and write all data on the file system"
+msgstr "Pot llegir i escriure totes les dades al sistema de fitxers"
+
+#: src/gs-safety-context-dialog.c:316
+msgid "Home Folder Read/Write Access"
+msgstr "Accés de lectura/escriptura a la carpeta de l'usuari"
+
+#: src/gs-safety-context-dialog.c:317
+msgid "Can read and write all data in your home directory"
+msgstr "Pot llegir/escriure totes les dades de la carpeta de l'usuari"
+
+#: src/gs-safety-context-dialog.c:325
+msgid "Full File System Read Access"
+msgstr "Accés complet de lectura del sistema de fitxers"
+
+#: src/gs-safety-context-dialog.c:326
+msgid "Can read all data on the file system"
+msgstr "Pot llegir totes les dades del sistema de fitxers"
+
+#: src/gs-safety-context-dialog.c:335
+msgid "Home Folder Read Access"
+msgstr "Pot llegir la carpeta de l'usuari"
+
+#: src/gs-safety-context-dialog.c:336
+msgid "Can read all data in your home directory"
+msgstr "Pot llegir totes les dades del directori de l'usuari"
+
+#: src/gs-safety-context-dialog.c:345
+msgid "Download Folder Read/Write Access"
+msgstr "Accés de lectura/escriptura al directori de baixades"
+
+#: src/gs-safety-context-dialog.c:346
+msgid "Can read and write all data in your downloads directory"
+msgstr "Pot llegir i escriure totes les dades del directori de baixades"
+
+#: src/gs-safety-context-dialog.c:357
+msgid "Download Folder Read Access"
+msgstr "Accés de lectura al directori de baixades"
+
+#: src/gs-safety-context-dialog.c:358
+msgid "Can read all data in your downloads directory"
+msgstr "Pot llegir totes les dades del directori de baixades"
+
+#: src/gs-safety-context-dialog.c:368
+msgid "Can read and write all data in the directory"
+msgstr "Pot llegir/escriure totes les dades del directori"
+
+#: src/gs-safety-context-dialog.c:379
+msgid "Can read all data in the directory"
+msgstr "Pot llegir totes les dades del directori"
+
+#: src/gs-safety-context-dialog.c:395
+msgid "No File System Access"
+msgstr "Sense accés al sistema de fitxers"
+
+#: src/gs-safety-context-dialog.c:396
+msgid "Cannot access the file system at all"
+msgstr "No pot accedir de cap manera al sistema de fitxers"
+
+#: src/gs-safety-context-dialog.c:423
+msgid "Uses System Services"
+msgstr "Usa serveis del sistema"
+
+#: src/gs-safety-context-dialog.c:424
+msgid "Can request data from non-portal system services"
+msgstr "Pot demanar dades als serveis del sistema sense portal"
+
+#: src/gs-safety-context-dialog.c:431
+msgid "Uses Session Services"
+msgstr "Usa serveis de sessió"
+
+#: src/gs-safety-context-dialog.c:432
+msgid "Can request data from non-portal session services"
+msgstr "Pot demanar dades dels serveis de sessió sense portal"
+
+#: src/gs-safety-context-dialog.c:460
+msgid "No Service Access"
+msgstr "Sense accés a serveis"
+
+#: src/gs-safety-context-dialog.c:461
+msgid "Cannot access non-portal session or system services at all"
+msgstr "No pot accedir de cap manera al sistema de fitxers sense portal"
+
+#: src/gs-safety-context-dialog.c:471
+msgid "App developer is verified"
+msgstr "El desenvolupador de l'aplicació està verificat"
+
+#: src/gs-safety-context-dialog.c:472
+msgid "The developer of this app has been verified to be who they say they are"
+msgstr "S'ha verificat que el desenvolupador d'esta aplicació és qui diu que és"
+
+#: src/gs-safety-context-dialog.c:483
+msgid "Insecure Dependencies"
+msgstr "Dependències insegures"
+
+#: src/gs-safety-context-dialog.c:484
+msgid ""
+"Software or its dependencies are no longer supported and may be insecure"
+msgstr ""
+"El programari o les seues dependències ja no són compatibles i poden ser "
+"insegurs"
+
+#: src/gs-safety-context-dialog.c:497
+msgid ""
+"This app does not specify what license it is developed under, and may be "
+"proprietary"
+msgstr ""
+"Esta aplicació no especifica amb quina llicència es desenvolupa i podria ser "
+"propietària"
+
+#: src/gs-safety-context-dialog.c:498
+msgid ""
+"This software does not specify what license it is developed under, and may "
+"be proprietary"
+msgstr ""
+"Este programari no especifica amb quina llicència es desenvolupa i podria "
+"ser privatiu"
+
+#: src/gs-safety-context-dialog.c:511
+msgid "Proprietary Code"
+msgstr "Codi privatiu"
+
+#: src/gs-safety-context-dialog.c:512
+msgid ""
+"The source code is not public, so it cannot be independently audited and "
+"might be unsafe"
+msgstr ""
+"El codi font no és públic, per això no es pot auditar de manera independent "
+"i podria ser insegur"
+
+#: src/gs-safety-context-dialog.c:520
+#, c-format
+msgid "This app is developed under the special license “%s”"
+msgstr "Esta aplicació es desenvolupa sota la llicència especial «%s»"
+
+#: src/gs-safety-context-dialog.c:523
+#, c-format
+msgid "This software is developed under the special license “%s”"
+msgstr "Este programari es desenvolupa sota la llicència especial «%s»"
+
+#: src/gs-safety-context-dialog.c:536
+msgid "Auditable Code"
+msgstr "Codi auditable"
+
+#: src/gs-safety-context-dialog.c:537
+msgid ""
+"The source code is public and can be independently audited, which makes the "
+"app more likely to be safe"
+msgstr ""
+"El codi font és públic i es pot auditar de forma independent, cosa que fa "
+"que l'aplicació siga més segura"
+
+#: src/gs-safety-context-dialog.c:546
+#, c-format
+msgid "%s is privileged"
+msgstr "%s és privilegiat"
+
+#: src/gs-safety-context-dialog.c:553
+#, c-format
+msgid "%s is safe"
+msgstr "%s és segur"
+
+#: src/gs-safety-context-dialog.c:560
+#, c-format
+msgid "%s is probably safe"
+msgstr "%s és probablement segur"
+
+#: src/gs-safety-context-dialog.c:567
+#, c-format
+msgid "%s is potentially unsafe"
+msgstr "%s és potencialment insegur"
+
+#: src/gs-safety-context-dialog.c:574
+#, c-format
+msgid "%s is unsafe"
+msgstr "%s és insegur"
+
+#. Translators: This is the title of the dialog which contains information about the permissions of an app
+#: src/gs-safety-context-dialog.ui:6
+msgid "Safety"
+msgstr "Seguretat"
+
+#: src/gs-safety-context-dialog.ui:103
+msgid "SDK"
+msgstr "SDK"
+
+#: src/gs-safety-context-dialog.ui:152
+msgid ""
+"This app uses an outdated version of the software platform (SDK) and might "
+"contain bugs or security vulnerabilities which will not be fixed."
+msgstr ""
+"Esta aplicació utilitza una versió obsoleta de la plataforma de programari "
+"(SDK) i pot contindre errors o vulnerabilitats de seguretat que no es "
+"corregiran."
+
+#. Translators: This is the accessible description for a button to go to the previous screenshot in the screenshot carousel.
+#: src/gs-screenshot-carousel.ui:46 src/gs-screenshot-viewer.ui:91
+msgid "Previous Screenshot"
+msgstr "Captura de pantalla anterior"
+
+#. Translators: This is the accessible description for a button to go to the next screenshot in the screenshot carousel.
+#: src/gs-screenshot-carousel.ui:74 src/gs-screenshot-viewer.ui:101
+msgid "Next Screenshot"
+msgstr "Captura de pantalla següent"
+
+#. Translators: Shortened form of “no screenshots available” when showing an app’s details.
+#: src/gs-screenshot-carousel.ui:130
+msgid "No Screenshots"
+msgstr "Sense captures de pantalla"
+
+#: src/gs-search-page.ui:18
+msgid "Search for Apps"
+msgstr "Cerca aplicacions"
+
+#: src/gs-search-page.ui:39
+msgid "No App Found"
+msgstr "No s'ha trobat cap aplicació"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1334
+msgid "Unable to download firmware updates"
+msgstr "No s'han pogut baixar les actualitzacions del microprogramari"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1349 src/gs-shell.c:1592
+msgid "Unable to update: internet access required"
+msgstr "No s'ha pogut actualitzar: cal accés a Internet"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1352 src/gs-shell.c:1595
+msgid "Unable to update: not enough disk space"
+msgstr "No s'ha pogut actualitzar: no hi ha prou espai al disc"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1363 src/gs-shell.c:1606
+msgid "Unable to update: authentication required"
+msgstr "No s'ha pogut actualitzar: es requereix autenticació"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1367 src/gs-shell.c:1617
+msgid "Unable to update: invalid authentication"
+msgstr "No s'ha pogut actualitzar: l'autenticació no és vàlida"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1371 src/gs-shell.c:1628
+msgid "Unable to update: permission required"
+msgstr "No s'ha pogut actualitzar: es requereix permís"
+
+#: src/gs-shell.c:1422
+msgid "Unable to install: download failed"
+msgstr "No s'ha pogut instal·lar: ha fallat la baixada"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the first %s is the app name (e.g. "GIMP") and
+#. * the second %s is the origin, e.g. "Debian [debian.org]"
+#: src/gs-shell.c:1428
+#, c-format
+msgid "Unable to install %s: failed download from %s"
+msgstr "No s'ha pogut instal·lar %s: ha fallat la baixada des de %s"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1433
+#, c-format
+msgid "Unable to install %s: download failed"
+msgstr "No s'ha pogut instal·lar %s: ha fallat la baixada"
+
+#: src/gs-shell.c:1439
+msgid "Unable to install: missing runtime"
+msgstr "No s'ha pogut instal·lar: falta l'entorn d'execució"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the first %s is the app name (e.g. "GIMP")
+#. * and the second %s is the name of the runtime, e.g.
+#. * "GNOME SDK [flatpak.gnome.org]"
+#: src/gs-shell.c:1446
+#, c-format
+msgid "Unable to install %s: runtime %s unavailable"
+msgstr "No s'ha pogut instal·lar %s: l'entorn d'execució %s no està disponible"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1454 src/gs-shell.c:1527 src/gs-shell.c:1909
+msgid "Unable to install"
+msgstr "No s'ha pogut instal·lar"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1459
+msgid "Unable to install: internet access required"
+msgstr "No s'ha pogut instal·lar: cal accés a Internet"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1462
+msgid "Unable to install: invalid app format"
+msgstr "No s'ha pogut instal·lar: el format de l'aplicació no és vàlid"
+
+#: src/gs-shell.c:1465
+msgid "Unable to install: not enough disk space"
+msgstr "No s'ha pogut instal·lar: no hi ha prou espai al disc"
+
+#: src/gs-shell.c:1474
+msgid "Unable to install: authentication required"
+msgstr "No s'ha pogut instal·lar: es requereix autenticació"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1477
+#, c-format
+msgid "Unable to install %s: authentication required"
+msgstr "No s'ha pogut instal·lar %s: es requereix autenticació"
+
+#: src/gs-shell.c:1482
+msgid "Unable to install: invalid authentication"
+msgstr "No s'ha pogut instal·lar: l'autenticació no és vàlida"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1486
+#, c-format
+msgid "Unable to install %s: invalid authentication"
+msgstr "No s'ha pogut instal·lar %s: l'autenticació no és vàlida"
+
+#: src/gs-shell.c:1491
+msgid "Unable to install: permission required"
+msgstr "No s'ha pogut instal·lar: es requereix permís"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1495
+#, c-format
+msgid "Unable to install %s: permission required"
+msgstr "No s'ha pogut instal·lar %s: es requereix permís"
+
+#: src/gs-shell.c:1500
+msgid "Unable to install: device must be plugged in"
+msgstr "No s'ha pogut instal·lar: cal estar connectat al corrent"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "Dell XPS 13")
+#: src/gs-shell.c:1504
+#, c-format
+msgid "Unable to install %s: device must be plugged in"
+msgstr "No s'ha pogut instal·lar %s: cal estar connectat al corrent"
+
+#: src/gs-shell.c:1508
+msgid "Unable to install: low battery"
+msgstr "No s'ha pogut instal·lar: bateria baixa"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "Dell XPS 13")
+#: src/gs-shell.c:1512
+#, c-format
+msgid "Unable to install %s: low battery"
+msgstr "No s'ha pogut instal·lar %s: la bateria està baixa"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the first %s is the app name (e.g. "GIMP") and
+#. * the second %s is the origin, e.g. "Debian" or
+#. * "Debian [debian.org]"
+#: src/gs-shell.c:1571
+#, c-format
+msgid "Unable to update %s from %s: download failed"
+msgstr "No s'ha pogut actualitzar %s des de %s: ha fallat la baixada"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1577
+#, c-format
+msgid "Unable to update %s: download failed"
+msgstr "No s'ha pogut actualitzar %s: ha fallat la baixada"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the origin, e.g. "Debian" or
+#. * "Debian [debian.org]"
+#: src/gs-shell.c:1584
+#, c-format
+msgid "Unable to install updates from %s: download failed"
+msgstr ""
+"No s'ha pogut instal·lar actualitzacions des de %s: ha fallat la baixada"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1588
+msgid "Unable to update: download failed"
+msgstr "No s'ha pogut actualitzar: ha fallat la baixada"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1611
+#, c-format
+msgid "Unable to update %s: authentication required"
+msgstr "No s'ha pogut actualitzar %s: es requereix autenticació"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1622
+#, c-format
+msgid "Unable to update %s: invalid authentication"
+msgstr "No s'ha pogut actualitzar %s: l'autenticació no és vàlida"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1633
+#, c-format
+msgid "Unable to update %s: permission required"
+msgstr "No s'ha pogut actualitzar %s: es requereix permís"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1639
+msgid "Unable to update: device must be plugged in"
+msgstr "No s'ha pogut actualitzar: cal estar connectat al corrent"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "Dell XPS 13")
+#: src/gs-shell.c:1644
+#, c-format
+msgid "Unable to update %s: device must be plugged in"
+msgstr "No s'ha pogut actualitzar %s: cal estar connectat al corrent"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1649
+msgid "Unable to update: low battery"
+msgstr "No es pot actualitzar: bateria baixa"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "Dell XPS 13")
+#: src/gs-shell.c:1654
+#, c-format
+msgid "Unable to update %s: low battery"
+msgstr "No es pot actualitzar %s: la bateria està baixa"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1669
+msgid "Unable to update"
+msgstr "No es pot actualitzar"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1707
+msgid "Unable to uninstall: authentication required"
+msgstr "No s'ha pogut desinstal·lar: es requereix autenticació"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1711
+#, c-format
+msgid "Unable to uninstall %s: authentication required"
+msgstr "No s'ha pogut desinstal·lar %s: es requereix autenticació"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1717
+msgid "Unable to uninstall: invalid authentication"
+msgstr "No s'ha pogut desinstal·lar: l'autenticació no és vàlida"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1721
+#, c-format
+msgid "Unable to uninstall %s: invalid authentication"
+msgstr "No s'ha pogut desinstal·lar %s: l'autenticació no és vàlida"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1727
+msgid "Unable to uninstall: permission required"
+msgstr "No s'ha pogut desinstal·lar: cal permís"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1731
+#, c-format
+msgid "Unable to uninstall %s: permission required"
+msgstr "No s'ha pogut desinstal·lar %s: cal permís"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1737
+msgid "Unable to uninstall: device must be plugged in"
+msgstr "No s'ha pogut desinstal·lar: s'ha de connectar el dispositiu"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1741
+#, c-format
+msgid "Unable to uninstall %s: device must be plugged in"
+msgstr "No s'ha pogut desinstal·lar %s: el dispositiu s'ha de connectar"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1746
+msgid "Unable to uninstall: low battery"
+msgstr "No s'ha pogut desinstal·lar: bateria baixa"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1750
+#, c-format
+msgid "Unable to uninstall %s: low battery"
+msgstr "No s'ha pogut desinstal·lar %s: la bateria està baixa"
+
+#. TRANSLATORS: failure text for the in-app notification,
+#. * where the %s is the app name (e.g. "GIMP")
+#: src/gs-shell.c:1763
+#, c-format
+msgid "Unable to uninstall %s"
+msgstr "No s'ha pogut desinstal·lar %s"
+
+#. TRANSLATORS: failure text for the in-app notification, where the '%s' is
+#. replaced with the app name (e.g. "GIMP")
+#: src/gs-shell.c:1806
+#, c-format
+msgid "Unable to launch %s"
+msgstr "No s'ha pogut llançar %s"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1829 src/gs-shell.c:1873 src/gs-shell.c:1917
+#: src/gs-shell.c:1971
+msgid "Not enough disk space for operation"
+msgstr "No hi ha prou espai al disc per a l'operació"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1865
+msgid "Unable to install: file type not supported"
+msgstr "No s'ha pogut instal·lar: el tipus de fitxer no és compatible"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1869 src/gs-shell.c:1913
+msgid "Unable to install: authentication failed"
+msgstr "No s'ha pogut instal·lar: ha fallat l'autenticació"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1966
+msgid "Download failed"
+msgstr "No s'ha pogut baixar"
+
+#. TRANSLATORS: need to be connected to the AC power
+#: src/gs-shell.c:1979
+msgid "Device needs to be plugged in"
+msgstr "El dispositiu s'ha de connectar"
+
+#. TRANSLATORS: not enough juice to do this safely
+#: src/gs-shell.c:1982
+msgid "Battery level is too low"
+msgstr "El nivell de la bateria és massa baix"
+
+#: src/gs-shell.ui:8
+msgid "_Software Repositories"
+msgstr "_Repositoris de programari"
+
+#: src/gs-shell.ui:15
+msgid "_Preferences"
+msgstr "_Preferències"
+
+#: src/gs-shell.ui:19
+msgid "_Keyboard Shortcuts"
+msgstr "_Dreceres del teclat"
+
+#: src/gs-shell.ui:160 src/gs-shell.ui:162
+msgid "Main Menu"
+msgstr "Menú principal"
+
+#: src/gs-shell.ui:189
+msgid "Search apps"
+msgstr "Cerca aplicacions"
+
+#. Translators: A label for a button to show all available software.
+#: src/gs-shell.ui:215
+msgid "_Explore"
+msgstr "_Explora"
+
+#. Translators: A label for a button to show only software which is already installed.
+#: src/gs-shell.ui:229
+msgctxt "List of installed apps"
+msgid "_Installed"
+msgstr "_Instal·lat"
+
+#. Translators: A label for a button to show only updates which are available to install.
+#: src/gs-shell.ui:251
+msgctxt "Header bar button for list of apps to be updated"
+msgid "_Updates"
+msgstr "_Actualitza"
+
+#: src/gs-shortcuts-dialog.ui:13
+msgctxt "shortcut window"
+msgid "Navigation"
+msgstr "Navegació"
+
+#: src/gs-shortcuts-dialog.ui:17
+msgctxt "shortcut window"
+msgid "Navigate to Explore Page"
+msgstr "Navega a la pàgina «explora»"
+
+#: src/gs-shortcuts-dialog.ui:23
+msgctxt "shortcut window"
+msgid "Navigate to Installed Page"
+msgstr "Navega a la pàgina «instal·lat»"
+
+#: src/gs-shortcuts-dialog.ui:29
+msgctxt "shortcut window"
+msgid "Navigate to Updates Page"
+msgstr "Navega a la pàgina d'actualitzacions"
+
+#: src/gs-shortcuts-dialog.ui:35
+msgctxt "shortcut window"
+msgid "Open Search Bar"
+msgstr "Obri la barra de cerca"
+
+#: src/gs-shortcuts-dialog.ui:41
+msgctxt "shortcut window"
+msgid "Open Main Menu"
+msgstr "Obri el menú principal"
+
+#: src/gs-shortcuts-dialog.ui:49
+msgctxt "shortcut window"
+msgid "Windows"
+msgstr "Finestres"
+
+#: src/gs-shortcuts-dialog.ui:53
+msgctxt "shortcut window"
+msgid "Open Preferences"
+msgstr "Obri les preferències"
+
+#: src/gs-shortcuts-dialog.ui:59
+msgctxt "shortcut window"
+msgid "Open Software Repositories"
+msgstr "Obri els repositoris de programari"
+
+#: src/gs-shortcuts-dialog.ui:65
+msgctxt "shortcut window"
+msgid "Close Main Window"
+msgstr "Tanca la finestra principal"
+
+#: src/gs-shortcuts-dialog.ui:73
+msgctxt "shortcut window"
+msgid "Updates Page"
+msgstr "Pàgina d'actualitzacions"
+
+#: src/gs-shortcuts-dialog.ui:77
+msgctxt "shortcut window"
+msgid "Check for Updates"
+msgstr "Comprova si hi ha actualitzacions"
+
+#: src/gs-shortcuts-dialog.ui:85
+msgctxt "shortcut window"
+msgid "Help"
+msgstr "Ajuda"
+
+#: src/gs-shortcuts-dialog.ui:89
+msgctxt "shortcut window"
+msgid "Open Keyboard Shortcuts"
+msgstr "Obri les dreceres de teclat"
+
+#: src/gs-storage-context-dialog.c:100
+msgid "None"
+msgstr "Res"
+
+#: src/gs-storage-context-dialog.c:148
+msgid "App Data"
+msgstr "Dades de l'aplicació"
+
+#: src/gs-storage-context-dialog.c:149
+msgid "Data needed for the app to run"
+msgstr "Dades necessàries perquè l'aplicació s'execute"
+
+#: src/gs-storage-context-dialog.c:154
+msgid "User Data"
+msgstr "Dades de l'usuari"
+
+#: src/gs-storage-context-dialog.c:155
+msgid "Data created by you in the app"
+msgstr "Dades creades per vosaltres en l'aplicació"
+
+#: src/gs-storage-context-dialog.c:162
+msgid "Cache Data"
+msgstr "Dades de la memòria cau"
+
+#: src/gs-storage-context-dialog.c:163
+msgid "Temporary cached data"
+msgstr "Dades temporals a la memòria cau"
+
+#: src/gs-storage-context-dialog.c:182
+msgid "The app itself"
+msgstr "L'aplicació"
+
+#: src/gs-storage-context-dialog.c:187
+msgid "Required Dependencies"
+msgstr "Dependències necessàries"
+
+#: src/gs-storage-context-dialog.c:188
+msgid "Shared system components required by this app"
+msgstr "Components de sistema compartits necessaris per a esta aplicació"
+
+#: src/gs-storage-context-dialog.c:198
+msgctxt "Download size"
+msgid "Unknown"
+msgstr "Desconeguda"
+
+#. TRANSLATORS: "<a href='#'>" and "</a>" should not be touched.
+#: src/gs-storage-context-dialog.c:284
+msgid "Cached data can be cleared from the <a href='#'>_app settings</a>"
+msgstr ""
+"Les dades emmagatzemades en memòria cau es poden netejar des dels <a "
+"href='#'>_paràmetres de l'aplicació</a>"
+
+#. Translators: This is the title of the dialog which contains information about the storage or download size needed for an app
+#: src/gs-storage-context-dialog.ui:6
+msgid "Storage"
+msgstr "Emmagatzematge"
+
+#: src/gs-summary-tile.c:158
+#, c-format
+msgid "%s (Downloading)"
+msgstr "%s (s'està baixant)"
+
+#: src/gs-summary-tile.c:184
+msgid "Driver indicates that it supports the current system"
+msgstr "El controlador indica que admet el sistema actual"
+
+#: src/gs-toast.c:58 src/gs-toast.c:68
+msgid "_Details"
+msgstr "_Detalls"
+
+#: src/gs-toast.c:62
+msgid "_Examine"
+msgstr "_Examina"
+
+#: src/gs-toast.c:71
+msgid "_Show Review"
+msgstr "_Mostra la ressenya"
+
+#: src/gs-update-monitor.c:249 src/gs-update-monitor.c:285
+msgid "Critical Updates Ready to Install"
+msgstr "Les actualitzacions crítiques estan a punt per a instal·lar"
+
+#: src/gs-update-monitor.c:250 src/gs-update-monitor.c:286
+msgid "Install critical updates as soon as possible"
+msgstr "Instal·leu les actualitzacions crítiques al més prompte possible"
+
+#: src/gs-update-monitor.c:256 src/gs-update-monitor.c:296
+msgid "Updates Ready to Install"
+msgstr "Les actualitzacions estan a punt per a instal·lar"
+
+#: src/gs-update-monitor.c:257 src/gs-update-monitor.c:297
+msgid "Software updates are ready and waiting"
+msgstr "Les actualitzacions de programari estan a punt i esperant"
+
+#. TRANSLATORS: Notification title, keep it short. Context: it’s been a long time since updates were checked.
+#: src/gs-update-monitor.c:271
+msgid "Could Not Check for Updates Recently"
+msgstr "No s'ha pogut comprovar recentment si hi ha actualitzacions"
+
+#: src/gs-update-monitor.c:272
+msgid ""
+"Updates may have been paused due to being on a metered network, power saver "
+"mode, or game mode"
+msgstr ""
+"Les actualitzacions poden haver estat en pausa a causa d'estar en una xarxa "
+"limitada, mode d'estalvi d'energia o mode de joc"
+
+#: src/gs-update-monitor.c:278 src/gs-updates-page.ui:247
+#: src/gs-updates-page.ui:250
+msgid "Check for Updates"
+msgstr "Comprova si hi ha actualitzacions"
+
+#: src/gs-update-monitor.c:289
+msgid "Critical Updates Available to Download"
+msgstr "Les actualitzacions crítiques estan disponibles per a baixar"
+
+#: src/gs-update-monitor.c:290
+msgid "Download critical updates as soon as possible"
+msgstr "Descarregueu les actualitzacions crítiques al més prompte possible"
+
+#: src/gs-update-monitor.c:306
+msgid "Updates Available to Download"
+msgstr "Les actualitzacions estan disponibles per a baixar"
+
+#: src/gs-update-monitor.c:307
+msgid "Software updates can be downloaded"
+msgstr "Les actualitzacions de programari es poden descarregar"
+
+#. TRANSLATORS: apps were auto-updated and restart is required
+#: src/gs-update-monitor.c:437
+#, c-format
+msgid "%u App Updated — Restart Required"
+msgid_plural "%u Apps Updated — Restart Required"
+msgstr[0] "%u aplicació actualitzada. Cal reiniciar"
+msgstr[1] "%u aplicacions actualitzades. Cal reiniciar"
+
+#. TRANSLATORS: apps were auto-updated
+#: src/gs-update-monitor.c:443
+#, c-format
+msgid "%u App Updated"
+msgid_plural "%u Apps Updated"
+msgstr[0] "%u aplicació actualitzada"
+msgstr[1] "%u aplicacions actualitzades"
+
+#. TRANSLATORS: %1 is an app name, e.g. Firefox
+#: src/gs-update-monitor.c:454
+#, c-format
+msgid "%s has been updated."
+msgstr "%s s'ha actualitzat."
+
+#. TRANSLATORS: the app needs restarting
+#: src/gs-update-monitor.c:457
+msgid "Please restart the app."
+msgstr "Reinicieu l'aplicació."
+
+#. TRANSLATORS: %1 and %2 are both app names, e.g. Firefox
+#: src/gs-update-monitor.c:465
+#, c-format
+msgid "%s and %s have been updated."
+msgstr "%s i %s s'han actualitzat."
+
+#. TRANSLATORS: at least one app needs restarting
+#: src/gs-update-monitor.c:471 src/gs-update-monitor.c:490
+#, c-format
+msgid "%u app requires a restart."
+msgid_plural "%u apps require a restart."
+msgstr[0] "%u aplicació requereix un reinici."
+msgstr[1] "%u aplicacions requereixen un reinici."
+
+#. TRANSLATORS: %1, %2 and %3 are all app names, e.g. Firefox
+#: src/gs-update-monitor.c:483
+#, c-format
+msgid "Includes %s, %s and %s."
+msgstr "Inclou %s, %s i %s."
+
+#. TRANSLATORS: this is when the current operating system version goes end-of-life
+#: src/gs-update-monitor.c:814
+msgid "System Has Reached End of Life"
+msgstr "El sistema ha arribat al final de la vida útil"
+
+#. TRANSLATORS: this is the message dialog for the distro EOL notice
+#: src/gs-update-monitor.c:816
+msgid "Upgrade to continue receiving updates"
+msgstr "Actualitzeu-vos per a continuar rebent actualitzacions"
+
+#. TRANSLATORS: message when we offline updates have failed
+#: src/gs-update-monitor.c:1310
+msgid "Prepared updates were not installed"
+msgstr "Les actualitzacions preparades no s'han instal·lat"
+
+#. TRANSLATORS: message when we've done offline updates
+#: src/gs-update-monitor.c:1359
+msgid "An important operating system update has been installed."
+msgid_plural "Important operating system updates have been installed."
+msgstr[0] "S'ha instal·lat una actualització important del sistema operatiu."
+msgstr[1] "S'han instal·lat actualitzacions importants del sistema operatiu."
+
+#. TRANSLATORS:  the first %s is the distro name, e.g. 'Debian'
+#. * and the second %s is the distro version, e.g. '25'
+#: src/gs-updates-page.c:753
+#, c-format
+msgid "%s %s has stopped receiving critical software updates"
+msgstr "%s %s ha deixat de rebre actualitzacions crítiques de programari"
+
+#. TRANSLATORS: This message is meant to tell users that they need to upgrade
+#. * or else their distro will not get important updates.
+#: src/gs-updates-page.c:759
+msgid "Your operating system has stopped receiving critical software updates"
+msgstr ""
+"El vostre sistema operatiu ha deixat de rebre actualitzacions crítiques de "
+"programari"
+
+#. TRANSLATORS: this is to explain that downloading updates may cost money
+#: src/gs-updates-page.c:1025
+msgid "Charges May Apply"
+msgstr "Es poden aplicar càrrecs"
+
+#. TRANSLATORS: this is a link to the control-center network panel
+#: src/gs-updates-page.c:1031
+msgid "Check _Anyway"
+msgstr "_Comprova-ho de totes maneres"
+
+#: src/gs-updates-page.c:1162
+msgctxt "Apps to be updated"
+msgid "Updates"
+msgstr "Actualitzacions"
+
+#. TRANSLATORS: the updates panel is starting up.
+#: src/gs-updates-page.ui:28
+msgid "Loading Updates"
+msgstr "S'estan carregant les actualitzacions"
+
+#. TRANSLATORS: the updates panel is starting up.
+#: src/gs-updates-page.ui:29
+msgid "This could take a while"
+msgstr "Això pot trigar una estona"
+
+#. TRANSLATORS: This means all software (plural) installed on this system is up to date.
+#: src/gs-updates-page.ui:126
+msgid "Up to Date"
+msgstr "Esteu al dia"
+
+#: src/gs-updates-page.ui:164
+msgid "Use Mobile Data?"
+msgstr "Utilitza dades mòbils?"
+
+#: src/gs-updates-page.ui:187
+msgid "No Connection"
+msgstr "Sense connexió"
+
+#: src/gs-updates-page.ui:211 src/gs-updates-page.ui:225
+msgid "Error"
+msgstr "Error"
+
+#: src/gs-updates-page.ui:274 src/gs-updates-page.ui:277
+msgid "Stop"
+msgstr "Para"
+
+#: src/gs-updates-paused-banner.c:44
+msgid "Software Updates Paused"
+msgstr "Actualitzacions de programari en pausa"
+
+#: src/gs-updates-paused-banner.c:47
+msgid ""
+"Automatic software updates have been paused for the following reasons:\n"
+msgstr ""
+"Les actualitzacions automàtiques de programari s'han parat per les raons "
+"següents:\n"
+
+#: src/gs-updates-paused-banner.c:49
+msgid ""
+"\n"
+"• The current network connection is metered"
+msgstr ""
+"\n"
+"• La connexió de xarxa actual està mesurada"
+
+#: src/gs-updates-paused-banner.c:51
+msgid ""
+"\n"
+"• Power saver mode is active"
+msgstr ""
+"\n"
+"• El mode d'estalvi d'energia està actiu"
+
+#: src/gs-updates-paused-banner.c:53
+msgid ""
+"\n"
+"• Game mode is active"
+msgstr ""
+"\n"
+"• El mode de joc està actiu"
+
+#: src/gs-updates-paused-banner.c:77
+msgid "Software updates paused"
+msgstr "Actualitzacions de programari en pausa"
+
+#: src/gs-updates-paused-banner.c:82
+msgid "Network connection is metered — software updates paused"
+msgstr ""
+"La connexió de xarxa està mesurada — s'han posat en pausa les "
+"actualitzacions de programari"
+
+#: src/gs-updates-paused-banner.c:84
+msgid "Power saver mode is active — software updates paused"
+msgstr ""
+"El mode d'estalvi d'energia està actiu — s'han posat en pausa les "
+"actualitzacions de programari"
+
+#: src/gs-updates-paused-banner.c:86
+msgid "Game mode is active — software updates paused"
+msgstr ""
+"El mode de joc està actiu — s'han posat en pausa les actualitzacions de "
+"programari"
+
+#. TRANSLATORS: This is the button for installing all
+#. * offline updates
+#: src/gs-updates-section.c:492
+msgid "_Restart & Update…"
+msgstr "R_einicia i actualitza…"
+
+#: src/gs-updates-section.c:576
+msgid "Software Updates Downloaded"
+msgstr "Actualitzacions de programari descarregades"
+
+#: src/gs-updates-section.c:577
+msgid "Updates are ready to be installed"
+msgstr "Les actualitzacions estan a punt per a instal·lar"
+
+#. TRANSLATORS: This is the header for online runtime and
+#. * app updates, typically flatpaks or snaps
+#: src/gs-updates-section.c:762
+msgid "App Updates"
+msgstr "Actualitzacions d'aplicació"
+
+#: src/gs-utils-error-dialog-simple.ui:4
+msgid "Error Details"
+msgstr "Detalls de l'error"
+
+#: src/gs-utils-error-dialog-simple.ui:34
+msgid "Copy Details"
+msgstr "Copia els detalls"
+
+#: lib/gs-utils.c:743
+#, c-format
+msgid "Failed to delete file “%s”: %s"
+msgstr "No s'ha pogut esborrar el fitxer «%s»: %s"
+
+#: lib/gs-utils.c:754
+#, c-format
+msgid "Failed to delete directory “%s”: %s"
+msgstr "No s'ha pogut esborrar el directori «%s»: %s"
+
+#. TRANSLATORS: this is a group of updates that are not
+#. * packages and are not shown in the main list
+#: plugins/core/gs-plugin-generic-updates.c:81
+msgid "System Updates"
+msgstr "Actualitzacions del sistema"
+
+#. TRANSLATORS: this is a longer description of the
+#. * "System Updates" string
+#: plugins/core/gs-plugin-generic-updates.c:86
+msgid ""
+"General system updates, such as security or bug fixes, and performance "
+"improvements."
+msgstr ""
+"Actualitzacions del sistema generals, com ara correccions de seguretat o "
+"errors, i millores de rendiment."
+
+#: plugins/flatpak/org.gnome.Software.Plugin.Flatpak.metainfo.xml.in:7
+msgid "Flatpak is a framework for desktop apps on Linux"
+msgstr "Flatpak és un espai de treball per a aplicacions d'escriptori a Linux"
+
+#: plugins/flatpak/gs-flatpak.c:4395
+#, c-format
+msgid "Failed to refine addon ‘%s’: %s"
+msgstr "No s'ha pogut refinar el complement «%s»: %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:94
+msgid "User Installation"
+msgstr "Instal·lació d'usuari"
+
+#: plugins/flatpak/gs-flatpak-utils.c:94
+msgid "System Installation"
+msgstr "Instal·lació de sistema"
+
+#: plugins/flatpak/gs-flatpak-utils.c:435
+#, c-format
+msgid "System folder %s"
+msgstr "Carpeta del sistema %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:436
+#: plugins/flatpak/gs-flatpak-utils.c:437
+#, c-format
+msgid "Home subfolder %s"
+msgstr "Subcarpeta d'usuari %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:438
+msgid "Host system folders"
+msgstr "Carpetes del sistema d'amfitrió"
+
+#: plugins/flatpak/gs-flatpak-utils.c:439
+msgid "Host system configuration from /etc"
+msgstr "Configuració del sistema d'amfitrió des de /etc"
+
+#: plugins/flatpak/gs-flatpak-utils.c:440
+msgid "Desktop folder"
+msgstr "Carpeta d'escriptori"
+
+#: plugins/flatpak/gs-flatpak-utils.c:440
+#, c-format
+msgid "Desktop subfolder %s"
+msgstr "Subcarpeta d'escriptori %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:441
+msgid "Documents folder"
+msgstr "Carpeta de documents"
+
+#: plugins/flatpak/gs-flatpak-utils.c:441
+#, c-format
+msgid "Documents subfolder %s"
+msgstr "Subcarpeta de documents %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:443
+#, c-format
+msgid "Downloads subfolder %s"
+msgstr "Baixa la subcarpeta %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:444
+msgid "Music folder"
+msgstr "Carpeta de música"
+
+#: plugins/flatpak/gs-flatpak-utils.c:444
+#, c-format
+msgid "Music subfolder %s"
+msgstr "Subcarpeta de música %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:445
+msgid "Pictures folder"
+msgstr "Carpeta d'imatges"
+
+#: plugins/flatpak/gs-flatpak-utils.c:445
+#, c-format
+msgid "Pictures subfolder %s"
+msgstr "Subcarpeta d'imatges %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:446
+msgid "Public Share folder"
+msgstr "Carpeta de compartició pública"
+
+#: plugins/flatpak/gs-flatpak-utils.c:446
+#, c-format
+msgid "Public Share subfolder %s"
+msgstr "Subcarpeta de compartició pública %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:447
+msgid "Videos folder"
+msgstr "Carpeta de vídeos"
+
+#: plugins/flatpak/gs-flatpak-utils.c:447
+#, c-format
+msgid "Videos subfolder %s"
+msgstr "Subcarpeta de vídeo %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:448
+msgid "Templates folder"
+msgstr "Carpeta de plantilles"
+
+#: plugins/flatpak/gs-flatpak-utils.c:448
+#, c-format
+msgid "Templates subfolder %s"
+msgstr "Subcarpeta de plantilles %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:449
+msgid "User cache folder"
+msgstr "Carpeta de la memòria cau de l'usuari"
+
+#: plugins/flatpak/gs-flatpak-utils.c:449
+#, c-format
+msgid "User cache subfolder %s"
+msgstr "Subcarpeta de memòria cau d'usuari %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:450
+msgid "User configuration folder"
+msgstr "Carpeta de configuració de l'usuari"
+
+#: plugins/flatpak/gs-flatpak-utils.c:450
+#, c-format
+msgid "User configuration subfolder %s"
+msgstr "Subcarpeta de configuració de l'usuari %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:451
+msgid "User data folder"
+msgstr "Carpeta de dades d'usuari"
+
+#: plugins/flatpak/gs-flatpak-utils.c:451
+#, c-format
+msgid "User data subfolder %s"
+msgstr "Subcarpeta de dades d'usuari %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:452
+msgid "User runtime folder"
+msgstr "Carpeta d'execució de l'usuari"
+
+#: plugins/flatpak/gs-flatpak-utils.c:452
+#, c-format
+msgid "User runtime subfolder %s"
+msgstr "Subcarpeta d'execució d'usuari %s"
+
+#: plugins/flatpak/gs-flatpak-utils.c:510
+#, c-format
+msgid "Filesystem access to %s"
+msgstr "Accés al sistema de fitxers a %s"
+
+#: plugins/flatpak/gs-plugin-flatpak.c:1542
+#, c-format
+msgid "Failed to add to uninstall for addon ‘%s’: %s"
+msgstr "No s'ha pogut afegir al complement «%s»: %s"
+
+#: plugins/flatpak/gs-plugin-flatpak.c:2189
+#, c-format
+msgid ""
+"Remote “%s” doesn't allow install of “%s”, possibly due to its filter. "
+"Remove the filter and repeat the install. Detailed error: %s"
+msgstr ""
+"El remot «%s» no permet la instal·lació de «%s», possiblement a causa del "
+"seu filtre. Suprimeix el filtre i repeteix la instal·lació. Error detallat: "
+"%s"
+
+#. TRANSLATORS: as in laptop battery power
+#: plugins/fwupd/gs-fwupd-app.c:70
+msgid "System power is too low to perform the update"
+msgstr "La bateria és massa baixa per a realitzar l'actualització"
+
+#. TRANSLATORS: as in laptop battery power
+#: plugins/fwupd/gs-fwupd-app.c:74
+#, c-format
+msgid "System power is too low to perform the update (%u%%, requires %u%%)"
+msgstr ""
+"La bateria és massa baixa per a realitzar l'actualització (%u%%, requereix "
+"%u%%)"
+
+#. TRANSLATORS: for example, a Bluetooth mouse that is in powersave mode
+#: plugins/fwupd/gs-fwupd-app.c:80
+msgid "Device is unreachable, or out of wireless range"
+msgstr ""
+"El dispositiu no és accessible, o està fora del rang de la xarxa sense fil"
+
+#. TRANSLATORS: for example the batteries *inside* the Bluetooth mouse
+#: plugins/fwupd/gs-fwupd-app.c:86
+msgid "Device battery power is too low"
+msgstr "El nivell de la bateria és massa baix"
+
+#. TRANSLATORS: for example the batteries *inside* the Bluetooth mouse
+#: plugins/fwupd/gs-fwupd-app.c:89
+#, c-format
+msgid "Device battery power is too low (%u%%, requires %u%%)"
+msgstr "La bateria del dispositiu és massa baixa (%u%%, requereix %u%%)"
+
+#. TRANSLATORS: usually this is when we're waiting for a reboot
+#: plugins/fwupd/gs-fwupd-app.c:95
+msgid "Device is waiting for the update to be applied"
+msgstr "El dispositiu està esperant que s'aplique l'actualització"
+
+#. TRANSLATORS: as in, wired mains power for a laptop
+#: plugins/fwupd/gs-fwupd-app.c:99
+msgid "Device requires AC power to be connected"
+msgstr "El dispositiu requereix que es connecte a la xarxa elèctrica"
+
+#. TRANSLATORS: lid means "laptop top cover"
+#: plugins/fwupd/gs-fwupd-app.c:103
+msgid "Device cannot be used while the lid is closed"
+msgstr "El dispositiu no es pot utilitzar si la tapa està tancada"
+
+#. TRANSLATORS: a specific part of hardware,
+#. * the first %s is the device name, e.g. 'Unifying Receiver`
+#: plugins/fwupd/gs-fwupd-app.c:212
+#, c-format
+msgid "%s Device Update"
+msgstr "Actualització del dispositiu %s"
+
+#. TRANSLATORS: the entire system, e.g. all internal devices,
+#. * the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:217
+#, c-format
+msgid "%s System Update"
+msgstr "Actualització del sistema %s"
+
+#. TRANSLATORS: the EC is typically the keyboard controller chip,
+#. * the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:222
+#, c-format
+msgid "%s Embedded Controller Update"
+msgstr "Actualització del controlador encastat %s"
+
+#. TRANSLATORS: ME stands for Management Engine, the Intel AMT thing,
+#. * the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:227
+#, c-format
+msgid "%s ME Update"
+msgstr "Actualització ME %s"
+
+#. TRANSLATORS: ME stands for Management Engine (with Intel AMT),
+#. * where the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:232
+#, c-format
+msgid "%s Corporate ME Update"
+msgstr "Actualització ME corporatiu %s"
+
+#. TRANSLATORS: ME stands for Management Engine, where
+#. * the first %s is the device name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:237
+#, c-format
+msgid "%s Consumer ME Update"
+msgstr "Actualització ME del consumidor %s"
+
+#. TRANSLATORS: the controller is a device that has other devices
+#. * plugged into it, for example ThunderBolt, FireWire or USB,
+#. * the first %s is the device name, e.g. 'Intel ThunderBolt`
+#: plugins/fwupd/gs-fwupd-app.c:243
+#, c-format
+msgid "%s Controller Update"
+msgstr "Actualització del controlador %s"
+
+#. TRANSLATORS: the Thunderbolt controller is a device that
+#. * has other high speed Thunderbolt devices plugged into it;
+#. * the first %s is the system name, e.g. 'ThinkPad P50`
+#: plugins/fwupd/gs-fwupd-app.c:249
+#, c-format
+msgid "%s Thunderbolt Controller Update"
+msgstr "Actualització del controlador Thunderbolt %s"
+
+#. TRANSLATORS: the CPU microcode is firmware loaded onto the CPU
+#. * at system bootup
+#: plugins/fwupd/gs-fwupd-app.c:254
+#, c-format
+msgid "%s CPU Microcode Update"
+msgstr "Actualització del microcodi CPU %s"
+
+#. TRANSLATORS: configuration refers to hardware state,
+#. * e.g. a security database or a default power value
+#: plugins/fwupd/gs-fwupd-app.c:259
+#, c-format
+msgid "%s Configuration Update"
+msgstr "Actualització de la configuració %s"
+
+#. TRANSLATORS: battery refers to the system power source
+#: plugins/fwupd/gs-fwupd-app.c:263
+#, c-format
+msgid "%s Battery Update"
+msgstr "Actualització de la bateria %s"
+
+#. TRANSLATORS: camera can refer to the laptop internal
+#. * camera in the bezel or external USB webcam
+#: plugins/fwupd/gs-fwupd-app.c:268
+#, c-format
+msgid "%s Camera Update"
+msgstr "Actualització de la càmera %s"
+
+#. TRANSLATORS: TPM refers to a Trusted Platform Module
+#: plugins/fwupd/gs-fwupd-app.c:272
+#, c-format
+msgid "%s TPM Update"
+msgstr "Actualització del TPM %s"
+
+#. TRANSLATORS: TouchPad refers to a flat input device
+#: plugins/fwupd/gs-fwupd-app.c:276
+#, c-format
+msgid "%s Touchpad Update"
+msgstr "Actualització del ratolí tàctil %s"
+
+#. TRANSLATORS: Mouse refers to a handheld input device
+#: plugins/fwupd/gs-fwupd-app.c:280
+#, c-format
+msgid "%s Mouse Update"
+msgstr "Actualització del ratolí %s"
+
+#. TRANSLATORS: Keyboard refers to an input device for typing
+#: plugins/fwupd/gs-fwupd-app.c:284
+#, c-format
+msgid "%s Keyboard Update"
+msgstr "Actualització del teclat %s"
+
+#. TRANSLATORS: Storage Controller is typically a RAID or SAS adapter
+#: plugins/fwupd/gs-fwupd-app.c:288
+#, c-format
+msgid "%s Storage Controller Update"
+msgstr "Actualització del controlador d'emmagatzematge %s"
+
+#. TRANSLATORS: Network Interface refers to the physical
+#. * PCI card, not the logical wired connection
+#: plugins/fwupd/gs-fwupd-app.c:293
+#, c-format
+msgid "%s Network Interface Update"
+msgstr "Actualització de la interfície de xarxa %s"
+
+#. TRANSLATORS: Video Display refers to the laptop internal display or
+#. * external monitor
+#: plugins/fwupd/gs-fwupd-app.c:298
+#, c-format
+msgid "%s Display Update"
+msgstr "Actualització de la pantalla %s"
+
+#. TRANSLATORS: BMC refers to baseboard management controller which
+#. * is the device that updates all the other firmware on the system
+#: plugins/fwupd/gs-fwupd-app.c:303
+#, c-format
+msgid "%s BMC Update"
+msgstr "Actualització BMC %s"
+
+#. TRANSLATORS: Receiver refers to a radio device, e.g. a tiny Bluetooth
+#. * device that stays in the USB port so the wireless peripheral works
+#: plugins/fwupd/gs-fwupd-app.c:308
+#, c-format
+msgid "%s USB Receiver Update"
+msgstr "Actualització del receptor USB %s"
+
+#. TRANSLATORS: drive refers to a storage device, e.g. SATA disk
+#: plugins/fwupd/gs-fwupd-app.c:312
+#, c-format
+msgid "%s Drive Update"
+msgstr "Actualització de la unitat %s"
+
+#. TRANSLATORS: flash refers to solid state storage, e.g. UFS or eMMC
+#: plugins/fwupd/gs-fwupd-app.c:316
+#, c-format
+msgid "%s Flash Drive Update"
+msgstr "Actualització de la unitat flaix %s"
+
+#. TRANSLATORS: SSD refers to a Solid State Drive, e.g. non-rotating
+#. * SATA or NVMe disk
+#: plugins/fwupd/gs-fwupd-app.c:321
+#, c-format
+msgid "%s SSD Update"
+msgstr "Actualització de la SSD %s"
+
+#. TRANSLATORS: GPU refers to a Graphics Processing Unit, e.g.
+#. * the "video card"
+#: plugins/fwupd/gs-fwupd-app.c:326
+#, c-format
+msgid "%s GPU Update"
+msgstr "Actualització de la GPU %s"
+
+#. TRANSLATORS: Dock refers to the port replicator hardware laptops are
+#. * cradled in, or lowered onto
+#: plugins/fwupd/gs-fwupd-app.c:331
+#, c-format
+msgid "%s Dock Update"
+msgstr "Actualització de l'acoblador %s"
+
+#. TRANSLATORS: Dock refers to the port replicator device connected
+#. * by plugging in a USB cable -- which may or may not also provide power
+#: plugins/fwupd/gs-fwupd-app.c:336
+#, c-format
+msgid "%s USB Dock Update"
+msgstr "Actualització de l'acoblador USB %s"
+
+#: plugins/fwupd/gs-plugin-fwupd.c:922
+msgid "Firmware"
+msgstr "Microprogramari"
+
+#: plugins/fwupd/gs-plugin-fwupd.c:1922
+msgid "Firmware update could not be applied: "
+msgstr "No s'ha pogut aplicar l'actualització del microprogramari: "
+
+#: plugins/packagekit/gs-packagekit-task.c:147
+msgid "Install Unsigned Software?"
+msgstr "Voleu instal·lar programari sense signar?"
+
+#: plugins/packagekit/gs-packagekit-task.c:148
+msgid ""
+"Software that is to be installed is not signed. It will not be possible to "
+"verify the origin of updates to this software, or whether updates have been "
+"tampered with."
+msgstr ""
+"El programari que s'ha d'instal·lar no està signat. No serà possible "
+"verificar l'origen de les actualitzacions d'este programari, o si les "
+"actualitzacions han estat manipulades."
+
+#: plugins/packagekit/gs-packagekit-task.c:152
+msgid "Download Unsigned Software?"
+msgstr "Voleu baixar el programari sense signar?"
+
+#: plugins/packagekit/gs-packagekit-task.c:153
+msgid ""
+"Unsigned updates are available. Without a signature, it is not possible to "
+"verify the origin of the update, or whether it has been tampered with."
+msgstr ""
+"Les actualitzacions no signades estan disponibles. Sense signatura, no és "
+"possible verificar l'origen de l'actualització, o si ha estat manipulada."
+
+#: plugins/packagekit/gs-packagekit-task.c:157
+msgid "Update Unsigned Software?"
+msgstr "Voleu actualitzar el programari no signat?"
+
+#: plugins/packagekit/gs-packagekit-task.c:158
+msgid ""
+"Unsigned updates are available. Without a signature, it is not possible to "
+"verify the origin of the update, or whether it has been tampered with. "
+"Software updates will be disabled until unsigned updates are either removed "
+"or updated."
+msgstr ""
+"Les actualitzacions no signades estan disponibles. Sense signatura, no és "
+"possible verificar l'origen de l'actualització, o si ha estat manipulada. "
+"Les actualitzacions de programari es desactivaran fins que les "
+"actualitzacions no signades se suprimisquen o s'actualitzen."
+
+#: plugins/packagekit/gs-packagekit-task.c:224
+#, c-format
+msgid "Do you want to import key %s?"
+msgstr "Voleu importar la clau %s?"
+
+#: plugins/packagekit/gs-packagekit-task.c:231
+#, c-format
+msgid "Key %s"
+msgstr "Clau %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:245
+#, c-format
+msgid "Key user: %s"
+msgstr "Usuari de la clau: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:247
+#, c-format
+msgid "Fingerprint: %s"
+msgstr "Empremta digital: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:249
+#, c-format
+msgid "From: %s"
+msgstr "De: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:255
+msgid "Import Key"
+msgstr "Importa la clau"
+
+#: plugins/packagekit/gs-packagekit-task.c:256
+msgid "Do you want to import keys?"
+msgstr "Voleu importar claus?"
+
+#: plugins/packagekit/gs-packagekit-task.c:258
+msgid "_Import Key"
+msgstr "_Importa la clau"
+
+#: plugins/packagekit/gs-plugin-packagekit.c:1492
+msgid "Failed to install updates: "
+msgstr "No s'han pogut instal·lar les actualitzacions: "
+
+#: plugins/packagekit/gs-plugin-packagekit.c:1586
+msgid "Packages"
+msgstr "Paquets"
 
 #~ msgid "page1"
 #~ msgstr "pàgina 1"

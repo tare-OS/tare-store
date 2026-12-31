@@ -482,7 +482,7 @@ gs_details_page_update_origin_button (GsDetailsPage *self,
 		return;
 	}
 
-	origin_ui = gs_app_dup_origin_ui (self->app, FALSE);
+	origin_ui = gs_app_dup_origin_ui_with_host (self->app, FALSE);
 	gtk_label_set_text (GTK_LABEL (self->origin_packaging_label), origin_ui != NULL ? origin_ui : "");
 
 	gtk_widget_set_sensitive (self->origin_box, sensitive);
@@ -3934,6 +3934,23 @@ gs_details_page_describe_ui (GsDetailsPage *self,
 		json_builder_add_null_value (builder);
 	}
 
+	/* the name of that source, as the origin button shows it */
+	json_builder_set_member_name (builder, "source_label");
+	json_builder_add_string_value (builder, gtk_label_get_text (GTK_LABEL (self->origin_packaging_label)));
+
+	/* the rows of the origin popover: the sources of the app */
+	json_builder_set_member_name (builder, "sources");
+	json_builder_begin_array (builder);
+	for (GtkWidget *child = gtk_widget_get_first_child (self->origin_popover_list_box);
+	     child != NULL; child = gtk_widget_get_next_sibling (child)) {
+		if (GS_IS_ORIGIN_POPOVER_ROW (child))
+			gs_origin_popover_row_describe_ui (GS_ORIGIN_POPOVER_ROW (child), builder);
+	}
+	json_builder_end_array (builder);
+
+	/* what the safety tile says of the app */
+	gs_app_context_bar_describe_ui (self->context_bar, builder);
+
 	/* the name of the icon in the header */
 	{
 		GIcon *icon = gtk_image_get_gicon (GTK_IMAGE (self->application_details_icon));
@@ -4001,6 +4018,8 @@ gs_details_page_click_ui (GsDetailsPage *self,
 	if (gs_details_page_get_state (self) != GS_DETAILS_PAGE_STATE_READY)
 		return FALSE;
 
+	if (g_strcmp0 (button, "safety") == 0)
+		return gs_app_context_bar_click_ui (self->context_bar, button);
 	if (g_strcmp0 (button, "install") == 0)
 		return gs_ui_trace_click (self->button_install);
 	if (g_strcmp0 (button, "update") == 0)

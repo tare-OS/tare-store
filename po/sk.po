@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-software master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnome-software/issues\n"
-"POT-Creation-Date: 2024-09-13 18:56+0000\n"
-"PO-Revision-Date: 2024-09-14 15:53+0200\n"
+"POT-Creation-Date: 2026-11-05 16:30+0000\n"
+"PO-Revision-Date: 2026-08-28 13:27+0200\n"
 "Last-Translator: Jose Riha <jose1711@gmail.com>\n"
 "Language-Team: Slovak <kde-i18n-doc@kde.org>\n"
 "Language: sk\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 1 : (n>=2 && n<=4) ? 2 : 0;\n"
-"X-Generator: Poedit 3.4.2\n"
+"X-Generator: Poedit 3.9\n"
 "X-DL-Team: sk\n"
 "X-DL-Module: gnome-software\n"
 "X-DL-Branch: master\n"
@@ -251,7 +251,7 @@ msgid ""
 msgstr ""
 "Výber väčšej hodnoty bude znamenať menej návštev vzdialeného servera, ale "
 "môže trvať dlhšie, než sa používateľovi zobrazí aktuálnejšia snímka. Hodnota "
-"0 znamená, že sa kontrola na serveri nemajú robiť, ak je už snímka v pamäti "
+"0 znamená, že sa kontrola na serveri nemá robiť, ak je už snímka v pamäti "
 "cache."
 
 #: data/org.gnome.software.gschema.xml:77
@@ -306,7 +306,7 @@ msgstr "Ponúknuť inováciu na predčasné vydania"
 #: data/org.gnome.software.gschema.xml:114
 msgid "Show some UI elements informing the user that an app is non-free"
 msgstr ""
-"Zobraziť v rozhraní prkvy, ktoré informujú používateľa o tom, že aplikácia "
+"Zobraziť v rozhraní prvky, ktoré informujú používateľa o tom, že aplikácia "
 "nie je slobodná"
 
 #: data/org.gnome.software.gschema.xml:118
@@ -1323,7 +1323,7 @@ msgstr "Môže čítať/zapisovať z/do priečinka Stiahnuté"
 #. * It’s used in a context tile, so should be short.
 #: src/gs-app-context-bar.c:398
 msgid "Can read your downloads"
-msgstr "Móže čítať z priečinka Stiahnuté"
+msgstr "Môže čítať z priečinka Stiahnuté"
 
 #. Translators: This indicates an app can access data in the system unknown to the Software.
 #. * It’s used in a context tile, so should be short.
@@ -1353,7 +1353,7 @@ msgstr "Môže získať ľubovoľné oprávnenia"
 #. * It’s used in a context tile, so should be short.
 #: src/gs-app-context-bar.c:438
 msgid "Software developer is verified"
-msgstr "Softvérový repozitár je overený"
+msgstr "Vývojár softvéru je overený"
 
 #. Translators: This indicates that an app has been packaged
 #. * by the user’s distribution and is probably safe.
@@ -1895,8 +1895,8 @@ msgstr[2] "Aplikácie boli nainštalované"
 msgid "A restart is required for it to take effect"
 msgid_plural "A restart is required for them to take effect"
 msgstr[0] "Na uplatnenie zmien v aplikáciach je potrebný reštart"
-msgstr[1] "Na uplatnenie zmien v aplikácii je potrebný reštart."
-msgstr[2] "Na uplatnenie zmien v aplikáciach je potrebný reštart."
+msgstr[1] "Na uplatnenie zmien v aplikácii je potrebný reštart"
+msgstr[2] "Na uplatnenie zmien v aplikáciach je potrebný reštart"
 
 #. TRANSLATORS: button text
 #: src/gs-common.c:913
@@ -2303,7 +2303,7 @@ msgstr "Práca"
 #. Translators: this is a menu category
 #: lib/gs-desktop-data.c:289
 msgid "Play"
-msgstr "Prehrávanie"
+msgstr "Zábava"
 
 #. Translators: this is a menu category
 #: lib/gs-desktop-data.c:291
@@ -3446,7 +3446,7 @@ msgstr ""
 #. Translators: This is used for "License    Proprietary"
 #: src/gs-license-tile.c:166 src/gs-safety-context-dialog.c:575
 msgid "Proprietary"
-msgstr "Uzatvorený sofvér"
+msgstr "Uzatvorený softvér"
 
 #: src/gs-license-tile.c:175
 msgid ""
@@ -3458,7 +3458,7 @@ msgid ""
 msgstr ""
 "Táto aplikácia nie je vyvíjaná otvorene, takže o jej fungovaní vedia iba jej "
 "vývojári. Môže obsahovať bezpečnostné problémy, ktoré sa ťažko odhaľujú a "
-"môže sa meniť be toho, aby ste o tom vedeli.\n"
+"môže sa meniť bez toho, aby ste o tom vedeli.\n"
 "\n"
 "Je možné, že do tejto aplikácie nebudete môcť prispievať."
 
@@ -3472,7 +3472,7 @@ msgid ""
 msgstr ""
 "Tento softvér nie je vyvíjaný otvorene, takže o jeho fungovaní vedia iba "
 "jeho vývojári. Môže obsahovať bezpečnostné problémy, ktoré sa ťažko odhaľujú "
-"a môže sa meniť be toho, aby ste o tom vedeli.\n"
+"a môže sa meniť bez toho, aby ste o tom vedeli.\n"
 "\n"
 "Je možné, že do tohto softvéru nebudete môcť prispievať."
 
@@ -3817,8 +3817,8 @@ msgid ""
 "features are therefore paused when on metered network connections and when "
 "power saver is on."
 msgstr ""
-"Kontrola a preberanie aktualizácií vyžaduje dáta a energiu. Funkcie "
-"automatických aktualizácií sú preto pozasatavené pri pripojení k meranej "
+"Kontrola a preberanie aktualizácií vyžadujú dáta a energiu. Funkcie "
+"automatických aktualizácií sú preto pozastavené pri pripojení k meranej "
 "sieti a pri zapnutom režime úspory energie."
 
 #: src/gs-prefs-dialog.ui:42
@@ -4446,7 +4446,7 @@ msgstr "Bolo overené, že vývojár tejto aplikácie je ten, za koho sa vydáva
 #. * It’s used in a context tile, so should be short.
 #: src/gs-safety-context-dialog.c:398
 msgid "Insecure Dependencies"
-msgstr "Bezpečnostné riziká v závislotiach"
+msgstr "Bezpečnostné riziká v závislostiach"
 
 #: src/gs-safety-context-dialog.c:399
 msgid ""
@@ -4506,7 +4506,7 @@ msgid ""
 "The source code is public and can be independently audited, which makes the "
 "app more likely to be safe"
 msgstr ""
-"Zdrojový kód je verejný a môže byt nezávisle kontrolovaný. To zvyšuje šance, "
+"Zdrojový kód je verejný a môže byť nezávisle kontrolovaný. To zvyšuje šance, "
 "že je aplikácia bezpečná"
 
 #. Translators: The app is considered privileged, aka provided by the distribution.
@@ -4788,7 +4788,7 @@ msgstr "Inštaláciu nie je možné vykonať: je vyžadovaný prístup na intern
 #. TRANSLATORS: failure text for the in-app notification
 #: src/gs-shell.c:1386
 msgid "Unable to install: invalid app format"
-msgstr "Inštaláciu nie je možné vykonát: neplatný formát aplikácie"
+msgstr "Inštaláciu nie je možné vykonať: neplatný formát aplikácie"
 
 #: src/gs-shell.c:1389
 msgid "Unable to install: not enough disk space"
@@ -5775,7 +5775,7 @@ msgstr ""
 
 #: src/gs-updates-paused-banner.c:88
 msgid "Power saver mode is active — software updates paused"
-msgstr "Herný režim je aktívny — aktualizácie softvéru boli pozastavené"
+msgstr "Režim úspory energie je aktívny — aktualizácie softvéru boli pozastavené"
 
 #: src/gs-updates-paused-banner.c:90
 msgid "Game mode is active — software updates paused"
@@ -6472,6 +6472,331 @@ msgstr "Podpora balíčkov Snap"
 #: plugins/snap/org.gnome.Software.Plugin.Snap.metainfo.xml.in:7
 msgid "A snap is a universal Linux package"
 msgstr "Snap je univerzálnym balíčkom pre systém Linux"
+
+#: src/gnome-software-local-file-flatpak.desktop.in:2
+msgid "Software Install (flatpak)"
+msgstr "Inštalácia softvéru (flatpak)"
+
+#: src/gnome-software-local-file-fwupd.desktop.in:2
+msgid "Software Install (firmware)"
+msgstr "Inštalácia softvéru (firmvér)"
+
+#: src/gnome-software-local-file-packagekit.desktop.in:2
+msgid "Software Install (packages)"
+msgstr "Inštalácia softvéru (balíčky)"
+
+#: src/gs-app-details-page.c:66 src/gs-app-context-bar.c:363
+msgid "Can access microphones and play audio"
+msgstr "Môže pristupovať k mikrofónom a prehrávať zvuk"
+
+#: src/gs-app-reviews-dialog.c:134
+msgid "Invalid ratings data received from server"
+msgstr "Zo servera boli prijaté neplatné údaje hodnotení"
+
+#: src/gs-app-reviews-dialog.c:137 src/gs-details-page.c:2976
+msgid "Could not communicate with ratings server"
+msgstr "Nepodarilo sa komunikovať so serverom hodnotení"
+
+#: src/gs-app-version-history-row.ui:38
+msgid "Installed"
+msgstr "Nainštalované"
+
+#: src/gs-application.c:164
+msgid "Show the updates page and start checking for available updates"
+msgstr ""
+"Zobraziť stránku aktualizácií a spustiť kontrolu dostupných aktualizácií"
+
+#: src/gs-application.c:475
+#, c-format
+msgid "Copyright © 2016–%d GNOME Software contributors"
+msgstr "Autorské práva © 2016–%d Prispievatelia do GNOME Softvér"
+
+#: src/gs-app-context-bar.c:328
+msgid "Uses non-portal system services"
+msgstr "Používa systémové služby mimo portálu"
+
+#: src/gs-app-context-bar.c:335
+msgid "Uses non-portal session services"
+msgstr "Používa služby relácie mimo portálu"
+
+#: src/gs-app-context-bar.c:342
+msgid "Can access some specific non-portal services"
+msgstr "Môže pristupovať k niektorým konkrétnym službám mimo portálu"
+
+#: lib/gs-appstream.c:490
+msgid "Release notes"
+msgstr "Poznámky k vydaniu"
+
+#. Translators: Title for a login entry.
+#: src/gs-basic-auth-dialog.ui:45
+msgid "_User"
+msgstr "_Používateľ"
+
+#. Translators: Title for a login entry.
+#: src/gs-basic-auth-dialog.ui:54
+msgid "_Password"
+msgstr "_Heslo"
+
+#: src/gs-common.c:571
+msgid "Details copied to clipboard"
+msgstr "Podrobnosti boli skopírované do schránky"
+
+#. TRANSLATORS: something happened less than a day ago
+#: src/gs-common.c:917
+msgid "Today"
+msgstr "Dnes"
+
+#. TRANSLATORS: something happened more than a day ago but less than 2 days ago
+#: src/gs-common.c:920
+msgid "Yesterday"
+msgstr "Včera"
+
+#: src/gs-common.c:1488
+#, c-format
+msgid "Use the %s System Service"
+msgstr "Použiť systémovú službu %s"
+
+#: src/gs-common.c:1491
+#, c-format
+msgid "Use the %s Session Service"
+msgstr "Použiť službu relácie %s"
+
+#: src/gs-common.c:1494
+#, c-format
+msgid "Use the %s Service"
+msgstr "Použiť službu %s"
+
+#: src/gs-common.c:1515
+msgid "Can see the non-portal service"
+msgstr "Môže vidieť službu mimo portálu"
+
+#: src/gs-common.c:1517
+msgid "Can talk to the non-portal service"
+msgstr "Môže komunikovať so službou mimo portálu"
+
+#: src/gs-common.c:1519
+msgid "Can own the non-portal service"
+msgstr "Môže vlastniť službu mimo portálu"
+
+#: src/gs-details-page.c:2973
+msgid "Invalid review response received from server"
+msgstr "Zo servera bola prijatá neplatná odpoveď na recenziu"
+
+#: src/gs-details-page.c:2997
+msgid "Review submitted successfully"
+msgstr "Recenzia bola úspešne odoslaná"
+
+#: src/gs-page.c:757
+#, c-format
+msgid ""
+"It will not be possible to use %s after removal. It has not saved any app "
+"data or settings to disk."
+msgstr ""
+"Po odstránení nebude možné používať %s. Na disk neuložilo žiadne údaje "
+"aplikácie ani nastavenia."
+
+#: src/gs-remove-app-dialog.ui:19
+msgid "App Settings &amp; Data"
+msgstr "Nastavenia a údaje aplikácie"
+
+#: src/gs-repos-dialog.c:119
+msgid "Unable to install repository"
+msgstr "Nepodarilo sa nainštalovať repozitár"
+
+#: src/gs-repos-dialog.c:123
+msgid "Unable to remove repository"
+msgstr "Nepodarilo sa odstrániť repozitár"
+
+#: src/gs-repos-dialog.c:127
+msgid "Unable to enable repository"
+msgstr "Nepodarilo sa povoliť repozitár"
+
+#: src/gs-repos-dialog.c:131
+msgid "Unable to disable repository"
+msgstr "Nepodarilo sa zakázať repozitár"
+
+#: src/gs-repos-dialog.c:485
+msgid "Unable to look up related apps"
+msgstr "Nepodarilo sa vyhľadať súvisiace aplikácie"
+
+#: src/gs-repos-dialog.c:511 src/gs-repos-dialog.c:581
+msgid "Unable to load repositories"
+msgstr "Nepodarilo sa načítať repozitáre"
+
+#: src/gs-review-row.ui:81
+msgid "Your review"
+msgstr "Vaša recenzia"
+
+#: src/gs-safety-context-dialog.c:255
+msgid "Microphone Access and Audio Playback"
+msgstr "Prístup k mikrofónu a prehrávanie zvuku"
+
+#: src/gs-safety-context-dialog.c:256
+msgid "Can listen using microphones and play audio without asking permission"
+msgstr ""
+"Môže počúvať pomocou mikrofónov a prehrávať zvuk bez vyžiadania povolenia"
+
+#: src/gs-safety-context-dialog.c:424
+msgid "Can request data from non-portal system services"
+msgstr "Môže požadovať údaje od systémových služieb mimo portálu"
+
+#: src/gs-safety-context-dialog.c:432
+msgid "Can request data from non-portal session services"
+msgstr "Môže požadovať údaje od služieb relácie mimo portálu"
+
+#: src/gs-safety-context-dialog.c:460
+msgid "No Service Access"
+msgstr "Žiadny prístup k službám"
+
+#: src/gs-safety-context-dialog.c:461
+msgid "Cannot access non-portal session or system services at all"
+msgstr "Vôbec nemôže pristupovať k službám relácie alebo systému mimo portálu"
+
+#. TRANSLATORS: failure text for the in-app notification
+#: src/gs-shell.c:1966
+msgid "Download failed"
+msgstr "Preberanie zlyhalo"
+
+#: src/gs-shortcuts-dialog.ui:13
+msgctxt "shortcut window"
+msgid "Navigation"
+msgstr "Navigácia"
+
+#: src/gs-shortcuts-dialog.ui:17
+msgctxt "shortcut window"
+msgid "Navigate to Explore Page"
+msgstr "Prejsť na stránku Objavujte"
+
+#: src/gs-shortcuts-dialog.ui:23
+msgctxt "shortcut window"
+msgid "Navigate to Installed Page"
+msgstr "Prejsť na stránku Nainštalované"
+
+#: src/gs-shortcuts-dialog.ui:29
+msgctxt "shortcut window"
+msgid "Navigate to Updates Page"
+msgstr "Prejsť na stránku Aktualizácie"
+
+#: src/gs-shortcuts-dialog.ui:35
+msgctxt "shortcut window"
+msgid "Open Search Bar"
+msgstr "Otvoriť panel vyhľadávania"
+
+#: src/gs-shortcuts-dialog.ui:41
+msgctxt "shortcut window"
+msgid "Open Main Menu"
+msgstr "Otvoriť hlavnú ponuku"
+
+#: src/gs-shortcuts-dialog.ui:49
+msgctxt "shortcut window"
+msgid "Windows"
+msgstr "Okná"
+
+#: src/gs-shortcuts-dialog.ui:53
+msgctxt "shortcut window"
+msgid "Open Preferences"
+msgstr "Otvoriť predvoľby"
+
+#: src/gs-shortcuts-dialog.ui:59
+msgctxt "shortcut window"
+msgid "Open Software Repositories"
+msgstr "Otvoriť softvérové repozitáre"
+
+#: src/gs-shortcuts-dialog.ui:65
+msgctxt "shortcut window"
+msgid "Close Main Window"
+msgstr "Zavrieť hlavné okno"
+
+#: src/gs-shortcuts-dialog.ui:73
+msgctxt "shortcut window"
+msgid "Updates Page"
+msgstr "Stránka aktualizácie"
+
+#: src/gs-shortcuts-dialog.ui:77
+msgctxt "shortcut window"
+msgid "Check for Updates"
+msgstr "Skontrolovať dostupnosť aktualizácií"
+
+#: src/gs-shortcuts-dialog.ui:85
+msgctxt "shortcut window"
+msgid "Help"
+msgstr "Pomocník"
+
+#: src/gs-shortcuts-dialog.ui:89
+msgctxt "shortcut window"
+msgid "Open Keyboard Shortcuts"
+msgstr "Otvoriť klávesové skratky"
+
+#: src/gs-summary-tile.c:184
+msgid "Driver indicates that it supports the current system"
+msgstr "Ovládač uvádza, že podporuje aktuálny systém"
+
+#: src/gs-toast.c:71
+msgid "_Show Review"
+msgstr "_Zobraziť recenziu"
+
+#. TRANSLATORS: Notification title, keep it short. Context: it’s been a long time since updates were checked.
+#: src/gs-update-monitor.c:271
+msgid "Could Not Check for Updates Recently"
+msgstr "Nedávno sa nepodarilo skontrolovať dostupnosť aktualizácií"
+
+#: src/gs-update-monitor.c:272
+msgid ""
+"Updates may have been paused due to being on a metered network, power saver "
+"mode, or game mode"
+msgstr ""
+"Aktualizácie mohli byť pozastavené z dôvodu používania meranej siete, režimu "
+"úspory energie alebo herného režimu"
+
+#: src/gs-utils-error-dialog-simple.ui:4
+msgid "Error Details"
+msgstr "Podrobnosti chyby"
+
+#: src/gs-utils-error-dialog-simple.ui:34
+msgid "Copy Details"
+msgstr "Kopírovať podrobnosti"
+
+#: plugins/flatpak/gs-flatpak-utils.c:443
+#, c-format
+msgid "Downloads subfolder %s"
+msgstr "Podpriečinok %s v priečinku Stiahnuté"
+
+#: plugins/packagekit/gs-packagekit-task.c:224
+#, c-format
+msgid "Do you want to import key %s?"
+msgstr "Chcete importovať kľúč %s?"
+
+#: plugins/packagekit/gs-packagekit-task.c:231
+#, c-format
+msgid "Key %s"
+msgstr "Kľúč %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:245
+#, c-format
+msgid "Key user: %s"
+msgstr "Používateľ kľúča: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:247
+#, c-format
+msgid "Fingerprint: %s"
+msgstr "Odtlačok: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:249
+#, c-format
+msgid "From: %s"
+msgstr "Z: %s"
+
+#: plugins/packagekit/gs-packagekit-task.c:255
+msgid "Import Key"
+msgstr "Importovať kľúč"
+
+#: plugins/packagekit/gs-packagekit-task.c:256
+msgid "Do you want to import keys?"
+msgstr "Chcete importovať kľúče?"
+
+#: plugins/packagekit/gs-packagekit-task.c:258
+msgid "_Import Key"
+msgstr "_Importovať kľúč"
 
 #~ msgid "GNOME Software"
 #~ msgstr "Softvér prostredia GNOME"

@@ -277,7 +277,7 @@ gs_app_notify_unavailable (GsApp     *app,
 	}
 
 	body = g_string_new ("");
-	origin_ui = gs_app_dup_origin_ui (app, TRUE);
+	origin_ui = gs_app_dup_origin_ui_with_host (app, TRUE);
 
 	if (hint & GS_APP_LICENSE_NONFREE) {
 		g_string_append_printf (body,

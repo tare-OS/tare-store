@@ -159,6 +159,28 @@ gs_plugin_appstream_add_icons_cb (XbBuilderFixup *self,
 	return TRUE;
 }
 
+/* Everything is kept by the ID of its component: the index of the
+ * components, the plugin cache, the unique ID of the app. A component
+ * without one cannot be shown, and a search which matched it never ended. */
+static gboolean
+gs_plugin_appstream_drop_without_id_cb (XbBuilderFixup *self,
+					XbBuilderNode *bn,
+					gpointer user_data,
+					GError **error)
+{
+	g_autoptr(XbBuilderNode) id = NULL;
+	const gchar *text;
+
+	if (g_strcmp0 (xb_builder_node_get_element (bn), "component") != 0)
+		return TRUE;
+
+	id = xb_builder_node_get_child (bn, "id", NULL);
+	text = (id != NULL) ? xb_builder_node_get_text (id) : NULL;
+	if (text == NULL || *text == '\0')
+		xb_builder_node_add_flag (bn, XB_BUILDER_NODE_FLAG_IGNORE);
+	return TRUE;
+}
+
 static gboolean
 gs_plugin_appstream_add_origin_keyword_cb (XbBuilderFixup *self,
 					   XbBuilderNode *bn,
@@ -529,6 +551,7 @@ gs_plugin_appstream_build_silo (GsSiloWrapper *silo_wrapper,
 	const gchar *test_xml;
 	g_autofree gchar *blobfn = NULL;
 	g_autoptr(XbBuilder) builder = NULL;
+	g_autoptr(XbBuilderFixup) fixup_id = NULL;
 	g_autoptr(XbNode) n = NULL;
 	g_autoptr(XbSilo) silo = NULL;
 	g_autoptr(GFile) file = NULL;
@@ -549,6 +572,13 @@ gs_plugin_appstream_build_silo (GsSiloWrapper *silo_wrapper,
 	}
 
 	gs_appstream_add_current_locales (builder);
+
+	/* whatever file the component comes from */
+	fixup_id = xb_builder_fixup_new ("DropComponentsWithoutId",
+					 gs_plugin_appstream_drop_without_id_cb,
+					 NULL, NULL);
+	xb_builder_fixup_set_max_depth (fixup_id, 2);
+	xb_builder_add_fixup (builder, fixup_id);
 
 	/* only when in test */
 	test_xml = g_getenv ("GS_TEST_APPSTREAM_XML");

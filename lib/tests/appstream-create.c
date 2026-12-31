@@ -245,6 +245,60 @@ gs_appstream_create_app_requires_func (void)
 	g_assert_null (refused);
 }
 
+static const gchar *relations_xml =
+	"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+	"<components origin=\"test-one\" version=\"0.9\">\n"
+	"  <component type=\"desktop-application\">\n"
+	"    <id>org.example.Displays</id>\n"
+	"    <name>Displays</name>\n"
+	"    <summary>Says which displays it needs, once with a comparison nobody knows</summary>\n"
+	"    <pkgname>example-displays</pkgname>\n"
+	"    <requires>\n"
+	"      <display_length compare=\"ge\">360</display_length>\n"
+	"      <display_length compare=\"bogus\">768</display_length>\n"
+	"    </requires>\n"
+	"  </component>\n"
+	"</components>\n";
+
+/* The hardware support dialog and the context bar of the details page
+ * compare the display with each display length an app asks for, and abort
+ * on a comparison they do not know. A catalogue can write anything in
+ * `compare`: such a relation is left out, and the ones beside it kept. */
+static void
+gs_appstream_create_app_relations_func (void)
+{
+	g_autoptr(XbBuilder) builder = xb_builder_new ();
+	g_autoptr(XbBuilderSource) source = xb_builder_source_new ();
+	g_autoptr(XbSilo) silo = NULL;
+	g_autoptr(XbNode) component = NULL;
+	g_autoptr(GsApp) app = NULL;
+	g_autoptr(GPtrArray) relations = NULL;
+	g_autoptr(GError) error = NULL;
+	AsRelation *relation;
+
+	xb_builder_source_load_xml (source, relations_xml, XB_BUILDER_SOURCE_FLAG_NONE, &error);
+	g_assert_no_error (error);
+	xb_builder_import_source (builder, source);
+	silo = xb_builder_compile (builder, XB_BUILDER_COMPILE_FLAG_NONE, NULL, &error);
+	g_assert_no_error (error);
+	g_assert_nonnull (silo);
+
+	component = find_component (silo, "org.example.Displays");
+	app = gs_appstream_create_app_full (NULL, silo, component, "", AS_COMPONENT_SCOPE_USER,
+					    GS_PLUGIN_REFINE_REQUIRE_FLAGS_PERMISSIONS, NULL,
+					    NULL, &error);
+	g_assert_no_error (error);
+	g_assert_nonnull (app);
+
+	relations = gs_app_get_relations (app);
+	g_assert_nonnull (relations);
+	g_assert_cmpuint (relations->len, ==, 1);
+	relation = g_ptr_array_index (relations, 0);
+	g_assert_cmpint (as_relation_get_item_kind (relation), ==, AS_RELATION_ITEM_KIND_DISPLAY_LENGTH);
+	g_assert_cmpint (as_relation_get_compare (relation), ==, AS_RELATION_COMPARE_GE);
+	g_assert_cmpint (as_relation_get_value_px (relation), ==, 360);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -252,6 +306,7 @@ main (int argc, char **argv)
 
 	g_test_add_func ("/gnome-software/lib/appstream/create-app-full", gs_appstream_create_app_full_func);
 	g_test_add_func ("/gnome-software/lib/appstream/create-app-requires", gs_appstream_create_app_requires_func);
+	g_test_add_func ("/gnome-software/lib/appstream/create-app-relations", gs_appstream_create_app_relations_func);
 
 	return g_test_run ();
 }

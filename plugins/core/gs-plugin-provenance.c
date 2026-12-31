@@ -25,6 +25,7 @@ struct _GsPluginProvenance {
 	GsPlugin		 parent;
 
 	GSettings		*settings;
+	gboolean		 sources_are_signed;  /* the keyrings of the official repositories are set */
 	GHashTable		*repos; /* gchar *name ~> guint flags */
 	GPtrArray		*provenance_wildcards; /* non-NULL, when have names with wildcards */
 	GPtrArray		*compulsory_wildcards; /* non-NULL, when have names with wildcards */
@@ -84,7 +85,11 @@ gs_plugin_provenance_settings_changed_cb (GSettings *settings,
 	GsAppQuirk quirk = GS_APP_QUIRK_NONE;
 	GPtrArray **pwildcards = NULL;
 
-	if (g_strcmp0 (key, "official-repos") == 0) {
+	if (g_strcmp0 (key, "official-repos-keyrings") == 0) {
+		g_auto(GStrv) keyrings = g_settings_get_strv (settings, key);
+
+		self->sources_are_signed = (keyrings[0] != NULL);
+	} else if (g_strcmp0 (key, "official-repos") == 0) {
 		quirk = GS_APP_QUIRK_PROVENANCE;
 		pwildcards = &self->provenance_wildcards;
 	} else if (g_strcmp0 (key, "required-repos") == 0) {
@@ -130,6 +135,7 @@ gs_plugin_provenance_init (GsPluginProvenance *self)
 			  G_CALLBACK (gs_plugin_provenance_settings_changed_cb), self);
 	gs_plugin_provenance_settings_changed_cb (self->settings, "official-repos", self);
 	gs_plugin_provenance_settings_changed_cb (self->settings, "required-repos", self);
+	gs_plugin_provenance_settings_changed_cb (self->settings, "official-repos-keyrings", self);
 
 	/* after the package source is set */
 	gs_plugin_add_rule (GS_PLUGIN (self), GS_PLUGIN_RULE_RUN_AFTER, "dummy");
@@ -175,15 +181,34 @@ refine_app (GsPlugin                    *plugin,
             GHashTable                  *repos,
             GPtrArray                   *provenance_wildcards,
             GPtrArray                   *compulsory_wildcards,
+            gboolean                     sources_are_signed,
             GCancellable                *cancellable,
             GError                     **error)
 {
+	/* what the data of a package ID has before the origin of an installed
+	 * package: "installed:" or, from PackageKit's apt backend, how the
+	 * package came to be installed */
+	const gchar * const installed_prefixes[] = { "installed:", "manual:", "auto:" };
 	const gchar *origin;
 	guint quirks;
 
 	/* not required */
 	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE) == 0)
 		return TRUE;
+
+	/* The origin of a package is what its source says of itself, and
+	 * any source can say "Debian". Where the keys of the official
+	 * repositories are known, a package is theirs only if the plugin of
+	 * its source found one of those keys on the source, and stops being
+	 * theirs when it no longer does. */
+	if (sources_are_signed &&
+	    gs_app_get_bundle_kind (app) == AS_BUNDLE_KIND_PACKAGE &&
+	    gs_app_get_kind (app) != AS_COMPONENT_KIND_REPOSITORY &&
+	    !gs_app_has_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED)) {
+		gs_app_remove_quirk (app, GS_APP_QUIRK_PROVENANCE);
+		return TRUE;
+	}
+
 	if (gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE))
 		return TRUE;
 
@@ -211,9 +236,14 @@ refine_app (GsPlugin                    *plugin,
 	origin = g_strrstr (origin, ";");
 	if (origin == NULL)
 		return TRUE;
-	if (g_str_has_prefix (origin + 1, "installed:"))
-		origin += 10;
-	if (gs_plugin_provenance_find_repo_flags (repos, provenance_wildcards, compulsory_wildcards, origin + 1, &quirks))
+	origin++;
+	for (gsize i = 0; i < G_N_ELEMENTS (installed_prefixes); i++) {
+		if (g_str_has_prefix (origin, installed_prefixes[i])) {
+			origin += strlen (installed_prefixes[i]);
+			break;
+		}
+	}
+	if (gs_plugin_provenance_find_repo_flags (repos, provenance_wildcards, compulsory_wildcards, origin, &quirks))
 		gs_plugin_provenance_add_quirks (app, quirks);
 
 	return TRUE;
@@ -258,7 +288,7 @@ gs_plugin_provenance_refine_async (GsPlugin                   *plugin,
 
 	for (guint i = 0; i < gs_app_list_length (list); i++) {
 		GsApp *app = gs_app_list_index (list, i);
-		if (!refine_app (plugin, app, require_flags, repos, provenance_wildcards, compulsory_wildcards, cancellable, &local_error)) {
+		if (!refine_app (plugin, app, require_flags, repos, provenance_wildcards, compulsory_wildcards, self->sources_are_signed, cancellable, &local_error)) {
 			g_task_return_error (task, g_steal_pointer (&local_error));
 			return;
 		}

@@ -77,6 +77,11 @@
       <default>[]</default>
       <summary>A list of official repositories that should not be considered 3rd party</summary>
     </key>
+    <key name="official-repos-keyrings" type="as">
+      <default>[]</default>
+      <summary>The keyrings which sign the official repositories</summary>
+      <description>When this list is not empty, a package counts as coming from an official repository only if the release file of its apt source is signed by a key in one of these keyrings. A source names its own origin, so the name alone does not say whose it is.</description>
+    </key>
     <key name="required-repos" type="as">
       <default>[]</default>
       <summary>A list of required repositories that cannot be disabled or removed</summary>

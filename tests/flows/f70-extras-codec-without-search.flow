@@ -1,0 +1,24 @@
+# F70: another program asks for codecs, as a media player does over D-Bus.
+# A codec is written "<name>|<what provides it>". With no `|` the store
+# searched for nothing, and with an empty text it read past the end of what
+# it had split: either way it was gone. It leaves such a codec out and
+# looks for the others.
+
+mark ask
+extras install-gstreamer-resources flow-codec-without-search Flow|gstreamer1(decoder-video/x-flow)
+wait extras.stack=results
+wait jobs=0
+quit
+
+[expect]
+eventually extras.ids=org.flows.CodecOne,org.flows.CodecTwo @ask
+
+[catalog]
+
+[app org.flows.CodecOne]
+name=Codec One
+provides=gstreamer1(decoder-video/x-flow)
+
+[app org.flows.CodecTwo]
+name=Codec Two
+provides=gstreamer1(decoder-video/x-flow)

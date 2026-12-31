@@ -101,7 +101,7 @@ Steps:
 | `extras <mode> <resource>…` | open the extras page for what provides the resources, as another application asks over D-Bus: `extras install-mime-types text/x-flow` |
 | `details <id>` | open the details page of an app: from its row or tile when the search or category page shows one, else from a search for the ID |
 | `back` | go back, as the back button does |
-| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
+| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.safety` (the safety tile, which opens the safety dialog), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
 | `auto-confirm on\|off`, `confirm` | answer every (or the next) uninstall dialog |
 | `wait <predicate> [seconds]` | wait until the predicate holds (default 10 s) |
 | `sleep <ms>` | wait for a while |
@@ -121,6 +121,7 @@ Steps:
 | `scroll <page> <pixels>\|end` | scroll the visible page |
 | `focus <page>` | move the focus into the list of the visible page, as Tab does (`category`: the first tile of the grid) |
 | `remote <arguments>` | run a second `gnome-software <arguments>`, in the directory of the flow file, as another program does: `remote --local-filename=FILE` opens a file, `remote appstream://ID` a link |
+| `dbus <interface>.<method> <arguments>` | call a method of the session installer the store offers on the session bus as `org.freedesktop.PackageKit`, as another program does; the arguments are the text of a GVariant tuple: `dbus org.freedesktop.PackageKit.Modify.InstallResources (uint32 0, 'plasma-service', ['x'], '')`. The step ends with the answer, an error included |
 | `checkpoint [pages…]` | record every page, for invariant I3 |
 | `quit` | end the flow |
 
@@ -129,7 +130,11 @@ A predicate is `<path>=<value>`, `<path>!=<value>` or `<path>~<text>`
 where the path names a member of the frame (`mode`, `updates_badge` (the
 number on the Updates tab), `details.buttons`,
 `details.app.state`, `details.source` (`<origin>:<scope>` of the app
-shown), `details.addons` (the addon rows: `id`, `label`, the state label
+shown), `details.source_label` (the name of that source on the origin
+button), `details.sources` (the rows of the origin popover: the name of
+each source, and after a `|` its second line when the row shows one),
+`details.safety` (what the safety tile says below its title),
+`details.addons` (the addon rows: `id`, `label`, the state label
 or none, `button`, `install` or `remove`, `(off)` while it cannot be
 pressed, and `progress`, `none`, `unknown` or a percentage),
 `details.carousel` (the screenshot carousel: `page`, the index of the one
@@ -144,7 +149,8 @@ the screenshot in its place to the viewer, `grows`, the screenshot is
 drawn growing or shrinking rather than the viewer only fading,
 `source_hidden`, the screenshot
 in its place is hidden, `caption` and the members of a carousel), `dialog`
-(a dialog is open),
+(a dialog is open), `safety_dialog.source` (what the Source row of the
+safety dialog shows, while that dialog is open),
 `installed.stack`, `updates.n_rows`, `updates.sections` (the sections
 offline-firmware, offline, online and online-firmware, each with `kind`,
 `visible`, `button`, which is `update`, `download` or `cancel`, `progress`,
@@ -250,7 +256,13 @@ button), `launchers=<list>` (more launchers, exported as
 not list, as LibreOffice's Writer and Calc), `categories=<list>` (desktop categories, such as
 `Game;ActionGame`), `large_icon=true` (its picture is 128 px wide, the
 size the details page shows), `theme_icon=<name>` (the icon name its catalogue
-entry gives besides that picture, as a Debian package's does), `released_days_ago=<n>` (its release date,
+entry gives besides that picture, as a Debian package's does), `deb=true`
+(a package with the packaging format deb, as PackageKit's are),
+`developer=<name>` (who makes the app, as its catalogue entry says),
+`hostname=<host>` (the host of its source, as the plugin of the source
+finds it), `verified=true` (its source is signed by a key of the official
+repositories, as PackageKit's plugin finds when the setting
+`official-repos-keyrings` is not empty), `released_days_ago=<n>` (its release date,
 found by the overview's recent query for up to 30 days), `provides=<list>`
 (tags such as MIME types, found by the extras page) and
 `repository=<name>` (for `fake repository`), `addons=<list>` (the IDs
