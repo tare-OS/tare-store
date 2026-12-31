@@ -64,17 +64,6 @@ which repositories cannot be turned off or removed
 Not checked: whether a repository can choose an ID that matches, and what
 the dialog then lets through.
 
-### An extras request with nothing usable in it
-
-A request to install codecs, fonts or the like in which every entry is
-malformed, or an empty request, ends on the "no results" page with a link
-that reads `(null)`, and logs one critical. `build_no_results_label()`
-asks the last row for the link when there is no row
-(`src/gs-extras-page.c:629`).
-
-Reproduced on the sanitizer build during the audit; the store stays up.
-The page should say that the request named nothing, without a link.
-
 ### The Flatpak plugin's catalogue keeps components without an ID
 
 A component with an empty `<id/>` crashed the store through the appstream

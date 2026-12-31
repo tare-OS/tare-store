@@ -183,7 +183,9 @@ tile widget, so that a tile made again for the same app counts as rebuilt.
 Its event is `load-start`.
 
 The extras page has `stack` (`spinner`, `results`, `no-results`,
-`failed`), `rows` and `ids`.
+`failed`), `rows`, `ids`, `text` (what the page of no results says under
+its title, empty when the label could not read its markup) and `links`
+(where the links in that text lead).
 
 The Installed page has `stack`, `scroll` and `sections` (`progress`,
 `apps`, `system`, `addons`, `web`), each with `visible` and `rows`. A row
