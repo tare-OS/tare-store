@@ -85,12 +85,6 @@ plugin; that plugin now drops such components as it builds its silo
 Not checked: whether a remote's catalogue with such a component reaches
 the same crash.
 
-### A 12-byte leak in the app query
-
-The unit test `app-query-key` fails under the address sanitizer with a
-12-byte leak in `lib/gs-app-query.c`. Found in the audit and not looked
-into since.
-
 ## Limits of the signature check
 
 These follow from how the check works. Each is a decision to take, not a
