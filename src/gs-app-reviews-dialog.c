@@ -249,10 +249,6 @@ populate_reviews (GsAppReviewsDialog *self)
 		break;
 	}
 
-	/* some apps are unreviewable */
-	if (gs_app_has_quirk (self->app, GS_APP_QUIRK_NOT_REVIEWABLE))
-		show_reviews = FALSE;
-
 	/* check that reviews are available */
 	reviews = gs_app_get_reviews (self->app);
 	if (reviews->len == 0)

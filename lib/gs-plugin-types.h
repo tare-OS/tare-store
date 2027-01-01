@@ -70,8 +70,8 @@ typedef enum {
  * @GS_PLUGIN_REFINE_FLAGS_FILTERED: The apps are for a list, which is filtered
  *   with gs_plugin_loader_app_is_valid() afterwards: a plugin may leave out
  *   what only an app the filter keeps would show, for an app the filter drops,
- *   as an addon, or one the plugin marks with %GS_APP_QUIRK_HIDE_FROM_SEARCH. A refine
- *   whose apps are shown unfiltered, as on the details page, does not set it.
+ *   as an addon. A refine whose apps are shown unfiltered, as on the details
+ *   page, does not set it.
  *   (Since: 51)
  *
  * Flags for an operation to refine apps.

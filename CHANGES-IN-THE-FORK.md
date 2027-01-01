@@ -54,6 +54,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   account, and what hid an app, or its Open button, by them. The store shows
   every account the same apps, with their age ratings. Flatpak's own check
   of the parental controls, when it installs an app, is Flatpak's and stays.
+- Removed the mark on the tile of a driver that matches the computer's
+  hardware. Only the plugin that compared drivers with the hardware set it,
+  and that plugin was already gone, so no tile showed it.
 - Removed the recipes that built the store as a Flatpak, with the fuse
   patches and the fusermount relay they needed. Tare installs the store as
   a Debian package.

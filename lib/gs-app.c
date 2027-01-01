@@ -356,8 +356,6 @@ _as_component_quirk_flag_to_string (GsAppQuirk quirk)
 		return "is-wildcard";
 	case GS_APP_QUIRK_NEEDS_REBOOT:
 		return "needs-reboot";
-	case GS_APP_QUIRK_NOT_REVIEWABLE:
-		return "not-reviewable";
 	case GS_APP_QUIRK_NOT_LAUNCHABLE:
 		return "not-launchable";
 	case GS_APP_QUIRK_NEEDS_USER_ACTION:
@@ -370,8 +368,6 @@ _as_component_quirk_flag_to_string (GsAppQuirk quirk)
 		return "developer-verified";
 	case GS_APP_QUIRK_NEW_PERMISSIONS:
 		return "new-permissions";
-	case GS_APP_QUIRK_HIDE_FROM_SEARCH:
-		return "hide-from-search";
 	case GS_APP_QUIRK_HIDE_EVERYWHERE:
 		return "hide-everywhere";
 	case GS_APP_QUIRK_DO_NOT_AUTO_UPDATE:
@@ -3590,8 +3586,7 @@ gs_app_get_show_reviews (GsApp *app)
 	app_kind = gs_app_get_kind (app);
 	app_state = gs_app_get_state (app);
 
-	return (!gs_app_has_quirk (app, GS_APP_QUIRK_NOT_REVIEWABLE) &&
-		(app_kind == AS_COMPONENT_KIND_DESKTOP_APP ||
+	return ((app_kind == AS_COMPONENT_KIND_DESKTOP_APP ||
 		 app_kind == AS_COMPONENT_KIND_FONT ||
 		 app_kind == AS_COMPONENT_KIND_INPUT_METHOD) &&
 		/* don't show a missing rating on a local file: */
@@ -5325,9 +5320,6 @@ gs_app_get_packaging_format (GsApp *app)
 	switch (bundle_kind) {
 	case AS_BUNDLE_KIND_UNKNOWN:
 		bundle_kind_ui = NULL;
-		break;
-	case AS_BUNDLE_KIND_LIMBA:
-		bundle_kind_ui = "Limba";
 		break;
 	case AS_BUNDLE_KIND_FLATPAK:
 		bundle_kind_ui = "Flatpak";

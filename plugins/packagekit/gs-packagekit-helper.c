@@ -118,10 +118,11 @@ gs_packagekit_helper_set_progress_app (GsPackagekitHelper *self, GsApp *progress
  * Set whether to allow emitting the #GsPlugin:updates-changed signal at any time through the task,
  * or whether to block it.
  *
- * FIXME: This is only needed to work around a signal emission loop caused by interaction
- * between a distro upgrades plugin and the PackageKit plugin. No such plugin is left in this
- * fork, so this API can be removed.
- * See !1817 and #2462.
+ * Block it for what only reads or downloads updates. On Debian, PackageKit can report the statuses
+ * of an installation or a removal while it gets the list of updates. The signal makes the store load
+ * that list again, which would emit the signal again: a loop that the minimum interval between
+ * notifications in gs_packagekit_helper_cb() slows down, but doesn't end.
+ * See !1817 and #2462 of GNOME Software.
  */
 void
 gs_packagekit_helper_set_allow_emit_updates_changed (GsPackagekitHelper *self,

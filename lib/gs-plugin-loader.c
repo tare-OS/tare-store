@@ -450,14 +450,6 @@ gs_plugin_loader_app_is_valid (GsApp               *app,
 		return FALSE;
 	}
 
-	/* don't show apps with hide-from-search quirk, unless they are already installed */
-	if (!gs_app_is_installed (app) &&
-	    gs_app_has_quirk (app, GS_APP_QUIRK_HIDE_FROM_SEARCH)) {
-		g_debug ("app invalid as hide-from-search quirk set %s",
-		         gs_plugin_loader_get_app_str (app));
-		return FALSE;
-	}
-
 	/* don't show sources, unless the caller explicitly allows them */
 	if (gs_app_get_kind (app) == AS_COMPONENT_KIND_REPOSITORY) {
 		if ((refine_flags & GS_PLUGIN_REFINE_FLAGS_ALLOW_REPOSITORIES) != 0) {
