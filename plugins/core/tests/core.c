@@ -91,6 +91,51 @@ gs_plugins_core_search_repo_name_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpint (gs_app_get_kind (app), ==, AS_COMPONENT_KIND_DESKTOP_APP);
 }
 
+/* Returns the ID the catalogue has for the package @pkgname, if any */
+static gchar *
+dup_id_for_package (GsPluginLoader *plugin_loader,
+		    const gchar    *pkgname)
+{
+	gboolean ret;
+	g_autoptr(GError) error = NULL;
+	g_autoptr(GsApp) app = gs_app_new (NULL);
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+
+	gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_add_source (app, pkgname);
+	plugin_job = gs_plugin_job_refine_new_for_app (app,
+						       GS_PLUGIN_REFINE_FLAGS_NONE,
+						       GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	gs_test_flush_main_context ();
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	return g_strdup (gs_app_get_id (app));
+}
+
+/* The store leaves the web apps of a catalogue out, by either name of their
+ * type: the package of one is a package like any other. */
+static void
+gs_plugins_core_web_apps_func (GsPluginLoader *plugin_loader)
+{
+	g_autofree gchar *desktop_id = NULL;
+	g_autofree gchar *web_id = NULL;
+	g_autofree gchar *old_web_id = NULL;
+
+	/* drop all caches */
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	desktop_id = dup_id_for_package (plugin_loader, "cockpit-client");
+	g_assert_cmpstr (desktop_id, ==, "cockpit-client.desktop");
+
+	web_id = dup_id_for_package (plugin_loader, "cockpit");
+	g_assert_null (web_id);
+	old_web_id = dup_id_for_package (plugin_loader, "oldcockpit");
+	g_assert_null (old_web_id);
+}
+
 static void
 gs_plugins_core_os_release_func (GsPluginLoader *plugin_loader)
 {
@@ -483,6 +528,27 @@ main (int argc, char **argv)
 		"    <summary>A component whose ID is empty</summary>\n"
 		"    <pkgname>nameless</pkgname>\n"
 		"  </component>\n"
+		"  <component type=\"web-application\">\n"
+		"    <id>org.test.cockpit</id>\n"
+		"    <name>Cockpit</name>\n"
+		"    <summary>A web app</summary>\n"
+		"    <icon type=\"stock\">system-file-manager</icon>\n"
+		"    <pkgname>cockpit</pkgname>\n"
+		"  </component>\n"
+		"  <component type=\"webapp\">\n"
+		"    <id>org.test.oldcockpit</id>\n"
+		"    <name>Cockpit</name>\n"
+		"    <summary>A web app of an older catalogue</summary>\n"
+		"    <icon type=\"stock\">system-file-manager</icon>\n"
+		"    <pkgname>oldcockpit</pkgname>\n"
+		"  </component>\n"
+		"  <component type=\"desktop-application\">\n"
+		"    <id>cockpit-client.desktop</id>\n"
+		"    <name>Cockpit Client</name>\n"
+		"    <summary>A desktop app</summary>\n"
+		"    <icon type=\"stock\">system-file-manager</icon>\n"
+		"    <pkgname>cockpit-client</pkgname>\n"
+		"  </component>\n"
 		"  <info>\n"
 		"    <scope>user</scope>\n"
 		"  </info>\n"
@@ -504,6 +570,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/core/search-repo-name",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_search_repo_name_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/web-apps",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_web_apps_func);
 	g_test_add_data_func ("/gnome-software/plugins/core/os-release",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_os_release_func);

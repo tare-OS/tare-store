@@ -2244,6 +2244,42 @@ gs_plugins_flatpak_component_without_id_func (GsPluginLoader *plugin_loader)
 	g_assert_no_error (error);
 }
 
+/* The store does not show the web apps of a remote's catalogue. */
+static void
+gs_plugins_flatpak_web_apps_func (GsPluginLoader *plugin_loader)
+{
+	g_autofree gchar *catalogue = NULL;
+	g_autoptr(FlatpakInstallation) installation = NULL;
+	g_autoptr(GsAppList) list = NULL;
+	g_autoptr(GError) error = NULL;
+
+	catalogue = g_strdup_printf (
+		"<?xml version=\"1.0\"?>\n"
+		"<components version=\"0.9\">\n"
+		"  <component type=\"web-application\">\n"
+		"    <id>org.test.WebChiron</id>\n"
+		"    <name>Web Chiron</name>\n"
+		"    <summary>A centaur in a browser</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.WebChiron/%s/master</bundle>\n"
+		"  </component>\n"
+		"  <component type=\"desktop-application\">\n"
+		"    <id>org.test.Chiron</id>\n"
+		"    <name>Chiron</name>\n"
+		"    <summary>A centaur on the desktop</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.Chiron/%s/master</bundle>\n"
+		"  </component>\n"
+		"</components>\n",
+		flatpak_get_default_arch (), flatpak_get_default_arch ());
+	installation = gs_flatpak_test_add_remote_with_catalogue (plugin_loader, catalogue);
+
+	list = gs_flatpak_test_search (plugin_loader, "centaur");
+	g_assert_cmpint (gs_app_list_length (list), ==, 1);
+	g_assert_cmpstr (gs_app_get_id (gs_app_list_index (list, 0)), ==, "org.test.Chiron");
+
+	flatpak_installation_remove_remote (installation, "test", NULL, &error);
+	g_assert_no_error (error);
+}
+
 /* A component whose ID is empty gets that of its ref, as one whose ID is
  * another does, and the app is found. */
 static void
@@ -2692,6 +2728,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/component-without-id",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_component_without_id_func);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/web-apps",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_web_apps_func);
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/component-id-from-ref",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_component_id_from_ref_func);

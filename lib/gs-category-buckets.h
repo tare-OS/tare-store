@@ -12,19 +12,17 @@ G_BEGIN_DECLS
 
 /*
  * The sections of a category page (ARCHITECTURE.md, 9.5): which of the
- * category's apps go among the recently updated ones, the web apps and the
- * others, and in which order.
+ * category's apps go among the recently updated ones and the others, and in
+ * which order.
  * See https://gitlab.gnome.org/GNOME/gnome-software/-/issues/2053 for the
  * rationale behind the numbers.
  */
 
 #define GS_CATEGORY_MAX_RECENT_APPS	12
 #define GS_CATEGORY_MIN_RECENT_APPS	50
-#define GS_CATEGORY_MIN_SECTION_APPS	3
 
 typedef enum {
 	GS_CATEGORY_BUCKET_RECENT,
-	GS_CATEGORY_BUCKET_WEB,
 	GS_CATEGORY_BUCKET_OTHER,
 	GS_CATEGORY_BUCKET_LAST
 } GsCategoryBucket;
@@ -34,7 +32,6 @@ typedef struct {
 	GRefString	*key;
 	const gchar	*sort_key;	/* (nullable), the collation key of its name */
 	guint64		 release_date;	/* seconds since the epoch, 0 if unknown */
-	gboolean	 web_app;
 } GsCategoryEntry;
 
 void	gs_category_buckets	(const GsCategoryEntry	*entries,

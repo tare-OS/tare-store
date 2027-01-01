@@ -565,8 +565,8 @@ gs_app_record_merge (const GsAppRecord *old,
  *
  * The place of @record's kind when apps of several kinds are listed
  * together, as gs_utils_app_sort_kind() ranks a #GsApp: the OS update
- * first, then apps, web apps, runtimes, addons, codecs and fonts, input
- * methods, and everything else.
+ * first, then apps, runtimes, addons, codecs and fonts, input methods, and
+ * everything else.
  *
  * Returns: the rank, lower first
  */
@@ -576,21 +576,19 @@ gs_app_record_kind_rank (const GsAppRecord *record)
 	switch (record->kind) {
 	case AS_COMPONENT_KIND_DESKTOP_APP:
 		return 2;
-	case AS_COMPONENT_KIND_WEB_APP:
-		return 3;
 	case AS_COMPONENT_KIND_RUNTIME:
-		return 4;
+		return 3;
 	case AS_COMPONENT_KIND_ADDON:
-		return 5;
+		return 4;
 	case AS_COMPONENT_KIND_CODEC:
 	case AS_COMPONENT_KIND_FONT:
-		return 6;
+		return 5;
 	case AS_COMPONENT_KIND_INPUT_METHOD:
-		return 7;
+		return 6;
 	default:
 		if (record->meta->special_kind == GS_APP_SPECIAL_KIND_OS_UPDATE)
 			return 1;
-		return 8;
+		return 7;
 	}
 }
 

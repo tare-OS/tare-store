@@ -113,8 +113,6 @@ notify_cpu_priority_cb (GObject    *obj,
 static const gchar *
 gs_plugin_appstream_convert_component_kind (const gchar *kind)
 {
-	if (g_strcmp0 (kind, "webapp") == 0)
-		return "web-application";
 	if (g_strcmp0 (kind, "desktop") == 0)
 		return "desktop-application";
 	return kind;
@@ -552,6 +550,7 @@ gs_plugin_appstream_build_silo (GsSiloWrapper *silo_wrapper,
 	g_autofree gchar *blobfn = NULL;
 	g_autoptr(XbBuilder) builder = NULL;
 	g_autoptr(XbBuilderFixup) fixup_id = NULL;
+	g_autoptr(XbBuilderFixup) fixup_web_apps = NULL;
 	g_autoptr(XbNode) n = NULL;
 	g_autoptr(XbSilo) silo = NULL;
 	g_autoptr(GFile) file = NULL;
@@ -579,6 +578,11 @@ gs_plugin_appstream_build_silo (GsSiloWrapper *silo_wrapper,
 					 NULL, NULL);
 	xb_builder_fixup_set_max_depth (fixup_id, 2);
 	xb_builder_add_fixup (builder, fixup_id);
+	fixup_web_apps = xb_builder_fixup_new ("DropWebApps",
+					       gs_appstream_drop_web_apps_cb,
+					       NULL, NULL);
+	xb_builder_fixup_set_max_depth (fixup_web_apps, 2);
+	xb_builder_add_fixup (builder, fixup_web_apps);
 
 	/* only when in test */
 	test_xml = g_getenv ("GS_TEST_APPSTREAM_XML");
@@ -1039,7 +1043,6 @@ gs_plugin_refine_from_pkgname (GsPluginAppstream           *self,
 		/* prefer actual apps and then fallback to anything else */
 		xb_string_append_union (xpath, "components/component[@type='desktop-application']/pkgname[text()='%s']/..", pkgname);
 		xb_string_append_union (xpath, "components/component[@type='console-application']/pkgname[text()='%s']/..", pkgname);
-		xb_string_append_union (xpath, "components/component[@type='web-application']/pkgname[text()='%s']/..", pkgname);
 		xb_string_append_union (xpath, "components/component/pkgname[text()='%s']/..", pkgname);
 		component = xb_silo_query_first (silo, xpath->str, &error_local);
 		if (component == NULL) {
@@ -1141,27 +1144,23 @@ gs_appstream_apps_by_id_index_new (XbSilo *silo)
 		XbNode *node = g_ptr_array_index (components, i);
 		g_autoptr(XbNode) component_node = xb_node_get_parent (node);
 		g_autoptr(XbNode) components_node = xb_node_get_parent (component_node);
+		g_autoptr(XbNode) child = NULL;
+		g_autoptr(XbNode) next = NULL;
+		gboolean found_pkgname = FALSE;
 		GPtrArray *comps;
 		const gchar *comp_id = xb_node_get_text (node);
 		const gchar *origin;
 
-		/* discard web-apps */
-		if (g_strcmp0 (xb_node_get_attr (component_node, "type"), "web-application") != 0) {
-			g_autoptr(XbNode) child = NULL;
-			g_autoptr(XbNode) next = NULL;
-			gboolean found_pkgname = FALSE;
-
-			for (child = xb_node_get_child (component_node); child != NULL; g_object_unref (child), child = g_steal_pointer (&next)) {
-				next = xb_node_get_next (child);
-				if (g_strcmp0 (xb_node_get_element (child), "pkgname") == 0) {
-					found_pkgname = TRUE;
-					break;
-				}
+		for (child = xb_node_get_child (component_node); child != NULL; g_object_unref (child), child = g_steal_pointer (&next)) {
+			next = xb_node_get_next (child);
+			if (g_strcmp0 (xb_node_get_element (child), "pkgname") == 0) {
+				found_pkgname = TRUE;
+				break;
 			}
-
-			if (!found_pkgname)
-				continue;
 		}
+
+		if (!found_pkgname)
+			continue;
 
 		comps = g_hash_table_lookup (index->apps_by_id, comp_id);
 		if (comps == NULL) {

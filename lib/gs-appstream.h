@@ -109,6 +109,10 @@ void		 gs_appstream_add_data_merge_fixup	(XbBuilder	*builder,
 							 GPtrArray	*appstream_paths,
 							 GPtrArray	*desktop_paths,
 							 GCancellable	*cancellable);
+gboolean	 gs_appstream_drop_web_apps_cb		(XbBuilderFixup	*self,
+							 XbBuilderNode	*bn,
+							 gpointer	 user_data,
+							 GError		**error);
 void		 gs_appstream_component_add_extra_info	(XbBuilderNode	*component);
 void		 gs_appstream_component_add_keyword	(XbBuilderNode	*component,
 							 const gchar	*str);

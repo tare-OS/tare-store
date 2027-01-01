@@ -240,7 +240,6 @@ populate_reviews (GsAppReviewsDialog *self)
 	case AS_COMPONENT_KIND_DESKTOP_APP:
 	case AS_COMPONENT_KIND_FONT:
 	case AS_COMPONENT_KIND_INPUT_METHOD:
-	case AS_COMPONENT_KIND_WEB_APP:
 		/* don't show a missing rating on a local file */
 		if (gs_app_get_state (self->app) != GS_APP_STATE_AVAILABLE_LOCAL &&
 		    self->odrs_provider != NULL)

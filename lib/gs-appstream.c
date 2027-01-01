@@ -3554,6 +3554,27 @@ gs_appstream_component_add_icon (XbBuilderNode *component, const gchar *str)
 	}
 }
 
+/* The store does not show web apps. A package which comes with one, as
+ * cockpit does, is a package without a catalogue entry for it. Both names
+ * of the type are dropped, as "webapp" is that of older catalogues. */
+gboolean
+gs_appstream_drop_web_apps_cb (XbBuilderFixup *self,
+			       XbBuilderNode *bn,
+			       gpointer user_data,
+			       GError **error)
+{
+	const gchar *type;
+
+	if (g_strcmp0 (xb_builder_node_get_element (bn), "component") != 0)
+		return TRUE;
+
+	type = xb_builder_node_get_attr (bn, "type");
+	if (g_strcmp0 (type, "web-application") == 0 ||
+	    g_strcmp0 (type, "webapp") == 0)
+		xb_builder_node_add_flag (bn, XB_BUILDER_NODE_FLAG_IGNORE);
+	return TRUE;
+}
+
 void
 gs_appstream_component_add_extra_info (XbBuilderNode *component)
 {
@@ -3566,9 +3587,6 @@ gs_appstream_component_add_extra_info (XbBuilderNode *component)
 	/* add the gnome-software-specific 'Addon' group and ensure they
 	 * all have an icon set */
 	switch (as_component_kind_from_string (kind)) {
-	case AS_COMPONENT_KIND_WEB_APP:
-		gs_appstream_component_add_keyword (component, kind);
-		break;
 	case AS_COMPONENT_KIND_FONT:
 		gs_appstream_component_add_category (component, "Addon");
 		gs_appstream_component_add_category (component, "Font");

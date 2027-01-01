@@ -1157,7 +1157,6 @@ gs_app_handle_is_application_or_app (GsAppHandle *self,
 	switch (gs_app_handle_get_kind_or_app (self, app)) {
 	case AS_COMPONENT_KIND_DESKTOP_APP:
 	case AS_COMPONENT_KIND_CONSOLE_APP:
-	case AS_COMPONENT_KIND_WEB_APP:
 		return TRUE;
 	default:
 		return FALSE;

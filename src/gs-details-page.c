@@ -176,7 +176,6 @@ struct _GsDetailsPage
 	GtkWidget		*box_details_description;
 	GtkWidget		*box_details_header;
 	GtkWidget		*box_details_header_not_icon;
-	GtkWidget		*label_webapp_warning;
 	GtkWidget		*star;
 	GtkWidget		*label_review_count;
 	GtkWidget		*screenshot_carousel;
@@ -926,7 +925,6 @@ gs_details_page_set_description (GsDetailsPage *self, const gchar *tmp)
 {
 	gs_description_box_set_text (GS_DESCRIPTION_BOX (self->box_details_description), tmp);
 	gs_description_box_set_collapsed (GS_DESCRIPTION_BOX (self->box_details_description), TRUE);
-	gtk_widget_set_visible (self->label_webapp_warning, gs_details_page_get_kind (self) == AS_COMPONENT_KIND_WEB_APP);
 }
 
 static gboolean
@@ -1848,12 +1846,6 @@ gs_details_page_refresh_all (GsDetailsPage *self)
 					gs_details_page_has_quirk (self,
 							  GS_APP_QUIRK_LOCAL_HAS_REPOSITORY) &&
 					gs_details_page_get_app_state (self) == GS_APP_STATE_AVAILABLE_LOCAL);
-		break;
-	case AS_COMPONENT_KIND_WEB_APP:
-		gtk_widget_set_visible (GTK_WIDGET (self->context_bar), TRUE);
-		gtk_widget_set_visible (GTK_WIDGET (self->license_tile), TRUE);
-		gtk_widget_set_visible (self->infobar_details_app_repo, FALSE);
-		gtk_widget_set_visible (self->infobar_details_repo, FALSE);
 		break;
 	default:
 		gtk_widget_set_visible (GTK_WIDGET (self->context_bar), FALSE);
@@ -3333,7 +3325,6 @@ gs_details_page_class_init (GsDetailsPageClass *klass)
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, box_details_description);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, box_details_header);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, box_details_header_not_icon);
-	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, label_webapp_warning);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, star);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, label_review_count);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, screenshot_carousel);

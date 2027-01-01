@@ -47,8 +47,7 @@ static void
 add (Fixture     *fx,
      const gchar *prefix,
      guint        n,
-     guint64      age,
-     gboolean     web_app)
+     guint64      age)
 {
 	for (guint i = 0; i < n; i++) {
 		GsCategoryEntry entry = { 0 };
@@ -58,7 +57,6 @@ add (Fixture     *fx,
 		entry.key = g_ref_string_new_intern (name);
 		entry.sort_key = name;
 		entry.release_date = NOW - age * DAY;
-		entry.web_app = web_app;
 		g_array_append_val (fx->entries, entry);
 	}
 }
@@ -102,28 +100,12 @@ len (Fixture          *fx,
 static void
 test_small (Fixture *fx, gconstpointer data)
 {
-	add (fx, "zeta", 3, 100, FALSE);
-	add (fx, "alpha", 3, 100, FALSE);
+	add (fx, "zeta", 3, 100);
+	add (fx, "alpha", 3, 100);
 	split (fx);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 6);
 	g_assert_cmpstr (name_at (fx, GS_CATEGORY_BUCKET_OTHER, 0), ==, "alpha000");
 	g_assert_cmpstr (name_at (fx, GS_CATEGORY_BUCKET_OTHER, 5), ==, "zeta002");
-}
-
-/* Too few web apps join the others; enough make a section */
-static void
-test_small_sections_merged (Fixture *fx, gconstpointer data)
-{
-	add (fx, "web", 2, 100, TRUE);
-	add (fx, "other", 5, 100, FALSE);
-	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_WEB), ==, 0);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 7);
-
-	add (fx, "web-more", 1, 100, TRUE);
-	split (fx);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_WEB), ==, 3);
-	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 5);
 }
 
 /* The recently updated section needs 50 apps released in the last 30 days,
@@ -131,13 +113,13 @@ test_small_sections_merged (Fixture *fx, gconstpointer data)
 static void
 test_recent (Fixture *fx, gconstpointer data)
 {
-	add (fx, "old", 10, 31, FALSE);
-	add (fx, "new", 49, 5, FALSE);
+	add (fx, "old", 10, 31);
+	add (fx, "new", 49, 5);
 	split (fx);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_RECENT), ==, 0);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_OTHER), ==, 59);
 
-	add (fx, "newest", 1, 1, FALSE);
+	add (fx, "newest", 1, 1);
 	split (fx);
 	g_assert_cmpuint (len (fx, GS_CATEGORY_BUCKET_RECENT), ==, GS_CATEGORY_MAX_RECENT_APPS);
 	g_assert_cmpstr (name_at (fx, GS_CATEGORY_BUCKET_RECENT, 0), ==, "newest000");
@@ -155,7 +137,6 @@ main (int argc, char **argv)
 #define ADD(path, func) \
 	g_test_add ("/category-buckets/" path, Fixture, NULL, fixture_set_up, func, fixture_tear_down)
 	ADD ("small", test_small);
-	ADD ("small-sections-merged", test_small_sections_merged);
 	ADD ("recent", test_recent);
 #undef ADD
 

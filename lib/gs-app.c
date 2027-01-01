@@ -3597,8 +3597,7 @@ gs_app_get_show_reviews (GsApp *app)
 	return (!gs_app_has_quirk (app, GS_APP_QUIRK_NOT_REVIEWABLE) &&
 		(app_kind == AS_COMPONENT_KIND_DESKTOP_APP ||
 		 app_kind == AS_COMPONENT_KIND_FONT ||
-		 app_kind == AS_COMPONENT_KIND_INPUT_METHOD ||
-		 app_kind == AS_COMPONENT_KIND_WEB_APP) &&
+		 app_kind == AS_COMPONENT_KIND_INPUT_METHOD) &&
 		/* don't show a missing rating on a local file: */
 		app_state != GS_APP_STATE_AVAILABLE_LOCAL);
 }

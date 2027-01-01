@@ -1348,6 +1348,7 @@ fixup_flatpak_appstream_xml (XbBuilderSource *source,
 	g_autoptr(XbBuilderFixup) fixup3 = NULL;
 	g_autoptr(XbBuilderFixup) fixup5 = NULL;
 	g_autoptr(XbBuilderFixup) fixup6 = NULL;
+	g_autoptr(XbBuilderFixup) fixup7 = NULL;
 
 	/* add the flatpak search keyword */
 	fixup1 = xb_builder_fixup_new ("AddKeywordFlatpak",
@@ -1369,6 +1370,12 @@ fixup_flatpak_appstream_xml (XbBuilderSource *source,
 				       NULL, NULL);
 	xb_builder_fixup_set_max_depth (fixup6, 2);
 	xb_builder_source_add_fixup (source, fixup6);
+
+	fixup7 = xb_builder_fixup_new ("DropWebApps",
+				       gs_appstream_drop_web_apps_cb,
+				       NULL, NULL);
+	xb_builder_fixup_set_max_depth (fixup7, 2);
+	xb_builder_source_add_fixup (source, fixup7);
 
 	/* Fixup <metadata> to <custom> for appstream versions >= 0.9 */
 	fixup3 = xb_builder_fixup_new ("FixMetadataTag",

@@ -96,8 +96,7 @@ show_tile_for_non_applications (GsAppContextBar      *self,
 	gboolean any_siblings_visible;
 	AsComponentKind app_kind = gs_app_handle_get_kind_or_app (self->handle, self->app);
 	gboolean is_application = (app_kind == AS_COMPONENT_KIND_DESKTOP_APP ||
-				   app_kind == AS_COMPONENT_KIND_CONSOLE_APP ||
-				   app_kind == AS_COMPONENT_KIND_WEB_APP);
+				   app_kind == AS_COMPONENT_KIND_CONSOLE_APP);
 
 	gtk_widget_set_visible (self->tiles[tile_type].tile, is_application);
 

@@ -30,7 +30,6 @@ typedef enum {
 	GS_UPDATE_LIST_SECTION_REMOVABLE_APPS,
 	GS_UPDATE_LIST_SECTION_SYSTEM_APPS,
 	GS_UPDATE_LIST_SECTION_ADDONS,
-	GS_UPDATE_LIST_SECTION_WEB_APPS,
 	GS_UPDATE_LIST_SECTION_LAST
 } GsInstalledPageSection;
 
@@ -77,13 +76,11 @@ struct _GsInstalledPage
 	GtkWidget		*group_install_apps;
 	GtkWidget		*group_install_system_apps;
 	GtkWidget		*group_install_addons;
-	GtkWidget		*group_install_web_apps;
 
 	GtkWidget		*list_box_install_in_progress;
 	GtkWidget		*list_box_install_apps;
 	GtkWidget		*list_box_install_system_apps;
 	GtkWidget		*list_box_install_addons;
-	GtkWidget		*list_box_install_web_apps;
 	GtkWidget		*scrolledwindow_install;
 	GtkWidget		*stack_install;
 };
@@ -124,8 +121,6 @@ gs_installed_page_get_group (GsInstalledPage        *self,
 		return self->group_install_system_apps;
 	case GS_UPDATE_LIST_SECTION_ADDONS:
 		return self->group_install_addons;
-	case GS_UPDATE_LIST_SECTION_WEB_APPS:
-		return self->group_install_web_apps;
 	case GS_UPDATE_LIST_SECTION_LAST:
 	default:
 		break;
@@ -146,8 +141,6 @@ gs_installed_page_get_list_box (GsInstalledPage        *self,
 		return self->list_box_install_system_apps;
 	case GS_UPDATE_LIST_SECTION_ADDONS:
 		return self->list_box_install_addons;
-	case GS_UPDATE_LIST_SECTION_WEB_APPS:
-		return self->list_box_install_web_apps;
 	case GS_UPDATE_LIST_SECTION_LAST:
 	default:
 		break;
@@ -167,9 +160,6 @@ gs_installed_page_get_app_section (const GsAppRecord *record)
 			return GS_UPDATE_LIST_SECTION_SYSTEM_APPS;
 		return GS_UPDATE_LIST_SECTION_REMOVABLE_APPS;
 	}
-
-	if (kind == AS_COMPONENT_KIND_WEB_APP)
-		return GS_UPDATE_LIST_SECTION_WEB_APPS;
 
 	return GS_UPDATE_LIST_SECTION_ADDONS;
 }
@@ -238,10 +228,6 @@ gs_installed_page_is_actual_app (const GsAppRecord *record)
 
 	/* special snowflake */
 	if (g_strcmp0 (record->meta->id, "google-chrome.desktop") == 0)
-		return TRUE;
-
-	/* web apps sometimes don't have descriptions */
-	if (record->kind == AS_COMPONENT_KIND_WEB_APP)
 		return TRUE;
 
 	g_debug ("%s is not an actual app", record->key);
@@ -793,12 +779,10 @@ gs_installed_page_class_init (GsInstalledPageClass *klass)
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, group_install_apps);
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, group_install_system_apps);
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, group_install_addons);
-	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, group_install_web_apps);
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, list_box_install_in_progress);
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, list_box_install_apps);
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, list_box_install_system_apps);
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, list_box_install_addons);
-	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, list_box_install_web_apps);
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, scrolledwindow_install);
 	gtk_widget_class_bind_template_child (widget_class, GsInstalledPage, stack_install);
 
@@ -902,7 +886,6 @@ gs_installed_page_describe_ui (GsInstalledPage *self,
 	gs_installed_page_describe_section_ui (builder, "apps", self->group_install_apps, self->list_box_install_apps);
 	gs_installed_page_describe_section_ui (builder, "system", self->group_install_system_apps, self->list_box_install_system_apps);
 	gs_installed_page_describe_section_ui (builder, "addons", self->group_install_addons, self->list_box_install_addons);
-	gs_installed_page_describe_section_ui (builder, "web", self->group_install_web_apps, self->list_box_install_web_apps);
 	json_builder_end_object (builder);
 }
 #endif  /* ENABLE_UI_TRACE */

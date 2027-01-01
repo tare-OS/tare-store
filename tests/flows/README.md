@@ -119,7 +119,7 @@ Steps:
 | `fake uninstalled <id>` | uninstall an installed app, silently, as another program does |
 | `fake reinstalled <id>` | install an app again, silently, as another program does |
 | `scroll <page> <pixels>\|end` | scroll the visible page |
-| `focus <page>` | move the focus into the list of the visible page, as Tab does (`category`: the first tile of the grid) |
+| `focus <page>` | move the focus into the list of the visible page (`category`: the last tile of the grid, which the page scrolls to) |
 | `remote <arguments>` | run a second `gnome-software <arguments>`, in the directory of the flow file, as another program does: `remote --local-filename=FILE` opens a file, `remote appstream://ID` a link |
 | `dbus <interface>.<method> <arguments>` | call a method of the session installer the store offers on the session bus as `org.freedesktop.PackageKit`, as another program does; the arguments are the text of a GVariant tuple: `dbus org.freedesktop.PackageKit.Modify.InstallResources (uint32 0, 'plasma-service', ['x'], '')`. The step ends with the answer, an error included |
 | `checkpoint [pages…]` | record every page, for invariant I3 |
@@ -250,8 +250,7 @@ lookup finds an updatable app installed, as Flatpak's does),
 is off, as libflatpak's), `branch_when_installed=<branch>` (an
 installed app has that branch, an available one none, so an install gives
 the app another unique ID), and `generate=<n>` with
-`generate_categories=<list>` for n available apps `org.flows.Tile001` on,
-the first `generate_web=<n>` of them web apps.
+`generate_categories=<list>` for n available apps `org.flows.Tile001` on.
 App groups take `name`, `summary`, `version` (1.0 without it),
 `state=available|installed|updatable`,
 `offline=true` (an update installed offline, under Requires Restart, whose

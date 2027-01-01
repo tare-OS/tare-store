@@ -218,8 +218,7 @@ filter_freely_licensed_apps (GsApp    *app,
 {
 	return (gs_app_get_kind (app) != AS_COMPONENT_KIND_GENERIC &&
 		gs_app_get_kind (app) != AS_COMPONENT_KIND_DESKTOP_APP &&
-		gs_app_get_kind (app) != AS_COMPONENT_KIND_CONSOLE_APP &&
-		gs_app_get_kind (app) != AS_COMPONENT_KIND_WEB_APP) ||
+		gs_app_get_kind (app) != AS_COMPONENT_KIND_CONSOLE_APP) ||
 	       gs_app_get_state (app) == GS_APP_STATE_INSTALLED ||
 	       gs_app_get_state (app) == GS_APP_STATE_UPDATABLE ||
 	       gs_app_get_state (app) == GS_APP_STATE_UPDATABLE_LIVE ||
