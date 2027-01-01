@@ -354,13 +354,8 @@ gs_page_notify_unavailable_response_cb (AdwAlertDialog *dialog,
 	g_autoptr(GsPluginJob) plugin_job = NULL;
 	g_autoptr(GsAppList) list = NULL;
 
-	if (g_strcmp0 (response, "dont-warn-again") == 0) {
-		g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
-		g_settings_set_boolean (settings, "prompt-for-nonfree", FALSE);
-	}
-
 	/* not agreed */
-	if (response != NULL && g_strcmp0 (response, "install") != 0 && g_strcmp0 (response, "dont-warn-again") != 0) {
+	if (response != NULL && g_strcmp0 (response, "install") != 0) {
 		g_autoptr(GError) error_local = NULL;
 		g_set_error_literal (&error_local, G_IO_ERROR, G_IO_ERROR_CANCELLED, _("User declined installation"));
 		gs_application_emit_install_resources_done (GS_APPLICATION (g_application_get_default ()), NULL, error_local);

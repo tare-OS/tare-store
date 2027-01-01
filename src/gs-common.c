@@ -217,7 +217,6 @@ gs_app_notify_unavailable (GsApp     *app,
 	GsAppLicenseHint hint = GS_APP_LICENSE_FREE;
 	AdwDialog *dialog;
 	const gchar *license;
-	gboolean already_enabled = FALSE;	/* FIXME */
 	g_autofree gchar *origin_ui = NULL;
 	g_autofree gchar *origin_escaped = NULL;
 	g_autofree gchar *name_escaped = NULL;
@@ -253,19 +252,11 @@ gs_app_notify_unavailable (GsApp     *app,
 	 * found, as for the rest of the store. */
 	official = gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE);
 
-	if (already_enabled) {
-		title = official ?
-			/* TRANSLATORS: window title */
-			_("Install Software?") :
-			/* TRANSLATORS: window title */
-			_("Install Third-Party Software?");
-	} else {
-		title = official ?
-			/* TRANSLATORS: window title */
-			_("Enable Software Repository?") :
-			/* TRANSLATORS: window title */
-			_("Enable Third-Party Software Repository?");
-	}
+	title = official ?
+		/* TRANSLATORS: window title */
+		_("Enable Software Repository?") :
+		/* TRANSLATORS: window title */
+		_("Enable Third-Party Software Repository?");
 
 	body = g_string_new ("");
 	origin_ui = gs_app_dup_origin_ui_with_host (app, TRUE);
@@ -298,12 +289,10 @@ gs_app_notify_unavailable (GsApp     *app,
 	}
 
 	/* tell the use what needs to be done */
-	if (!already_enabled) {
-		g_string_append (body, " ");
-		g_string_append (body,
-				_("This software repository must be "
-				  "enabled to continue installation."));
-	}
+	g_string_append (body, " ");
+	g_string_append (body,
+			 _("This software repository must be "
+			   "enabled to continue installation."));
 
 	/* be aware of patent clauses */
 	if (hint & GS_APP_LICENSE_PATENT_CONCERN) {
@@ -328,18 +317,9 @@ gs_app_notify_unavailable (GsApp     *app,
 	adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog),
 				       "cancel",  _("_Cancel"));
 
-	/* TRANSLATORS: this is button text to not ask about non-free content again */
-	if (0) adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog), "dont-warn-again",  _("Don’t _Warn Again"));
-	if (already_enabled) {
-		adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog),
-					       /* TRANSLATORS: button text */
-					       "install", _("_Install"));
-
-	} else {
-		adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog),
-					       /* TRANSLATORS: button text */
-					       "install", _("Enable and _Install"));
-	}
+	adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog),
+				       /* TRANSLATORS: button text */
+				       "install", _("Enable and _Install"));
 
 	adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
 

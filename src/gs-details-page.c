@@ -2833,11 +2833,6 @@ gs_details_page_app_cancel_button_cb (GtkWidget *widget, GsDetailsPage *self)
 		return;
 
 	g_cancellable_cancel (self->app_cancellable);
-
-	/* FIXME: We should be able to revert the QUEUED_FOR_INSTALL without
-	 * having to pretend to remove the app */
-	if (gs_app_get_state (self->app) == GS_APP_STATE_QUEUED_FOR_INSTALL)
-		gs_details_page_remove_app (self);
 }
 
 static void
