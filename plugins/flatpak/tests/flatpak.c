@@ -2689,16 +2689,18 @@ main (int argc, char **argv)
 	 * overwritten by %G_TEST_OPTION_ISOLATE_DIRS. */
 	gs_test_expose_icon_theme_paths ();
 
-	gs_test_init (&argc, &argv);
-	g_setenv ("GS_XMLB_VERBOSE", "1", TRUE);
-	g_setenv ("GS_TEST_PLUGIN_ERROR_FAIL_HARD", "1", TRUE);
-
 	/* Use a common cache directory for all tests, since the appstream
-	 * plugin uses it and cannot be reinitialised for each test. */
+	 * plugin uses it and cannot be reinitialised for each test.
+	 * Create it outside of the directories of %G_TEST_OPTION_ISOLATE_DIRS:
+	 * g_test_run() deletes those while the plugins still use them. */
 	tmp_root = g_dir_make_tmp ("gnome-software-flatpak-test-XXXXXX", NULL);
 	g_assert_true (tmp_root != NULL);
 	g_setenv ("GS_TEST_CACHEDIR", tmp_root, TRUE);
 	g_setenv ("GS_TEST_FLATPAK_DATADIR", tmp_root, TRUE);
+
+	gs_test_init (&argc, &argv);
+	g_setenv ("GS_XMLB_VERBOSE", "1", TRUE);
+	g_setenv ("GS_TEST_PLUGIN_ERROR_FAIL_HARD", "1", TRUE);
 
 	/* allow dist'ing with no gnome-software installed */
 	if (g_getenv ("GS_TEST_SKIP_ALL") != NULL)
@@ -2778,7 +2780,7 @@ main (int argc, char **argv)
 	retval = g_test_run ();
 
 	/* Clean up. */
-	gs_utils_rmtree (tmp_root, NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 
 	return retval;
 }
