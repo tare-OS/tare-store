@@ -1767,12 +1767,9 @@ plugin_packagekit_pick_rpm_desktop_file_cb (GsPlugin *plugin,
 					    GKeyFile *key_file,
 					    gpointer user_data)
 {
-	return strstr (filename, "/snapd/") == NULL &&
-	       strstr (filename, "/snap/") == NULL &&
-	       strstr (filename, "/flatpak/") == NULL &&
+	return strstr (filename, "/flatpak/") == NULL &&
 	       g_key_file_has_group (key_file, "Desktop Entry") &&
-	       !g_key_file_has_key (key_file, "Desktop Entry", "X-Flatpak", NULL) &&
-	       !g_key_file_has_key (key_file, "Desktop Entry", "X-SnapInstanceName", NULL);
+	       !g_key_file_has_key (key_file, "Desktop Entry", "X-Flatpak", NULL);
 }
 
 static void

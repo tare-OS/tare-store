@@ -101,8 +101,7 @@
  * flatpak, as the same app from Flathub and from FlatPark.
  *
  * A link catalog://<id> opens the app <id> of the catalogue's own source,
- * as a new object rather than the one the lists of apps return, as the snap
- * plugin makes one for a snap:// link and one per channel for its sources.
+ * as a new object rather than the one the lists of apps return.
  *
  * It runs entirely in the main thread, so it needs no locking. A flow can
  * inject failures and changes through the "fake" action of the action

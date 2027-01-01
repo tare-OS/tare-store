@@ -758,7 +758,7 @@ _setup_section_header (GsUpdatesSection *self)
 		break;
 	case GS_UPDATES_SECTION_KIND_ONLINE:
 		/* TRANSLATORS: This is the header for online runtime and
-		 * app updates, typically flatpaks or snaps */
+		 * app updates, typically flatpaks */
 		gtk_label_set_label (GTK_LABEL (self->title), _("App Updates"));
 		break;
 	case GS_UPDATES_SECTION_KIND_ONLINE_FIRMWARE:

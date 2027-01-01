@@ -104,7 +104,6 @@
   <file preprocess="xml-stripblanks" alias="icons/scalable/emblems/violence-symbolic.svg">../data/icons/symbolic/ratings/violence-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/mimetypes/package-flatpak-symbolic.svg">../data/icons/symbolic/package-flatpak-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/mimetypes/package-generic-symbolic.svg">../data/icons/symbolic/package-generic-symbolic.svg</file>
-  <file preprocess="xml-stripblanks" alias="icons/scalable/mimetypes/package-snap-symbolic.svg">../data/icons/symbolic/package-snap-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/app-beta-software-symbolic.svg">../data/icons/symbolic/app-beta-software-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/app-info-loading-symbolic.svg">../data/icons/symbolic/app-info-loading-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/app-installed-symbolic.svg">../data/icons/symbolic/app-installed-symbolic.svg</file>

@@ -5337,9 +5337,6 @@ gs_app_get_packaging_format (GsApp *app)
 	case AS_BUNDLE_KIND_FLATPAK:
 		bundle_kind_ui = "Flatpak";
 		break;
-	case AS_BUNDLE_KIND_SNAP:
-		bundle_kind_ui = "Snap";
-		break;
 	case AS_BUNDLE_KIND_PACKAGE:
 		bundle_kind_ui = _("Package");
 		break;
@@ -5363,7 +5360,7 @@ gs_app_get_packaging_format (GsApp *app)
  *
  * Similar to gs_app_get_packaging_format(), but it does not return a newly
  * allocated string and the value is not suitable for the UI. Depending on
- * the plugin, it can be "deb", "flatpak", "package", "RPM", "snap", ....
+ * the plugin, it can be "deb", "flatpak", "package", "RPM", ....
  *
  * Returns: The raw value of the packaging format
  *

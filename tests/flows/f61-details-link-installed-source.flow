@@ -1,10 +1,9 @@
 # F61: open the details page of an installed app from a link, as another
 # program asks over D-Bus, while a second source with the preferred
-# packaging format offers the same app (as the Firefox snap and the Flathub
+# packaging format offers the same app (as Debian's Firefox and the Flathub
 # Firefox, #82). The link gives a new object for the app, not the one the
-# lists of its source return, as the snap plugin does. The page stays on the
-# installed app and its source; it must not switch to the other source and
-# show Install.
+# lists of its source return. The page stays on the installed app and its
+# source; it must not switch to the other source and show Install.
 
 mark open-url
 remote catalog://org.flows.Linked

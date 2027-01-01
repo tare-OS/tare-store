@@ -1284,8 +1284,7 @@ gs_details_page_show_alternates (GsDetailsPage *self,
 
 	/* Without a row of the app shown, the first one is shown instead;
 	 * but never in place of an app that is installed or in use, which
-	 * the user then could not find here (an installed snap whose channel
-	 * the store does not list, for one) */
+	 * the user then could not find here */
 	if (select_row == NULL && first_row != NULL && may_switch &&
 	    self->app != NULL &&
 	    app_state_is_in_use (gs_details_page_get_app_state (self))) {
