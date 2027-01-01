@@ -50,7 +50,6 @@
   <file preprocess="xml-stripblanks">gs-utils-error-dialog-simple.ui</file>
   <file preprocess="xml-stripblanks">org.freedesktop.PackageKit.xml</file>
   <file>style.css</file>
-  <file preprocess="xml-stripblanks" alias="up-to-date.svg">../data/assets/up-to-date.svg</file>
   <!-- We need to ship an icon for apps in the dummy plugin to use; choose an icon we’re already shipping, to not increase the size of the compiled gresource -->
   <file preprocess="xml-stripblanks" alias="icons/scalable/apps/org.gnome.Software.Dummy.svg">../data/icons/org.gnome.Software.Generic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Create.svg">../data/icons/org.gnome.Software.Create.svg</file>
@@ -60,6 +59,7 @@
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Play.svg">../data/icons/org.gnome.Software.Play.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Socialize.svg">../data/icons/org.gnome.Software.Socialize.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Work.svg">../data/icons/org.gnome.Software.Work.svg</file>
+  <file preprocess="xml-stripblanks" alias="icons/scalable/status/org.gnome.Software.UpToDate.svg">../data/assets/up-to-date.svg</file>
   <!-- Shipped symbolic icon assets -->
   <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-remove-symbolic.svg">../data/icons/symbolic/app-remove-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/actions/contact-symbolic.svg">../data/icons/symbolic/contact-symbolic.svg</file>

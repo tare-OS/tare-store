@@ -89,18 +89,6 @@ No comment in the code marks these.
   frees its task, so each SearchFile call leaks it and a reference to the
   helper. Read in the code.
 
-## Comments in the code: code that can probably go
-
-- `src/gs-updates-page.ui:91` and `src/style.css:522`: `AdwStatusPage` can
-  show the image, for about 75 changed lines in the `.ui`, the `.css` and
-  the `.c`. It needs `paintable`, as the icon name draws the tick thinner,
-  and a CSS rule for the size, which is 128 px otherwise. The description is
-  no longer dimmed. Not compared at scale 2.
-- `src/gs-age-rating-context-dialog.c:124`: AppStream has the titles, the
-  groups and the descriptions for unknown values since 1.2.2, but not the
-  icons. `meson.build` asks for 0.16.4. All 27 entries were compared: only
-  the group of `language-discrimination` differs.
-
 ## Comments in the code: only the comment is outdated
 
 The code is right in all of these. Remove the comment or reword it.
@@ -161,6 +149,11 @@ Nothing to do until what each one waits for changes.
   - `lib/gs-icon.c:210`: appstream-glib was fixed in March 2021, but a
     Flatpak source may still have data made before that.
   - `plugins/packagekit/gs-packagekit-helper.c:51`
+- `src/gs-age-rating-context-dialog.c:124`: AppStream has the titles, the
+  groups and the descriptions for unknown values since 1.2.2, but few of the
+  translations. The store has them in 60 languages and AppStream 1.2.4 in
+  14, without German, Spanish, French or Italian. Look again when AppStream
+  has caught up. It does not have the icons.
 - Not verified: `src/gs-description-box.c:98`. The GTK merge request it
   names (gtk!3949) could not be loaded.
 

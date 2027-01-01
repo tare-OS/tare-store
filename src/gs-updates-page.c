@@ -77,12 +77,11 @@ struct _GsUpdatesPage
 	GtkWidget		*button_updates_mobile;
 	GtkWidget		*button_updates_offline;
 	GtkWidget		*updates_failed_page;
-	GtkLabel		*uptodate_description;
+	AdwStatusPage		*page_uptodate;
 	GtkLabel		*label_last_checked;
 	GtkWidget		*scrolledwindow_updates;
 	GtkWidget		*stack_updates;
 	GtkWidget		*banner_end_of_life;
-	GtkWidget		*up_to_date_image;
 
 	GtkSizeGroup		*sizegroup_name;
 	GtkSizeGroup		*sizegroup_button_label;
@@ -337,8 +336,7 @@ gs_updates_page_refresh_last_checked (GsUpdatesPage *self)
 		last_checked = g_strdup_printf (_("Last checked: %s"), checked_str);
 
 		/* only shown in uptodate view */
-		gtk_label_set_label (self->uptodate_description, last_checked);
-		gtk_widget_set_visible (GTK_WIDGET (self->uptodate_description), TRUE);
+		adw_status_page_set_description (self->page_uptodate, last_checked);
 
 		/* shown when updates are available */
 		gtk_label_set_label (self->label_last_checked, last_checked);
@@ -356,7 +354,7 @@ gs_updates_page_refresh_last_checked (GsUpdatesPage *self)
 		self->refresh_last_checked_id = g_timeout_add_seconds (interval,
 			gs_updates_page_refresh_last_checked_cb, self);
 	} else {
-		gtk_widget_set_visible (GTK_WIDGET (self->uptodate_description), FALSE);
+		adw_status_page_set_description (self->page_uptodate, NULL);
 		gtk_widget_set_visible (GTK_WIDGET (self->label_last_checked), FALSE);
 	}
 }
@@ -1302,12 +1300,11 @@ gs_updates_page_class_init (GsUpdatesPageClass *klass)
 	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, button_updates_mobile);
 	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, button_updates_offline);
 	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, updates_failed_page);
-	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, uptodate_description);
+	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, page_uptodate);
 	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, label_last_checked);
 	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, scrolledwindow_updates);
 	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, stack_updates);
 	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, banner_end_of_life);
-	gtk_widget_class_bind_template_child (widget_class, GsUpdatesPage, up_to_date_image);
 
 	gtk_widget_class_bind_template_callback (widget_class, gs_updates_page_button_refresh_cb);
 	gtk_widget_class_bind_template_callback (widget_class, gs_updates_page_button_stop_cb);
@@ -1375,10 +1372,6 @@ gs_updates_page_set_is_narrow (GsUpdatesPage *self, gboolean is_narrow)
 		return;
 
 	self->is_narrow = is_narrow;
-	if (self->is_narrow)
-		gtk_image_set_pixel_size (GTK_IMAGE (self->up_to_date_image), 280);
-	else
-		gtk_image_set_pixel_size (GTK_IMAGE (self->up_to_date_image), 300);
 	g_object_notify_by_pspec (G_OBJECT (self), obj_props[PROP_IS_NARROW]);
 }
 
