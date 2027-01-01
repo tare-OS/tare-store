@@ -23,16 +23,6 @@ To fix it, have the log writer print the level, or have the checker read
 the levels some other way. Either will turn up warnings in flows that pass
 today; each one needs a fix or a line in `tests/flows/stderr.ignore`.
 
-### The Flatpak plugin's catalogue keeps components without an ID
-
-A component with an empty `<id/>` crashed the store through the appstream
-plugin; that plugin now drops such components as it builds its silo
-(`b50923b7d`). The Flatpak plugin builds a silo of its own
-(`plugins/flatpak/gs-flatpak.c`, from line 1331) and has no such filter.
-
-Not checked: whether a remote's catalogue with such a component reaches
-the same crash.
-
 ## Limits of the signature check
 
 These follow from how the check works. Each is a decision to take, not a

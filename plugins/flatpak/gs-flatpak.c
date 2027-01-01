@@ -1190,12 +1190,37 @@ gs_flatpak_fix_id_desktop_suffix_cb (XbBuilderFixup *self,
 		if (g_strv_length (split) != 4)
 			return TRUE;
 		if (g_strcmp0 (xb_builder_node_get_text (id), split[1]) != 0) {
+			const gchar *old_id = xb_builder_node_get_text (id);
+
 			g_debug ("fixing up <id>%s</id> to %s",
-				 xb_builder_node_get_text (id), split[1]);
-			gs_appstream_component_add_provide (bn, xb_builder_node_get_text (id));
+				 old_id != NULL ? old_id : "", split[1]);
+			/* an empty ID is none to be found by */
+			if (old_id != NULL && *old_id != '\0')
+				gs_appstream_component_add_provide (bn, old_id);
 			xb_builder_node_set_text (id, split[1], -1);
 		}
 	}
+	return TRUE;
+}
+
+/* As in the appstream plugin: a component without an ID cannot be shown,
+ * and a search which matched it never ended. */
+static gboolean
+gs_flatpak_drop_without_id_cb (XbBuilderFixup *self,
+			       XbBuilderNode *bn,
+			       gpointer user_data,
+			       GError **error)
+{
+	g_autoptr(XbBuilderNode) id = NULL;
+	const gchar *text;
+
+	if (g_strcmp0 (xb_builder_node_get_element (bn), "component") != 0)
+		return TRUE;
+
+	id = xb_builder_node_get_child (bn, "id", NULL);
+	text = (id != NULL) ? xb_builder_node_get_text (id) : NULL;
+	if (text == NULL || *text == '\0')
+		xb_builder_node_add_flag (bn, XB_BUILDER_NODE_FLAG_IGNORE);
 	return TRUE;
 }
 
@@ -1322,6 +1347,7 @@ fixup_flatpak_appstream_xml (XbBuilderSource *source,
 	g_autoptr(XbBuilderFixup) fixup2 = NULL;
 	g_autoptr(XbBuilderFixup) fixup3 = NULL;
 	g_autoptr(XbBuilderFixup) fixup5 = NULL;
+	g_autoptr(XbBuilderFixup) fixup6 = NULL;
 
 	/* add the flatpak search keyword */
 	fixup1 = xb_builder_fixup_new ("AddKeywordFlatpak",
@@ -1336,6 +1362,13 @@ fixup_flatpak_appstream_xml (XbBuilderSource *source,
 				       NULL, NULL);
 	xb_builder_fixup_set_max_depth (fixup2, 2);
 	xb_builder_source_add_fixup (source, fixup2);
+
+	/* after the fixup above, which gives an empty <id> that of the ref */
+	fixup6 = xb_builder_fixup_new ("DropComponentsWithoutId",
+				       gs_flatpak_drop_without_id_cb,
+				       NULL, NULL);
+	xb_builder_fixup_set_max_depth (fixup6, 2);
+	xb_builder_source_add_fixup (source, fixup6);
 
 	/* Fixup <metadata> to <custom> for appstream versions >= 0.9 */
 	fixup3 = xb_builder_fixup_new ("FixMetadataTag",

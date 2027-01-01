@@ -294,6 +294,8 @@ a refresh, as for Flathub on a slow connection). The delays only exist in a
 build with the UI trace. `remote_without_summary=<name>` adds a second
 remote, a copy of the repository without its summary, whose metadata
 flatpak can never download.
+`component_without_id=<name>` adds a component of that name whose ID is
+empty to the catalogue of the remote, as it was downloaded.
 
 The flows
 ---------

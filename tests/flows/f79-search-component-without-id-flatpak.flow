@@ -1,0 +1,18 @@
+# F79: a search which matches a component without an ID in the catalogue of
+# a Flatpak remote, with the real Flatpak plugin. The component has no app,
+# and the search neither found the other apps nor ended, so the page showed
+# its spinner for good. Such a component is left out of the catalogue, and
+# the search finds the app beside it.
+mark search
+search Chiron
+wait search.stack=results 15
+wait jobs=0 15
+sleep 300
+quit
+
+[expect]
+eventually search.ids=org.test.Chiron @search
+
+[flatpak]
+remote=app-with-runtime
+component_without_id=Chiron the Nameless

@@ -83,9 +83,10 @@ flatpak_key () {
 # delays of metadata_delay_ms=, list_delay_ms=, install_tail_ms=,
 # silo_rebuild_ms= and refresh_delay_ms=. remote_without_summary= adds
 # another remote of that name, a copy of the repository without its
-# summary, which flatpak can never download data for.
+# summary, which flatpak can never download data for. component_without_id=
+# adds a component of that name, without an ID, to the catalogue of "test".
 setup_flatpak () {
-	local flow=$1 tmp=$2 remote without_summary id
+	local flow=$1 tmp=$2 remote without_summary without_id catalogue id
 	remote=$(flatpak_key "$flow" remote)
 	tar -C "$tmp" -xzf "$here/../../plugins/flatpak/tests/flatpakrepos.tar.gz" "$remote/repo" || return 1
 
@@ -103,6 +104,15 @@ setup_flatpak () {
 		cp -r "$tmp/$remote/repo" "$tmp/$without_summary" || return 1
 		flatpak --user remote-add --no-gpg-verify "$without_summary" "file://$tmp/$without_summary" || return 1
 		rm -rf "$tmp/$without_summary"/summar* || return 1
+	fi
+	without_id=$(flatpak_key "$flow" component_without_id)
+	if [ -n "$without_id" ]; then
+		catalogue=$XDG_DATA_HOME/flatpak/appstream/test/$(flatpak --default-arch)/active/appstream.xml.gz
+		zcat "$catalogue" >"$tmp/catalogue.xml" || return 1
+		sed -i "s|</components>|<component type=\"desktop\"><id/><name>$without_id</name><summary>$without_id</summary></component>&|" "$tmp/catalogue.xml" || return 1
+		grep -q "<id/><name>$without_id<" "$tmp/catalogue.xml" || return 1
+		# replaced and not written to, as flatpak may share the file
+		gzip -c "$tmp/catalogue.xml" >"$catalogue.new" && mv -f "$catalogue.new" "$catalogue" || return 1
 	fi
 	for id in $(flatpak_key "$flow" installed); do
 		flatpak --user install --noninteractive test "$id" || return 1

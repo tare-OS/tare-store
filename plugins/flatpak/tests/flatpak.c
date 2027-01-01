@@ -2121,6 +2121,160 @@ gs_plugins_flatpak_ref_published_later_func (GsPluginLoader *plugin_loader)
 	gs_utils_rmtree (serverdir, NULL);
 }
 
+/* Adds the remote "test" to the test installation with @catalogue as its
+ * AppStream data, before the plugin looks at either. Returns the
+ * installation, to remove the remote from. */
+static FlatpakInstallation *
+gs_flatpak_test_add_remote_with_catalogue (GsPluginLoader *plugin_loader,
+                                           const gchar    *catalogue)
+{
+	g_autofree gchar *testdir = gs_flatpak_test_get_filename ("app-with-runtime");
+	g_autofree gchar *url = g_strdup_printf ("file://%s/repo", testdir);
+	g_autoptr(GFile) path = NULL;
+	g_autoptr(GFile) appstream_dir = NULL;
+	g_autoptr(GFile) file = NULL;
+	g_autoptr(GFileOutputStream) file_stream = NULL;
+	g_autoptr(GZlibCompressor) compressor = NULL;
+	g_autoptr(GOutputStream) stream = NULL;
+	g_autoptr(FlatpakInstallation) installation = NULL;
+	g_autoptr(FlatpakRemote) remote = NULL;
+	g_autoptr(FlatpakRemote) remote_added = NULL;
+	g_autoptr(GError) error = NULL;
+
+	g_assert_nonnull (testdir);
+
+	/* drop all caches, and the installation with them */
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+
+	path = g_file_new_build_filename (g_getenv ("GS_TEST_FLATPAK_DATADIR"), "flatpak", NULL);
+	installation = flatpak_installation_new_for_path (path, TRUE, NULL, &error);
+	g_assert_no_error (error);
+	remote = flatpak_remote_new ("test");
+	flatpak_remote_set_url (remote, url);
+	flatpak_remote_set_gpg_verify (remote, FALSE);
+	flatpak_installation_add_remote (installation, remote, FALSE, NULL, &error);
+	g_assert_no_error (error);
+	flatpak_installation_update_appstream_sync (installation, "test", NULL, NULL, NULL, &error);
+	g_assert_no_error (error);
+
+	remote_added = flatpak_installation_get_remote_by_name (installation, "test", NULL, &error);
+	g_assert_no_error (error);
+	appstream_dir = flatpak_remote_get_appstream_dir (remote_added, NULL);
+	g_assert_nonnull (appstream_dir);
+	file = g_file_get_child (appstream_dir, "appstream.xml.gz");
+	g_assert_true (g_file_query_exists (file, NULL));
+	file_stream = g_file_replace (file, NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION, NULL, &error);
+	g_assert_no_error (error);
+	compressor = g_zlib_compressor_new (G_ZLIB_COMPRESSOR_FORMAT_GZIP, -1);
+	stream = g_converter_output_stream_new (G_OUTPUT_STREAM (file_stream), G_CONVERTER (compressor));
+	g_output_stream_write_all (stream, catalogue, strlen (catalogue), NULL, NULL, &error);
+	g_assert_no_error (error);
+	g_output_stream_close (stream, NULL, &error);
+	g_assert_no_error (error);
+
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	return g_steal_pointer (&installation);
+}
+
+/* Searches for @keyword, and returns what was found */
+static GsAppList *
+gs_flatpak_test_search (GsPluginLoader *plugin_loader,
+                        const gchar    *keyword)
+{
+	const gchar *keywords[] = { keyword, NULL };
+	g_autoptr(GsAppQuery) query = NULL;
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+	g_autoptr(GError) error = NULL;
+	gboolean ret;
+
+	query = gs_app_query_new ("keywords", keywords,
+				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
+				  "dedupe-flags", GS_APP_QUERY_DEDUPE_FLAGS_DEFAULT,
+				  "sort-func", gs_utils_app_sort_match_value,
+				  NULL);
+	plugin_job = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	return g_object_ref (gs_plugin_job_list_apps_get_result_list (GS_PLUGIN_JOB_LIST_APPS (plugin_job)));
+}
+
+/* A search which matched a component without an ID never ended. Such a
+ * component cannot be shown, and keeps no other app out of the results. */
+static void
+gs_plugins_flatpak_component_without_id_func (GsPluginLoader *plugin_loader)
+{
+	g_autofree gchar *catalogue = NULL;
+	g_autoptr(FlatpakInstallation) installation = NULL;
+	g_autoptr(GsAppList) list = NULL;
+	g_autoptr(GError) error = NULL;
+
+	catalogue = g_strdup_printf (
+		"<?xml version=\"1.0\"?>\n"
+		"<components version=\"0.9\">\n"
+		/* an empty ID, and no ref to take one from */
+		"  <component type=\"desktop\">\n"
+		"    <id/>\n"
+		"    <name>Nameless</name>\n"
+		"    <summary>A centaur whose ID is empty</summary>\n"
+		"  </component>\n"
+		/* no ID at all */
+		"  <component type=\"desktop\">\n"
+		"    <name>Unnamed</name>\n"
+		"    <summary>A centaur with no ID</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.Unnamed/%s/master</bundle>\n"
+		"  </component>\n"
+		"  <component type=\"desktop\">\n"
+		"    <id>org.test.Chiron</id>\n"
+		"    <name>Chiron</name>\n"
+		"    <summary>A centaur with an ID</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.Chiron/%s/master</bundle>\n"
+		"  </component>\n"
+		"</components>\n",
+		flatpak_get_default_arch (), flatpak_get_default_arch ());
+	installation = gs_flatpak_test_add_remote_with_catalogue (plugin_loader, catalogue);
+
+	list = gs_flatpak_test_search (plugin_loader, "centaur");
+	g_assert_cmpint (gs_app_list_length (list), ==, 1);
+	g_assert_cmpstr (gs_app_get_id (gs_app_list_index (list, 0)), ==, "org.test.Chiron");
+
+	flatpak_installation_remove_remote (installation, "test", NULL, &error);
+	g_assert_no_error (error);
+}
+
+/* A component whose ID is empty gets that of its ref, as one whose ID is
+ * another does, and the app is found. */
+static void
+gs_plugins_flatpak_component_id_from_ref_func (GsPluginLoader *plugin_loader)
+{
+	g_autofree gchar *catalogue = NULL;
+	g_autoptr(FlatpakInstallation) installation = NULL;
+	g_autoptr(GsAppList) list = NULL;
+	g_autoptr(GError) error = NULL;
+
+	catalogue = g_strdup_printf (
+		"<?xml version=\"1.0\"?>\n"
+		"<components version=\"0.9\">\n"
+		"  <component type=\"desktop\">\n"
+		"    <id/>\n"
+		"    <name>Chiron</name>\n"
+		"    <summary>A centaur whose ID is empty</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.Chiron/%s/master</bundle>\n"
+		"  </component>\n"
+		"</components>\n",
+		flatpak_get_default_arch ());
+	installation = gs_flatpak_test_add_remote_with_catalogue (plugin_loader, catalogue);
+
+	list = gs_flatpak_test_search (plugin_loader, "centaur");
+	g_assert_cmpint (gs_app_list_length (list), ==, 1);
+	g_assert_cmpstr (gs_app_get_id (gs_app_list_index (list, 0)), ==, "org.test.Chiron");
+
+	flatpak_installation_remove_remote (installation, "test", NULL, &error);
+	g_assert_no_error (error);
+}
+
 static void
 gs_plugins_flatpak_app_permissions (GsPluginLoader *plugin_loader)
 {
@@ -2535,6 +2689,12 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/ref-published-later",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_ref_published_later_func);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/component-without-id",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_component_without_id_func);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/component-id-from-ref",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_component_id_from_ref_func);
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/app-permissions",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_app_permissions);
