@@ -1,9 +1,10 @@
 # A new core for GNOME Software (fork design)
 
 > Tare Store inherited this design and its code from Software Next. "The
-> fork", `next` and the issue numbers in it are Software Next's. It still
-> describes the core as it is, but it names plugins that Tare Store has
-> removed, such as rpm-ostree.
+> fork", `next` and the issue numbers in it are Software Next's. It
+> describes the core as it is in Tare Store: what it said about plugins and
+> features that Tare Store has removed is taken out, also from the stages
+> and their status entries.
 
 > The commit hashes in this document refer to the history of `wip/next`,
 > the fork's branch before the new core, as it was before it was
@@ -930,7 +931,7 @@ the end of a job, and that no page ever reads one again.
   `gs_store_post_intent_for_apps()` for an operation and
   `gs_store_watch_need()` for the refines of a need, which note it before
   they post.
-- **Snapshots at the end of a job.** The 17 job classes keep their
+- **Snapshots at the end of a job.** The 14 job classes keep their
   fan-out, merging, deduplication and filtering. At their end they call
   `gs_app_snapshot_facts()` for each result on the worker, which takes the
   object's lock once and copies a consistent set of fields, and post one
@@ -966,7 +967,7 @@ end-of-job refines use. A new refine flag passes it through:
 - `GS_PLUGIN_REFINE_FLAGS_LOOKUP_STATE`: look the install state up from
   the installation, whatever the object says. Flatpak maps it to
   `force_state_update`. Plugins with the same "only when unknown" rule
-  (stage 2 audits AppStream, PackageKit and rpm-ostree for it) honour it;
+  (stage 2 audits AppStream and PackageKit for it) honour it;
   a plugin that sets the state on every refine needs no change.
 
 With this flag and the precedence rule, a plugin object whose state went
@@ -1032,7 +1033,7 @@ Signatures stay. What changes:
 
 A task on a `GsWorkerThread` cannot be interrupted once it runs, so an
 interactive refine queued behind a long background list waits for it. The
-workers of AppStream, Flatpak and rpm-ostree are made with
+workers of AppStream and Flatpak are made with
 `gs_worker_thread_new_with_lanes()`: two threads and queues, the
 interactive lane for tasks at `G_PRIORITY_DEFAULT` or higher and the
 background lane for the rest, such as a prefetch or the list of updates
@@ -1263,8 +1264,7 @@ query and changes the model's keys by the keyed diff (9.2).
 - Accepted lag, until the next metadata change: an app which enters or
   leaves a catalogue-selected result only with its install state, as one
   installed from a bundle or a `.flatpakref` without a catalogue entry
-  (Flatpak merges installed desktop files into its silo), or one hidden
-  unless installed (`HIDE_FROM_SEARCH`). Its tile shows
+  (Flatpak merges installed desktop files into its silo). Its tile shows
   the right state from its record; only its membership lags. With
   `REFINE_AS_NEEDED`, a duplicate beyond the refined batches is not noted.
 - Sections (the Installed page's groups, the Updates page's sections) are
@@ -1551,7 +1551,7 @@ These are estimates; the merge gate measures the real ones.
 | Category prefetch (65ff7bef8) | kept, as background work (15.2) |
 | Category cache (8966314ab) | replaced by result sets in the store |
 | Icon downloader (da1e73d0f, cd14cd05b, 542cfcdbb) | kept; completion posts `ICON_READY` |
-| Silo indices, merge silos, ODRS cache, rpm-ostree caches | kept |
+| Silo indices, merge silos, ODRS cache | kept |
 | Grid view, header scrollable, shadow CSS, screenshot loading | kept; the grid's model is a `GsResultModel` |
 | FIFO worker order (4a5e96fd6), interactive refines (53b5596a6) | kept; stage 1 adds the priorities that put visible work first, and the workers' two lanes keep interactive work from waiting for background work (7.5) |
 
@@ -1655,7 +1655,7 @@ Can land before stage 0; it needs only the perf gate.
   rules, the inbox, frame-tied commits, `gs_app_snapshot_facts()`, the job
   classes' snapshot at their end, the plugin object table,
   `GS_PLUGIN_REFINE_FLAGS_LOOKUP_STATE` in the Flatpak plugin (audit
-  AppStream, PackageKit and rpm-ostree for the same rule), the atomic
+  AppStream and PackageKit for the same rule), the atomic
   `changed_while_busy` (01-S5). The trace records each commit's messages
   (the message log) and, per commit, the number of distinct legacy objects
   per key and whether their states differ from the record (audit 01's A0
@@ -1849,8 +1849,8 @@ closed, B6 has its structural fix, and the riskiest fork chain is gone.
 - **Status (6.2):** the AppStream and PackageKit `reload`
   resets are gone. They set every cached app to unknown so that the
   next refine read its state again, and the AppStream one did so on
-  every plugin's reload, which is what kept the states of PackageKit,
-  rpm-ostree and Epiphany apps current. Instead, each plugin's
+  every plugin's reload, which is what kept the states of PackageKit
+  apps current. Instead, each plugin's
   installation has the time of its last change on a clock of such
   changes (`gs_plugin_states_changed()`, called by `gs_plugin_reload()`,
   `gs_plugin_repository_changed()` and the loader's fan-out of a
@@ -1859,8 +1859,7 @@ closed, B6 has its structural fix, and the riskiest fork chain is gone.
   state up for exactly the apps whose state was read before the last
   change (`gs_plugin_app_needs_state_lookup()`), in the same plugin call:
   no extra job and no extra plugin call, and the same resolves the reset
-  caused, now only for the apps a refine reaches. PackageKit,
-  rpm-ostree (a new default deployment is its change), Epiphany and
+  caused, now only for the apps a refine reaches. PackageKit and
   AppStream (for the apps no plugin manages, whose state is its own)
   follow it; a lookup which finds an app nowhere makes it unavailable.
   The facts of such a refine are still carried, not looked up: a key
@@ -1871,10 +1870,7 @@ closed, B6 has its structural fix, and the riskiest fork chain is gone.
   PackageKit 1.2.8; Debian testing, 1.4.0) in containers: a repository
   disabled and enabled through PackageKit, and an app installed and
   removed by another program while its details page or the Installed
-  page shows, follow without a reload of the page. On Fedora 41 an
-  external `dnf` (dnf5) transaction reaches PackageKit not at all, so no
-  version of the application sees it. rpm-ostree and Epiphany are not
-  checked against the real services.
+  page shows, follow without a reload of the page.
 - **Status (6.4 to 6.11):** Flatpak corrects no other
   object after an operation (6.4) and leaves running installs out of the
   updates list (6.5); `gs_app_set_state_recover()` recovers under the
@@ -1886,23 +1882,19 @@ closed, B6 has its structural fix, and the riskiest fork chain is gone.
   command line and D-Bus, the search page's app to show, the metainfo
   preview, the extras page's placeholders and the UI trace. No `src/`
   code writes a shared `GsApp` any more: the ODRS provider removes a
-  removed review from the app as it adds a submitted one, the update
+  removed review from the app as it adds a submitted one, and the update
   details page no longer marks an app's details as read (an app without
-  a description is refined again when its details are shown again), and
-  the Fedora third party section offers no removal instead of adding
-  the provenance quirk to the plugins' repository objects. The
-  screenshot carousel and the DKMS dialog take values instead of an
-  app. Two planned deletions stay, as the plan decided:
-  `gs_plugin_cache_lookup_by_state()` (Epiphany's own installed set) and
-  `GsAppList`'s mutex (lists are still filled on workers).
+  a description is refined again when its details are shown again). The
+  screenshot carousel takes values instead of an app. One planned
+  deletion stays, as the plan decided: `GsAppList`'s mutex (lists are
+  still filled on workers).
 - **Closed** (2026-10-03, the owner's decision), with the narrower goal
   it meets:
   - no code in `src/` writes to a shared `GsApp`;
   - `GsApp` notifies nothing;
   - operations are store jobs;
-  - items 6.1 to 6.11 are done or deliberately kept. Three things stay
-    on purpose: `gs_plugin_cache_lookup_by_state()`, for Epiphany's own
-    installed set; `GsAppList`'s mutex, as lists are still filled on
+  - items 6.1 to 6.11 are done or deliberately kept. Two things stay
+    on purpose: `GsAppList`'s mutex, as lists are still filled on
     workers and merged across plugins; and `gs_app_set_state_recover()`,
     as plugins still write transient states, which the operation
     observer reads.
@@ -2047,7 +2039,7 @@ refine still visibly waits. About +800 lines, 5 days.
   pin today's behaviour first.
 - **`LOOKUP_STATE` coverage.** A plugin with the "only when unknown" rule
   that is missed in stage 2 would report carried state as a lookup. The
-  stage 2 audit of AppStream, PackageKit and rpm-ostree, and a dummy
+  stage 2 audit of AppStream and PackageKit, and a dummy
   catalog flow with a stale object, cover it.
 - **Key drift (01-C4).** An object whose unique ID changes keeps its key
   (5.1), so a view of it never has to follow it. What remains is the split:
@@ -2055,9 +2047,6 @@ refine still visibly waits. About +800 lines, 5 days.
   under two keys. Flow F30 shows one (an installed list's object of
   `org.flows.Second` beside the details page's object without its
   branch).
-- **Out-of-tree plugins.** Signatures stay; a plugin that relied on the UI
-  seeing its objects directly would show stale data until a lookup. None is
-  known in tree.
 - **Large commits.** One result message of thousands of keys is reduced in
   one frame. The gate's longest-frame metric catches it; the fix is to
   chunk the result in the job.

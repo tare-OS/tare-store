@@ -47,6 +47,10 @@ distributions has been removed from Software Next's code:
   Flatpak build.
 - The bundled list of web apps, and the plugin that listed the web apps
   installed with GNOME Web.
+- The plugins for the parental controls, GNOME Shell extensions, drivers that
+  match the hardware (`modalias`), and the repositories in
+  `/etc/yum.repos.d`.
+- The enrolment of a Secure Boot key for drivers built with DKMS or akmods.
 - Software Next's GitLab pipeline, with its Fedora and Flatpak builds.
 
 What is left:

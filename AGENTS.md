@@ -33,8 +33,8 @@ which is a fork of GNOME Software, and it follows neither:
   is meant to do.
 - [ARCHITECTURE.md](./ARCHITECTURE.md): the core, before you touch `lib/`
   or a page. [doc/store-views.md](./doc/store-views.md) says which piece a
-  page uses. It was written for Software Next and still names plugins that
-  are gone.
+  page uses. Both were written for Software Next; "the fork" in
+  ARCHITECTURE.md is Software Next.
 - [tests/flows/README.md](./tests/flows/README.md): the flow tests.
 
 ## Rules of the code
