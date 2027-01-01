@@ -200,6 +200,14 @@ refine_app (GsPlugin                    *plugin,
 	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE) == 0)
 		return TRUE;
 
+	/* A file is from whoever made it. The origin and the other package IDs
+	 * of its app are those of the catalogue and of the installed package
+	 * with the same name. */
+	if (gs_app_get_local_file (app) != NULL) {
+		gs_app_remove_quirk (app, GS_APP_QUIRK_PROVENANCE);
+		return TRUE;
+	}
+
 	/* The origin of a package is what its source says of itself, and
 	 * any source can say "Debian". Where the keys of the official
 	 * repositories are known, a package is theirs only if the plugin of

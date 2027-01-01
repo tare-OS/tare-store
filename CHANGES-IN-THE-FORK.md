@@ -106,6 +106,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   the name it was added with, such as that of a `.flatpakrepo` file, so the
   apps of one named `debian-apps` read "Debian", and a system remote of that
   name had no Remove button in Software Repositories.
+- A `.deb` opened from a file is never official. One with the name of an
+  installed Debian package was shown as Debian's, whoever made it, because
+  its app also had the ID of the installed package. Its details page now
+  names the source "Local file", as for any other file.
 
 ## Sources of an app
 

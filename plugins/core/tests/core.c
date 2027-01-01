@@ -379,6 +379,48 @@ gs_plugins_core_provenance_flatpak_func (GsPluginLoader *plugin_loader)
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 }
 
+/* A package file is from whoever made it. With the name of an installed
+ * package the app has the ID of that package too, and with the ID of an app
+ * in the catalogue it has the catalogue's origin, and neither says where the
+ * file is from. */
+static void
+gs_plugins_core_provenance_file_func (GsPluginLoader *plugin_loader)
+{
+	const gchar * const no_keyrings[] = { NULL };
+	const gchar * const keyrings[] = { "/usr/share/keyrings/example-archive-keyring.gpg", NULL };
+	const gchar * const * const vectors[] = { no_keyrings, keyrings };
+	g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
+
+	for (gsize i = 0; i < G_N_ELEMENTS (vectors); i++) {
+		g_autoptr(GsApp) app = gs_app_new ("org.example.Calculator.desktop");
+		g_autoptr(GFile) file = g_file_new_for_path ("/home/user/Downloads/calculator.deb");
+
+		/* the plugin reads the keyrings when it is made */
+		g_settings_set_strv (settings, "official-repos-keyrings", vectors[i]);
+		gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+		gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+		gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_PACKAGE);
+		gs_app_set_origin (app, "debian-forky-main");
+		gs_app_add_source_id (app, "calculator;99.0-1;amd64;local");
+		gs_app_add_source_id (app, "calculator;50.0-1;amd64;manual:debian-testing-main");
+		gs_app_add_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED);
+		gs_app_set_local_file (app, file);
+		g_assert_false (refine_provenance (plugin_loader, app));
+
+		/* the same app without the file is the installed one */
+		gs_app_set_local_file (app, NULL);
+		g_assert_true (refine_provenance (plugin_loader, app));
+
+		/* and stops being official when it is of a file */
+		gs_app_set_local_file (app, file);
+		g_assert_false (refine_provenance (plugin_loader, app));
+	}
+
+	g_settings_reset (settings, "official-repos-keyrings");
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -477,6 +519,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/core/provenance/flatpak",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_provenance_flatpak_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/provenance/file",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_provenance_file_func);
 	retval = g_test_run ();
 
 	/* Clean up. */
