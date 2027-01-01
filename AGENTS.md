@@ -68,8 +68,8 @@ which is a fork of GNOME Software, and it follows neither:
   the person you work for: what is installed or removed in it is installed
   or removed on their system. Pass arguments as `make dev ARGS=--verbose`.
 - Unit tests: `meson test -C build`. On a Tare installation
-  `remote-icon/cache`, `flatpak/ref` and `flatpak/repo` fail before any
-  change; compare with a build of the commit you started from.
+  `remote-icon/cache` and `flatpak/repo` fail before any change; compare
+  with a build of the commit you started from.
 - Flow tests, headless (needs `mutter`):
   `tests/flows/run.sh --headless --log <dir> --all`, or name flows such as
   `f3 f7`. No pipeline runs them; run the ones your change touches

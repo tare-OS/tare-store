@@ -85,8 +85,9 @@ flatpak_key () {
 # another remote of that name, a copy of the repository without its
 # summary, which flatpak can never download data for. component_without_id=
 # adds a component of that name, without an ID, to the catalogue of "test".
+# bundle= is a bundle of plugins/flatpak/tests which is installed as well.
 setup_flatpak () {
-	local flow=$1 tmp=$2 remote without_summary without_id catalogue id
+	local flow=$1 tmp=$2 remote without_summary without_id catalogue id bundle
 	remote=$(flatpak_key "$flow" remote)
 	tar -C "$tmp" -xzf "$here/../../plugins/flatpak/tests/flatpakrepos.tar.gz" "$remote/repo" || return 1
 
@@ -117,6 +118,10 @@ setup_flatpak () {
 	for id in $(flatpak_key "$flow" installed); do
 		flatpak --user install --noninteractive test "$id" || return 1
 	done
+	bundle=$(flatpak_key "$flow" bundle)
+	if [ -n "$bundle" ]; then
+		flatpak --user install --noninteractive --bundle "$here/../../plugins/flatpak/tests/$bundle" || return 1
+	fi
 
 	export GS_TEST_FLATPAK_METADATA_DELAY_MS GS_TEST_FLATPAK_LIST_DELAY_MS GS_TEST_FLATPAK_INSTALL_TAIL_MS
 	export GS_TEST_FLATPAK_SILO_REBUILD_MS GS_TEST_FLATPAK_REFRESH_DELAY_MS

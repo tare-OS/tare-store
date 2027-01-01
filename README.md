@@ -146,9 +146,9 @@ remove in it is installed or removed on your system.
 meson test -C build
 ```
 
-On a Tare installation, three cases fail for reasons that have not been looked
-into: `remote-icon/cache`, `flatpak/ref` and `flatpak/repo`. They fail in the
-same way in Software Next's code.
+On a Tare installation, two cases fail for reasons that have not been looked
+into: `remote-icon/cache` and `flatpak/repo`. They fail in the same way in
+Software Next's code.
 
 65 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
 through short scenarios, such as installing an app while its details page

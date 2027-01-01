@@ -298,6 +298,8 @@ remote, a copy of the repository without its summary, whose metadata
 flatpak can never download.
 `component_without_id=<name>` adds a component of that name whose ID is
 empty to the catalogue of the remote, as it was downloaded.
+`bundle=<file>` installs a bundle of `plugins/flatpak/tests`, such as
+`chiron.flatpak`, before the application starts.
 
 The flows
 ---------

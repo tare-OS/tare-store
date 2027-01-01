@@ -445,6 +445,7 @@ typedef enum {
 	REMOTE_REFS_LISTING,
 	REMOTE_REFS_LISTED,  /* all the refs of the default arch are known */
 	REMOTE_REFS_UNLISTABLE,  /* not listed again until the refs are dropped */
+	REMOTE_REFS_FAILED,  /* not listed again either, until a lookup of a ref succeeds */
 } RemoteRefsState;
 
 /* The refs of a remote which were listed or looked up. */
@@ -993,7 +994,7 @@ gs_flatpak_ensure_remote_listed (GsFlatpak           *self,
 
 	if (xrefs == NULL) {
 		g_debug ("failed to list the refs of %s: %s", origin, error_local->message);
-		remote->state = REMOTE_REFS_UNLISTABLE;
+		remote->state = REMOTE_REFS_FAILED;
 		return;
 	}
 
@@ -1077,11 +1078,28 @@ gs_flatpak_fetch_remote_ref (GsFlatpak            *self,
 
 	/* do not keep a ref which may be outdated */
 	locker = g_mutex_locker_new (&self->remote_refs_mutex);
-	if (generation == self->remote_refs_generation)
-		remote_refs_add (gs_flatpak_get_remote_refs_locked (self, origin), remote_ref,
-				 arch != NULL, branch != NULL);
+	if (generation == self->remote_refs_generation) {
+		remote = gs_flatpak_get_remote_refs_locked (self, origin);
+		remote_refs_add (remote, remote_ref, arch != NULL, branch != NULL);
+
+		/* the remote can be reached again */
+		if (remote->state == REMOTE_REFS_FAILED)
+			remote->state = REMOTE_REFS_NOT_LISTED;
+	}
 
 	return g_steal_pointer (&remote_ref);
+}
+
+/* Whether the refs of @origin could not be listed, as it is disabled or
+ * cannot be reached. A lookup of one ref would likely fail too, and may take
+ * until the network times out. */
+static gboolean
+gs_flatpak_remote_has_failed (GsFlatpak   *self,
+                              const gchar *origin)
+{
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new (&self->remote_refs_mutex);
+
+	return gs_flatpak_get_remote_refs_locked (self, origin)->state == REMOTE_REFS_FAILED;
 }
 
 /* Reports a change of the installation, once per change: the file monitor
@@ -3127,7 +3145,7 @@ gs_flatpak_create_runtime (GsFlatpak   *self,
 	gs_app_set_branch (app, split[2]);
 
 	origin = gs_app_get_origin (parent);
-	if (origin != NULL) {
+	if (origin != NULL && !gs_flatpak_remote_has_failed (self, origin)) {
 		g_autoptr(FlatpakRemoteRef) xref = NULL;
 
 		xref = gs_flatpak_fetch_remote_ref (self, gs_flatpak_get_installation (self, interactive),
@@ -4298,10 +4316,16 @@ gs_flatpak_refine_app_internal (GsFlatpak *self,
 	}
 
 	/* EOL data, which we can only get from a FlatpakRemoteRef (or a
-	 * FlatpakInstalledRef, but that’s easy and always happens in create_installed()) */
+	 * FlatpakInstalledRef, but that’s easy and always happens in create_installed()).
+	 * Not every remote can tell: the one of an app installed from a bundle is
+	 * disabled, and others cannot be reached. That is no reason to leave out
+	 * the rest, such as the permissions, nor to wait for the same remote
+	 * again for every app of a list. */
 	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_SETUP_ACTION) &&
-	    gs_app_get_metadata_item (app, "GnomeSoftware::EolReason") == NULL) {
+	    gs_app_get_metadata_item (app, "GnomeSoftware::EolReason") == NULL &&
+	    !gs_flatpak_remote_has_failed (self, gs_app_get_origin (app))) {
 		g_autoptr(FlatpakRemoteRef) remote_ref = NULL;
+		g_autoptr(GError) error_local = NULL;
 		FlatpakInstallation *installation = gs_flatpak_get_installation (self, interactive);
 
 		remote_ref = gs_flatpak_fetch_remote_ref (self, installation,
@@ -4310,12 +4334,15 @@ gs_flatpak_refine_app_internal (GsFlatpak *self,
 							  gs_flatpak_app_get_ref_name (app),
 							  gs_flatpak_app_get_ref_arch (app),
 							  gs_app_get_branch (app),
-							  cancellable, error);
-		if (remote_ref == NULL)
-			return FALSE;
-
-		if (flatpak_remote_ref_get_eol (remote_ref) != NULL)
+							  cancellable, &error_local);
+		if (remote_ref == NULL) {
+			if (propagate_cancelled_error (error, &error_local))
+				return FALSE;
+			g_debug ("failed to get EOL data for %s: %s",
+				 gs_app_get_unique_id (app), error_local->message);
+		} else if (flatpak_remote_ref_get_eol (remote_ref) != NULL) {
 			gs_app_set_metadata (app, "GnomeSoftware::EolReason", flatpak_remote_ref_get_eol (remote_ref));
+		}
 	}
 
 	/* size */
