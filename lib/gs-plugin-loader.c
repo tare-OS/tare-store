@@ -450,15 +450,6 @@ gs_plugin_loader_app_is_valid (GsApp               *app,
 		return FALSE;
 	}
 
-	/* Don’t show parentally filtered apps unless they’re already
-	 * installed. See the comments in gs-details-page.c for details. */
-	if (!gs_app_is_installed (app) &&
-	    gs_app_has_quirk (app, GS_APP_QUIRK_PARENTAL_FILTER)) {
-		g_debug ("app invalid as parentally filtered %s",
-		         gs_plugin_loader_get_app_str (app));
-		return FALSE;
-	}
-
 	/* don't show apps with hide-from-search quirk, unless they are already installed */
 	if (!gs_app_is_installed (app) &&
 	    gs_app_has_quirk (app, GS_APP_QUIRK_HIDE_FROM_SEARCH)) {

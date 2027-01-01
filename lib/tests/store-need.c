@@ -413,37 +413,28 @@ test_merge (Fixture       *fx,
 
 static gboolean
 details_failed (GsAppState   state,
-		gboolean     parental_filter,
 		GsNeedStatus fast)
 {
-	return gs_compute_details_failed (AS_COMPONENT_KIND_DESKTOP_APP, state, parental_filter, fast);
+	return gs_compute_details_failed (AS_COMPONENT_KIND_DESKTOP_APP, state, fast);
 }
 
 static void
 test_details_failed (void)
 {
 	/* the spinner until the fast fields are settled */
-	g_assert_false (details_failed (GS_APP_STATE_UNKNOWN, FALSE, GS_NEED_STATUS_NEVER));
-	g_assert_false (details_failed (GS_APP_STATE_UNKNOWN, FALSE, GS_NEED_STATUS_LOADING));
-	g_assert_false (details_failed (GS_APP_STATE_AVAILABLE, FALSE, GS_NEED_STATUS_READY));
-	g_assert_false (details_failed (GS_APP_STATE_AVAILABLE, FALSE, GS_NEED_STATUS_REFRESHING));
+	g_assert_false (details_failed (GS_APP_STATE_UNKNOWN, GS_NEED_STATUS_NEVER));
+	g_assert_false (details_failed (GS_APP_STATE_UNKNOWN, GS_NEED_STATUS_LOADING));
+	g_assert_false (details_failed (GS_APP_STATE_AVAILABLE, GS_NEED_STATUS_READY));
+	g_assert_false (details_failed (GS_APP_STATE_AVAILABLE, GS_NEED_STATUS_REFRESHING));
 
 	/* a refine which failed shows what is known */
-	g_assert_false (details_failed (GS_APP_STATE_INSTALLED, FALSE, GS_NEED_STATUS_FAILED));
+	g_assert_false (details_failed (GS_APP_STATE_INSTALLED, GS_NEED_STATUS_FAILED));
 
 	/* an app the plugins could not say what it is */
-	g_assert_true (details_failed (GS_APP_STATE_UNKNOWN, FALSE, GS_NEED_STATUS_READY));
-	g_assert_true (details_failed (GS_APP_STATE_UNKNOWN, FALSE, GS_NEED_STATUS_FAILED));
-	g_assert_true (gs_compute_details_failed (AS_COMPONENT_KIND_UNKNOWN, GS_APP_STATE_AVAILABLE, FALSE,
+	g_assert_true (details_failed (GS_APP_STATE_UNKNOWN, GS_NEED_STATUS_READY));
+	g_assert_true (details_failed (GS_APP_STATE_UNKNOWN, GS_NEED_STATUS_FAILED));
+	g_assert_true (gs_compute_details_failed (AS_COMPONENT_KIND_UNKNOWN, GS_APP_STATE_AVAILABLE,
 						  GS_NEED_STATUS_READY));
-
-	/* one not suitable for the user looks as if it does not exist,
-	 * unless it is installed */
-	g_assert_true (details_failed (GS_APP_STATE_AVAILABLE, TRUE, GS_NEED_STATUS_READY));
-	g_assert_false (details_failed (GS_APP_STATE_INSTALLED, TRUE, GS_NEED_STATUS_READY));
-	g_assert_false (details_failed (GS_APP_STATE_UPDATABLE, TRUE, GS_NEED_STATUS_READY));
-	g_assert_false (details_failed (GS_APP_STATE_REMOVING, TRUE, GS_NEED_STATUS_READY));
-	g_assert_false (details_failed (GS_APP_STATE_AVAILABLE, TRUE, GS_NEED_STATUS_LOADING));
 }
 
 static void

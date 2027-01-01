@@ -1264,7 +1264,7 @@ query and changes the model's keys by the keyed diff (9.2).
   leaves a catalogue-selected result only with its install state, as one
   installed from a bundle or a `.flatpakref` without a catalogue entry
   (Flatpak merges installed desktop files into its silo), or one hidden
-  unless installed (`HIDE_FROM_SEARCH`, `PARENTAL_FILTER`). Its tile shows
+  unless installed (`HIDE_FROM_SEARCH`). Its tile shows
   the right state from its record; only its membership lags. With
   `REFINE_AS_NEEDED`, a duplicate beyond the refined batches is not noted.
 - Sections (the Installed page's groups, the Updates page's sections) are

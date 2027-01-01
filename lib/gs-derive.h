@@ -42,7 +42,6 @@ GsAppActions	 gs_compute_actions	(const GsAppRecord	*record,
 
 gboolean	 gs_compute_details_failed	(AsComponentKind	 kind,
 						 GsAppState		 state,
-						 gboolean		 parental_filter,
 						 GsNeedStatus		 fast);
 
 G_END_DECLS

@@ -48,6 +48,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   connection. The store leaves the web apps of a catalogue out: in Debian's
   that is Cockpit, which apt still installs and the store still updates as a
   package.
+- Removed the parental controls: the plugin that read those of the user's
+  account, and what hid an app, or its Open button, by them. The store shows
+  every account the same apps, with their age ratings. Flatpak's own check
+  of the parental controls, when it installs an app, is Flatpak's and stays.
 - Removed the recipes that built the store as a Flatpak, with the fuse
   patches and the fusermount relay they needed. Tare installs the store as
   a Debian package.

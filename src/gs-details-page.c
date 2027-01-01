@@ -431,8 +431,7 @@ gs_details_page_get_launch_state (GsDetailsPage *self)
 		return LAUNCH_NONE;
 	}
 
-	if (gs_details_page_has_quirk (self, GS_APP_QUIRK_NOT_LAUNCHABLE) ||
-	    gs_details_page_has_quirk (self, GS_APP_QUIRK_PARENTAL_NOT_LAUNCHABLE))
+	if (gs_details_page_has_quirk (self, GS_APP_QUIRK_NOT_LAUNCHABLE))
 		return LAUNCH_NONE;
 
 	/* don't show the launch button if the app doesn't have a desktop ID */
@@ -2286,9 +2285,7 @@ gs_details_page_show_failed (GsDetailsPage *self)
 	/* a state the store does not know yet is the object's */
 	if (state == GS_APP_STATE_UNKNOWN)
 		state = gs_app_get_state (self->app);
-	if (!gs_compute_details_failed (gs_details_page_get_kind (self), state,
-					gs_details_page_has_quirk (self, GS_APP_QUIRK_PARENTAL_FILTER),
-					self->fast_status))
+	if (!gs_compute_details_failed (gs_details_page_get_kind (self), state, self->fast_status))
 		return FALSE;
 
 	id = gs_app_get_id (self->app);

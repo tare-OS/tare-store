@@ -368,12 +368,8 @@ _as_component_quirk_flag_to_string (GsAppQuirk quirk)
 		return "unusable-during-update";
 	case GS_APP_QUIRK_DEVELOPER_VERIFIED:
 		return "developer-verified";
-	case GS_APP_QUIRK_PARENTAL_FILTER:
-		return "parental-filter";
 	case GS_APP_QUIRK_NEW_PERMISSIONS:
 		return "new-permissions";
-	case GS_APP_QUIRK_PARENTAL_NOT_LAUNCHABLE:
-		return "parental-not-launchable";
 	case GS_APP_QUIRK_HIDE_FROM_SEARCH:
 		return "hide-from-search";
 	case GS_APP_QUIRK_HIDE_EVERYWHERE:
