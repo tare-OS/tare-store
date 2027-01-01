@@ -242,5 +242,8 @@ subdir('plugins')
 subdir('po')
 subdir('help')
 
-# FIXME: remove when https://github.com/mesonbuild/meson/issues/837 fixed
-meson.add_install_script('build-aux/meson_post_install.sh')
+gnome.post_install(
+  glib_compile_schemas: true,
+  gtk_update_icon_cache: true,
+  update_desktop_database: true,
+)
