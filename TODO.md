@@ -82,15 +82,11 @@ defect to patch.
 
 No comment in the code marks these.
 
-- The Updates page redraws at 60 frames a second while it is open, even with
-  nothing to do. Its loading spinner names the whole page as its widget
-  (`src/gs-updates-page.ui`, `AdwSpinnerPaintable`), so it is never hidden.
-  The details page names its status page. Measured: 0 frames without the
-  spinner.
 - After an update is started and cancelled, the app's row on the hidden
-  Installed page keeps the window redrawing at 60 frames a second. Measured;
-  the cause is not certain. `gs_progress_button_set_show_progress()` takes
-  the CSS class away, but the animation may stay.
+  Installed page keeps the window's frame clock running, which wakes the
+  store 60 times a second. Measured; the cause is not certain.
+  `gs_progress_button_set_show_progress()` takes the CSS class away, but the
+  animation may stay.
 - Cancelling a queued app from its row. On the search page,
   `gs_search_page_app_row_clicked_cb()` has no case for a queued app, so
   the button probably does nothing. On the Installed page the row calls
@@ -127,8 +123,8 @@ The code is right in all of these. Remove the comment or reword it.
 - Wrong reference or wording:
   - `src/gs-updates-section.c:448`: the workaround is needed. GTK fixed only
     `GtkSpinner` (gtk#1025); with GTK 4.24.1 the hidden button's CSS
-    animation still redraws at 60 frames a second without it. The flow tests
-    f39, f40 and f44 need it too.
+    animation still keeps the frame clock running without it, 60 times a
+    second. The flow tests f39, f40 and f44 need it too.
   - `src/gs-safety-context-dialog.c:164`: the comment it means is the one
     about unknown permissions in `gs-app-context-bar.c`.
   - `src/style.css:376` and `src/style.css:387`: they speak of libhandy, and
