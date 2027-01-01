@@ -420,7 +420,6 @@ gs_plugins_packagekit_apt_verified_app_func (void)
 	g_autofree gchar *lists_dir = NULL;
 	g_autoptr(GHashTable) verified = NULL;
 	g_autoptr(GsApp) app_available = gs_app_new ("org.example.Available");
-	g_autoptr(GsApp) app_updatable = gs_app_new ("org.example.Updatable");
 	g_autoptr(GsApp) app_local = gs_app_new ("org.example.Local");
 	g_autoptr(GsApp) app_mixed = gs_app_new ("org.example.Mixed");
 	g_autoptr(GsApp) app_catalogue = gs_app_new ("org.example.Catalogue");
@@ -433,34 +432,211 @@ gs_plugins_packagekit_apt_verified_app_func (void)
 	verified = gs_packagekit_apt_hosts_load_verified (lists_dir, keyrings, NULL);
 
 	gs_app_add_source_id (app_available, "hello;2.12-1;amd64;debian-testing-main");
-	g_assert_true (gs_packagekit_apt_hosts_app_is_verified (verified, app_available));
-
-	/* an installed package which has an update is of no source any
-	 * more: the update says where it comes from */
-	gs_app_add_source_id (app_updatable, "hello;2.12-1;amd64;manual:local");
-	gs_app_add_source_id (app_updatable, "hello;2.12-2;amd64;debian-testing-main");
-	g_assert_true (gs_packagekit_apt_hosts_app_is_verified (verified, app_updatable));
+	g_assert_true (gs_packagekit_apt_hosts_app_is_verified (verified, NULL, app_available));
 
 	/* a package of no source */
 	gs_app_set_origin (app_local, "debian-forky-main");
 	gs_app_add_source_id (app_local, "hello;2.12-1;amd64;manual:local");
-	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, app_local));
+	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, NULL, app_local));
 
 	/* one of its packages comes from elsewhere */
 	gs_app_add_source_id (app_mixed, "hello;2.12-1;amd64;debian-testing-main");
 	gs_app_add_source_id (app_mixed, "hello;2.13-1;amd64;vendor-stable-main");
-	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, app_mixed));
+	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, NULL, app_mixed));
 
 	/* not resolved yet: its catalogue's word is not enough */
 	gs_app_set_origin (app_catalogue, "debian-forky-main");
-	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, app_catalogue));
+	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, NULL, app_catalogue));
 
 	gs_app_set_origin (app_vendor, "debian-forky-main");
 	gs_app_add_source_id (app_vendor, "code;1.0;amd64;vendor-stable-main");
-	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, app_vendor));
+	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, NULL, app_vendor));
 
-	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (NULL, app_available));
+	g_assert_false (gs_packagekit_apt_hosts_app_is_verified (NULL, NULL, app_available));
 
+	gs_utils_rmtree (lists_dir, NULL);
+}
+
+/* Writes the files apt reads into the new directory @dir: a package database
+ * with @status, and a source with @packages. Returns the configuration which
+ * names them. */
+static gchar *
+write_apt_dir (const gchar *dir,
+               const gchar *status,
+               const gchar *packages)
+{
+	g_autofree gchar *config = NULL;
+	g_autofree gchar *config_filename = g_build_filename (dir, "apt.conf", NULL);
+	const struct {
+		const gchar *name;
+		const gchar *contents;
+	} files[] = {
+		{ "status", status },
+		{ "sources.list", "deb http://deb.example.org/debian testing main\n" },
+		{ "deb.example.org_debian_dists_testing_main_binary-amd64_Packages", packages },
+	};
+	g_autoptr(GError) error = NULL;
+
+	for (gsize i = 0; i < G_N_ELEMENTS (files); i++) {
+		g_autofree gchar *filename = g_build_filename (dir, files[i].name, NULL);
+
+		g_file_set_contents (filename, files[i].contents, -1, &error);
+		g_assert_no_error (error);
+	}
+
+	config = g_strdup_printf ("Dir::State \"%s\";\n"
+				  "Dir::State::status \"%s/status\";\n"
+				  "Dir::State::lists \"%s\";\n"
+				  "Dir::Cache \"%s\";\n"
+				  "Dir::Etc::sourcelist \"%s/sources.list\";\n"
+				  "Dir::Etc::sourceparts \"-\";\n"
+				  "Dir::Etc::parts \"-\";\n"
+				  "APT::Architecture \"amd64\";\n"
+				  "APT::Architectures \"amd64\";\n",
+				  dir, dir, dir, dir, dir);
+	g_file_set_contents (config_filename, config, -1, &error);
+	g_assert_no_error (error);
+
+	return g_steal_pointer (&config_filename);
+}
+
+/* An installed package is of no source any more when it has an update, and
+ * also when it never came from the source of that update, which has a package
+ * of the same name. The two have the same package IDs, and their maintainers
+ * tell them apart. */
+static void
+gs_plugins_packagekit_apt_verified_maintainer_func (void)
+{
+	const gchar *status =
+		"Package: hello\n"
+		"Status: install ok installed\n"
+		"Version: 2.12-1\n"
+		"Architecture: amd64\n"
+		"Maintainer: Debian Team <team@example.org>\n"
+		"Description: installed from Debian\n"
+		"\n"
+		"Package: impostor\n"
+		"Status: install ok installed\n"
+		"Version: 1.0\n"
+		"Architecture: all\n"
+		"Maintainer: Somebody Else <else@example.com>\n"
+		"Description: installed from elsewhere\n"
+		"\n"
+		"Package: rebuilt\n"
+		"Status: install ok installed\n"
+		"Version: 1.0-1\n"
+		"Architecture: amd64\n"
+		"Maintainer: Somebody Else <else@example.com>\n"
+		"Description: installed from elsewhere\n"
+		"\n";
+	const gchar *packages =
+		"Package: hello\n"
+		"Version: 2.12-2\n"
+		"Architecture: amd64\n"
+		"Maintainer: Debian Team <team@example.org>\n"
+		"Filename: pool/hello.deb\n"
+		"Size: 1\n"
+		"Description: the update\n"
+		"\n"
+		"Package: impostor\n"
+		"Version: 2.0-1\n"
+		"Architecture: amd64\n"
+		"Maintainer: Debian Team <team@example.org>\n"
+		"Filename: pool/impostor.deb\n"
+		"Size: 1\n"
+		"Description: another with the name\n"
+		"\n"
+		"Package: rebuilt\n"
+		"Version: 1.0-1\n"
+		"Architecture: amd64\n"
+		"Maintainer: Debian Team <team@example.org>\n"
+		"Filename: pool/rebuilt.deb\n"
+		"Size: 1\n"
+		"Depends: hello\n"
+		"Description: another with the name and version\n"
+		"\n";
+	const struct {
+		const gchar *installed_id;
+		const gchar *source_id;
+		gboolean verified;
+	} vectors[] = {
+		{ "hello;2.12-1;amd64;manual:local", "hello;2.12-2;amd64;debian-testing-main", TRUE },
+		{ "impostor;1.0;all;manual:local", "impostor;2.0-1;amd64;debian-testing-main", FALSE },
+		{ "rebuilt;1.0-1;amd64;manual:local", "rebuilt;1.0-1;amd64;debian-testing-main", FALSE },
+		/* the update of another package says nothing of this one */
+		{ "impostor;1.0;all;manual:local", "hello;2.12-2;amd64;debian-testing-main", FALSE },
+		/* nor does one from a source which is not signed */
+		{ "hello;2.12-1;amd64;manual:local", "hello;2.12-2;amd64;vendor-stable-main", FALSE },
+	};
+	g_autofree gchar *keyring = g_test_build_filename (G_TEST_DIST, "test-archive-keyring.gpg", NULL);
+	const gchar *keyrings[] = { keyring, NULL };
+	g_autofree gchar *lists_dir = NULL;
+	g_autofree gchar *apt_dir = NULL;
+	g_autofree gchar *apt_config = NULL;
+	g_autoptr(GHashTable) verified = NULL;
+	g_autoptr(GHashTable) maintainers = NULL;
+	g_autoptr(GHashTable) maintainers_unknown = NULL;
+	g_autoptr(GPtrArray) names = g_ptr_array_new_with_free_func (g_free);
+	g_autoptr(GPtrArray) names_unknown = g_ptr_array_new_with_free_func (g_free);
+	g_autoptr(GsApp) app_source = gs_app_new ("org.example.Source");
+	g_autoptr(GsApp) app_local = gs_app_new ("org.example.Local");
+	g_autoptr(GError) error = NULL;
+
+	if (skip_without_sqv ())
+		return;
+	if (!g_file_test (GS_PACKAGEKIT_APT_CACHE, G_FILE_TEST_IS_EXECUTABLE)) {
+		g_test_skip ("apt-cache is not installed");
+		return;
+	}
+
+	/* nobody has to be asked about a package of a source, or about one
+	 * which no source has in any version */
+	gs_app_add_source_id (app_source, "hello;2.12-1;amd64;manual:debian-testing-main");
+	gs_app_add_source_id (app_source, "hello;2.12-2;amd64;debian-testing-main");
+	gs_packagekit_apt_hosts_app_add_packages (app_source, names);
+	gs_app_add_source_id (app_local, "hello;2.12-1;amd64;manual:local");
+	gs_packagekit_apt_hosts_app_add_packages (app_local, names);
+	g_assert_cmpuint (names->len, ==, 0);
+
+	lists_dir = make_signed_lists_dir ("apt-lists");
+	verified = gs_packagekit_apt_hosts_load_verified (lists_dir, keyrings, NULL);
+
+	apt_dir = g_dir_make_tmp ("gs-apt-XXXXXX", &error);
+	g_assert_no_error (error);
+	apt_config = write_apt_dir (apt_dir, status, packages);
+
+	for (gsize i = 0; i < G_N_ELEMENTS (vectors); i++) {
+		g_autoptr(GsApp) app = gs_app_new (NULL);
+
+		gs_app_add_source_id (app, vectors[i].installed_id);
+		gs_app_add_source_id (app, vectors[i].source_id);
+		gs_packagekit_apt_hosts_app_add_packages (app, names);
+	}
+
+	g_ptr_array_add (names_unknown, g_strdup ("unknown:amd64"));
+
+	g_setenv ("APT_CONFIG", apt_config, TRUE);
+	maintainers = gs_packagekit_apt_hosts_load_maintainers (names, NULL);
+	maintainers_unknown = gs_packagekit_apt_hosts_load_maintainers (names_unknown, NULL);
+	g_unsetenv ("APT_CONFIG");
+
+	/* apt says nothing of a package it does not know */
+	g_assert_cmpuint (g_hash_table_size (maintainers_unknown), ==, 0);
+
+	for (gsize i = 0; i < G_N_ELEMENTS (vectors); i++) {
+		g_autoptr(GsApp) app = gs_app_new (NULL);
+
+		g_test_message ("%s and %s", vectors[i].installed_id, vectors[i].source_id);
+
+		gs_app_add_source_id (app, vectors[i].installed_id);
+		gs_app_add_source_id (app, vectors[i].source_id);
+		g_assert_cmpint (gs_packagekit_apt_hosts_app_is_verified (verified, maintainers, app), ==, vectors[i].verified);
+
+		/* nothing is known of the maintainers */
+		g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, NULL, app));
+	}
+
+	gs_utils_rmtree (apt_dir, NULL);
 	gs_utils_rmtree (lists_dir, NULL);
 }
 
@@ -481,6 +657,8 @@ main (int argc, char **argv)
 			 gs_plugins_packagekit_apt_verified_impostor_func);
 	g_test_add_func ("/gnome-software/plugins/packagekit/apt-verified/app",
 			 gs_plugins_packagekit_apt_verified_app_func);
+	g_test_add_func ("/gnome-software/plugins/packagekit/apt-verified/maintainer",
+			 gs_plugins_packagekit_apt_verified_maintainer_func);
 
 	return g_test_run ();
 }

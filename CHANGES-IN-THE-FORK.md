@@ -110,6 +110,15 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   installed Debian package was shown as Debian's, whoever made it, because
   its app also had the ID of the installed package. Its details page now
   names the source "Local file", as for any other file.
+- An installed package from elsewhere is not official when Debian has an
+  update with its name. PackageKit gives no origin for an installed package
+  which has an update, so the origin of the update decided for both. The
+  store now asks apt, with `apt-cache show` in a thread, who maintains the
+  two, and the package is official only if it is the same. This runs when a
+  details page opens, for an app with an update alone. `apt-cache show` of
+  two packages took 20 ms, and 57 ms where dpkg had changed its database
+  since apt last wrote its cache (mean of 5 runs, Debian forky, Ryzen 7
+  5700U).
 
 ## Sources of an app
 

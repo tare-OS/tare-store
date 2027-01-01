@@ -2212,14 +2212,15 @@ refine_app_wants_source_verified (GsPluginPackagekit *self,
 static void
 refine_sources_verified (GsPluginPackagekit *self,
                          GsAppList          *list,
-                         GHashTable         *verified)
+                         GHashTable         *verified,
+                         GHashTable         *maintainers)
 {
 	for (guint i = 0; i < gs_app_list_length (list); i++) {
 		GsApp *app = gs_app_list_index (list, i);
 
 		if (!refine_app_wants_source_verified (self, app))
 			continue;
-		if (gs_packagekit_apt_hosts_app_is_verified (verified, app))
+		if (gs_packagekit_apt_hosts_app_is_verified (verified, maintainers, app))
 			gs_app_add_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED);
 		else
 			gs_app_remove_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED);
@@ -2229,17 +2230,21 @@ refine_sources_verified (GsPluginPackagekit *self,
 typedef struct {
 	guint generation;  /* of apt's lists when the read started */
 	gboolean want_hosts;
-	GStrv keyrings;  /* (nullable) (owned), when the signed sources are wanted */
+	GStrv keyrings;  /* (nullable) (owned), when the signed sources are to be read */
+	GPtrArray *packages;  /* (nullable) (owned) (element-type utf8), whose maintainers are wanted */
 	GHashTable *hosts;  /* (nullable) (owned) */
 	GHashTable *verified;  /* (nullable) (owned) */
+	GHashTable *maintainers;  /* (nullable) (owned) */
 } AptListsData;
 
 static void
 apt_lists_data_free (AptListsData *load)
 {
 	g_strfreev (load->keyrings);
+	g_clear_pointer (&load->packages, g_ptr_array_unref);
 	g_clear_pointer (&load->hosts, g_hash_table_unref);
 	g_clear_pointer (&load->verified, g_hash_table_unref);
+	g_clear_pointer (&load->maintainers, g_hash_table_unref);
 	g_free (load);
 }
 
@@ -2257,6 +2262,8 @@ apt_lists_load_thread_cb (GTask        *task,
 		load->verified = gs_packagekit_apt_hosts_load_verified (APT_LISTS_DIR,
 									(const gchar * const *) load->keyrings,
 									cancellable);
+	if (load->packages != NULL)
+		load->maintainers = gs_packagekit_apt_hosts_load_maintainers (load->packages, cancellable);
 	g_task_return_boolean (task, TRUE);
 }
 
@@ -2287,14 +2294,16 @@ refine_apt_lists_loaded_cb (GObject      *source_object,
 	if (load->hosts != NULL)
 		refine_origin_hostnames (self, data->full_list, load->hosts);
 	if (load->verified != NULL)
-		refine_sources_verified (self, data->full_list, load->verified);
+		refine_sources_verified (self, data->full_list, load->verified, load->maintainers);
 	refine_task_complete_operation (refine_task);
 }
 
 /* Gives the apps of the refine what apt's lists say of their sources: the
  * host of each, and whether a key of the official repositories signed it.
  * The lists are read for that, in a thread, the first time and after they
- * changed. The signatures are only checked where the keyrings are set, and
+ * changed. Who maintains an installed package and its update is asked of
+ * apt there too, each time: it takes about 20 ms, and only an app with both
+ * needs it. The signatures are only checked where the keyrings are set, and
  * when a refine first asks whose an app is, which a list of apps does not.
  *
  * Returns: %TRUE if an operation of @refine_task was started for it */
@@ -2305,6 +2314,7 @@ refine_task_start_apt_lists (GTask *refine_task)
 	RefineData *data = g_task_get_task_data (refine_task);
 	g_autoptr(GTask) load_task = NULL;
 	g_auto(GStrv) keyrings = NULL;
+	g_autoptr(GPtrArray) packages = g_ptr_array_new_with_free_func (g_free);
 	gboolean want_hosts = FALSE;
 	gboolean want_verified = FALSE;
 	AptListsData *load;
@@ -2322,11 +2332,19 @@ refine_task_start_apt_lists (GTask *refine_task)
 		keyrings = g_settings_get_strv (self->settings_store, "official-repos-keyrings");
 		if (keyrings[0] == NULL) {
 			g_clear_pointer (&keyrings, g_strfreev);
-		} else if (self->apt_verified != NULL) {
-			refine_sources_verified (self, data->full_list, self->apt_verified);
 		} else {
-			for (guint i = 0; i < gs_app_list_length (data->full_list) && !want_verified; i++)
-				want_verified = refine_app_wants_source_verified (self, gs_app_list_index (data->full_list, i));
+			for (guint i = 0; i < gs_app_list_length (data->full_list); i++) {
+				GsApp *app = gs_app_list_index (data->full_list, i);
+
+				if (!refine_app_wants_source_verified (self, app))
+					continue;
+				want_verified = TRUE;
+				gs_packagekit_apt_hosts_app_add_packages (app, packages);
+			}
+			if (self->apt_verified != NULL && packages->len == 0) {
+				refine_sources_verified (self, data->full_list, self->apt_verified, NULL);
+				want_verified = FALSE;
+			}
 		}
 	}
 
@@ -2336,8 +2354,13 @@ refine_task_start_apt_lists (GTask *refine_task)
 	load = g_new0 (AptListsData, 1);
 	load->generation = self->apt_hosts_generation;
 	load->want_hosts = want_hosts;
-	if (want_verified)
-		load->keyrings = g_steal_pointer (&keyrings);
+	if (want_verified) {
+		if (self->apt_verified != NULL)
+			load->verified = g_hash_table_ref (self->apt_verified);
+		else
+			load->keyrings = g_steal_pointer (&keyrings);
+		load->packages = g_steal_pointer (&packages);
+	}
 
 	load_task = g_task_new (self, g_task_get_cancellable (refine_task),
 				refine_apt_lists_loaded_cb,

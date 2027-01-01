@@ -11,12 +11,15 @@ These follow from how the check works. Each is a decision to take, not a
 defect to patch.
 
 - An installed package whose version is in no index any more has the
-  origin `local` in PackageKit. When another package of the app names a
-  signed source, as an update does, the app is official. So an installed
-  package from elsewhere, with a package of the same name in Debian, is
-  shown as Debian's.
-- For the same reason an installed package that no official source offers
-  any more is shown as a third party's, even if it came from Debian.
+  origin `local` in PackageKit. When an official source has an update for
+  it, it is official if both have the same maintainer. So a package of
+  Debian's that someone built again under the same maintainer is shown as
+  Debian's, and one whose maintainer Debian changed is shown as a third
+  party's until it is updated. In December 2026 Debian changed that of 149
+  of the 14,611 packages it updated in forky.
+- An installed package that no official source offers any more has nothing
+  to be compared with. It is shown as a third party's, even if it came from
+  Debian.
 - The signed sources are read again when apt's lists change or the setting
   does. A keyring that changes on disk without either is noticed at the
   next start.
