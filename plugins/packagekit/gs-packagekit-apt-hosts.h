@@ -35,5 +35,7 @@ GHashTable	*gs_packagekit_apt_hosts_load_maintainers	(GPtrArray	*packages,
 gboolean	 gs_packagekit_apt_hosts_app_is_verified	(GHashTable	*verified,
 							 GHashTable	*maintainers,
 							 GsApp		*app);
+gboolean	 gs_packagekit_apt_hosts_app_is_unsourced	(GHashTable	*maintainers,
+							 GsApp		*app);
 
 G_END_DECLS

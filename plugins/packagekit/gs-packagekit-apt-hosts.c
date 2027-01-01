@@ -796,3 +796,40 @@ gs_packagekit_apt_hosts_app_is_verified (GHashTable *verified,
 
 	return any_verified;
 }
+
+/**
+ * gs_packagekit_apt_hosts_app_is_unsourced:
+ * @maintainers: (nullable) (element-type utf8 utf8): the maintainers of the
+ *   packages which gs_packagekit_apt_hosts_app_add_packages() adds for @app,
+ *   from gs_packagekit_apt_hosts_load_maintainers()
+ * @app: a #GsApp
+ *
+ * Gets whether a package of @app is installed and nobody knows where it is
+ * from: no source has it, and none has an update for it by the same
+ * maintainer. The origin of such an @app is that of its catalogue, which has
+ * an app with the same name or ID and says nothing about this package.
+ *
+ * Returns: %TRUE if @app is installed from an unknown source
+ */
+gboolean
+gs_packagekit_apt_hosts_app_is_unsourced (GHashTable *maintainers,
+                                          GsApp      *app)
+{
+	GPtrArray *source_ids = gs_app_get_source_ids (app);
+
+	/* this one is from the file */
+	if (gs_app_get_local_file (app) != NULL)
+		return FALSE;
+
+	for (guint i = 0; i < source_ids->len; i++) {
+		const gchar *source_id = g_ptr_array_index (source_ids, i);
+		g_auto(GStrv) split = pk_package_id_split (source_id);
+
+		if (split != NULL && package_is_local (split) &&
+		    gs_plugin_packagekit_package_id_is_installed (source_id) &&
+		    !source_has_same_maintainer (maintainers, source_ids, split))
+			return TRUE;
+	}
+
+	return FALSE;
+}

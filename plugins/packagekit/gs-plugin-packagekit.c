@@ -2227,6 +2227,46 @@ refine_sources_verified (GsPluginPackagekit *self,
 	}
 }
 
+/* The name is taken away as it is given, as the mark above is. */
+static void
+refine_unknown_sources (GsPluginPackagekit *self,
+                        GsAppList          *list,
+                        GHashTable         *maintainers)
+{
+	for (guint i = 0; i < gs_app_list_length (list); i++) {
+		GsApp *app = gs_app_list_index (list, i);
+
+		if (!refine_app_wants_source_verified (self, app))
+			continue;
+		if (gs_packagekit_apt_hosts_app_is_unsourced (maintainers, app)) {
+			/* TRANSLATORS: this stands where the name of the source of
+			 * an app does, for an installed package which is in no
+			 * repository, so that it is not known where it came from */
+			gs_app_set_origin_ui (app, _("Unknown source"));
+			gs_app_set_origin_hostname (app, NULL);
+		} else {
+			gs_app_set_origin_ui (app, NULL);
+		}
+	}
+}
+
+/* Writes what was read of the sources to the apps of the refine */
+static void
+refine_sources (GsPluginPackagekit *self,
+                RefineData         *data,
+                GHashTable         *hosts,
+                GHashTable         *verified,
+                GHashTable         *maintainers)
+{
+	if (hosts != NULL && (data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME) != 0)
+		refine_origin_hostnames (self, data->full_list, hosts);
+	if ((data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE) != 0) {
+		if (verified != NULL)
+			refine_sources_verified (self, data->full_list, verified, maintainers);
+		refine_unknown_sources (self, data->full_list, maintainers);
+	}
+}
+
 typedef struct {
 	guint generation;  /* of apt's lists when the read started */
 	gboolean want_hosts;
@@ -2291,10 +2331,7 @@ refine_apt_lists_loaded_cb (GObject      *source_object,
 			self->apt_verified = g_hash_table_ref (load->verified);
 	}
 
-	if (load->hosts != NULL)
-		refine_origin_hostnames (self, data->full_list, load->hosts);
-	if (load->verified != NULL)
-		refine_sources_verified (self, data->full_list, load->verified, load->maintainers);
+	refine_sources (self, data, load->hosts, load->verified, load->maintainers);
 	refine_task_complete_operation (refine_task);
 }
 
@@ -2319,48 +2356,42 @@ refine_task_start_apt_lists (GTask *refine_task)
 	gboolean want_verified = FALSE;
 	AptListsData *load;
 
-	if ((data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME) != 0) {
-		if (self->apt_hosts != NULL) {
-			refine_origin_hostnames (self, data->full_list, self->apt_hosts);
-		} else {
-			for (guint i = 0; i < gs_app_list_length (data->full_list) && !want_hosts; i++)
-				want_hosts = refine_app_wants_origin_hostname (self, gs_app_list_index (data->full_list, i));
-		}
+	if ((data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME) != 0 &&
+	    self->apt_hosts == NULL) {
+		for (guint i = 0; i < gs_app_list_length (data->full_list) && !want_hosts; i++)
+			want_hosts = refine_app_wants_origin_hostname (self, gs_app_list_index (data->full_list, i));
 	}
 
 	if ((data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE) != 0) {
 		keyrings = g_settings_get_strv (self->settings_store, "official-repos-keyrings");
-		if (keyrings[0] == NULL) {
+		if (keyrings[0] == NULL)
 			g_clear_pointer (&keyrings, g_strfreev);
-		} else {
-			for (guint i = 0; i < gs_app_list_length (data->full_list); i++) {
-				GsApp *app = gs_app_list_index (data->full_list, i);
+		for (guint i = 0; i < gs_app_list_length (data->full_list); i++) {
+			GsApp *app = gs_app_list_index (data->full_list, i);
 
-				if (!refine_app_wants_source_verified (self, app))
-					continue;
+			if (!refine_app_wants_source_verified (self, app))
+				continue;
+			if (keyrings != NULL && self->apt_verified == NULL)
 				want_verified = TRUE;
-				gs_packagekit_apt_hosts_app_add_packages (app, packages);
-			}
-			if (self->apt_verified != NULL && packages->len == 0) {
-				refine_sources_verified (self, data->full_list, self->apt_verified, NULL);
-				want_verified = FALSE;
-			}
+			gs_packagekit_apt_hosts_app_add_packages (app, packages);
 		}
 	}
 
-	if (!want_hosts && !want_verified)
+	if (!want_hosts && !want_verified && packages->len == 0) {
+		refine_sources (self, data, self->apt_hosts, self->apt_verified, NULL);
 		return FALSE;
+	}
 
 	load = g_new0 (AptListsData, 1);
 	load->generation = self->apt_hosts_generation;
 	load->want_hosts = want_hosts;
-	if (want_verified) {
-		if (self->apt_verified != NULL)
-			load->verified = g_hash_table_ref (self->apt_verified);
-		else
-			load->keyrings = g_steal_pointer (&keyrings);
-		load->packages = g_steal_pointer (&packages);
-	}
+	if (self->apt_hosts != NULL)
+		load->hosts = g_hash_table_ref (self->apt_hosts);
+	if (want_verified)
+		load->keyrings = g_steal_pointer (&keyrings);
+	else if (self->apt_verified != NULL)
+		load->verified = g_hash_table_ref (self->apt_verified);
+	load->packages = g_steal_pointer (&packages);
 
 	load_task = g_task_new (self, g_task_get_cancellable (refine_task),
 				refine_apt_lists_loaded_cb,

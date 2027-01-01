@@ -144,6 +144,11 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   dialog, the host of the source follows it: "Anthropic •
   downloads.claude.ai". The source chose the name, and could have chosen
   "Debian".
+- An installed package which is in no source, and has no update by the same
+  maintainer in one, is from "Unknown source", with no host. It had the name
+  and the host of the catalogue with an app of that name, so a Calculator
+  from elsewhere read "debian-forky-main • deb.debian.org". This is so for
+  one installed from a file too, once it is installed.
 - The safety dialog shows the name of a source, a licence and a package
   name as they are written. It took them for markup, so a name with "&" left
   its row empty, and one with tags could show a link there.

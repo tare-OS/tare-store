@@ -833,6 +833,8 @@ gs_app_func (void)
 	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "docker.com");
 	gs_app_set_origin_hostname (app, "file:///home/hughsie");
 	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "localhost");
+	gs_app_set_origin_hostname (app, NULL);
+	g_assert_null (gs_app_get_origin_hostname (app));
 
 	/* check setting the progress */
 	gs_app_set_progress (app, 42);

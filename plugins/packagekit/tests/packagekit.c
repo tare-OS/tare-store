@@ -559,14 +559,16 @@ gs_plugins_packagekit_apt_verified_maintainer_func (void)
 		const gchar *installed_id;
 		const gchar *source_id;
 		gboolean verified;
+		gboolean unsourced;
 	} vectors[] = {
-		{ "hello;2.12-1;amd64;manual:local", "hello;2.12-2;amd64;debian-testing-main", TRUE },
-		{ "impostor;1.0;all;manual:local", "impostor;2.0-1;amd64;debian-testing-main", FALSE },
-		{ "rebuilt;1.0-1;amd64;manual:local", "rebuilt;1.0-1;amd64;debian-testing-main", FALSE },
+		{ "hello;2.12-1;amd64;manual:local", "hello;2.12-2;amd64;debian-testing-main", TRUE, FALSE },
+		{ "impostor;1.0;all;manual:local", "impostor;2.0-1;amd64;debian-testing-main", FALSE, TRUE },
+		{ "rebuilt;1.0-1;amd64;manual:local", "rebuilt;1.0-1;amd64;debian-testing-main", FALSE, TRUE },
 		/* the update of another package says nothing of this one */
-		{ "impostor;1.0;all;manual:local", "hello;2.12-2;amd64;debian-testing-main", FALSE },
-		/* nor does one from a source which is not signed */
-		{ "hello;2.12-1;amd64;manual:local", "hello;2.12-2;amd64;vendor-stable-main", FALSE },
+		{ "impostor;1.0;all;manual:local", "hello;2.12-2;amd64;debian-testing-main", FALSE, TRUE },
+		/* nor does one from a source which is not signed, though that
+		 * is where the package is from */
+		{ "hello;2.12-1;amd64;manual:local", "hello;2.12-2;amd64;vendor-stable-main", FALSE, FALSE },
 	};
 	g_autofree gchar *keyring = g_test_build_filename (G_TEST_DIST, "test-archive-keyring.gpg", NULL);
 	const gchar *keyrings[] = { keyring, NULL };
@@ -631,6 +633,7 @@ gs_plugins_packagekit_apt_verified_maintainer_func (void)
 		gs_app_add_source_id (app, vectors[i].installed_id);
 		gs_app_add_source_id (app, vectors[i].source_id);
 		g_assert_cmpint (gs_packagekit_apt_hosts_app_is_verified (verified, maintainers, app), ==, vectors[i].verified);
+		g_assert_cmpint (gs_packagekit_apt_hosts_app_is_unsourced (maintainers, app), ==, vectors[i].unsourced);
 
 		/* nothing is known of the maintainers */
 		g_assert_false (gs_packagekit_apt_hosts_app_is_verified (verified, NULL, app));
@@ -638,6 +641,39 @@ gs_plugins_packagekit_apt_verified_maintainer_func (void)
 
 	gs_utils_rmtree (apt_dir, NULL);
 	gs_utils_rmtree (lists_dir, NULL);
+}
+
+/* An installed package which is in no source has the origin of its catalogue,
+ * which says "Debian" of any package with the name of one of Debian's. Only
+ * the package IDs say that nobody knows where it is from. */
+static void
+gs_plugins_packagekit_unsourced_func (void)
+{
+	g_autoptr(GsApp) app_local = gs_app_new ("org.example.Local");
+	g_autoptr(GsApp) app_sourced = gs_app_new ("org.example.Sourced");
+	g_autoptr(GsApp) app_available = gs_app_new ("org.example.Available");
+	g_autoptr(GsApp) app_unresolved = gs_app_new ("org.example.Unresolved");
+	g_autoptr(GsApp) app_file = gs_app_new ("org.example.File");
+	g_autoptr(GFile) file = g_file_new_for_path ("/home/user/Downloads/hello.deb");
+
+	gs_app_set_origin (app_local, "debian-forky-main");
+	gs_app_add_source_id (app_local, "hello;9.0;amd64;manual:local");
+	g_assert_true (gs_packagekit_apt_hosts_app_is_unsourced (NULL, app_local));
+
+	gs_app_add_source_id (app_sourced, "hello;2.12-1;amd64;auto:debian-testing-main");
+	g_assert_false (gs_packagekit_apt_hosts_app_is_unsourced (NULL, app_sourced));
+
+	gs_app_add_source_id (app_available, "hello;2.12-1;amd64;debian-testing-main");
+	g_assert_false (gs_packagekit_apt_hosts_app_is_unsourced (NULL, app_available));
+
+	gs_app_set_origin (app_unresolved, "debian-forky-main");
+	g_assert_false (gs_packagekit_apt_hosts_app_is_unsourced (NULL, app_unresolved));
+
+	/* a file is from the file, whatever is installed with its name */
+	gs_app_set_local_file (app_file, file);
+	gs_app_add_source_id (app_file, "hello;9.1;amd64;local");
+	gs_app_add_source_id (app_file, "hello;9.0;amd64;manual:local");
+	g_assert_false (gs_packagekit_apt_hosts_app_is_unsourced (NULL, app_file));
 }
 
 int
@@ -659,6 +695,8 @@ main (int argc, char **argv)
 			 gs_plugins_packagekit_apt_verified_app_func);
 	g_test_add_func ("/gnome-software/plugins/packagekit/apt-verified/maintainer",
 			 gs_plugins_packagekit_apt_verified_maintainer_func);
+	g_test_add_func ("/gnome-software/plugins/packagekit/unsourced",
+			 gs_plugins_packagekit_unsourced_func);
 
 	return g_test_run ();
 }
