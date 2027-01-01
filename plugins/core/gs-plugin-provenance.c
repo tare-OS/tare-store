@@ -189,6 +189,10 @@ refine_app (GsPlugin                    *plugin,
 	 * package: "installed:" or, from PackageKit's apt backend, how the
 	 * package came to be installed */
 	const gchar * const installed_prefixes[] = { "installed:", "manual:", "auto:" };
+	/* A Flatpak remote has the name it was added with, which the file it
+	 * comes from can choose, and no key is behind it: neither the remote
+	 * nor its apps are official for it. */
+	const gboolean is_flatpak = gs_app_get_bundle_kind (app) == AS_BUNDLE_KIND_FLATPAK;
 	const gchar *origin;
 	guint quirks;
 
@@ -217,10 +221,17 @@ refine_app (GsPlugin                    *plugin,
 	 * user-configured ones). */
 	if (gs_app_get_kind (app) == AS_COMPONENT_KIND_REPOSITORY) {
 		if (gs_plugin_provenance_find_repo_flags (repos, provenance_wildcards, compulsory_wildcards, gs_app_get_id (app), &quirks) &&
-		    gs_app_get_scope (app) != AS_COMPONENT_SCOPE_USER)
+		    gs_app_get_scope (app) != AS_COMPONENT_SCOPE_USER) {
+			/* it can still be a required one, which only keeps it */
+			if (is_flatpak)
+				quirks &= ~GS_APP_QUIRK_PROVENANCE;
 			gs_plugin_provenance_add_quirks (app, quirks);
+		}
 		return TRUE;
 	}
+
+	if (is_flatpak)
+		return TRUE;
 
 	/* simple case */
 	origin = gs_app_get_origin (app);

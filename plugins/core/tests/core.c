@@ -336,6 +336,49 @@ gs_plugins_core_provenance_signed_func (GsPluginLoader *plugin_loader)
 	g_assert_true (refine_provenance (plugin_loader, app_unsigned));
 }
 
+/* The name of a Flatpak remote is up to who adds it, or to the name of the
+ * file it is added from, so neither the remote nor its apps are official for
+ * having the name of an official repository, whether or not the keys which
+ * sign those are set. */
+static void
+gs_plugins_core_provenance_flatpak_func (GsPluginLoader *plugin_loader)
+{
+	const gchar * const no_keyrings[] = { NULL };
+	const gchar * const keyrings[] = { "/usr/share/keyrings/example-archive-keyring.gpg", NULL };
+	const gchar * const * const vectors[] = { no_keyrings, keyrings };
+	g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
+
+	for (gsize i = 0; i < G_N_ELEMENTS (vectors); i++) {
+		g_autoptr(GsApp) app = gs_app_new ("org.example.App");
+		g_autoptr(GsApp) remote = gs_app_new ("debian-apps");
+		g_autoptr(GsApp) repository = gs_app_new ("debian-apps");
+
+		/* the plugin reads the keyrings when it is made */
+		g_settings_set_strv (settings, "official-repos-keyrings", vectors[i]);
+		gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+		gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+		gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_FLATPAK);
+		gs_app_set_scope (app, AS_COMPONENT_SCOPE_SYSTEM);
+		gs_app_set_origin (app, "debian-apps");
+		g_assert_false (refine_provenance (plugin_loader, app));
+
+		gs_app_set_kind (remote, AS_COMPONENT_KIND_REPOSITORY);
+		gs_app_set_bundle_kind (remote, AS_BUNDLE_KIND_FLATPAK);
+		gs_app_set_scope (remote, AS_COMPONENT_SCOPE_SYSTEM);
+		g_assert_false (refine_provenance (plugin_loader, remote));
+
+		/* a repository of packages goes by its name, as before */
+		gs_app_set_kind (repository, AS_COMPONENT_KIND_REPOSITORY);
+		gs_app_set_bundle_kind (repository, AS_BUNDLE_KIND_PACKAGE);
+		gs_app_set_scope (repository, AS_COMPONENT_SCOPE_SYSTEM);
+		g_assert_true (refine_provenance (plugin_loader, repository));
+	}
+
+	g_settings_reset (settings, "official-repos-keyrings");
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -431,6 +474,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/core/provenance/signed",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_provenance_signed_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/provenance/flatpak",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_provenance_flatpak_func);
 	retval = g_test_run ();
 
 	/* Clean up. */

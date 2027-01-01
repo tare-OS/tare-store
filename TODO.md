@@ -23,18 +23,6 @@ To fix it, have the log writer print the level, or have the checker read
 the levels some other way. Either will turn up warnings in flows that pass
 today; each one needs a fix or a line in `tests/flows/stderr.ignore`.
 
-### A repository is official by its ID alone
-
-The provenance plugin marks a repository as official when its ID matches
-`official-repos` (`plugins/core/gs-plugin-provenance.c`, the branch for
-`AS_COMPONENT_KIND_REPOSITORY`). The signature check covers packages, not
-repositories. The Software Repositories dialog reads the mark to decide
-which repositories cannot be turned off or removed
-(`src/gs-repo-row.c:99`).
-
-Not checked: whether a repository can choose an ID that matches, and what
-the dialog then lets through.
-
 ### The Flatpak plugin's catalogue keeps components without an ID
 
 A component with an empty `<id/>` crashed the store through the appstream

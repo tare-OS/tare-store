@@ -102,6 +102,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   `official-repos-keyrings`, with `sqv` as apt does, in a thread, when a
   details page first asks. An origin which an unsigned source gives too is
   official for neither. With no keyring set, the origin decides, as before.
+- A Flatpak remote is never official, and neither are its apps. A remote has
+  the name it was added with, such as that of a `.flatpakrepo` file, so the
+  apps of one named `debian-apps` read "Debian", and a system remote of that
+  name had no Remove button in Software Repositories.
 
 ## Sources of an app
 
