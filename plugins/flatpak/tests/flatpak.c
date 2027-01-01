@@ -2311,6 +2311,24 @@ gs_plugins_flatpak_component_id_from_ref_func (GsPluginLoader *plugin_loader)
 	g_assert_no_error (error);
 }
 
+/* Returns the strings of @array with a %NULL after the last one, which
+ * g_assert_cmpstrv() needs and @array does not have, or %NULL for %NULL. The
+ * strings stay those of @array. */
+static const char **
+strv_from_ptr_array (const GPtrArray *array)
+{
+	const char **strv;
+
+	if (array == NULL)
+		return NULL;
+
+	strv = g_new0 (const char *, array->len + 1);
+	for (guint i = 0; i < array->len; i++)
+		strv[i] = g_ptr_array_index (array, i);
+
+	return strv;
+}
+
 static void
 gs_plugins_flatpak_app_permissions (GsPluginLoader *plugin_loader)
 {
@@ -2562,6 +2580,8 @@ gs_plugins_flatpak_app_permissions (GsPluginLoader *plugin_loader)
 		g_autoptr(GsAppPermissions) permissions = NULL;
 		GsAppPermissionsFlags flags;
 		const GPtrArray *read, *full;
+		g_autofree const char **read_strv = NULL;
+		g_autofree const char **full_strv = NULL;
 		const GsBusPolicy * const *bus_policies;
 		size_t n_bus_policies;
 
@@ -2618,8 +2638,10 @@ gs_plugins_flatpak_app_permissions (GsPluginLoader *plugin_loader)
 		/* If this flag is set, it needs to list at least one ‘other’ filesystem */
 		g_assert_true (((flags & GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_OTHER) != 0) == (read != NULL || full != NULL));
 
-		g_assert_cmpstrv ((read != NULL) ? read->pdata : NULL, vectors[i].expected_filesystem_read);
-		g_assert_cmpstrv ((full != NULL) ? full->pdata : NULL, vectors[i].expected_filesystem_full);
+		read_strv = strv_from_ptr_array (read);
+		full_strv = strv_from_ptr_array (full);
+		g_assert_cmpstrv (read_strv, vectors[i].expected_filesystem_read);
+		g_assert_cmpstrv (full_strv, vectors[i].expected_filesystem_full);
 
 		/* Finally, check the bus policies */
 		bus_policies = gs_app_permissions_get_bus_policies (permissions, &n_bus_policies);
