@@ -197,7 +197,8 @@ run_check () {
 	start=$(date +%s.%N)
 	# shellcheck disable=SC2086
 	${FLOW_SESSION_WRAPPER:-dbus-run-session --} "$0" --log "$log" --one "$path" >"$log/$name.session" 2>&1
-	secs=$(awk "BEGIN { printf \"%.1f\", $(date +%s.%N) - $start }")
+	# LC_ALL=C: with a decimal comma, the sum of two times would be wrong
+	secs=$(LC_ALL=C awk "BEGIN { printf \"%.1f\", $(date +%s.%N) - $start }")
 	# the store's message log, replayed through the reducer (flow-replay.c)
 	if [ -n "${FLOW_REPLAY:-}" ] && [ -x "$FLOW_REPLAY" ]; then
 		"$FLOW_REPLAY" "$log/$name.jsonl" >"$log/$name.replay" 2>&1
@@ -232,7 +233,7 @@ for f in "${flows[@]}"; do
 		done
 		first_secs=$secs
 		run_check
-		secs=$(awk "BEGIN { printf \"%.1f\", $first_secs + $secs }")
+		secs=$(LC_ALL=C awk "BEGIN { printf \"%.1f\", $first_secs + $secs }")
 		if [ $rc = 0 ]; then
 			result=FLAKY
 			sed -n 's/^I5: a frame/I5 (first run): a frame/p' "$log/$name.try1.report" >>"$log/$name.report"
@@ -247,6 +248,6 @@ for f in "${flows[@]}"; do
 	printf 'flow:%s\t%s\t%ss\n' "$name" "$result" "$secs" >>"$log/results.tsv"
 	[ $rc = 0 ] || fail=1
 done
-total=$(awk "BEGIN { printf \"%.1f\", $(date +%s.%N) - $total_start }")
+total=$(LC_ALL=C awk "BEGIN { printf \"%.1f\", $(date +%s.%N) - $total_start }")
 echo "flow: ${#flows[@]} flows in ${total}s, log $log"
 exit $fail

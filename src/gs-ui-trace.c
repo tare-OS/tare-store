@@ -1003,6 +1003,7 @@ write_frame (void)
 	g_autofree gchar *frame = NULL;
 	g_autofree gchar *mark = NULL;
 	g_autofree gchar *line = NULL;
+	gchar time_ms[G_ASCII_DTOSTR_BUF_SIZE];
 
 	json_builder_begin_object (builder);
 	gs_shell_describe_ui (trace->shell, builder);
@@ -1016,8 +1017,10 @@ write_frame (void)
 
 	/* the state always has a mode, so it is never empty */
 	mark = json_quote (trace->mark);
-	line = g_strdup_printf ("{\"k\":\"frame\",\"t\":%.1f,\"mark\":%s,%s",
-				trace_ms (), mark, frame + 1);
+	/* JSON wants a decimal point, whatever the locale has */
+	g_ascii_formatd (time_ms, sizeof (time_ms), "%.1f", trace_ms ());
+	line = g_strdup_printf ("{\"k\":\"frame\",\"t\":%s,\"mark\":%s,%s",
+				time_ms, mark, frame + 1);
 	write_raw_line (line);
 	g_free (trace->last_frame);
 	trace->last_frame = g_steal_pointer (&frame);
