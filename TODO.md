@@ -82,6 +82,14 @@ No comment in the code marks these.
 - `gs_dbus_helper_query_search_file_cb()` (`src/gs-dbus-helper.c`) never
   frees its task, so each SearchFile call leaks it and a reference to the
   helper. Read in the code.
+- A `.flatpakref` without `RuntimeRepo` does not open when its runtime comes
+  from another source, even if that runtime is installed. The details page
+  shows its error page, and the log says "requires the runtime … which was
+  not found"; `flatpak install --from` installs the same file.
+  `gs_flatpak_file_to_app_ref()` (`plugins/flatpak/gs-flatpak.c`) resolves
+  the file in a temporary installation, which has no other source and no
+  runtime. It opens if the source of the app has the runtime too and the
+  file has `SuggestRemoteName`. Tested with Flatpak 1.18.6.
 
 ## Comments in the code: only the comment is outdated
 
