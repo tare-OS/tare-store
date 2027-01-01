@@ -243,4 +243,4 @@ subdir('po')
 subdir('help')
 
 # FIXME: remove when https://github.com/mesonbuild/meson/issues/837 fixed
-meson.add_install_script('meson_post_install.sh')
+meson.add_install_script('build-aux/meson_post_install.sh')
