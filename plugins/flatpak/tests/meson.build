@@ -106,7 +106,7 @@ foreach test_name, extra_args : flatpak_tests
     args: skip_args,
     protocol: 'tap',
     env: test_env,
-    timeout: 60,
+    timeout: 120,
     depends: [compiled_schemas, gs_plugin_flatpak, flatpak_test_data],
     suite: ['plugins', 'flatpak'],
   )

@@ -169,7 +169,8 @@ gs_plugins_flatpak_repo_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsPluginJob) plugin_job_manage_repository2 = NULL;
 	g_autoptr(GsPluginJob) plugin_job_manage_repository3 = NULL;
 	g_autoptr(GsPluginJob) plugin_job_manage_repository4 = NULL;
-	g_autoptr(GIcon) icon = NULL;
+	g_autoptr(GPtrArray) icons = NULL;
+	g_autofree gchar *icon_name = NULL;
 	g_autoptr(GsPlugin) management_plugin = NULL;
 
 	/* no flatpak, abort */
@@ -210,10 +211,14 @@ gs_plugins_flatpak_repo_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpstr (gs_app_get_description (app), ==,
 			 "Longer multiline comment that does into detail.");
 	g_assert_true (gs_app_get_local_file (app) != NULL);
-	/* The app has an icon, but cannot be found since it is not installed */
-	g_assert_true (gs_app_has_icons (app));
-	icon = gs_app_get_icon_for_size (app, 64, 1, NULL);
-	g_assert_null (icon);
+	/* The file names no icon, so the app is given a stock one. It is not
+	 * looked up in the icon theme, which has it only where the store is
+	 * installed. */
+	icons = gs_app_dup_icons (app);
+	g_assert_nonnull (icons);
+	g_assert_cmpuint (icons->len, ==, 1);
+	icon_name = g_icon_to_string (g_ptr_array_index (icons, 0));
+	g_assert_cmpstr (icon_name, ==, "system-component-application");
 
 	/* now install the remote */
 	plugin_job_manage_repository = gs_plugin_job_manage_repository_new (app, GS_PLUGIN_MANAGE_REPOSITORY_FLAGS_INSTALL);
