@@ -1396,6 +1396,37 @@ gs_debug_level_func (void)
 	g_test_trap_assert_stderr ("*WARNING: the first*CRITICAL: the second*");
 }
 
+static void
+gs_utils_compare_versions_func (void)
+{
+	/* each pair in the order dpkg gives it, the lower version first */
+	const struct {
+		const gchar *lower;
+		const gchar *higher;
+	} versions[] = {
+		{ "1.0-2", "1.0-3" },
+		{ "9:1.0-1", "10:0.1-1" },
+		{ "1.0~rc1-1", "1.0-1" },
+		{ "1.0-5", "1.0+dfsg-1" },
+		/* the same suffix on both */
+		{ "1.0-2+b1", "1.0-3+b1" },
+		{ "2.0-2~deb13u1", "2.0-3~deb13u1" },
+		{ "1.2+dfsg", "1.3+dfsg" },
+		{ "162.0~build1", "162.0.1~build1" },
+	};
+
+	for (gsize i = 0; i < G_N_ELEMENTS (versions); i++) {
+		g_test_message ("%s and %s", versions[i].lower, versions[i].higher);
+		g_assert_cmpint (gs_utils_compare_versions (versions[i].lower, versions[i].higher), <, 0);
+		g_assert_cmpint (gs_utils_compare_versions (versions[i].higher, versions[i].lower), >, 0);
+		g_assert_cmpint (gs_utils_compare_versions (versions[i].lower, versions[i].lower), ==, 0);
+	}
+
+	g_assert_cmpint (gs_utils_compare_versions (NULL, NULL), ==, 0);
+	g_assert_cmpint (gs_utils_compare_versions (NULL, "1.0"), <, 0);
+	g_assert_cmpint (gs_utils_compare_versions ("1.0", NULL), >, 0);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -1414,6 +1445,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/os-release", gs_os_release_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui", gs_app_origin_ui_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui/developer", gs_app_origin_ui_developer_func);
+	g_test_add_func ("/gnome-software/lib/utils{compare-versions}", gs_utils_compare_versions_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui/with-host", gs_app_origin_ui_with_host_func);
 	g_test_add_func ("/gnome-software/lib/app", gs_app_func);
 	g_test_add_func ("/gnome-software/lib/app/progress-clamping", gs_app_progress_clamping_func);

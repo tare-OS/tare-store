@@ -32,13 +32,6 @@ defect to patch.
 
 ## Comments in the code: fix these
 
-- Downgrades are shown as updates. `gs_utils_compare_versions()`
-  (`lib/gs-utils.c:1760`) cuts off the suffix two versions share, for
-  Fedora's `.fc40`. With Debian's versions it cuts too much: `1.0-3+b1` and
-  `1.0-2+b1` compare as equal, and so do `2.0-3~deb13u1` and
-  `2.0-2~deb13u1`. Checked by running the function; `dpkg` orders both
-  pairs. From the code, the page of an OS update then lists the downgrade
-  under updates.
 - A `.flatpakref` adds its source without asking.
   `_transaction_add_new_remote()`
   (`plugins/flatpak/gs-flatpak-transaction.c:812`) accepts every new
