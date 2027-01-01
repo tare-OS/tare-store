@@ -2,7 +2,7 @@ Pages and the store
 ===================
 
 This is a short guide for writing a page or a widget against the store
-(`GsStore`), the core that Tare Store inherited from Software Next. [ARCHITECTURE.md](../ARCHITECTURE.md) has the design and the
+(`GsStore`), the core that Tare Store inherited from Software Next. [ARCHITECTURE.md](./ARCHITECTURE.md) has the design and the
 reasons; this file only says which piece to use and how.
 
 The store (`GsStore`, `lib/gs-store.h`) holds one record per app, the

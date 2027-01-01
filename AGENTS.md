@@ -31,7 +31,7 @@ which is a fork of GNOME Software, and it follows neither:
 
 - [README.md](./README.md): what the store is, what was removed, and what it
   is meant to do.
-- [ARCHITECTURE.md](./ARCHITECTURE.md): the core, before you touch `lib/`
+- [ARCHITECTURE.md](./doc/ARCHITECTURE.md): the core, before you touch `lib/`
   or a page. [doc/store-views.md](./doc/store-views.md) says which piece a
   page uses. Both were written for Software Next; "the fork" in
   ARCHITECTURE.md is Software Next.
@@ -46,7 +46,7 @@ which is a fork of GNOME Software, and it follows neither:
   handles, and never changes a `GsApp` itself.
 - Never call something that blocks on the main thread: file or network I/O,
   parsing large files, loading certificates.
-  [CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md) lists, under Speed, the
+  [CHANGES-IN-THE-FORK.md](./doc/CHANGES-IN-THE-FORK.md) lists, under Speed, the
   cases already moved off it; don't bring one back.
 - Speed comes first. Don't trade it for memory or tidiness. If a change
   touches startup, categories, the details page, search or scrolling, say so

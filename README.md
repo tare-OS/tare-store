@@ -69,7 +69,7 @@ Two things were corrected for Tare on the way:
 - A local `.deb` file is recognised as bringing its own apt source when it
   ships a file in `/etc/apt/sources.list.d`.
 
-[CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md) lists these changes and
+[CHANGES-IN-THE-FORK.md](./doc/CHANGES-IN-THE-FORK.md) lists these changes and
 everything inherited from Software Next.
 
 ## What comes from Software Next
@@ -78,7 +78,7 @@ Software Next gave GNOME Software a new core. App state lives in one store,
 written only on the main thread, once per frame. Plugins work on their own
 objects and report what they found as messages. Pages are views of the store,
 so every page shows the same state and progress.
-[ARCHITECTURE.md](./ARCHITECTURE.md) describes the design, and
+[ARCHITECTURE.md](./doc/ARCHITECTURE.md) describes the design, and
 [doc/store-views.md](./doc/store-views.md) is a short guide for writing a
 page against the store.
 
@@ -184,8 +184,8 @@ Contributions made with AI are welcome here.
 
 ## More documentation
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md): the design of the core.
-- [CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md): what differs from
+- [ARCHITECTURE.md](./doc/ARCHITECTURE.md): the design of the core.
+- [CHANGES-IN-THE-FORK.md](./doc/CHANGES-IN-THE-FORK.md): what differs from
   GNOME Software.
 - [doc/debugging.md](./doc/debugging.md): debugging the app.
 - [doc/app-developers.md](./doc/app-developers.md): checking how an app

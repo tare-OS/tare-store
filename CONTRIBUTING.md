@@ -60,7 +60,7 @@ how something was made.
 - **The store's rules.** App state lives in one store, written only on the
   main thread. Plugins report what they found as messages; pages are views of
   the store and never change an app themselves. Read
-  [ARCHITECTURE.md](./ARCHITECTURE.md) before touching the core, and
+  [ARCHITECTURE.md](./doc/ARCHITECTURE.md) before touching the core, and
   [doc/store-views.md](./doc/store-views.md) before writing a page.
 - **Tested behaviour.** A fix for something the user sees comes with a flow
   test in [tests/flows](./tests/flows/README.md) that fails without it, where
