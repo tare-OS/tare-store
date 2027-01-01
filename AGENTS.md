@@ -67,9 +67,9 @@ which is a fork of GNOME Software, and it follows neither:
   before you run it while they have a store open. It is the real session of
   the person you work for: what is installed or removed in it is installed
   or removed on their system. Pass arguments as `make dev ARGS=--verbose`.
-- Unit tests: `meson test -C build`. On a Tare installation
-  `remote-icon/cache` fails before any change; compare with a build of the
-  commit you started from.
+- Unit tests: `meson test -C build`. All of them pass on a Tare
+  installation; if one fails, compare with a build of the commit you started
+  from.
 - Flow tests, headless (needs `mutter`):
   `tests/flows/run.sh --headless --log <dir> --all`, or name flows such as
   `f3 f7`. No pipeline runs them; run the ones your change touches

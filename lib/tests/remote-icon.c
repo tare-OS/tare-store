@@ -136,10 +136,9 @@ server_thread_cb (gpointer user_data)
 	return NULL;
 }
 
-static TestServer *
-test_server_new (void)
+static GBytes *
+create_png (void)
 {
-	TestServer *server = g_new0 (TestServer, 1);
 	g_autoptr(GdkPixbuf) pixbuf = NULL;
 	g_autoptr(GError) local_error = NULL;
 	gchar *buffer = NULL;
@@ -149,7 +148,16 @@ test_server_new (void)
 	gdk_pixbuf_fill (pixbuf, 0x3584e4ff);
 	gdk_pixbuf_save_to_buffer (pixbuf, &buffer, &buffer_size, "png", &local_error, NULL);
 	g_assert_no_error (local_error);
-	server->png = g_bytes_new_take (buffer, buffer_size);
+
+	return g_bytes_new_take (buffer, buffer_size);
+}
+
+static TestServer *
+test_server_new (void)
+{
+	TestServer *server = g_new0 (TestServer, 1);
+
+	server->png = create_png ();
 
 	g_mutex_init (&server->mutex);
 	g_cond_init (&server->cond);
@@ -355,6 +363,11 @@ main (int argc, char **argv)
 	/* gdk-pixbuf detects the image type using the MIME database, so load
 	 * it before G_TEST_OPTION_ISOLATE_DIRS hides it */
 	g_free (g_content_type_guess ("icon.png", NULL, 0, NULL));
+
+	/* gdk-pixbuf may leave the images to Glycin, which looks for the formats
+	 * it knows in the data directories when it is first used, and keeps
+	 * them: so use it once before those are hidden too */
+	g_bytes_unref (create_png ());
 
 	gs_test_init (&argc, &argv);
 

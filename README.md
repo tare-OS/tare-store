@@ -150,9 +150,6 @@ remove in it is installed or removed on your system.
 meson test -C build
 ```
 
-On a Tare installation, one case fails for a reason that has not been looked
-into: `remote-icon/cache`. It fails in the same way in Software Next's code.
-
 65 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
 through short scenarios, such as installing an app while its details page
 loads, record what every frame shows, and check it. They need a build with
