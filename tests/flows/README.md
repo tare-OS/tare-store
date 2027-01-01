@@ -221,6 +221,9 @@ Invariants checked in every flow:
 - I2: the ready details page never shows an empty button area;
 - I3: at each checkpoint, all objects shown for one app ID have the same
   state (the pages named, or the visible page and the details page);
+- I4: no warning, critical or error on stderr, from the store or a library
+  it uses, other than those `stderr.ignore` lists as noise of the test
+  environment. The store's log lines there name their level;
 - I6: a list shows a key at most once within a section, and at most once
   across a page apart from rows sliding shut; a row sliding shut is gone
   or hidden within 1 s (times `FLOW_TIME_SCALE`), also when the page or

@@ -1375,6 +1375,25 @@ gs_utils_host_schema_overrides_func (void)
 	g_assert_no_error (error);
 }
 
+/* A warning and a critical say which they are: the flow tests find them on
+ * stderr by that, and so does who reads the output. */
+static void
+gs_debug_level_func (void)
+{
+	if (g_test_subprocess ()) {
+		/* neither is to end the process, as gs_test_init() has it */
+		g_log_set_always_fatal (G_LOG_FATAL_MASK);
+		g_log_set_fatal_mask (NULL, G_LOG_FATAL_MASK);
+		g_warning ("the first");
+		g_critical ("the second");
+		return;
+	}
+
+	g_test_trap_subprocess (NULL, 0, 0);
+	g_test_trap_assert_passed ();
+	g_test_trap_assert_stderr ("*WARNING: the first*CRITICAL: the second*");
+}
+
 int
 main (int argc, char **argv)
 {
@@ -1389,6 +1408,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/utils{cache}", gs_utils_cache_func);
 	g_test_add_func ("/gnome-software/lib/utils{append-kv}", gs_utils_append_kv_func);
 	g_test_add_func ("/gnome-software/lib/utils{host-schema-overrides}", gs_utils_host_schema_overrides_func);
+	g_test_add_func ("/gnome-software/lib/debug/level", gs_debug_level_func);
 	g_test_add_func ("/gnome-software/lib/os-release", gs_os_release_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui", gs_app_origin_ui_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui/developer", gs_app_origin_ui_developer_func);

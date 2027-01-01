@@ -2,3 +2,17 @@
 # or "Bail out!" that are noise of the test environment rather than bugs of
 # GNOME Software. Extended regexes, one per line, matched anywhere in the
 # line. Keep each entry justified; any other such line fails the flow.
+
+# The harness gives the appstream plugin an empty catalogue: the apps of a
+# flow come from the dummy catalogue or from the Flatpak test repository.
+GsPluginCore WARNING: No AppStream data, try 'make install-sample-data' in data/$
+
+# That leaves the appstream plugin disabled, and the dummy catalogue does not
+# list categories. The real Flatpak plugin does, so its flows never log this.
+Gs +WARNING: failed to get categories: no plugin could handle listing categories$
+
+# A flow's catalogue rarely has the 12 recent apps which the overview shows.
+Gs +WARNING: Only [0-9]+ apps for recent list, hiding$
+
+# The headless session has no notification service.
+GLib-GIO WARNING: unable to send notifications through org\.freedesktop\.Notifications: .*\.ServiceUnknown:

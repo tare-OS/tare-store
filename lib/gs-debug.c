@@ -26,6 +26,21 @@ struct _GsDebug
 
 G_DEFINE_TYPE (GsDebug, gs_debug, G_TYPE_OBJECT)
 
+/* The names GLib gives the levels which go to stderr. Invariant I4 of the
+ * flow tests looks for them. */
+static const gchar *
+log_level_to_string (GLogLevelFlags log_level)
+{
+	switch (log_level) {
+	case G_LOG_LEVEL_ERROR:
+		return "ERROR";
+	case G_LOG_LEVEL_CRITICAL:
+		return "CRITICAL";
+	default:
+		return "WARNING";
+	}
+}
+
 static GLogWriterOutput
 gs_log_writer_console (GLogLevelFlags log_level,
 		       const GLogField *fields,
@@ -104,12 +119,12 @@ gs_log_writer_console (GLogLevelFlags log_level,
 			if (tmp != NULL)
 				g_printerr ("%c[%dm%s ", 0x1B, 32, tmp);
 			g_printerr ("%s ", domain->str);
-			g_printerr ("%c[%dm%s\n%c[%dm", 0x1B, 31, log_message, 0x1B, 0);
+			g_printerr ("%c[%dm%s: %s\n%c[%dm", 0x1B, 31, log_level_to_string (log_level), log_message, 0x1B, 0);
 		} else { /* to file */
 			if (tmp != NULL)
 				g_printerr ("%s ", tmp);
 			g_printerr ("%s ", domain->str);
-			g_printerr ("%s\n", log_message);
+			g_printerr ("%s: %s\n", log_level_to_string (log_level), log_message);
 		}
 		break;
 	default:

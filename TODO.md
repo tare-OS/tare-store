@@ -5,24 +5,6 @@ open. Each entry says what is wrong, where, and what was checked. Line
 numbers are those of `c59f3940a`. Remove an entry with the commit that
 closes it.
 
-## Bugs
-
-### The flow checker does not see the store's own warnings
-
-Invariant I4 of the flow tests fails a flow when a line on stderr has
-`WARNING`, `CRITICAL`, `ERROR` or `Bail out!` in it
-(`tests/flows/check.py:547`). The store's log writer prints its warnings
-and criticals without the level, as the time, the domain and the message
-(`lib/gs-debug.c:97-115`), so I4 matches none of them.
-
-Seen: flow F72 passed on the safety dialog with the bug it was written
-for, while GTK warned on stderr that it could not set the row's text from
-markup. The flow now reads the row's text instead.
-
-To fix it, have the log writer print the level, or have the checker read
-the levels some other way. Either will turn up warnings in flows that pass
-today; each one needs a fix or a line in `tests/flows/stderr.ignore`.
-
 ## Limits of the signature check
 
 These follow from how the check works. Each is a decision to take, not a
