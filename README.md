@@ -187,8 +187,6 @@ Contributions made with AI are welcome here.
 - [ARCHITECTURE.md](./ARCHITECTURE.md): the design of the core.
 - [CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md): what differs from
   GNOME Software.
-- [FORK-AUDIT.md](./FORK-AUDIT.md): Software Next's audit of 2026-09-25,
-  which led to the new core.
 - [doc/debugging.md](./doc/debugging.md): debugging the app.
 - [doc/app-developers.md](./doc/app-developers.md): checking how an app
   appears in the store.
