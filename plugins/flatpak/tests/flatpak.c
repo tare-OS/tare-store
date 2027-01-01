@@ -49,6 +49,17 @@ app_create (GsPluginLoader  *plugin_loader,
 	return gs_plugin_loader_app_create_finish (plugin_loader, result, error);
 }
 
+/* Deletes the caches, and the Flatpak installation with them. The plugins are
+ * shut down first, as the flatpak plugin watches the installation and would
+ * start to create it again while it is being deleted. They stay shut down until
+ * gs_test_reinitialise_plugin_loader() sets them up again. */
+static void
+gs_flatpak_test_drop_caches (GsPluginLoader *plugin_loader)
+{
+	gs_plugin_loader_shutdown (plugin_loader, NULL);
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+}
+
 /* Returns the path of a file or directory of the test data, which meson
  * extracts into the build directory. A missing one means the build is
  * broken, so the test fails instead of passing without testing anything. */
@@ -347,7 +358,7 @@ gs_plugins_flatpak_app_with_runtime_func (GsPluginLoader *plugin_loader)
 	const gchar *keywords[2] = { NULL, };
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -644,7 +655,7 @@ gs_plugins_flatpak_app_missing_runtime_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GPtrArray) events_after = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -799,7 +810,7 @@ gs_plugins_flatpak_runtime_repo_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsPluginJob) plugin_job_manage_repository = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* write a flatpakrepo file */
@@ -940,7 +951,7 @@ gs_plugins_flatpak_runtime_repo_redundant_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsPluginJob) plugin_job_manage_repository2 = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* write a flatpakrepo file */
@@ -1091,7 +1102,7 @@ gs_plugins_flatpak_broken_remote_func (GsPluginLoader *plugin_loader)
 	GsPlugin *plugin;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -1199,7 +1210,7 @@ flatpak_bundle_or_ref_helper (GsPluginLoader *plugin_loader,
 	const gchar *keywords[2] = { NULL, };
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -1510,7 +1521,7 @@ gs_plugins_flatpak_app_update_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsAppList) update_apps_list = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -1752,7 +1763,7 @@ gs_plugins_flatpak_runtime_extension_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsAppList) runtime_list = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -2082,7 +2093,7 @@ gs_plugins_flatpak_ref_published_later_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsPluginJob) plugin_job_manage_repository2 = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -2149,7 +2160,7 @@ gs_flatpak_test_add_remote_with_catalogue (GsPluginLoader *plugin_loader,
 	g_assert_nonnull (testdir);
 
 	/* drop all caches, and the installation with them */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 
 	path = g_file_new_build_filename (g_getenv ("GS_TEST_FLATPAK_DATADIR"), "flatpak", NULL);
 	installation = flatpak_installation_new_for_path (path, TRUE, NULL, &error);
