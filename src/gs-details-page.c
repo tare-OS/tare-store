@@ -988,7 +988,7 @@ gs_details_page_get_app_packaging_format_preference_index (GsDetailsPage *self,
 	packaging_format_len = strlen (packaging_format);
 
 	/* The preference can be defined either as the packaging format
-	   on its own, like "rpm", or with an origin name, like "flatpak:flathub".
+	   on its own, like "deb", or with an origin name, like "flatpak:flathub".
 	   The packaging format can be empty too, then is prefered the origin,
 	   like: ":system" prefers any "system" origin.*/
 	for (guint i = 0; self->packaging_format_preference[i]; i++) {

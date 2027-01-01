@@ -1761,7 +1761,7 @@ gs_plugin_packagekit_list_apps_finish (GsPlugin      *plugin,
 }
 
 static gboolean
-plugin_packagekit_pick_rpm_desktop_file_cb (GsPlugin *plugin,
+plugin_packagekit_pick_deb_desktop_file_cb (GsPlugin *plugin,
 					    GsApp *app,
 					    const gchar *filename,
 					    GKeyFile *key_file,
@@ -1781,7 +1781,7 @@ gs_plugin_packagekit_launch_async (GsPlugin            *plugin,
 				   gpointer             user_data)
 {
 	gs_plugin_app_launch_filtered_async (plugin, app, flags,
-					     plugin_packagekit_pick_rpm_desktop_file_cb, NULL,
+					     plugin_packagekit_pick_deb_desktop_file_cb, NULL,
 					     cancellable,
 					     callback, user_data);
 }
@@ -3980,8 +3980,8 @@ gs_plugin_packagekit_refine_history_finish (GsPluginPackagekit  *self,
 static void
 add_quirks_from_package_name (GsApp *app, const gchar *package_name)
 {
-	/* these packages don't have a .repo file in their file lists, but
-	 * instead install one through rpm scripts / cron job */
+	/* these packages don't have an apt source file in their file lists, but
+	 * instead install one through maintainer scripts / cron job */
 	const gchar *packages_with_repos[] = {
 		"google-chrome-stable",
 		"google-earth-pro-stable",

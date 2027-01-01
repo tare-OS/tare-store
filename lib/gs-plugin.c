@@ -993,7 +993,7 @@ launch_filtered_thread (GTask *task,
  *
  * Asynchronosuly launches @app, using the .desktop file picked by the @cb.
  * This can help in case multiple versions of the @app are installed
- * in the system (like a Flatpak and RPM versions).
+ * in the system (like a Flatpak and deb versions).
  * Finish the call with gs_plugin_app_launch_filtered_finish().
  *
  * The function also verifies whether the @plugin can handle the @app,

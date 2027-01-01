@@ -46,12 +46,12 @@
  *
  * An app’s origin describes where it _has_ come from. For example, this could
  * be a remote ID for a flatpak repository (such as `flathub-beta`), the ID
- * of an RPM repository (such as `rpmfusion-nonfree`) or `local` for apps
+ * of an apt repository (such as `debian-forky-main`) or `local` for apps
  * installed from a local package file which didn’t come from a repository.
  *
  * An app itself may be of kind %AS_COMPONENT_KIND_REPOSITORY, which means the
  * app represents a software repository — either one on the internet, or a local
- * `.flatpakrepo` or `.repo` file which the user has opened. Semantically, a
+ * `.flatpakrepo` file which the user has opened. Semantically, a
  * repository is one possible origin for an app, although #GsApp’s origin
  * properties don’t point to another #GsApp instance of kind
  * %AS_COMPONENT_KIND_REPOSITORY.
@@ -5218,7 +5218,7 @@ gs_app_dup_origin_ui_internal (GsApp *app,
 		if (packaging_format) {
 			/* TRANSLATORS: the first %s is replaced with an origin name;
 			   the second %s is replaced with the packaging format.
-			   Example string: "Local file (RPM)" */
+			   Example string: "Local file (deb)" */
 			return g_strdup_printf (_("%s (%s)"), origin_str, packaging_format);
 		}
 	}
@@ -5300,7 +5300,7 @@ gs_app_set_origin_ui (GsApp *app,
  * gs_app_get_packaging_format:
  * @app: a #GsApp
  *
- * Gets the packaging format, e.g. 'RPM' or 'Flatpak'.
+ * Gets the packaging format, e.g. 'deb' or 'Flatpak'.
  *
  * Returns: The packaging format
  *
@@ -5355,7 +5355,7 @@ gs_app_get_packaging_format (GsApp *app)
  *
  * Similar to gs_app_get_packaging_format(), but it does not return a newly
  * allocated string and the value is not suitable for the UI. Depending on
- * the plugin, it can be "deb", "flatpak", "package", "RPM", ....
+ * the plugin, it can be "deb", "flatpak", "package", ....
  *
  * Returns: The raw value of the packaging format
  *

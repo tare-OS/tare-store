@@ -454,7 +454,7 @@ update_safety_tile (GsAppContextBar *self)
 				      _("Software developer is verified"));
 
 	/* Unknown permissions (`permissions == NULL`) typically come from non-sandboxed packaging
-	 * systems like RPM or DEB. Telling the user the software has unknown
+	 * systems like deb. Telling the user the software has unknown
 	 * permissions is unhelpful; it’s more relevant to say it’s not
 	 * sandboxed but is (or is not) packaged by a trusted vendor. They will
 	 * have (at least) done some basic checks to make sure the software is

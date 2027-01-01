@@ -112,7 +112,7 @@
     </key>
     <key name="packaging-format-preference" type="as">
       <default>['']</default>
-      <summary>Priority order of packaging formats to prefer, with more important formats listed first. An empty array means the default order. Omitted formats are assumed to be listed last. Example packaging formats are: deb, flatpak, rpm. The formats can be optionally specified with an origin name, divided by a colon, for example 'flatpak:flathub'.</summary>
+      <summary>Priority order of packaging formats to prefer, with more important formats listed first. An empty array means the default order. Omitted formats are assumed to be listed last. Example packaging formats are: deb, flatpak. The formats can be optionally specified with an origin name, divided by a colon, for example 'flatpak:flathub'.</summary>
     </key>
     <key name="flatpak-purge-timestamp" type="x">
       <default>0</default>
