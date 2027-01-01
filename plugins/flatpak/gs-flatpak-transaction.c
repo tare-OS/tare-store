@@ -806,10 +806,11 @@ _transaction_add_new_remote (FlatpakTransaction *transaction,
 			     const char *remote_name,
 			     const char *url)
 {
-	/* additional apps */
+	/* Additional apps. The user agreed to this remote and to the one of the
+	 * runtime: gs_page_install_app() asks before it starts the install. */
 	if (reason == FLATPAK_TRANSACTION_REMOTE_GENERIC_REPO) {
 		g_debug ("configuring %s as new generic remote", url);
-		return TRUE; //FIXME?
+		return TRUE;
 	}
 
 	/* runtime deps always make sense */

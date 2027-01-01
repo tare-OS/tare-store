@@ -4852,13 +4852,93 @@ _txn_abort_on_ready (FlatpakTransaction *transaction)
 	return FALSE;
 }
 
+/* Whether flatpak takes two addresses for the same */
+static gboolean
+remote_urls_equal (const gchar *url1,
+		   const gchar *url2)
+{
+	gsize len1 = strlen (url1);
+	gsize len2 = strlen (url2);
+
+	if (len1 > 0 && url1[len1 - 1] == '/')
+		len1--;
+	if (len2 > 0 && url2[len2 - 1] == '/')
+		len2--;
+	return len1 == len2 && strncmp (url1, url2, len1) == 0;
+}
+
+/**
+ * gs_flatpak_update_new_repositories:
+ * @self: the installation @app goes into
+ * @app: an app made from a .flatpakref
+ * @interactive: whether the user is waiting for this
+ * @cancellable: (nullable): a #GCancellable, or %NULL
+ *
+ * Takes the repositories which are set up in @self out of the list of those
+ * which installing @app adds. Flatpak does not add a repository again when an
+ * enabled one has its address, and a hidden one, which exists for a single
+ * app, does not count: that is removed with its app.
+ *
+ * If the remotes of @self cannot be listed, the list stays as it is: it is
+ * better to ask about a repository too many than about one too few.
+ */
+void
+gs_flatpak_update_new_repositories (GsFlatpak    *self,
+				    GsApp        *app,
+				    gboolean      interactive,
+				    GCancellable *cancellable)
+{
+	GVariant *value = gs_app_get_metadata_variant (app, "GnomeSoftware::NewRepositories");
+	g_autoptr(GPtrArray) xremotes = NULL;
+	g_autoptr(GStrvBuilder) builder = NULL;
+	g_auto(GStrv) urls = NULL;
+	g_auto(GStrv) new_urls = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	if (value == NULL)
+		return;
+	urls = g_variant_dup_strv (value, NULL);
+
+	xremotes = flatpak_installation_list_remotes (gs_flatpak_get_installation (self, interactive),
+						      cancellable, &local_error);
+	if (xremotes == NULL) {
+		g_debug ("failed to list the remotes of %s: %s", gs_flatpak_get_id (self), local_error->message);
+		return;
+	}
+
+	builder = g_strv_builder_new ();
+	for (guint i = 0; urls[i] != NULL; i++) {
+		gboolean found = FALSE;
+
+		for (guint j = 0; j < xremotes->len && !found; j++) {
+			FlatpakRemote *xremote = g_ptr_array_index (xremotes, j);
+			g_autofree gchar *url = flatpak_remote_get_url (xremote);
+
+			found = url != NULL &&
+				!flatpak_remote_get_disabled (xremote) &&
+				!flatpak_remote_get_noenumerate (xremote) &&
+				remote_urls_equal (url, urls[i]);
+		}
+		if (!found)
+			g_strv_builder_add (builder, urls[i]);
+	}
+	new_urls = g_strv_builder_end (builder);
+	gs_flatpak_app_set_new_repositories (app, (const gchar * const *) new_urls);
+}
+
+/* Accepts every repository, as they only go into the temporary installation,
+ * and collects their addresses for the question before the real install. */
 static gboolean
 _txn_add_new_remote (FlatpakTransaction *transaction,
 		     FlatpakTransactionRemoteReason reason,
 		     const char *from_id,
 		     const char *remote_name,
-		     const char *url)
+		     const char *url,
+		     gpointer user_data)
 {
+	GPtrArray *new_urls = user_data;
+
+	g_ptr_array_add (new_urls, g_strdup (url));
 	return TRUE;
 }
 
@@ -4903,6 +4983,9 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 	g_autoptr(XbBuilder) builder = xb_builder_new ();
 	g_autoptr(XbSilo) silo = NULL;
 	g_autoptr(GsSiloHandle) silo_handle = NULL;
+	g_autoptr(GPtrArray) added_urls = g_ptr_array_new_with_free_func (g_free);
+	g_autoptr(GStrvBuilder) new_urls_builder = g_strv_builder_new ();
+	g_auto(GStrv) new_urls = NULL;
 	g_autofree gchar *origin_url = NULL;
 	g_autofree gchar *ref_comment = NULL;
 	g_autofree gchar *ref_description = NULL;
@@ -5000,7 +5083,7 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 	}
 	flatpak_transaction_set_no_interaction (transaction, TRUE);
 	g_signal_connect (transaction, "ready-pre-auth", G_CALLBACK (_txn_abort_on_ready), NULL);
-	g_signal_connect (transaction, "add-new-remote", G_CALLBACK (_txn_add_new_remote), NULL);
+	g_signal_connect (transaction, "add-new-remote", G_CALLBACK (_txn_add_new_remote), added_urls);
 	g_signal_connect (transaction, "choose-remote-for-ref", G_CALLBACK (_txn_choose_remote_for_ref), NULL);
 	ref_file_data = g_bytes_new (contents, len);
 	if (!flatpak_transaction_add_install_flatpakref (transaction, ref_file_data, error)) {
@@ -5142,6 +5225,18 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 		return NULL;
 	}
 	gs_app_set_origin_hostname (app, origin_url);
+
+	/* The repositories the file brings. Flatpak does not tell of the one of
+	 * the app when the file suggests no name for it, so it goes first. */
+	g_strv_builder_add (new_urls_builder, origin_url);
+	for (guint i = 0; i < added_urls->len; i++) {
+		const gchar *url = g_ptr_array_index (added_urls, i);
+
+		if (!remote_urls_equal (url, origin_url))
+			g_strv_builder_add (new_urls_builder, url);
+	}
+	new_urls = g_strv_builder_end (new_urls_builder);
+	gs_flatpak_app_set_new_repositories (app, (const gchar * const *) new_urls);
 
 	/* get the new appstream data (nonfatal for failure) */
 	if (!gs_flatpak_refresh_appstream_remote (self, remote_name, interactive,

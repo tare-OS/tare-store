@@ -122,6 +122,11 @@ gboolean	gs_flatpak_add_repository_app	(GsFlatpak		*self,
 						 gboolean		 interactive,
 						 GCancellable		*cancellable,
 						 GError			**error);
+void		 gs_flatpak_update_new_repositories
+						(GsFlatpak		*self,
+						 GsApp			*app,
+						 gboolean		 interactive,
+						 GCancellable		*cancellable);
 GsApp		*gs_flatpak_file_to_app_ref	(GsFlatpak		*self,
 						 GFile			*file,
 						 gboolean		 unrefined,

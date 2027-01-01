@@ -1,0 +1,48 @@
+# F81: install an app from a .flatpakref, with the real Flatpak plugin. The
+# file brings a repository of its own, which flatpak adds with the app, and
+# all the other apps in it. The store added it without a word. It asks first,
+# and shows the address, as the file chooses the name of the repository. The
+# repository of the runtime is set up already, so it is not in the question.
+# After Cancel nothing was installed or added, and the page still offers it.
+mark open
+remote --local-filename=@TMP@/chiron.flatpakref
+wait mode=details 20
+wait details.stack=ready 20
+wait jobs=0 20
+
+mark ask
+click details.install
+wait dialog=true 5
+sleep 300
+
+mark cancel
+click alert.cancel
+wait dialog=false 5
+sleep 500
+
+mark agree
+click details.install
+wait dialog=true 5
+sleep 300
+click alert.install
+wait details.app.state=installed 20
+wait jobs=0 20
+sleep 500
+quit
+
+[expect]
+eventually alert.heading~Repository @ask
+eventually alert.body~/app-with-runtime/repo @ask
+never alert.body~/only-runtime/repo @ask
+never details.app.state=installing @ask
+count job-added:GsPluginJobInstallApps @ask == 0
+count job-added:GsPluginJobInstallApps @cancel == 0
+eventually details.buttons~install @cancel
+count job-added:GsPluginJobInstallApps @agree == 1
+eventually details.app.state=installed @agree
+count toast == 0
+
+[flatpak]
+remote=only-runtime
+installed=org.test.Runtime
+flatpakref=app-with-runtime

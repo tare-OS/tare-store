@@ -166,6 +166,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   and the host of the catalogue with an app of that name, so a Calculator
   from elsewhere read "debian-forky-main • deb.debian.org". This is so for
   one installed from a file too, once it is installed.
+- A `.flatpakref` file brings sources: the one of its app, and the one of the
+  runtime. The store added them with the app and did not say so. It asks
+  before the install starts, and shows the address of each source which is
+  not set up yet, as a file can call its source "flathub".
 - The safety dialog shows the name of a source, a licence and a package
   name as they are written. It took them for markup, so a name with "&" left
   its row empty, and one with tags could show a link there.

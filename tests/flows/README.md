@@ -101,7 +101,7 @@ Steps:
 | `extras <mode> <resource>…` | open the extras page for what provides the resources, as another application asks over D-Bus: `extras install-mime-types text/x-flow` |
 | `details <id>` | open the details page of an app: from its row or tile when the search or category page shows one, else from a search for the ID |
 | `back` | go back, as the back button does |
-| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.safety` (the safety tile, which opens the safety dialog), `alert.cancel` (closes the alert over the window, as its Cancel does), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
+| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.safety` (the safety tile, which opens the safety dialog), `alert.cancel` (closes the alert over the window, as its Cancel does), `alert.<response>` (another button of that alert, such as `alert.install`), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
 | `auto-confirm on\|off`, `confirm` | answer every (or the next) uninstall dialog |
 | `wait <predicate> [seconds]` | wait until the predicate holds (default 10 s) |
 | `sleep <ms>` | wait for a while |
@@ -300,6 +300,10 @@ flatpak can never download.
 empty to the catalogue of the remote, as it was downloaded.
 `bundle=<file>` installs a bundle of `plugins/flatpak/tests`, such as
 `chiron.flatpak`, before the application starts.
+`flatpakref=<name>` writes a `chiron.flatpakref` whose app is in another
+test repository, such as `app-with-runtime`, and whose runtime is in the
+one of `remote=`. The script names it `@TMP@/chiron.flatpakref`: `@TMP@`
+is the directory of the run.
 
 The flows
 ---------

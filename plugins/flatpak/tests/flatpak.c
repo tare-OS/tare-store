@@ -124,6 +124,24 @@ gs_flatpak_test_write_ref_file (const gchar *filename, const gchar *url, const g
 	return g_file_set_contents (path, str->str, -1, error);
 }
 
+/* Checks which repositories the store says that installing @app adds; %NULL
+ * for none */
+static void
+gs_flatpak_test_assert_new_repositories (GsApp *app, const gchar *url1, const gchar *url2)
+{
+	GVariant *value = gs_app_get_metadata_variant (app, "GnomeSoftware::NewRepositories");
+	const gchar *expected[] = { url1, url2, NULL };
+	g_autofree const gchar **urls = NULL;
+
+	if (url1 == NULL) {
+		g_assert_null (value);
+		return;
+	}
+	g_assert_nonnull (value);
+	urls = g_variant_get_strv (value, NULL);
+	g_assert_cmpstrv (urls, expected);
+}
+
 /* create duplicate file as if downloaded in firefox */
 static void
 gs_plugins_flatpak_repo_non_ascii_func (GsPluginLoader *plugin_loader)
@@ -792,6 +810,7 @@ gs_plugins_flatpak_runtime_repo_func (GsPluginLoader *plugin_loader)
 	g_autofree gchar *testdir2 = NULL;
 	g_autofree gchar *testdir2_repourl = NULL;
 	g_autofree gchar *testdir = NULL;
+	g_autofree gchar *testdir_repourl = NULL;
 	g_autoptr(GError) error = NULL;
 	g_autoptr(GFile) file = NULL;
 	g_autoptr(GMainLoop) loop = g_main_loop_new (NULL, FALSE);
@@ -849,6 +868,10 @@ gs_plugins_flatpak_runtime_repo_func (GsPluginLoader *plugin_loader)
 			"user/flatpak/*/org.test.Chiron/master"));
 	g_assert_true (gs_app_get_local_file (app) != NULL);
 
+	/* installing it adds the repository of the app and the one of the runtime */
+	testdir_repourl = g_strdup_printf ("file://%s/repo", testdir);
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, testdir_repourl);
+
 	/* get runtime */
 	runtime = gs_app_get_runtime (app);
 	g_assert_cmpstr (gs_app_get_unique_id (runtime), ==, "user/flatpak/test/org.test.Runtime/master");
@@ -875,6 +898,10 @@ gs_plugins_flatpak_runtime_repo_func (GsPluginLoader *plugin_loader)
 	gs_test_flush_main_context ();
 	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_INSTALLED);
 	g_assert_cmpint (gs_app_get_state (runtime), ==, GS_APP_STATE_INSTALLED);
+
+	/* the repository of the runtime is there now; the one of the app, which
+	 * has nothing else, goes with the app, and comes back with it */
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, NULL);
 
 	/* check the number of sources */
 	query = gs_app_query_new ("component-kinds", (AsComponentKind[]) { AS_COMPONENT_KIND_REPOSITORY, 0 }, NULL);
@@ -1014,6 +1041,9 @@ gs_plugins_flatpak_runtime_repo_redundant_func (GsPluginLoader *plugin_loader)
 	g_assert_true (as_utils_data_id_equal (gs_app_get_unique_id (app),
 			"user/flatpak/*/org.test.Chiron/master"));
 	g_assert_true (gs_app_get_local_file (app) != NULL);
+
+	/* the repository of the runtime is there already */
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, NULL);
 
 	/* get runtime */
 	runtime = gs_app_get_runtime (app);
@@ -1161,6 +1191,9 @@ gs_plugins_flatpak_broken_remote_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpstr (gs_app_get_description (app), ==, "Long description.");
 	g_assert_cmpstr (gs_app_get_version (app), ==, "1.2.3");
 	g_assert_true (gs_app_get_local_file (app) != NULL);
+
+	/* the app and its runtime are in one repository, which counts once */
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, NULL);
 
 	/* remove source */
 	plugin_job_manage_repository2 = gs_plugin_job_manage_repository_new (app_source, GS_PLUGIN_MANAGE_REPOSITORY_FLAGS_REMOVE);
@@ -1358,6 +1391,9 @@ flatpak_bundle_or_ref_helper (GsPluginLoader *plugin_loader,
 	g_assert_cmpstr (gs_app_get_version (app), ==, "1.2.3");
 	g_assert_cmpstr (gs_app_get_update_version (app), ==, NULL);
 	g_assert_cmpstr (gs_app_get_update_details_markup (app), ==, NULL);
+
+	/* the repository of a .flatpakref is there now, with its other apps */
+	gs_flatpak_test_assert_new_repositories (app, NULL, NULL);
 
 	/* search for the application */
 	keywords[0] = "chiron";

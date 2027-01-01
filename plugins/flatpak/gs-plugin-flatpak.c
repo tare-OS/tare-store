@@ -2160,6 +2160,8 @@ install_apps_thread_cb (GTask        *task,
 			for (guint i = 0; i < gs_app_list_length (list_tmp); i++) {
 				GsApp *app = gs_app_list_index (list_tmp, i);
 				gs_app_set_state_recover (app);
+				/* repositories may have been added before it failed */
+				gs_flatpak_update_new_repositories (flatpak, app, interactive, cancellable);
 			}
 
 			/* Somehow, the app might already be installed. */
@@ -2246,6 +2248,10 @@ install_apps_thread_cb (GTask        *task,
 		for (guint i = 0; i < gs_app_list_length (list_tmp); i++) {
 			GsApp *app = gs_app_list_index (list_tmp, i);
 			g_autofree gchar *ref = NULL;
+
+			/* an app which is installed again from this page adds
+			 * only what is not there by now */
+			gs_flatpak_update_new_repositories (flatpak, app, interactive, cancellable);
 
 			ref = gs_flatpak_app_get_ref_display (app);
 			if (!gs_flatpak_refine_app (flatpak, app,
@@ -2411,6 +2417,7 @@ gs_plugin_flatpak_file_to_app_ref (GsPluginFlatpak        *self,
                                    GError                **error)
 {
 	GsApp *runtime;
+	GsFlatpak *flatpak;
 	g_autofree gchar *ref = NULL;
 	g_autoptr(GsApp) app = NULL;
 	g_autoptr(GsApp) app_tmp = NULL;
@@ -2441,6 +2448,15 @@ gs_plugin_flatpak_file_to_app_ref (GsPluginFlatpak        *self,
 		return NULL;
 
 	/* force this to be 'any' scope for installation */
+	gs_app_set_scope (app, AS_COMPONENT_SCOPE_UNKNOWN);
+
+	/* The temporary installation has no remotes, so every repository was new
+	 * to it. Look at the installation which the install job would choose, and
+	 * leave the choice to that job. */
+	gs_plugin_flatpak_ensure_scope (GS_PLUGIN (self), app);
+	flatpak = gs_plugin_flatpak_get_handler (self, app);
+	if (flatpak != NULL)
+		gs_flatpak_update_new_repositories (flatpak, app, interactive, cancellable);
 	gs_app_set_scope (app, AS_COMPONENT_SCOPE_UNKNOWN);
 
 	/* do we have a system runtime available */

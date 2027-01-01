@@ -86,8 +86,11 @@ flatpak_key () {
 # summary, which flatpak can never download data for. component_without_id=
 # adds a component of that name, without an ID, to the catalogue of "test".
 # bundle= is a bundle of plugins/flatpak/tests which is installed as well.
+# flatpakref= names another of the test repositories: the file
+# @TMP@/chiron.flatpakref is of org.test.Chiron in it, suggests the name
+# "extra" for it, and has the runtime in the remote "test".
 setup_flatpak () {
-	local flow=$1 tmp=$2 remote without_summary without_id catalogue id bundle
+	local flow=$1 tmp=$2 remote without_summary without_id catalogue id bundle ref
 	remote=$(flatpak_key "$flow" remote)
 	tar -C "$tmp" -xzf "$here/../../plugins/flatpak/tests/flatpakrepos.tar.gz" "$remote/repo" || return 1
 
@@ -121,6 +124,21 @@ setup_flatpak () {
 	bundle=$(flatpak_key "$flow" bundle)
 	if [ -n "$bundle" ]; then
 		flatpak --user install --noninteractive --bundle "$here/../../plugins/flatpak/tests/$bundle" || return 1
+	fi
+	ref=$(flatpak_key "$flow" flatpakref)
+	if [ -n "$ref" ]; then
+		tar -C "$tmp" -xzf "$here/../../plugins/flatpak/tests/flatpakrepos.tar.gz" "$ref/repo" || return 1
+		printf '[Flatpak Repo]\nTitle=Runtimes\nUrl=%s\n' "file://$tmp/$remote/repo" >"$tmp/runtimes.flatpakrepo"
+		cat >"$tmp/chiron.flatpakref" <<-EOF
+		[Flatpak Ref]
+		Title=Chiron
+		Name=org.test.Chiron
+		Branch=master
+		Url=file://$tmp/$ref/repo
+		SuggestRemoteName=extra
+		RuntimeRepo=file://$tmp/runtimes.flatpakrepo
+		IsRuntime=false
+		EOF
 	fi
 
 	export GS_TEST_FLATPAK_METADATA_DELAY_MS GS_TEST_FLATPAK_LIST_DELAY_MS GS_TEST_FLATPAK_INSTALL_TAIL_MS
@@ -173,6 +191,11 @@ run_one () {
 		export GNOME_SOFTWARE_PLUGINS_ALLOWLIST=appstream,dummy-catalog,generic-updates,hardcoded-blocklist,os-release,provenance,provenance-license
 	fi
 	export GS_UI_TRACE=$log/$name.jsonl GS_UI_SCRIPT=$flow
+	# a script which names the directory of this run is run from there
+	if grep -q '^[^#]*@TMP@' "$flow"; then
+		sed "s|@TMP@|$tmp|g" "$flow" >"$tmp/script.flow"
+		GS_UI_SCRIPT=$tmp/script.flow
+	fi
 	unset GS_TEST_DUMMY_ENABLE G_MESSAGES_DEBUG http_proxy https_proxy HTTP_PROXY HTTPS_PROXY
 
 	timeout -s ABRT "$(awk "BEGIN { print int(120 * ${FLOW_TIME_SCALE:-1}) }")" \

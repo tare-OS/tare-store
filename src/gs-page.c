@@ -415,6 +415,14 @@ gs_page_install_app (GsPage *page,
 	helper->cancellable = (cancellable != NULL) ? g_object_ref (cancellable) : NULL;
 	helper->interaction = interaction;
 
+	/* the file the app is from brings repositories which are not set up */
+	if (gs_app_get_metadata_variant (app, "GnomeSoftware::NewRepositories") != NULL) {
+		gs_app_notify_new_repositories (app, GTK_WIDGET (page),
+						G_CALLBACK (gs_page_notify_unavailable_response_cb),
+						g_steal_pointer (&helper));
+		return;
+	}
+
 	gs_page_notify_unavailable_response_cb (NULL, NULL, g_steal_pointer (&helper));
 }
 

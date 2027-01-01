@@ -327,6 +327,81 @@ gs_app_notify_unavailable (GsApp     *app,
 	adw_dialog_present (dialog, parent);
 }
 
+/* Returns @url as text which cannot be taken for another address: without a
+ * user name, as in "https://flathub.org@example.org/", and with everything
+ * encoded which is not plain ASCII, such as a character which turns the order
+ * of the next ones around. */
+static gchar *
+dup_plain_url (const gchar *url)
+{
+	g_autoptr(GUri) uri = g_uri_parse (url, G_URI_FLAGS_ENCODED | G_URI_FLAGS_PARSE_RELAXED, NULL);
+
+	if (uri == NULL)
+		return g_strescape (url, NULL);
+	return g_uri_to_string_partial (uri, G_URI_HIDE_USERINFO);
+}
+
+/**
+ * gs_app_notify_new_repositories:
+ * @app: a #GsApp whose install adds repositories, which its metadata
+ *   `GnomeSoftware::NewRepositories` has the addresses of
+ * @parent: a widget of the window to ask in
+ * @response_func: (scope call): handler of the response, which is `install`
+ *   or `cancel`
+ * @user_data: data for @response_func
+ *
+ * Asks whether to add the repositories which the file @app is from brings. It
+ * shows their addresses and not their names, as a file can give any name to
+ * its repository.
+ */
+void
+gs_app_notify_new_repositories (GsApp     *app,
+                                GtkWidget *parent,
+                                GCallback  response_func,
+                                gpointer   user_data)
+{
+	GVariant *value = gs_app_get_metadata_variant (app, "GnomeSoftware::NewRepositories");
+	g_autofree const gchar **urls = g_variant_get_strv (value, NULL);
+	guint n_urls = g_strv_length ((gchar **) urls);
+	const gchar *name = gs_app_get_name (app);
+	g_autoptr(GString) body = g_string_new (NULL);
+	AdwDialog *dialog;
+
+	g_string_append_printf (body,
+				/* TRANSLATORS: the replacement is the name of an app.
+				 * The addresses of the repositories follow */
+				ngettext ("Installing %s also adds this software repository:",
+					  "Installing %s also adds these software repositories:",
+					  n_urls),
+				name != NULL ? name : gs_app_get_id (app));
+	/* an address may take several lines, so an empty one sets them apart */
+	for (guint i = 0; i < n_urls; i++) {
+		g_autofree gchar *url = dup_plain_url (urls[i]);
+		g_string_append_printf (body, "\n\n%s", url);
+	}
+	g_string_append (body, "\n\n");
+	g_string_append (body,
+			 _("A software repository provides updates, and can offer other apps. "
+			   "Only continue if you trust where it comes from."));
+
+	/* the body is plain text: the names and addresses are the file's */
+	dialog = adw_alert_dialog_new (ngettext ("Add Software Repository?",
+						 "Add Software Repositories?",
+						 n_urls),
+				       body->str);
+
+	adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
+					"cancel",  _("_Cancel"),
+					/* TRANSLATORS: button text: adds the software
+					 * repositories and installs the app */
+					"install", _("Add and _Install"),
+					NULL);
+	adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
+
+	g_signal_connect (dialog, "response", response_func, user_data);
+	adw_dialog_present (dialog, parent);
+}
+
 static void
 gs_utils_widget_css_parsing_error_cb (GtkCssProvider *provider,
 				      GtkCssSection *section,

@@ -32,12 +32,6 @@ defect to patch.
 
 ## Comments in the code: fix these
 
-- A `.flatpakref` adds its source without asking.
-  `_transaction_add_new_remote()`
-  (`plugins/flatpak/gs-flatpak-transaction.c:812`) accepts every new
-  source. The notice "Software Repository Included" needs the state
-  `AVAILABLE_LOCAL`, and the app of a `.flatpakref` gets `AVAILABLE`, so it
-  probably never shows. Read in the code, not seen in the store.
 - `gs_download_file_async()` (`lib/gs-download-utils.c:945`) makes the
   folder and reads the old ETag synchronously. The page calls it on the main
   thread for the videos among the screenshots.

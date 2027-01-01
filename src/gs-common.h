@@ -33,6 +33,10 @@ void     gs_app_notify_unavailable  	(GsApp          *app,
                                   	 GtkWidget      *parent,
                                   	 GCallback       callback,
                                   	 gpointer        user_data);
+void	 gs_app_notify_new_repositories	(GsApp		*app,
+					 GtkWidget	*parent,
+					 GCallback	 response_func,
+					 gpointer	 user_data);
 
 void		 gs_utils_widget_set_css	(GtkWidget	*widget,
 						 GtkCssProvider	**provider,

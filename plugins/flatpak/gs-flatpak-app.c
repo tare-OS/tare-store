@@ -153,6 +153,22 @@ gs_flatpak_app_set_repo_url (GsApp *app, const gchar *val)
 	gs_app_set_metadata (app, "flatpak::RepoUrl", val);
 }
 
+/* Sets the addresses of the repositories which installing @app adds to those
+ * which are set up, for gs_page_install_app() to ask about; %NULL or none if
+ * it adds none. */
+void
+gs_flatpak_app_set_new_repositories (GsApp *app, const gchar * const *urls)
+{
+	g_autoptr(GVariant) value = NULL;
+
+	/* a value is only ever set where there is none */
+	gs_app_set_metadata_variant (app, "GnomeSoftware::NewRepositories", NULL);
+	if (urls == NULL || urls[0] == NULL)
+		return;
+	value = g_variant_ref_sink (g_variant_new_strv (urls, -1));
+	gs_app_set_metadata_variant (app, "GnomeSoftware::NewRepositories", value);
+}
+
 GsApp *
 gs_flatpak_app_new (const gchar *id)
 {

@@ -3193,6 +3193,24 @@ gs_shell_describe_all_ui (GsShell     *self,
 		gs_shell_describe_page_ui (self, modes[i], builder);
 }
 
+/* The button of an alert with this label; the alert has one set of buttons in
+ * a row and one in a column, and shows one of them */
+static GtkWidget *
+find_alert_button (GtkWidget   *widget,
+                   const gchar *label)
+{
+	if (GTK_IS_BUTTON (widget) && gtk_widget_get_mapped (widget) &&
+	    g_strcmp0 (gtk_button_get_label (GTK_BUTTON (widget)), label) == 0)
+		return widget;
+
+	for (GtkWidget *child = gtk_widget_get_first_child (widget); child != NULL; child = gtk_widget_get_next_sibling (child)) {
+		GtkWidget *found = find_alert_button (child, label);
+		if (found != NULL)
+			return found;
+	}
+	return NULL;
+}
+
 /* Clicks a button of the visible page, as long as a user could */
 gboolean
 gs_shell_click_ui (GsShell     *self,
@@ -3202,14 +3220,22 @@ gs_shell_click_ui (GsShell     *self,
 	GsShellMode mode = gs_shell_get_mode (self);
 
 	/* "alert.cancel": the alert over the window, closed as its Cancel
-	 * closes it */
+	 * closes it. "alert.<response>": another of its buttons. */
 	if (g_strcmp0 (page, "alert") == 0) {
 		AdwDialog *dialog = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (self));
+		GtkWidget *widget;
 
-		if (dialog == NULL || !ADW_IS_ALERT_DIALOG (dialog) || g_strcmp0 (button, "cancel") != 0)
+		if (dialog == NULL || !ADW_IS_ALERT_DIALOG (dialog))
 			return FALSE;
-		adw_dialog_close (dialog);
-		return TRUE;
+		if (g_strcmp0 (button, "cancel") == 0) {
+			adw_dialog_close (dialog);
+			return TRUE;
+		}
+		if (!adw_alert_dialog_has_response (ADW_ALERT_DIALOG (dialog), button))
+			return FALSE;
+		widget = find_alert_button (GTK_WIDGET (dialog),
+					    adw_alert_dialog_get_response_label (ADW_ALERT_DIALOG (dialog), button));
+		return widget != NULL && gs_ui_trace_click (widget);
 	}
 
 	if (g_strcmp0 (page, page_name[mode]) != 0)

@@ -60,5 +60,7 @@ const gchar		*gs_flatpak_app_get_main_app_ref_name	(GsApp		*app);
 void			 gs_flatpak_app_set_repo_filter		(GsApp		*app,
 								 const gchar	*filter);
 const gchar		*gs_flatpak_app_get_repo_filter		(GsApp		*app);
+void			 gs_flatpak_app_set_new_repositories	(GsApp			*app,
+								 const gchar * const	*urls);
 
 G_END_DECLS
