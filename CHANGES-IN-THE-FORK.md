@@ -34,6 +34,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   (`fedora-pkgdb-collections`), Endless's updater (`eos-updater`), openSUSE's
   release list, Snap and systemd-sysupdate, with their build options, tests
   and packaging.
+- Removed the search for a language pack at each check for updates, which
+  only the plugin for Fedora's language packs answered.
 - Removed what was left of Snap in the store: its row in the list of an
   app's sources, its icon and name as a packaging format, and the check
   that kept a snap's launcher from opening for a Debian package.

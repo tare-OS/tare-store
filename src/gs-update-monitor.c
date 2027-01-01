@@ -12,7 +12,6 @@
 
 #include <string.h>
 #include <glib/gi18n.h>
-#include <locale.h>
 
 #include "gs-update-monitor.h"
 #include "gs-common.h"
@@ -91,32 +90,6 @@ download_updates_data_free (DownloadUpdatesData *data)
 }
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(DownloadUpdatesData, download_updates_data_free);
-
-typedef struct {
-	GsUpdateMonitor		*monitor;
-	GsApp			*app;
-} WithAppData;
-
-static WithAppData *
-with_app_data_new (GsUpdateMonitor	*monitor,
-		   GsApp		*app)
-{
-	WithAppData *data;
-	data = g_slice_new0 (WithAppData);
-	data->monitor = g_object_ref (monitor);
-	data->app = g_object_ref (app);
-	return data;
-}
-
-static void
-with_app_data_free (WithAppData *data)
-{
-	g_clear_object (&data->monitor);
-	g_clear_object (&data->app);
-	g_slice_free (WithAppData, data);
-}
-
-G_DEFINE_AUTOPTR_CLEANUP_FUNC(WithAppData, with_app_data_free);
 
 static void
 check_updates_kind (GsAppList *apps,
@@ -905,92 +878,6 @@ refresh_cache_finished_cb (GObject *object,
 	get_updates (monitor, g_date_time_to_unix (now));
 }
 
-static void
-install_language_pack_cb (GObject *object, GAsyncResult *res, gpointer data)
-{
-	g_autoptr(GError) error = NULL;
-	g_autoptr(WithAppData) with_app_data = data;
-
-	if (!gs_plugin_loader_job_process_finish (GS_PLUGIN_LOADER (object), res, NULL, &error)) {
-		if (!g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) &&
-		    !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			g_debug ("failed to install language pack: %s", error->message);
-		return;
-	} else {
-		g_debug ("language pack for %s installed",
-			 gs_app_get_name (with_app_data->app));
-	}
-}
-
-static void
-get_language_pack_cb (GObject *object, GAsyncResult *res, gpointer data)
-{
-	GsUpdateMonitor *monitor = GS_UPDATE_MONITOR (data);
-	GsApp *app;
-	g_autoptr(GError) error = NULL;
-	g_autoptr(GsPluginJobListApps) list_apps_job = NULL;
-	GsAppList *app_list;
-
-	if (!gs_plugin_loader_job_process_finish (GS_PLUGIN_LOADER (object), res, (GsPluginJob **) &list_apps_job, &error)) {
-		if (!g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) &&
-		    !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			g_debug ("failed to find language pack: %s", error->message);
-		return;
-	}
-
-	app_list = gs_plugin_job_list_apps_get_result_list (list_apps_job);
-
-	/* none found */
-	if (gs_app_list_length (app_list) == 0) {
-		g_debug ("no language pack found");
-		return;
-	} else if (gs_app_list_length (app_list) > 1) {
-		g_debug ("More than one language pack found. GsUpdateMonitor currently only supports installing one.");
-	}
-
-	/* there should be one langpack for a given locale */
-	app = gs_app_list_index (app_list, 0);
-	if (!gs_app_is_installed (app)) {
-		WithAppData *with_app_data;
-		g_autoptr(GsPluginJob) plugin_job = NULL;
-
-		with_app_data = with_app_data_new (monitor, app);
-
-		plugin_job = gs_plugin_job_install_apps_new (app_list,
-							     GS_PLUGIN_INSTALL_APPS_FLAGS_NONE);
-		gs_plugin_loader_job_process_async (monitor->plugin_loader,
-						    plugin_job,
-						    monitor->update_cancellable,
-						    install_language_pack_cb,
-						    with_app_data);
-	}
-}
-
-/*
- * determines active locale and looks for langpacks
- * installs located language pack, if not already
- */
-static void
-check_language_pack (GsUpdateMonitor *monitor) {
-
-	const gchar *locale;
-	g_autoptr(GsAppQuery) query = NULL;
-	g_autoptr(GsPluginJob) plugin_job = NULL;
-
-	locale = setlocale (LC_MESSAGES, NULL);
-
-	query = gs_app_query_new ("is-langpack-for-locale", locale,
-				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
-				  NULL);
-	plugin_job = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);
-
-	gs_plugin_loader_job_process_async (monitor->plugin_loader,
-					    plugin_job,
-					    monitor->update_cancellable,
-					    get_language_pack_cb,
-					    monitor);
-}
-
 /*
  * sets a random delay hour in [0, 6) for daily update check
  */
@@ -1114,10 +1001,7 @@ check_updates (GsUpdateMonitor *monitor)
 		}
 	}
 
-	if (can_download) {
-		/* check for language pack */
-		check_language_pack (monitor);
-	} else {
+	if (!can_download) {
 		/* will notify about outdated updates when needed, not always */
 		notify_about_pending_updates (monitor, NULL, FALSE);
 		return;

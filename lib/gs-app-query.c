@@ -145,7 +145,6 @@ struct _GsAppQuery
 	GsAppQueryTristate is_historical_update;
 	/* This is guaranteed to either be %NULL, or a non-empty array */
 	AsComponentKind *component_kinds;  /* (owned) (nullable) (array zero-terminated=1) */
-	gchar *is_langpack_for_locale;  /* (nullable) (owned) */
 };
 
 G_DEFINE_TYPE (GsAppQuery, gs_app_query, G_TYPE_OBJECT)
@@ -175,10 +174,9 @@ typedef enum {
 	PROP_IS_FOR_UPDATE,
 	PROP_IS_HISTORICAL_UPDATE,
 	PROP_COMPONENT_KINDS,
-	PROP_IS_LANGPACK_FOR_LOCALE,
 } GsAppQueryProperty;
 
-static GParamSpec *props[PROP_IS_LANGPACK_FOR_LOCALE + 1] = { NULL, };
+static GParamSpec *props[PROP_COMPONENT_KINDS + 1] = { NULL, };
 
 static gchar **
 gs_app_query_sanitize_keywords (const gchar * const *terms)
@@ -370,11 +368,6 @@ gs_app_query_set_property (GObject      *object,
 			g_clear_pointer (&self->component_kinds, g_free);
 
 		break;
-	case PROP_IS_LANGPACK_FOR_LOCALE:
-		/* Construct only. */
-		g_assert (self->is_langpack_for_locale == NULL);
-		self->is_langpack_for_locale = g_value_dup_string (value);
-		break;
 	default:
 		G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
 		break;
@@ -413,7 +406,6 @@ gs_app_query_finalize (GObject *object)
 	g_clear_pointer (&self->keywords, g_strfreev);
 	g_clear_pointer (&self->provides_tag, g_free);
 	g_clear_pointer (&self->component_kinds, g_free);
-	g_clear_pointer (&self->is_langpack_for_locale, g_free);
 
 	G_OBJECT_CLASS (gs_app_query_parent_class)->finalize (object);
 }
@@ -845,35 +837,6 @@ gs_app_query_class_init (GsAppQueryClass *klass)
 				    G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY |
 				    G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
-	/**
-	 * GsAppQuery:is-langpack-for-locale: (nullable)
-	 *
-	 * A locale to match against.
-	 *
-	 * If this is non-%NULL, only apps which provide a system language pack
-	 * for the given locale are returned.
-	 *
-	 * If this is %NULL, apps are not filtered by being a langpack.
-	 *
-	 * The locale is in the form as documented in
-	 * [`setlocale(3)`](man:setlocale(3)):
-	 *
-	 * ```
-	 * language[_territory][.codeset][@modifier]
-	 * ```
-	 *
-	 * e.g. `ja_JP.UTF-8` or `en_GB.iso88591` or `uz_UZ.utf8@cyrillic` or
-	 * `de_DE@euro`.
-	 *
-	 * Since: 49
-	 */
-	props[PROP_IS_LANGPACK_FOR_LOCALE] =
-		g_param_spec_string ("is-langpack-for-locale", "Is Langpack for Locale",
-				     "A locale to match against",
-				     NULL,
-				     G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY |
-				     G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-
 	g_object_class_install_properties (object_class, G_N_ELEMENTS (props), props);
 }
 
@@ -1072,8 +1035,6 @@ gs_app_query_get_n_properties_set (GsAppQuery *self)
 	if (self->is_historical_update != GS_APP_QUERY_TRISTATE_UNSET)
 		n++;
 	if (self->component_kinds != NULL)
-		n++;
-	if (self->is_langpack_for_locale != NULL)
 		n++;
 
 	return n;
@@ -1331,24 +1292,6 @@ gs_app_query_get_component_kinds (GsAppQuery *self)
 	return self->component_kinds;
 }
 
-/**
- * gs_app_query_get_is_langpack_for_locale:
- * @self: a #GsAppQuery
- *
- * Get the value of #GsAppQuery:is-langpack-for-locale.
- *
- * Returns: (nullable): a locale to filter for langpacks with, or %NULL to
- *   not filter
- * Since: 49
- */
-const gchar *
-gs_app_query_get_is_langpack_for_locale (GsAppQuery *self)
-{
-	g_return_val_if_fail (GS_IS_APP_QUERY (self), NULL);
-
-	return self->is_langpack_for_locale;
-}
-
 /* The characters a value in a key keeps as they are; the separators of
  * the key (';', '=', ',' and '/') and '%' are escaped. */
 #define KEY_VALUE_ALLOWED "!$&'()*+:@"
@@ -1491,7 +1434,6 @@ gs_app_query_dup_key_at (GsAppQuery *self,
 			g_string_append (key, as_component_kind_to_string (self->component_kinds[i]));
 		}
 	}
-	key_append_string (key, "is-langpack-for-locale", self->is_langpack_for_locale);
 	if (self->license_type != GS_APP_QUERY_LICENSE_ANY)
 		key_append_uint (key, "license-type", self->license_type);
 	if (self->developer_verified_type != GS_APP_QUERY_DEVELOPER_VERIFIED_ANY)

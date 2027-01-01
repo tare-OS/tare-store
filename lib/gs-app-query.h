@@ -157,7 +157,6 @@ GsAppQueryTristate	 gs_app_query_get_is_for_update	 (GsAppQuery *self);
 GsAppQueryTristate	 gs_app_query_get_is_historical_update
 							 (GsAppQuery *self);
 const AsComponentKind	*gs_app_query_get_component_kinds (GsAppQuery *self);
-const gchar		*gs_app_query_get_is_langpack_for_locale (GsAppQuery *self);
 
 gchar			*gs_app_query_dup_key		 (GsAppQuery *self);
 gchar			*gs_app_query_dup_key_at	 (GsAppQuery *self,
