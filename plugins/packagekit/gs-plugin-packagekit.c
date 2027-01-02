@@ -914,6 +914,7 @@ install_apps_remote_cb (GObject      *source_object,
 	GCancellable *cancellable = g_task_get_cancellable (task);
 	InstallAppsData *data = g_task_get_task_data (task);
 	gboolean interactive = (data->flags & GS_PLUGIN_INSTALL_APPS_FLAGS_INTERACTIVE);
+	gboolean needs_reboot;
 	g_autoptr(PkResults) results = NULL;
 	g_autoptr(GError) local_error = NULL;
 
@@ -946,8 +947,14 @@ install_apps_remote_cb (GObject      *source_object,
 		return;
 	}
 
+	needs_reboot = gs_plugin_packagekit_results_need_reboot (results);
+
 	for (guint i = 0; i < gs_app_list_length (data->remote_apps_to_install); i++) {
 		GsApp *app = gs_app_list_index (data->remote_apps_to_install, i);
+
+		/* before the state, which is what the pages wait for */
+		if (needs_reboot)
+			gs_app_add_quirk (app, GS_APP_QUIRK_NEEDS_REBOOT);
 
 		gs_app_set_state (app, GS_APP_STATE_INSTALLED);
 
@@ -969,6 +976,7 @@ install_apps_local_cb (GObject      *source_object,
 	GCancellable *cancellable = g_task_get_cancellable (task);
 	InstallAppsData *data = g_task_get_task_data (task);
 	gboolean interactive = (data->flags & GS_PLUGIN_INSTALL_APPS_FLAGS_INTERACTIVE);
+	gboolean needs_reboot;
 	g_autoptr(PkResults) results = NULL;
 	g_autoptr(GError) local_error = NULL;
 
@@ -1001,8 +1009,14 @@ install_apps_local_cb (GObject      *source_object,
 		return;
 	}
 
+	needs_reboot = gs_plugin_packagekit_results_need_reboot (results);
+
 	for (guint i = 0; i < gs_app_list_length (data->local_apps_to_install); i++) {
 		GsApp *app = gs_app_list_index (data->local_apps_to_install, i);
+
+		/* before the state, which is what the pages wait for */
+		if (needs_reboot)
+			gs_app_add_quirk (app, GS_APP_QUIRK_NEEDS_REBOOT);
 
 		/* state is known */
 		gs_app_set_state (app, GS_APP_STATE_INSTALLED);

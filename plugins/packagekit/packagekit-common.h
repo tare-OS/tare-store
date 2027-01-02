@@ -24,6 +24,7 @@ gboolean	gs_plugin_packagekit_error_convert		(GError		**error,
 gboolean	gs_plugin_packagekit_results_valid		(PkResults	*results,
 								 GCancellable	*check_cancellable,
 								 GError		**error);
+gboolean	gs_plugin_packagekit_results_need_reboot	(PkResults	*results);
 void		gs_plugin_packagekit_resolve_packages_app	(GsPlugin *plugin,
 								 GPtrArray *packages,
 								 GsApp *app);

@@ -113,6 +113,31 @@ gs_plugin_packagekit_error_convert (GError **error,
 	return TRUE;
 }
 
+/* Whether the transaction @results are of left something which only a
+ * restart of the computer finishes, such as a kernel module built for a
+ * driver. PackageKit's "worst" of the restarts is not asked: it ranks a
+ * restart of the session for security above one of the system. */
+gboolean
+gs_plugin_packagekit_results_need_reboot (PkResults *results)
+{
+	g_autoptr(GPtrArray) array = NULL;
+
+	g_return_val_if_fail (PK_IS_RESULTS (results), FALSE);
+
+	array = pk_results_get_require_restart_array (results);
+	for (guint i = 0; array != NULL && i < array->len; i++) {
+		PkRequireRestart *item = g_ptr_array_index (array, i);
+		PkRestartEnum restart = PK_RESTART_ENUM_UNKNOWN;
+
+		g_object_get (item, "restart", &restart, NULL);
+		if (restart == PK_RESTART_ENUM_SYSTEM ||
+		    restart == PK_RESTART_ENUM_SECURITY_SYSTEM)
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
 gboolean
 gs_plugin_packagekit_results_valid (PkResults *results,
 				    GCancellable *check_cancellable,

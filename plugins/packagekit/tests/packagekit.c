@@ -679,6 +679,49 @@ gs_plugins_packagekit_unsourced_func (void)
 	g_assert_false (gs_packagekit_apt_hosts_app_is_unsourced (NULL, app_file));
 }
 
+static void
+add_require_restart (PkResults     *results,
+		     PkRestartEnum  restart)
+{
+	g_autoptr(PkRequireRestart) item = pk_require_restart_new ();
+
+	g_object_set (item,
+		      "restart", restart,
+		      "package-id", "hello;2.12-1;amd64;debian-testing-main",
+		      NULL);
+	g_assert_true (pk_results_add_require_restart (results, item));
+}
+
+/* The apt backend says that the computer has to be restarted when a package
+ * wrote /run/reboot-required as it was installed, and the plugin dropped it:
+ * a driver was installed and the store said that it was ready. Only a restart
+ * of the computer counts, and PackageKit's own "worst" would hide one behind
+ * a restart of the session for security. */
+static void
+gs_plugins_packagekit_need_reboot_func (void)
+{
+	g_autoptr(PkResults) results_none = pk_results_new ();
+	g_autoptr(PkResults) results_session = pk_results_new ();
+	g_autoptr(PkResults) results_system = pk_results_new ();
+	g_autoptr(PkResults) results_mixed = pk_results_new ();
+
+	g_assert_false (gs_plugin_packagekit_results_need_reboot (results_none));
+
+	add_require_restart (results_session, PK_RESTART_ENUM_NONE);
+	add_require_restart (results_session, PK_RESTART_ENUM_APPLICATION);
+	add_require_restart (results_session, PK_RESTART_ENUM_SESSION);
+	add_require_restart (results_session, PK_RESTART_ENUM_SECURITY_SESSION);
+	g_assert_false (gs_plugin_packagekit_results_need_reboot (results_session));
+
+	add_require_restart (results_system, PK_RESTART_ENUM_SECURITY_SYSTEM);
+	g_assert_true (gs_plugin_packagekit_results_need_reboot (results_system));
+
+	add_require_restart (results_mixed, PK_RESTART_ENUM_SYSTEM);
+	add_require_restart (results_mixed, PK_RESTART_ENUM_SECURITY_SESSION);
+	g_assert_cmpint (pk_results_get_require_restart_worst (results_mixed), ==, PK_RESTART_ENUM_SECURITY_SESSION);
+	g_assert_true (gs_plugin_packagekit_results_need_reboot (results_mixed));
+}
+
 /* A plugin which does nothing, as the helper needs one */
 typedef struct {
 	GsPlugin parent;
@@ -1155,6 +1198,8 @@ main (int argc, char **argv)
 			 gs_plugins_packagekit_apt_verified_maintainer_func);
 	g_test_add_func ("/gnome-software/plugins/packagekit/unsourced",
 			 gs_plugins_packagekit_unsourced_func);
+	g_test_add_func ("/gnome-software/plugins/packagekit/need-reboot",
+			 gs_plugins_packagekit_need_reboot_func);
 	g_test_add ("/gnome-software/plugins/packagekit/helper/new-install", HelperFixture, NULL,
 		    helper_fixture_set_up, gs_plugins_packagekit_helper_new_install_func, helper_fixture_tear_down);
 	g_test_add ("/gnome-software/plugins/packagekit/helper/update-percentage", HelperFixture, NULL,

@@ -280,6 +280,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   the others.
 - Several parts of the store can ask for the same new cache folder at once.
   The ones which came second failed, as the folder was there already.
+- A Debian package which needs the computer restarted says so once it is
+  installed: the notification has a Restart button. PackageKit reports it
+  for a package which writes `/run/reboot-required`, such as a driver, and
+  the store ignored it and said that the package was ready.
 
 ## Icons
 
