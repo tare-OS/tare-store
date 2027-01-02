@@ -2023,11 +2023,12 @@ gs_shell_show_event (GsShell *shell, GsPluginEvent *event)
 	job = gs_plugin_event_get_job (event);
 	if (GS_IS_PLUGIN_JOB_REFRESH_METADATA (job))
 		return gs_shell_show_event_refresh (shell, event);
+	/* only a job which doesn't apply the updates is a download: the
+	 * Update button and Update All download and apply in one job */
 	else if (GS_IS_PLUGIN_JOB_UPDATE_APPS (job) &&
-		 !(gs_plugin_job_update_apps_get_flags (GS_PLUGIN_JOB_UPDATE_APPS (job)) & GS_PLUGIN_UPDATE_APPS_FLAGS_NO_DOWNLOAD))
+		 (gs_plugin_job_update_apps_get_flags (GS_PLUGIN_JOB_UPDATE_APPS (job)) & GS_PLUGIN_UPDATE_APPS_FLAGS_NO_APPLY))
 		return gs_shell_show_event_refresh (shell, event);
-	else if (GS_IS_PLUGIN_JOB_UPDATE_APPS (job) &&
-		 !(gs_plugin_job_update_apps_get_flags (GS_PLUGIN_JOB_UPDATE_APPS (job)) & GS_PLUGIN_UPDATE_APPS_FLAGS_NO_APPLY))
+	else if (GS_IS_PLUGIN_JOB_UPDATE_APPS (job))
 		return gs_shell_show_event_update (shell, event);
 	else if (GS_IS_PLUGIN_JOB_INSTALL_APPS (job))
 		return gs_shell_show_event_install (shell, event);

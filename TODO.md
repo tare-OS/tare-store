@@ -66,13 +66,12 @@ Firmware:
 
 Other:
 
-- An update which fails is titled "Unable to download updates", whatever
-  failed. `gs_shell_show_event()` (`src/gs-shell.c`) takes each update job
-  without the flag `NO_DOWNLOAD` for a download, and the Update button and
-  Update All start jobs which download and install. So the titles of
-  `gs_shell_show_event_update()`, such as "Unable to update: low battery",
-  are not shown for them either. It should look for `NO_APPLY` instead. Seen
-  in a flow whose update fails, with the dummy catalogue.
+- A second failure while the notification of a first one is still up can show
+  the first one again. `gs_plugin_loader_get_event_default()`
+  (`lib/gs-plugin-loader.c`) takes any event which is not dismissed, in the
+  order of a hash table, and the notifications stay until they are closed. So
+  the second failure is only shown once the user closes the first. Seen in a
+  flow with two uninstalls which fail: both notifications named the first app.
 - The store does not exit while a call to Flatpak's system helper waits for
   a password. Seen in a run of flow F81.
 - The Create, Develop and Socialize icons of the Explore page have radial
