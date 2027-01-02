@@ -49,6 +49,14 @@ flatpak_tests = {
       '../gs-flatpak-utils.c',
     ],
   },
+  # Includes ../gs-flatpak-transaction.c, to reach its static functions
+  'flatpak-transaction': {
+    'source': [
+      'flatpak-transaction.c',
+      '../gs-flatpak-app.c',
+      '../gs-flatpak-utils.c',
+    ] + flatpak_enums,
+  },
 }
 
 test_env = environment()
@@ -89,6 +97,7 @@ foreach test_name, extra_args : flatpak_tests
     c_args: test_cargs,
     cpp_args: test_cpp_args,
     dependencies: test_deps,
+    include_directories: include_directories('..'),
     install_dir: installed_tests_execdir,
     install_tag: 'tests',
     install: installed_tests_enabled,

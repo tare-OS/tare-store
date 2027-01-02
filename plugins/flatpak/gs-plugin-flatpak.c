@@ -1414,8 +1414,6 @@ update_apps_thread_cb (GTask        *task,
 		/* automatically clean up unused EOL runtimes when updating */
 		flatpak_transaction_set_include_unused_uninstall_ops (transaction, TRUE);
 
-		/* FIXME: Link progress reporting from #FlatpakTransaction
-		 * up to `data->progress_callback`. */
 		if (!gs_flatpak_transaction_run (transaction, cancellable, &local_error)) {
 			g_autoptr(GError) prune_error = NULL;
 
@@ -2149,8 +2147,6 @@ install_apps_thread_cb (GTask        *task,
 		}
 
 		/* run transaction */
-		/* FIXME: Link progress reporting from #FlatpakTransaction
-		 * up to `data->progress_callback`. */
 		if (!gs_flatpak_transaction_run (transaction, cancellable, &local_error)) {
 			GsApp *error_app = NULL;
 

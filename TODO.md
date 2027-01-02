@@ -32,16 +32,6 @@ defect to patch.
 
 ## Comments in the code: fix these
 
-- An app installed from Flatpak with a new runtime shows no percentage while
-  the runtime downloads, then jumps to nearly done.
-  `update_progress_for_op()` puts every operation it looks at in
-  `checked_ops` (`plugins/flatpak/gs-flatpak-transaction.c:261`), and
-  `update_progress_for_op_recurse_up()` then takes the app for one already
-  done. A table for each root operation gave the right percentages. Checked
-  by running the functions on a made-up download. The loops the comment
-  speaks of do end. The comments at
-  `plugins/flatpak/gs-plugin-flatpak.c:1417` and `:2152` go with this one:
-  the callback they want to call does nothing.
 - With several firmware updates at once, progress and errors can show on the
   wrong device (`plugins/fwupd/gs-plugin-fwupd.c:1404`). fwupd installs one
   at a time, but the plugin starts them all, and each start replaces

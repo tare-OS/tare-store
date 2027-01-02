@@ -247,37 +247,88 @@ progress_data_free (ProgressData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (ProgressData, progress_data_free)
 
+/* What is known, for one root operation, of an operation met on the way to it */
+typedef enum {
+	OP_RELATION_FOLLOWING = 1,  /* its related-to operations are being followed */
+	OP_RELATION_RELATED,
+	OP_RELATION_UNRELATED,
+} OpRelation;
+
 static gboolean
-op_is_related_to_op (FlatpakTransactionOperation *op,
-		     FlatpakTransactionOperation *root_op,
-		     GHashTable *checked_ops)
+op_is_related_to_op_recurse (FlatpakTransactionOperation *op,
+			     FlatpakTransactionOperation *root_op,
+			     GHashTable *related_ops,
+			     gboolean *loop_seen)
 {
 	GPtrArray *related_to_ops;  /* (element-type FlatpakTransactionOperation) */
-	gpointer cached_is_related_to = NULL;
 
 	if (op == root_op)
 		return TRUE;
 
-	/* FIXME: Detect infinite loops. These indicate a bug in libflatpak,
-	 * but have been hard to track down so far.
+	/* The operations can be related in a loop: libflatpak relates an
+	 * extension to its runtime, and the runtime to an extension with
+	 * extra data, which needs it to be set up. An operation met again
+	 * while its related-to operations are followed ends that branch, so
+	 * the recursion is at most as deep as there are operations.
 	 * See: https://gitlab.gnome.org/GNOME/gnome-software/-/issues/2689 */
-	if (g_hash_table_lookup_extended (checked_ops, op, NULL, &cached_is_related_to))
-		return GPOINTER_TO_INT (cached_is_related_to);
+	switch (GPOINTER_TO_INT (g_hash_table_lookup (related_ops, op))) {
+	case OP_RELATION_RELATED:
+		return TRUE;
+	case OP_RELATION_UNRELATED:
+		return FALSE;
+	case OP_RELATION_FOLLOWING:
+		*loop_seen = TRUE;
+		return FALSE;
+	default:
+		break;
+	}
 
-	g_hash_table_insert (checked_ops, op, GINT_TO_POINTER (TRUE));
+	g_hash_table_insert (related_ops, op, GINT_TO_POINTER (OP_RELATION_FOLLOWING));
 
 	related_to_ops = flatpak_transaction_operation_get_related_to_ops (op);
 	for (gsize i = 0; related_to_ops != NULL && i < related_to_ops->len; i++) {
 		FlatpakTransactionOperation *related_to_op = g_ptr_array_index (related_to_ops, i);
-		if (related_to_op == root_op || op_is_related_to_op (related_to_op, root_op, checked_ops)) {
-			g_hash_table_insert (checked_ops, op, GINT_TO_POINTER (TRUE));
+		if (op_is_related_to_op_recurse (related_to_op, root_op, related_ops, loop_seen)) {
+			g_hash_table_insert (related_ops, op, GINT_TO_POINTER (OP_RELATION_RELATED));
 			return TRUE;
 		}
 	}
 
-	g_hash_table_insert (checked_ops, op, GINT_TO_POINTER (FALSE));
+	g_hash_table_insert (related_ops, op, GINT_TO_POINTER (OP_RELATION_UNRELATED));
 
 	return FALSE;
+}
+
+/*
+ * op_is_related_to_op:
+ * @op: the #FlatpakTransactionOperation to start from
+ * @root_op: the #FlatpakTransactionOperation to look for
+ * @related_ops: (element-type FlatpakTransactionOperation OpRelation): the
+ *    answers already found for @root_op, which are of no use for another root
+ *
+ * Get whether @op is @root_op or was added to the transaction because of it,
+ * directly or through other operations.
+ *
+ * Returns: %TRUE if following the related-to operations of @op leads to
+ *    @root_op
+ */
+static gboolean
+op_is_related_to_op (FlatpakTransactionOperation *op,
+		     FlatpakTransactionOperation *root_op,
+		     GHashTable *related_ops)
+{
+	gboolean loop_seen = FALSE;
+	gboolean is_related = op_is_related_to_op_recurse (op, root_op, related_ops, &loop_seen);
+
+	/* A search which went round a loop and then found @root_op may have
+	 * recorded an operation of the loop as unrelated: it came back to
+	 * that operation before another of its branches reached @root_op.
+	 * Forget what is recorded rather than tell those answers from the
+	 * right ones. A search which does not find @root_op leaves none. */
+	if (is_related && loop_seen)
+		g_hash_table_remove_all (related_ops);
+
+	return is_related;
 }
 
 static guint64
@@ -295,10 +346,8 @@ saturated_uint64_add (guint64 a, guint64 b)
  *    for; this is the operation currently being run by libflatpak
  * @root_op: the #FlatpakTransactionOperation at the root of the operation subtree
  *    to calculate progress for
- * @checked_ops: (element-type FlatpakTransactionOperation gboolean): hash table
- *    of already checked ops, to detect a dependency loop; an op being present in the table
- *    means it was already checked, and the stored value is the previous return value of
- *    op_is_related_to_op() for that op
+ * @related_ops: (element-type FlatpakTransactionOperation OpRelation): an empty
+ *    hash table, for op_is_related_to_op() to record its answers for @root_op
  *
  * Calculate and update the #GsApp:progress for each app associated with
  * @root_op in a flatpak transaction. This will include the #GsApp for the app
@@ -315,7 +364,7 @@ update_progress_for_op (GsFlatpakTransaction        *self,
                         GList                       *ops,
                         FlatpakTransactionOperation *current_op,
                         FlatpakTransactionOperation *root_op,
-                        GHashTable                  *checked_ops)
+                        GHashTable                  *related_ops)
 {
 	g_autoptr(GsApp) root_app = NULL;
 	guint64 related_prior_download_bytes = 0;
@@ -370,7 +419,7 @@ update_progress_for_op (GsFlatpakTransaction        *self,
 		if (op == root_op && root_op_skipped)
 			continue;
 
-		if (op_is_related_to_op (op, root_op, checked_ops)) {
+		if (op_is_related_to_op (op, root_op, related_ops)) {
 			/* Saturate instead of overflowing */
 			related_download_bytes = saturated_uint64_add (related_download_bytes, op_download_size);
 			if (!seen_current_op)
@@ -414,20 +463,24 @@ update_progress_for_op_recurse_up (GsFlatpakTransaction        *self,
 				   GList                       *ops,
 				   FlatpakTransactionOperation *current_op,
 				   FlatpakTransactionOperation *root_op,
-				   GHashTable                  *checked_ops)
+				   GHashTable                  *updated_ops,
+				   GHashTable                  *related_ops)
 {
 	GPtrArray *related_to_ops = flatpak_transaction_operation_get_related_to_ops (root_op);
 
-	if (g_hash_table_contains (checked_ops, root_op))
+	/* Once for each operation, which also ends a loop between them */
+	if (!g_hash_table_add (updated_ops, root_op))
 		return;
 
-	/* Update progress for @root_op */
-	update_progress_for_op (self, progress, ops, current_op, root_op, checked_ops);
+	/* Update progress for @root_op. What @related_ops holds is about the
+	 * root before this one. */
+	g_hash_table_remove_all (related_ops);
+	update_progress_for_op (self, progress, ops, current_op, root_op, related_ops);
 
 	/* Update progress for ops related to @root_op, e.g. apps whose runtime is @root_op */
 	for (gsize i = 0; related_to_ops != NULL && i < related_to_ops->len; i++) {
 		FlatpakTransactionOperation *related_to_op = g_ptr_array_index (related_to_ops, i);
-		update_progress_for_op_recurse_up (self, progress, ops, current_op, related_to_op, checked_ops);
+		update_progress_for_op_recurse_up (self, progress, ops, current_op, related_to_op, updated_ops, related_ops);
 	}
 }
 
@@ -438,7 +491,8 @@ _transaction_progress_changed_cb (FlatpakTransactionProgress *progress,
 	ProgressData *data = user_data;
 	GsApp *app = data->app;
 	GsFlatpakTransaction *self = data->transaction;
-	g_autoptr(GHashTable) checked_ops = NULL;
+	g_autoptr(GHashTable) updated_ops = NULL;
+	g_autoptr(GHashTable) related_ops = NULL;
 	g_autolist(FlatpakTransactionOperation) ops = NULL;
 
 	if (flatpak_transaction_progress_get_is_estimating (progress)) {
@@ -474,8 +528,9 @@ _transaction_progress_changed_cb (FlatpakTransactionProgress *progress,
 	 * ignored manually.
 	 */
 	ops = flatpak_transaction_get_operations (FLATPAK_TRANSACTION (self));
-	checked_ops = g_hash_table_new (NULL, NULL);
-	update_progress_for_op_recurse_up (self, progress, ops, data->operation, data->operation, checked_ops);
+	updated_ops = g_hash_table_new (NULL, NULL);
+	related_ops = g_hash_table_new (NULL, NULL);
+	update_progress_for_op_recurse_up (self, progress, ops, data->operation, data->operation, updated_ops, related_ops);
 }
 
 static const gchar *
