@@ -2310,8 +2310,8 @@ gs_plugin_fwupd_enable_repository_get_remotes_ready_cb (GObject      *source_obj
 			is_enabled = fwupd_remote_get_enabled (remote);
 			#endif
 			if (is_enabled &&
-			    fwupd_remote_get_kind (remote) != FWUPD_REMOTE_KIND_LOCAL &&
-			    !remote_cache_is_expired (remote, cache_age)) {
+			    fwupd_remote_get_kind (remote) == FWUPD_REMOTE_KIND_DOWNLOAD &&
+			    remote_cache_is_expired (remote, cache_age)) {
 				GCancellable *cancellable = g_task_get_cancellable (task);
 				#if FWUPD_CHECK_VERSION(2, 0, 0)
 				fwupd_client_refresh_remote_async (self->download_client, remote, FWUPD_CLIENT_DOWNLOAD_FLAG_NONE, cancellable,

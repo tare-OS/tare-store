@@ -42,14 +42,6 @@ The main thread:
   out those which are not there. From a thread it would be drawn without
   them first, and its text would then move down.
 
-Firmware:
-
-- Enabling a firmware source downloads its data only if the data on the disk
-  is less than a second old, so in practice never: the condition in
-  `gs_plugin_fwupd_enable_repository_get_remotes_ready_cb()`
-  (`plugins/fwupd/gs-plugin-fwupd.c`) looks reversed. Its updates then show
-  up after the next check. Read in the code.
-
 Other:
 
 - The store does not exit while a call to Flatpak's system helper waits for

@@ -37,6 +37,11 @@ static const gchar fwupd_xml[] =
 	"    <property name='Percentage' type='u' access='read'/>"
 	"    <method name='GetDevices'><arg type='aa{sv}' direction='out'/></method>"
 	"    <method name='GetRemotes'><arg type='aa{sv}' direction='out'/></method>"
+	"    <method name='ModifyRemote'>"
+	"      <arg type='s' direction='in'/>"
+	"      <arg type='s' direction='in'/>"
+	"      <arg type='s' direction='in'/>"
+	"    </method>"
 	"    <method name='SetHints'><arg type='a{ss}' direction='in'/></method>"
 	"    <method name='SetFeatureFlags'><arg type='t' direction='in'/></method>"
 	"    <method name='Install'>"
@@ -743,6 +748,44 @@ test_refresh (gconstpointer user_data)
 	g_assert_cmpuint (data.failed_apps->len, ==, 0);
 }
 
+/* The data of a firmware source is downloaded as soon as the source is enabled,
+ * and not at the next check, which can be a day later. */
+static void
+test_enable_repository (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	Daemon *daemon = &fixture->daemon;
+	GsPlugin *plugin = gs_plugin_loader_find_plugin (fixture->plugin_loader, "fwupd");
+	g_autoptr(GsApp) repository = gs_app_new ("com.example.repository");
+	g_autoptr(GsPluginJob) job = NULL;
+	g_autoptr(SoupServer) server = NULL;
+	g_autoptr(SoupServerMessage) msg = NULL;
+	g_autofree gchar *uri = NULL;
+	g_autofree gchar *metadata_uri = NULL;
+	gboolean enabled = FALSE;
+
+	gs_app_set_kind (repository, AS_COMPONENT_KIND_REPOSITORY);
+	gs_app_set_bundle_kind (repository, AS_BUNDLE_KIND_CABINET);
+	gs_app_set_management_plugin (repository, plugin);
+	gs_app_set_metadata (repository, "fwupd::remote-id", "test");
+	gs_app_set_state (repository, GS_APP_STATE_AVAILABLE);
+
+	server = serve (&msg, &uri);
+	metadata_uri = g_strconcat (uri, "firmware.xml.gz", NULL);
+	daemon->remote_uri = metadata_uri;
+
+	job = gs_plugin_job_manage_repository_new (repository, GS_PLUGIN_MANAGE_REPOSITORY_FLAGS_ENABLE);
+	gs_plugin_loader_job_process_async (fixture->plugin_loader, job, NULL, refresh_cb, &enabled);
+	wait_until (msg != NULL || enabled);
+	g_assert_nonnull (msg);
+
+	soup_server_message_unpause (msg);
+	wait_until (enabled);
+	g_assert_true (enabled);
+	g_assert_cmpint (gs_app_get_state (repository), ==, GS_APP_STATE_INSTALLED);
+	daemon->remote_uri = NULL;
+}
+
 /* The firmware cannot be downloaded: the user is told, and that it was the
  * download. */
 static void
@@ -843,6 +886,8 @@ main (int argc, char **argv)
 			      &fixture, test_download_cancel);
 	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/refresh",
 			      &fixture, test_refresh);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/enable-repository",
+			      &fixture, test_enable_repository);
 
 	retval = g_test_run ();
 

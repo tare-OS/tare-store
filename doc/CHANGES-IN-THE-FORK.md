@@ -273,6 +273,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - A check for new firmware during a firmware update no longer changes the
   percentage of the update: it jumped to 100% when the check had downloaded
   something.
+- Enabling a firmware source downloads its data at once. Before, its updates
+  showed up after the next check.
 - Several parts of the store can ask for the same new cache folder at once.
   The ones which came second failed, as the folder was there already.
 
