@@ -6,7 +6,9 @@
 
 #include "config.h"
 
+#include <dlfcn.h>
 #include <glib/gstdio.h>
+#include <json-glib/json-glib.h>
 #include <libsoup/soup.h>
 
 #include "gnome-software-private.h"
@@ -15,6 +17,96 @@
 /* How long the server waits between the headers of an answer and its body */
 #define BODY_DELAY_MSEC 200
 #define BODY_DELAY_USEC (BODY_DELAY_MSEC * G_TIME_SPAN_MILLISECOND)
+
+/* The calls of the provider which block until the disk answers. The program
+ * is searched for a function before the libraries are, so the provider calls
+ * these, which count the calls made on the main thread. */
+static GThread *main_thread = NULL;
+static gint n_disk_calls = 0;  /* atomic */
+static gint n_disk_calls_on_main_thread = 0;  /* atomic */
+
+static void
+count_disk_call (const gchar *function)
+{
+	g_atomic_int_inc (&n_disk_calls);
+	if (g_thread_self () == main_thread) {
+		g_atomic_int_inc (&n_disk_calls_on_main_thread);
+		g_test_message ("%s() was called on the main thread", function);
+	}
+}
+
+#define CALL_NEXT(function, ...) \
+	G_STMT_START { \
+		static gsize next = 0; \
+		count_disk_call (#function); \
+		if (g_once_init_enter (&next)) \
+			g_once_init_leave (&next, (gsize) dlsym (RTLD_NEXT, #function)); \
+		return ((__typeof__ (&function)) next) (__VA_ARGS__); \
+	} G_STMT_END
+
+gboolean
+g_file_make_directory_with_parents (GFile         *file,
+                                    GCancellable  *cancellable,
+                                    GError       **error)
+{
+	CALL_NEXT (g_file_make_directory_with_parents, file, cancellable, error);
+}
+
+GFileInfo *
+g_file_query_info (GFile                *file,
+                   const char           *attributes,
+                   GFileQueryInfoFlags   flags,
+                   GCancellable         *cancellable,
+                   GError              **error)
+{
+	CALL_NEXT (g_file_query_info, file, attributes, flags, cancellable, error);
+}
+
+gboolean
+g_file_query_exists (GFile        *file,
+                     GCancellable *cancellable)
+{
+	CALL_NEXT (g_file_query_exists, file, cancellable);
+}
+
+gboolean
+g_file_delete (GFile         *file,
+               GCancellable  *cancellable,
+               GError       **error)
+{
+	CALL_NEXT (g_file_delete, file, cancellable, error);
+}
+
+gboolean
+json_parser_load_from_mapped_file (JsonParser  *parser,
+                                   const char  *filename,
+                                   GError     **error)
+{
+	CALL_NEXT (json_parser_load_from_mapped_file, parser, filename, error);
+}
+
+gboolean
+json_generator_to_file (JsonGenerator  *generator,
+                        const char     *filename,
+                        GError        **error)
+{
+	CALL_NEXT (json_generator_to_file, generator, filename, error);
+}
+
+static void
+reset_disk_calls (void)
+{
+	g_atomic_int_set (&n_disk_calls, 0);
+	g_atomic_int_set (&n_disk_calls_on_main_thread, 0);
+}
+
+/* The disk was used, and never on the main thread */
+static void
+assert_disk_calls_in_threads (void)
+{
+	g_assert_cmpint (g_atomic_int_get (&n_disk_calls), >, 0);
+	g_assert_cmpint (g_atomic_int_get (&n_disk_calls_on_main_thread), ==, 0);
+}
 
 /* What the server answers to a fetch of reviews, and what the provider makes
  * of it. */
@@ -63,6 +155,13 @@ static const FetchCase fetch_cases[] = {
 	  "\"summary\": \"Good\", \"description\": \"It works\", \"date_created\": 1700000000}]",
 	  -1, NULL, FALSE },
 };
+
+static const FetchCase *reviews_case = &fetch_cases[G_N_ELEMENTS (fetch_cases) - 1];
+
+/* What the server answers to a request for the ratings, and to a vote or a
+ * new review */
+#define RATINGS_BODY "{\"org.test.App\": {\"star0\": 0, \"star1\": 1, \"star2\": 2, \"star3\": 3, \"star4\": 4, \"star5\": 5}}"
+#define SUCCESS_BODY "{\"success\": true}"
 
 /* An HTTP server which runs in its own thread, so that it answers while the
  * thread of the test is busy. It sends the headers of an answer at once and
@@ -123,6 +222,19 @@ server_cb (SoupServer        *soup_server,
 	DelayedBody *delayed;
 
 	g_atomic_int_inc (&server->n_requests);
+
+	if (g_strcmp0 (path, "/ratings") == 0) {
+		soup_server_message_set_status (msg, SOUP_STATUS_OK, NULL);
+		soup_server_message_set_response (msg, "application/json", SOUP_MEMORY_STATIC,
+						  RATINGS_BODY, strlen (RATINGS_BODY));
+		return;
+	}
+	if (g_strcmp0 (path, "/upvote") == 0 || g_strcmp0 (path, "/submit") == 0) {
+		soup_server_message_set_status (msg, SOUP_STATUS_OK, NULL);
+		soup_server_message_set_response (msg, "application/json", SOUP_MEMORY_STATIC,
+						  SUCCESS_BODY, strlen (SUCCESS_BODY));
+		return;
+	}
 
 	if (g_strcmp0 (path, "/fetch") != 0 ||
 	    soup_server_message_get_method (msg) != SOUP_METHOD_POST) {
@@ -404,22 +516,243 @@ test_odrs_provider_fetch_cancel (void)
 	g_assert_cmpint (duration_usec, <, body_delay_msec * G_TIME_SPAN_MILLISECOND);
 }
 
+static GsOdrsProvider *
+new_caching_provider (TestServer  *server,
+                      SoupSession *soup_session)
+{
+	return gs_odrs_provider_new (server->base_uri, "user-hash", "Test", 3600, 20, soup_session);
+}
+
+static gchar *
+get_cache_filename (const gchar *basename)
+{
+	return g_build_filename (g_getenv ("GS_TEST_CACHEDIR"), "odrs", basename, NULL);
+}
+
+static void
+refine (GsOdrsProvider            *provider,
+        GsAppList                 *list,
+        GsOdrsProviderRefineFlags  flags)
+{
+	g_autoptr(GAsyncResult) result = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	gs_odrs_provider_refine_async (provider, list, flags, NULL, async_result_cb, &result);
+	while (result == NULL)
+		g_main_context_iteration (NULL, TRUE);
+	gs_odrs_provider_refine_finish (provider, result, &local_error);
+	g_assert_no_error (local_error);
+}
+
+/* The reviews of an app are saved, and read again without the server while
+ * they are recent, without using the disk on the main thread. */
+static void
+test_odrs_provider_cache_reviews (void)
+{
+	g_autoptr(TestServer) server = test_server_new (reviews_case, 0);
+	g_autoptr(SoupSession) soup_session = soup_session_new ();
+	g_autoptr(GsOdrsProvider) provider = new_caching_provider (server, soup_session);
+	g_autofree gchar *cache_filename = get_cache_filename ("org.test.App.json");
+	g_autoptr(GsApp) fetched_app = NULL;
+	g_autoptr(GsApp) cached_app = NULL;
+	g_autoptr(GsAppList) fetched_list = new_app_list (&fetched_app);
+	g_autoptr(GsAppList) cached_list = new_app_list (&cached_app);
+
+	g_unlink (cache_filename);
+
+	reset_disk_calls ();
+	refine (provider, fetched_list, GS_ODRS_PROVIDER_REFINE_FLAGS_GET_REVIEWS);
+	g_assert_cmpint (g_atomic_int_get (&server->n_requests), ==, 1);
+	g_assert_cmpuint (gs_app_get_reviews (fetched_app)->len, ==, 1);
+	g_assert_true (g_file_test (cache_filename, G_FILE_TEST_EXISTS));
+	assert_disk_calls_in_threads ();
+
+	reset_disk_calls ();
+	refine (provider, cached_list, GS_ODRS_PROVIDER_REFINE_FLAGS_GET_REVIEWS);
+	g_assert_cmpint (g_atomic_int_get (&server->n_requests), ==, 1);
+	g_assert_cmpuint (gs_app_get_reviews (cached_app)->len, ==, 1);
+	assert_disk_calls_in_threads ();
+}
+
+/* Two refines of an app which read its cached reviews at the same time add
+ * them once. */
+static void
+test_odrs_provider_cache_reviews_twice (void)
+{
+	g_autoptr(TestServer) server = test_server_new (reviews_case, 0);
+	g_autoptr(SoupSession) soup_session = soup_session_new ();
+	g_autoptr(GsOdrsProvider) provider = new_caching_provider (server, soup_session);
+	g_autofree gchar *cache_filename = get_cache_filename ("org.test.App.json");
+	g_autoptr(GsApp) app = NULL;
+	g_autoptr(GsAppList) list = new_app_list (&app);
+	GAsyncResult *results[2] = { NULL, NULL };
+	g_autoptr(GError) local_error = NULL;
+
+	g_file_set_contents (cache_filename, reviews_case->body, -1, &local_error);
+	g_assert_no_error (local_error);
+
+	for (gsize i = 0; i < G_N_ELEMENTS (results); i++)
+		gs_odrs_provider_refine_async (provider, list, GS_ODRS_PROVIDER_REFINE_FLAGS_GET_REVIEWS,
+					       NULL, async_result_cb, &results[i]);
+	while (results[0] == NULL || results[1] == NULL)
+		g_main_context_iteration (NULL, TRUE);
+	for (gsize i = 0; i < G_N_ELEMENTS (results); i++) {
+		gs_odrs_provider_refine_finish (provider, results[i], &local_error);
+		g_assert_no_error (local_error);
+		g_clear_object (&results[i]);
+	}
+
+	g_assert_cmpint (g_atomic_int_get (&server->n_requests), ==, 0);
+	g_assert_cmpuint (gs_app_get_reviews (app)->len, ==, 1);
+}
+
+/* A cached file which is not JSON is an error, and the server is not asked. */
+static void
+test_odrs_provider_cache_invalid (void)
+{
+	g_autoptr(TestServer) server = test_server_new (reviews_case, 0);
+	g_autoptr(SoupSession) soup_session = soup_session_new ();
+	g_autoptr(GsOdrsProvider) provider = new_caching_provider (server, soup_session);
+	g_autofree gchar *cache_filename = get_cache_filename ("org.test.App.json");
+	g_autoptr(GsAppList) list = new_app_list (NULL);
+	g_autoptr(GAsyncResult) result = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	g_file_set_contents (cache_filename, "[{", -1, &local_error);
+	g_assert_no_error (local_error);
+
+	gs_odrs_provider_refine_async (provider, list, GS_ODRS_PROVIDER_REFINE_FLAGS_GET_REVIEWS,
+				       NULL, async_result_cb, &result);
+	while (result == NULL)
+		g_main_context_iteration (NULL, TRUE);
+	g_assert_false (gs_odrs_provider_refine_finish (provider, result, &local_error));
+	g_assert_error (local_error, GS_ODRS_PROVIDER_ERROR, GS_ODRS_PROVIDER_ERROR_PARSING_DATA);
+	g_assert_true (g_str_has_prefix (local_error->message, "failed to refine app: Error parsing ODRS data: "));
+	g_assert_cmpint (g_atomic_int_get (&server->n_requests), ==, 0);
+
+	g_unlink (cache_filename);
+}
+
+static void
+refresh_ratings (GsOdrsProvider *provider,
+                 guint64         cache_age_secs)
+{
+	g_autoptr(GAsyncResult) result = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	gs_odrs_provider_refresh_ratings_async (provider, cache_age_secs, NULL, NULL, NULL, async_result_cb, &result);
+	while (result == NULL)
+		g_main_context_iteration (NULL, TRUE);
+	gs_odrs_provider_refresh_ratings_finish (provider, result, &local_error);
+	g_assert_no_error (local_error);
+}
+
+/* The ratings are downloaded, not downloaded again while they are recent, and
+ * loaded from the cache by a provider which has none yet, without using the
+ * disk on the main thread. */
+static void
+test_odrs_provider_ratings (void)
+{
+	g_autoptr(TestServer) server = test_server_new (reviews_case, 0);
+	g_autoptr(SoupSession) soup_session = soup_session_new ();
+	g_autoptr(GsOdrsProvider) provider = new_caching_provider (server, soup_session);
+	g_autoptr(GsOdrsProvider) new_provider = new_caching_provider (server, soup_session);
+	g_autoptr(GsApp) app = NULL;
+	g_autoptr(GsAppList) list = new_app_list (&app);
+	const guint32 *ratings;
+	gsize n_ratings = 0;
+
+	reset_disk_calls ();
+	refresh_ratings (provider, 0);
+	g_assert_cmpint (g_atomic_int_get (&server->n_requests), ==, 1);
+	assert_disk_calls_in_threads ();
+
+	reset_disk_calls ();
+	refresh_ratings (provider, 3600);
+	g_assert_cmpint (g_atomic_int_get (&server->n_requests), ==, 1);
+	assert_disk_calls_in_threads ();
+
+	reset_disk_calls ();
+	refine (new_provider, list, GS_ODRS_PROVIDER_REFINE_FLAGS_GET_RATINGS);
+	g_assert_cmpint (g_atomic_int_get (&server->n_requests), ==, 1);
+	ratings = gs_app_get_review_ratings (app, &n_ratings);
+	g_assert_cmpuint (n_ratings, ==, 6);
+	g_assert_cmpuint (ratings[5], ==, 5);
+	assert_disk_calls_in_threads ();
+}
+
+/* A vote and a new review remove the cached reviews of the app, without using
+ * the disk on the main thread. */
+static void
+test_odrs_provider_invalidate_cache (void)
+{
+	g_autoptr(TestServer) server = test_server_new (reviews_case, 0);
+	g_autoptr(SoupSession) soup_session = soup_session_new ();
+	g_autoptr(GsOdrsProvider) provider = new_caching_provider (server, soup_session);
+	g_autofree gchar *cache_filename = get_cache_filename ("org.test.App.json");
+	g_autoptr(GsApp) app = gs_app_new ("org.test.App");
+
+	for (guint i = 0; i < 2; i++) {
+		gboolean is_vote = (i == 0);
+		g_autoptr(AsReview) review = as_review_new ();
+		g_autoptr(GAsyncResult) result = NULL;
+		g_autoptr(GError) local_error = NULL;
+
+		as_review_set_version (review, "1.0");
+		as_review_set_summary (review, "Good");
+		as_review_set_description (review, "It works");
+		as_review_set_rating (review, 80);
+		as_review_add_metadata (review, "app_id", "org.test.App");
+
+		g_file_set_contents (cache_filename, reviews_case->body, -1, &local_error);
+		g_assert_no_error (local_error);
+
+		reset_disk_calls ();
+		if (is_vote)
+			gs_odrs_provider_upvote_review_async (provider, app, review, NULL, async_result_cb, &result);
+		else
+			gs_odrs_provider_submit_review_async (provider, app, review, NULL, async_result_cb, &result);
+		while (result == NULL)
+			g_main_context_iteration (NULL, TRUE);
+		if (is_vote)
+			gs_odrs_provider_upvote_review_finish (provider, result, &local_error);
+		else
+			gs_odrs_provider_submit_review_finish (provider, result, &local_error);
+		g_assert_no_error (local_error);
+
+		g_assert_cmpint (g_atomic_int_get (&server->n_requests), ==, i + 1);
+		g_assert_false (g_file_test (cache_filename, G_FILE_TEST_EXISTS));
+		g_assert_cmpuint (gs_app_get_reviews (app)->len, ==, i);
+		assert_disk_calls_in_threads ();
+	}
+}
+
 int
 main (int argc, char **argv)
 {
 	g_autofree gchar *cache_dir = NULL;
+	g_autofree gchar *odrs_dir = NULL;
 	g_autoptr(GError) local_error = NULL;
 	int retval;
 
 	gs_test_init (&argc, &argv);
+	main_thread = g_thread_self ();
 
 	cache_dir = g_dir_make_tmp ("gs-odrs-provider-XXXXXX", &local_error);
 	g_assert_no_error (local_error);
 	g_setenv ("GS_TEST_CACHEDIR", cache_dir, TRUE);
+	/* some tests put a file there before the provider makes it */
+	odrs_dir = g_build_filename (cache_dir, "odrs", NULL);
+	g_assert_no_errno (g_mkdir (odrs_dir, 0700));
 
 	for (gsize i = 0; i < G_N_ELEMENTS (fetch_cases); i++)
 		g_test_add_data_func (fetch_cases[i].test_path, &fetch_cases[i], test_odrs_provider_fetch);
 	g_test_add_func ("/odrs-provider/fetch/cancel", test_odrs_provider_fetch_cancel);
+	g_test_add_func ("/odrs-provider/cache/reviews", test_odrs_provider_cache_reviews);
+	g_test_add_func ("/odrs-provider/cache/reviews-twice", test_odrs_provider_cache_reviews_twice);
+	g_test_add_func ("/odrs-provider/cache/invalid", test_odrs_provider_cache_invalid);
+	g_test_add_func ("/odrs-provider/ratings", test_odrs_provider_ratings);
+	g_test_add_func ("/odrs-provider/invalidate-cache", test_odrs_provider_invalidate_cache);
 
 	retval = g_test_run ();
 

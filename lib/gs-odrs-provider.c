@@ -317,7 +317,7 @@ gs_odrs_provider_has_ratings (GsOdrsProvider *self)
 }
 
 typedef struct {
-	gchar		*filename;  /* (owned) (not nullable) */
+	gchar		*filename;  /* (owned) (nullable), if the thread is to find it */
 	gboolean	 if_unloaded;
 } LoadRatingsData;
 
@@ -345,6 +345,18 @@ load_ratings_thread_cb (GTask        *task,
 		return;
 	}
 
+	if (data->filename == NULL) {
+		data->filename = gs_utils_get_cache_filename ("odrs",
+							      "ratings.json",
+							      GS_UTILS_CACHE_FLAG_WRITEABLE |
+							      GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
+							      &local_error);
+		if (data->filename == NULL) {
+			g_task_return_error (task, g_steal_pointer (&local_error));
+			return;
+		}
+	}
+
 	if (!gs_odrs_provider_load_ratings (self, data->filename, &local_error)) {
 		g_autoptr(GFile) file = g_file_new_for_path (data->filename);
 
@@ -358,8 +370,10 @@ load_ratings_thread_cb (GTask        *task,
 }
 
 /* Loads the ratings in @filename in a thread, as parsing them can take over
- * 100 ms, and deletes the file if they cannot be loaded. With @if_unloaded,
- * ratings loaded already are kept. One load runs at a time. */
+ * 100 ms, and deletes the file if they cannot be loaded. If @filename is
+ * %NULL, it is the cached ratings, which the thread finds as well, as that
+ * blocks on the disk. With @if_unloaded, ratings loaded already are kept. One
+ * load runs at a time. */
 static void
 gs_odrs_provider_load_ratings_async (GsOdrsProvider      *self,
                                      const gchar         *filename,
@@ -724,6 +738,8 @@ typedef struct {
 	GsApp *app;  /* (nullable) (owned); for an action, the app a removed review is removed from */
 	AsReview *review;  /* (not nullable) (owned) */
 	gboolean is_review_action; // is one of the actions in 'GsReviewAction'
+	gchar *uri;  /* (not nullable) (owned) */
+	gchar *request;  /* (not nullable) (owned); what is posted to @uri */
 } JsonPostReviewData;
 
 static void
@@ -731,6 +747,8 @@ json_post_review_data_free (JsonPostReviewData *data)
 {
 	g_clear_object (&data->app);
 	g_clear_object (&data->review);
+	g_free (data->uri);
+	g_free (data->request);
 
 	g_free (data);
 }
@@ -953,6 +971,13 @@ gs_odrs_provider_get_compat_ids (GsApp *app)
 	return g_steal_pointer (&json_node);
 }
 
+static void read_cached_reviews_thread_cb (GTask        *read_task,
+                                           gpointer      source_object,
+                                           gpointer      task_data,
+                                           GCancellable *cancellable);
+static void cached_reviews_read_cb (GObject      *source_object,
+                                    GAsyncResult *result,
+                                    gpointer      user_data);
 static void open_input_stream_cb (GObject      *source_object,
                                   GAsyncResult *result,
                                   gpointer      user_data);
@@ -965,22 +990,35 @@ static void dump_input_stream_cb (GObject      *source_object,
 static void parse_reviews_cb (GObject      *source_object,
                               GAsyncResult *result,
                               gpointer      user_data);
+static void save_reviews_thread_cb (GTask        *save_task,
+                                    gpointer      source_object,
+                                    gpointer      task_data,
+                                    GCancellable *cancellable);
+static void reviews_saved_cb (GObject      *source_object,
+                              GAsyncResult *result,
+                              gpointer      user_data);
 static void set_reviews_on_app (GsOdrsProvider *self,
                                 GsApp          *app,
                                 GPtrArray      *reviews);
 
 typedef struct {
 	GsApp *app;  /* (not nullable) (owned) */
-	gchar *cache_filename;  /* (not nullable) (owned) */
+	gchar *cache_basename;  /* (not nullable) (owned) */
+	gchar *cache_filename;  /* (nullable) (owned), until the cache was read */
 	SoupMessage *message;  /* (nullable) (owned) */
+	JsonParser *json_parser;  /* (nullable) (owned), what the server sent */
+	GPtrArray *reviews;  /* (nullable) (owned) (element-type AsReview) */
 } FetchReviewsForAppData;
 
 static void
 fetch_reviews_for_app_data_free (FetchReviewsForAppData *data)
 {
 	g_clear_object (&data->app);
+	g_free (data->cache_basename);
 	g_free (data->cache_filename);
 	g_clear_object (&data->message);
+	g_clear_object (&data->json_parser);
+	g_clear_pointer (&data->reviews, g_ptr_array_unref);
 
 	g_free (data);
 }
@@ -994,67 +1032,109 @@ gs_odrs_provider_fetch_reviews_for_app_async (GsOdrsProvider      *self,
                                               GAsyncReadyCallback  callback,
                                               gpointer             user_data)
 {
-	JsonNode *json_compat_ids;
-	const gchar *version;
-	g_autofree gchar *cachefn_basename = NULL;
-	g_autofree gchar *cachefn = NULL;
-	g_autofree gchar *request_body = NULL;
-	g_autofree gchar *uri = NULL;
-	g_autoptr(GFile) cachefn_file = NULL;
-	g_autoptr(GPtrArray) reviews = NULL;
-	g_autoptr(JsonBuilder) builder = NULL;
-	g_autoptr(JsonParser) json_parser = NULL;
-	g_autoptr(JsonGenerator) json_generator = NULL;
-	g_autoptr(JsonNode) json_root = NULL;
-	g_autoptr(SoupMessage) msg = NULL;
 	g_autoptr(GTask) task = NULL;
+	g_autoptr(GTask) read_task = NULL;
 	FetchReviewsForAppData *data;
 	g_autoptr(FetchReviewsForAppData) data_owned = NULL;
-	g_autoptr(GError) local_error = NULL;
 
 	task = g_task_new (self, cancellable, callback, user_data);
 	g_task_set_source_tag (task, gs_odrs_provider_fetch_reviews_for_app_async);
 
 	data = data_owned = g_new0 (FetchReviewsForAppData, 1);
 	data->app = g_object_ref (app);
+	data->cache_basename = g_strdup_printf ("%s.json", gs_app_get_id (app));
 	g_task_set_task_data (task, g_steal_pointer (&data_owned), (GDestroyNotify) fetch_reviews_for_app_data_free);
 
-	/* look in the cache */
-	cachefn_basename = g_strdup_printf ("%s.json", gs_app_get_id (app));
-	cachefn = gs_utils_get_cache_filename ("odrs",
-					       cachefn_basename,
-					       GS_UTILS_CACHE_FLAG_WRITEABLE |
-					       GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
-					       &local_error);
-	if (cachefn == NULL) {
+	/* Look in the cache, in a thread as making its folder and reading the
+	 * file block until the disk answers, and the caller is often the main
+	 * thread. @task owns @data and is kept alive as the user data of
+	 * @read_task. */
+	read_task = g_task_new (self, cancellable, cached_reviews_read_cb, g_steal_pointer (&task));
+	g_task_set_source_tag (read_task, read_cached_reviews_thread_cb);
+	g_task_set_task_data (read_task, data, NULL);
+	g_task_run_in_thread (read_task, read_cached_reviews_thread_cb);
+}
+
+/* Runs in a thread of the #GTask pool. Sets the reviews if the cached ones
+ * are recent enough. */
+static void
+read_cached_reviews_thread_cb (GTask        *read_task,
+                               gpointer      source_object,
+                               gpointer      task_data,
+                               GCancellable *cancellable)
+{
+	GsOdrsProvider *self = GS_ODRS_PROVIDER (source_object);
+	FetchReviewsForAppData *data = task_data;
+	g_autoptr(GFile) cachefn_file = NULL;
+	g_autoptr(JsonParser) json_parser = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	data->cache_filename = gs_utils_get_cache_filename ("odrs",
+							    data->cache_basename,
+							    GS_UTILS_CACHE_FLAG_WRITEABLE |
+							    GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
+							    &local_error);
+	if (data->cache_filename == NULL) {
+		g_task_return_error (read_task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	cachefn_file = g_file_new_for_path (data->cache_filename);
+	if (gs_utils_get_file_age (cachefn_file) >= self->max_cache_age_secs) {
+		g_task_return_boolean (read_task, TRUE);
+		return;
+	}
+
+	g_debug ("got review data from %s", data->cache_filename);
+
+	/* parse the data and find the array of ratings */
+	json_parser = json_parser_new_immutable ();
+	if (!json_parser_load_from_mapped_file (json_parser, data->cache_filename, &local_error)) {
+		g_task_return_new_error (read_task,
+					 GS_ODRS_PROVIDER_ERROR,
+					 GS_ODRS_PROVIDER_ERROR_PARSING_DATA,
+					 "Error parsing ODRS data: %s", local_error->message);
+		return;
+	}
+
+	data->reviews = gs_odrs_provider_parse_reviews (self, json_parser, &local_error);
+	if (data->reviews == NULL)
+		g_task_return_error (read_task, g_steal_pointer (&local_error));
+	else
+		g_task_return_boolean (read_task, TRUE);
+}
+
+static void
+cached_reviews_read_cb (GObject      *source_object,
+                        GAsyncResult *result,
+                        gpointer      user_data)
+{
+	GsOdrsProvider *self = GS_ODRS_PROVIDER (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+	FetchReviewsForAppData *data = g_task_get_task_data (task);
+	GsApp *app = data->app;
+	JsonNode *json_compat_ids;
+	const gchar *version;
+	g_autofree gchar *request_body = NULL;
+	g_autofree gchar *uri = NULL;
+	g_autoptr(JsonBuilder) builder = NULL;
+	g_autoptr(JsonGenerator) json_generator = NULL;
+	g_autoptr(JsonNode) json_root = NULL;
+	g_autoptr(SoupMessage) msg = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	if (!g_task_propagate_boolean (G_TASK (result), &local_error)) {
 		g_task_return_error (task, g_steal_pointer (&local_error));
 		return;
 	}
 
-	data->cache_filename = g_strdup (cachefn);
-	cachefn_file = g_file_new_for_path (cachefn);
-	if (gs_utils_get_file_age (cachefn_file) < self->max_cache_age_secs) {
-		g_debug ("got review data for %s from %s",
-			 gs_app_get_id (app), cachefn);
-
-		/* parse the data and find the array of ratings */
-		json_parser = json_parser_new_immutable ();
-		if (!json_parser_load_from_mapped_file (json_parser, cachefn, &local_error)) {
-			g_task_return_new_error (task,
-						 GS_ODRS_PROVIDER_ERROR,
-						 GS_ODRS_PROVIDER_ERROR_PARSING_DATA,
-						 "Error parsing ODRS data: %s", local_error->message);
-			return;
-		}
-
-		reviews = gs_odrs_provider_parse_reviews (self, json_parser, &local_error);
-		if (reviews == NULL) {
-			g_task_return_error (task, g_steal_pointer (&local_error));
-		} else {
-			set_reviews_on_app (self, app, reviews);
-			g_task_return_boolean (task, TRUE);
-		}
-
+	if (data->reviews != NULL) {
+		/* another refine of @app may have added them while this one
+		 * read the cache */
+		if (gs_app_get_reviews (app)->len == 0)
+			set_reviews_on_app (self, app, data->reviews);
+		g_task_return_boolean (task, TRUE);
 		return;
 	}
 
@@ -1094,7 +1174,7 @@ gs_odrs_provider_fetch_reviews_for_app_async (GsOdrsProvider      *self,
 
 	uri = g_strdup_printf ("%s/fetch", self->review_server);
 	g_debug ("Updating ODRS cache for %s from %s to %s; request %s", gs_app_get_id (app),
-		 uri, cachefn, request_body);
+		 uri, data->cache_filename, request_body);
 	msg = soup_message_new (SOUP_METHOD_POST, uri);
 	data->message = g_object_ref (msg);
 
@@ -1258,9 +1338,9 @@ parse_reviews_cb (GObject      *source_object,
 	JsonParser *json_parser = JSON_PARSER (source_object);
 	g_autoptr(GTask) task = g_steal_pointer (&user_data);
 	GsOdrsProvider *self = g_task_get_source_object (task);
+	GCancellable *cancellable = g_task_get_cancellable (task);
 	FetchReviewsForAppData *data = g_task_get_task_data (task);
-	g_autoptr(GPtrArray) reviews = NULL;
-	g_autoptr(JsonGenerator) cache_generator = NULL;
+	g_autoptr(GTask) save_task = NULL;
 	g_autoptr(GError) local_error = NULL;
 
 	if (!json_parser_load_from_stream_finish (json_parser, result, &local_error)) {
@@ -1271,23 +1351,58 @@ parse_reviews_cb (GObject      *source_object,
 		return;
 	}
 
-	reviews = gs_odrs_provider_parse_reviews (self, json_parser, &local_error);
-	if (reviews == NULL) {
+	data->reviews = gs_odrs_provider_parse_reviews (self, json_parser, &local_error);
+	if (data->reviews == NULL) {
 		g_task_return_error (task, g_steal_pointer (&local_error));
 		return;
 	}
 
-	/* save to the cache */
+	/* save to the cache, in a thread as it is written to the disk; @task
+	 * owns @data here too */
+	data->json_parser = g_object_ref (json_parser);
+	save_task = g_task_new (self, cancellable, reviews_saved_cb, g_steal_pointer (&task));
+	g_task_set_source_tag (save_task, save_reviews_thread_cb);
+	g_task_set_task_data (save_task, data, NULL);
+	g_task_run_in_thread (save_task, save_reviews_thread_cb);
+}
+
+/* Runs in a thread of the #GTask pool. */
+static void
+save_reviews_thread_cb (GTask        *save_task,
+                        gpointer      source_object,
+                        gpointer      task_data,
+                        GCancellable *cancellable)
+{
+	FetchReviewsForAppData *data = task_data;
+	g_autoptr(JsonGenerator) cache_generator = NULL;
+	g_autoptr(GError) local_error = NULL;
+
 	cache_generator = json_generator_new ();
 	json_generator_set_pretty (cache_generator, FALSE);
-	json_generator_set_root (cache_generator, json_parser_get_root (json_parser));
+	json_generator_set_root (cache_generator, json_parser_get_root (data->json_parser));
 
-	if (!json_generator_to_file (cache_generator, data->cache_filename, &local_error)) {
+	if (!json_generator_to_file (cache_generator, data->cache_filename, &local_error))
+		g_task_return_error (save_task, g_steal_pointer (&local_error));
+	else
+		g_task_return_boolean (save_task, TRUE);
+}
+
+static void
+reviews_saved_cb (GObject      *source_object,
+                  GAsyncResult *result,
+                  gpointer      user_data)
+{
+	GsOdrsProvider *self = GS_ODRS_PROVIDER (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	FetchReviewsForAppData *data = g_task_get_task_data (task);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!g_task_propagate_boolean (G_TASK (result), &local_error)) {
 		g_task_return_error (task, g_steal_pointer (&local_error));
 		return;
 	}
 
-	set_reviews_on_app (self, data->app, reviews);
+	set_reviews_on_app (self, data->app, data->reviews);
 
 	/* success */
 	g_task_return_boolean (task, TRUE);
@@ -1356,27 +1471,75 @@ gs_odrs_provider_trim_version (const gchar *version)
 	return tmp;
 }
 
-static gboolean
-gs_odrs_provider_invalidate_cache (AsReview *review, GError **error)
+/* Runs in a thread of the #GTask pool. */
+static void
+invalidate_cache_thread_cb (GTask        *invalidate_task,
+                            gpointer      source_object,
+                            gpointer      task_data,
+                            GCancellable *cancellable)
 {
-	g_autofree gchar *cachefn_basename = NULL;
+	const gchar *cachefn_basename = task_data;
 	g_autofree gchar *cachefn = NULL;
 	g_autoptr(GFile) cachefn_file = NULL;
+	g_autoptr(GError) local_error = NULL;
 
 	/* look in the cache */
-	cachefn_basename = g_strdup_printf ("%s.json",
-					    as_review_get_metadata_item (review, "app_id"));
 	cachefn = gs_utils_get_cache_filename ("odrs",
 					       cachefn_basename,
 					       GS_UTILS_CACHE_FLAG_WRITEABLE |
 					       GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
-					       error);
-	if (cachefn == NULL)
-		return FALSE;
+					       &local_error);
+	if (cachefn == NULL) {
+		g_task_return_error (invalidate_task, g_steal_pointer (&local_error));
+		return;
+	}
 	cachefn_file = g_file_new_for_path (cachefn);
-	if (!g_file_query_exists (cachefn_file, NULL))
-		return TRUE;
-	return g_file_delete (cachefn_file, NULL, error);
+	if (g_file_query_exists (cachefn_file, NULL) &&
+	    !g_file_delete (cachefn_file, NULL, &local_error)) {
+		g_task_return_error (invalidate_task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	g_task_return_boolean (invalidate_task, TRUE);
+}
+
+static void
+cache_invalidated_cb (GObject      *source_object,
+                      GAsyncResult *result,
+                      gpointer      user_data)
+{
+	GsOdrsProvider *self = GS_ODRS_PROVIDER (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+	JsonPostReviewData *data = g_task_get_task_data (task);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!g_task_propagate_boolean (G_TASK (result), &local_error)) {
+		g_task_return_error (task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	gs_odrs_provider_json_post_async (self->session, data->uri, data->request, cancellable,
+					  json_post_cb, g_steal_pointer (&task));
+}
+
+/* Removes the cached reviews of the app which the review of @task is of, as
+ * they are about to change, then posts the request of @task, whose data is a
+ * #JsonPostReviewData. The disk is used in a thread, as the caller is the
+ * main thread. @task is (transfer full). */
+static void
+gs_odrs_provider_post_review (GsOdrsProvider *self,
+                              GTask          *task)
+{
+	JsonPostReviewData *data = g_task_get_task_data (task);
+	g_autoptr(GTask) invalidate_task = NULL;
+
+	invalidate_task = g_task_new (self, g_task_get_cancellable (task), cache_invalidated_cb, task);
+	g_task_set_source_tag (invalidate_task, gs_odrs_provider_post_review);
+	g_task_set_task_data (invalidate_task,
+			      g_strdup_printf ("%s.json", as_review_get_metadata_item (data->review, "app_id")),
+			      g_free);
+	g_task_run_in_thread (invalidate_task, invalidate_cache_thread_cb);
 }
 
 /* Posts an action on @review to @uri; @remove_from is the app to remove
@@ -1392,7 +1555,7 @@ gs_odrs_provider_vote_async (GsOdrsProvider      *self,
                              gpointer             user_data)
 {
 	const gchar *tmp;
-	g_autofree gchar *data = NULL;
+	JsonPostReviewData *data;
 	g_autoptr(JsonBuilder) builder = NULL;
 	g_autoptr(JsonGenerator) json_generator = NULL;
 	g_autoptr(JsonNode) json_root = NULL;
@@ -1402,10 +1565,11 @@ gs_odrs_provider_vote_async (GsOdrsProvider      *self,
 
 	task = g_task_new (self, cancellable, callback, user_data);
 
-	task_data = g_new0 (JsonPostReviewData, 1);
+	data = task_data = g_new0 (JsonPostReviewData, 1);
 	task_data->app = (remove_from != NULL) ? g_object_ref (remove_from) : NULL;
 	task_data->review = g_object_ref (review);
 	task_data->is_review_action = TRUE;
+	task_data->uri = g_strdup (uri);
 
 	g_task_set_source_tag (task, gs_odrs_provider_vote_async);
 	g_task_set_task_data (task, g_steal_pointer (&task_data), (GDestroyNotify) json_post_review_data_free);
@@ -1439,9 +1603,9 @@ gs_odrs_provider_vote_async (GsOdrsProvider      *self,
 	json_generator = json_generator_new ();
 	json_generator_set_pretty (json_generator, TRUE);
 	json_generator_set_root (json_generator, json_root);
-	data = json_generator_to_data (json_generator, NULL);
+	data->request = json_generator_to_data (json_generator, NULL);
 
-	if (data == NULL) {
+	if (data->request == NULL) {
 #if GLIB_CHECK_VERSION(2, 80, 0)
 		g_task_return_new_error_literal (task, G_IO_ERROR, G_IO_ERROR_FAILED,
 						 "No data to send to ODRS server");
@@ -1452,14 +1616,8 @@ gs_odrs_provider_vote_async (GsOdrsProvider      *self,
 		return;
 	}
 
-	/* clear cache */
-	if (!gs_odrs_provider_invalidate_cache (review, &local_error)) {
-		g_task_return_error (task, g_steal_pointer (&local_error));
-		return;
-	}
-
-	/* send to server */
-	gs_odrs_provider_json_post_async (self->session, uri, data, cancellable, json_post_cb, g_steal_pointer (&task));
+	/* clear cache and send to server */
+	gs_odrs_provider_post_review (self, g_steal_pointer (&task));
 }
 
 static gboolean
@@ -1758,6 +1916,33 @@ gs_odrs_provider_new (const gchar *review_server,
 			     NULL);
 }
 
+typedef struct {
+	/* Input data. */
+	guint64 cache_age_secs;
+	GsDownloadProgressCallback progress_callback;
+	gpointer progress_user_data;
+
+	/* In-progress data. */
+	GFile *cache_file;  /* (nullable) (owned) */
+	gboolean cache_is_recent;
+} RefreshRatingsData;
+
+static void
+refresh_ratings_data_free (RefreshRatingsData *data)
+{
+	g_clear_object (&data->cache_file);
+	g_free (data);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (RefreshRatingsData, refresh_ratings_data_free)
+
+static void check_cached_ratings_thread_cb (GTask        *check_task,
+                                            gpointer      source_object,
+                                            gpointer      task_data,
+                                            GCancellable *cancellable);
+static void cached_ratings_checked_cb (GObject      *source_object,
+                                       GAsyncResult *result,
+                                       gpointer      user_data);
 static void refresh_ratings_loaded_cb (GObject      *source_object,
                                        GAsyncResult *result,
                                        gpointer      user_data);
@@ -1789,48 +1974,96 @@ gs_odrs_provider_refresh_ratings_async (GsOdrsProvider             *self,
                                         GAsyncReadyCallback         callback,
                                         gpointer                    user_data)
 {
-	g_autofree gchar *cache_filename = NULL;
-	g_autoptr(GFile) cache_file = NULL;
-	g_autofree gchar *uri = NULL;
-	g_autoptr(GError) error_local = NULL;
 	g_autoptr(GTask) task = NULL;
+	g_autoptr(GTask) check_task = NULL;
+	RefreshRatingsData *data;
+	g_autoptr(RefreshRatingsData) data_owned = NULL;
 
 	task = g_task_new (self, cancellable, callback, user_data);
 	g_task_set_source_tag (task, gs_odrs_provider_refresh_ratings_async);
+
+	data = data_owned = g_new0 (RefreshRatingsData, 1);
+	data->cache_age_secs = cache_age_secs;
+	data->progress_callback = progress_callback;
+	data->progress_user_data = progress_user_data;
+	g_task_set_task_data (task, g_steal_pointer (&data_owned), (GDestroyNotify) refresh_ratings_data_free);
+
+	/* Making the cache folder and reading the age of the file block until
+	 * the disk answers, and the caller is often the main thread. @task
+	 * owns @data and is kept alive as the user data of @check_task. */
+	check_task = g_task_new (self, cancellable, cached_ratings_checked_cb, g_steal_pointer (&task));
+	g_task_set_source_tag (check_task, check_cached_ratings_thread_cb);
+	g_task_set_task_data (check_task, data, NULL);
+	g_task_run_in_thread (check_task, check_cached_ratings_thread_cb);
+}
+
+/* Runs in a thread of the #GTask pool. */
+static void
+check_cached_ratings_thread_cb (GTask        *check_task,
+                                gpointer      source_object,
+                                gpointer      task_data,
+                                GCancellable *cancellable)
+{
+	RefreshRatingsData *data = task_data;
+	g_autofree gchar *cache_filename = NULL;
+	g_autoptr(GError) local_error = NULL;
 
 	/* check cache age */
 	cache_filename = gs_utils_get_cache_filename ("odrs",
 						      "ratings.json",
 						      GS_UTILS_CACHE_FLAG_WRITEABLE |
 						      GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
-						      &error_local);
+						      &local_error);
 	if (cache_filename == NULL) {
-		g_task_return_error (task, g_steal_pointer (&error_local));
+		g_task_return_error (check_task, g_steal_pointer (&local_error));
 		return;
 	}
 
-	cache_file = g_file_new_for_path (cache_filename);
-	g_task_set_task_data (task, g_object_ref (cache_file), g_object_unref);
+	data->cache_file = g_file_new_for_path (cache_filename);
 
-	if (cache_age_secs > 0) {
+	if (data->cache_age_secs > 0) {
 		guint64 tmp;
 
-		tmp = gs_utils_get_file_age (cache_file);
-		if (tmp < cache_age_secs) {
+		tmp = gs_utils_get_file_age (data->cache_file);
+		if (tmp < data->cache_age_secs) {
 			g_debug ("%s is only %" G_GUINT64_FORMAT " seconds old, so ignoring refresh",
 				 cache_filename, tmp);
-			gs_odrs_provider_load_ratings_async (self, cache_filename, FALSE, cancellable,
-							     refresh_ratings_loaded_cb, g_steal_pointer (&task));
-			return;
+			data->cache_is_recent = TRUE;
 		}
+	}
+
+	g_task_return_boolean (check_task, TRUE);
+}
+
+static void
+cached_ratings_checked_cb (GObject      *source_object,
+                           GAsyncResult *result,
+                           gpointer      user_data)
+{
+	GsOdrsProvider *self = GS_ODRS_PROVIDER (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+	RefreshRatingsData *data = g_task_get_task_data (task);
+	g_autofree gchar *uri = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	if (!g_task_propagate_boolean (G_TASK (result), &local_error)) {
+		g_task_return_error (task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	if (data->cache_is_recent) {
+		gs_odrs_provider_load_ratings_async (self, g_file_peek_path (data->cache_file), FALSE, cancellable,
+						     refresh_ratings_loaded_cb, g_steal_pointer (&task));
+		return;
 	}
 
 	/* download the complete file */
 	uri = g_strdup_printf ("%s/ratings", self->review_server);
-	g_debug ("Updating ODRS cache from %s to %s", uri, cache_filename);
+	g_debug ("Updating ODRS cache from %s to %s", uri, g_file_peek_path (data->cache_file));
 
-	gs_download_file_async (self->session, uri, cache_file, G_PRIORITY_LOW,
-				progress_callback, progress_user_data,
+	gs_download_file_async (self->session, uri, data->cache_file, G_PRIORITY_LOW,
+				data->progress_callback, data->progress_user_data,
 				cancellable, download_ratings_cb, g_steal_pointer (&task));
 }
 
@@ -1842,7 +2075,7 @@ download_ratings_cb (GObject      *source_object,
 	SoupSession *soup_session = SOUP_SESSION (source_object);
 	g_autoptr(GTask) task = g_steal_pointer (&user_data);
 	GsOdrsProvider *self = g_task_get_source_object (task);
-	GFile *cache_file = g_task_get_task_data (task);
+	RefreshRatingsData *data = g_task_get_task_data (task);
 	GCancellable *cancellable = g_task_get_cancellable (task);
 	g_autoptr(GError) local_error = NULL;
 
@@ -1854,7 +2087,7 @@ download_ratings_cb (GObject      *source_object,
 		return;
 	}
 
-	gs_odrs_provider_load_ratings_async (self, g_file_peek_path (cache_file), FALSE, cancellable,
+	gs_odrs_provider_load_ratings_async (self, g_file_peek_path (data->cache_file), FALSE, cancellable,
 					     refresh_ratings_loaded_cb, g_steal_pointer (&task));
 }
 
@@ -1980,18 +2213,9 @@ gs_odrs_provider_refine_async (GsOdrsProvider            *self,
 	 * offline or when refresh/download was disabled on start */
 	if ((flags & GS_ODRS_PROVIDER_REFINE_FLAGS_GET_RATINGS) &&
 	    !gs_odrs_provider_has_ratings (self)) {
-		g_autofree gchar *cache_filename = NULL;
-
-		cache_filename = gs_utils_get_cache_filename ("odrs",
-							      "ratings.json",
-							      GS_UTILS_CACHE_FLAG_WRITEABLE |
-							      GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
-							      NULL);
-		if (cache_filename != NULL) {
-			gs_odrs_provider_load_ratings_async (self, cache_filename, TRUE, NULL,
-							     refine_ratings_loaded_cb, g_steal_pointer (&task));
-			return;
-		}
+		gs_odrs_provider_load_ratings_async (self, NULL, TRUE, NULL,
+						     refine_ratings_loaded_cb, g_steal_pointer (&task));
+		return;
 	}
 
 	refine_apps (self, task);
@@ -2167,13 +2391,10 @@ gs_odrs_provider_submit_review_async (GsOdrsProvider     *self,
                                       GAsyncReadyCallback callback,
                                       gpointer            user_data)
 {
-	g_autofree gchar *data = NULL;
-	g_autofree gchar *uri = NULL;
 	g_autofree gchar *version = NULL;
 	g_autoptr(JsonBuilder) builder = NULL;
 	g_autoptr(JsonGenerator) json_generator = NULL;
 	g_autoptr(JsonNode) json_root = NULL;
-	g_autoptr(GError) local_error = NULL;
 	g_autoptr(GTask) task = NULL;
 	g_autoptr(JsonPostReviewData) task_data = NULL;
 	const gchar *user_skey = gs_app_get_metadata_item (app, "ODRS::user_skey");
@@ -2225,26 +2446,20 @@ gs_odrs_provider_submit_review_async (GsOdrsProvider     *self,
 	json_generator = json_generator_new ();
 	json_generator_set_pretty (json_generator, TRUE);
 	json_generator_set_root (json_generator, json_root);
-	data = json_generator_to_data (json_generator, NULL);
 
 	task_data = g_new0 (JsonPostReviewData, 1);
 	task_data->app = g_object_ref (app);
 	task_data->review = g_object_ref (review);
 	task_data->is_review_action = FALSE;
+	task_data->uri = g_strdup_printf ("%s/submit", self->review_server);
+	task_data->request = json_generator_to_data (json_generator, NULL);
 
 	task = g_task_new (self, cancellable, callback, user_data);
 	g_task_set_source_tag (task, gs_odrs_provider_submit_review_async);
 	g_task_set_task_data (task, g_steal_pointer (&task_data), (GDestroyNotify) json_post_review_data_free);
 
-	/* clear cache */
-	if (!gs_odrs_provider_invalidate_cache (review, &local_error)) {
-		g_task_return_error (task, g_steal_pointer (&local_error));
-		return;
-	}
-
-	/* POST */
-	uri = g_strdup_printf ("%s/submit", self->review_server);
-	gs_odrs_provider_json_post_async (self->session, uri, data, cancellable, json_post_cb, g_steal_pointer (&task));
+	/* clear cache and POST */
+	gs_odrs_provider_post_review (self, g_steal_pointer (&task));
 }
 
 /**

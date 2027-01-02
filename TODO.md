@@ -55,15 +55,6 @@ The main thread:
   three times, `gs_utils_get_cache_filename()` twice, once making the
   folder, `gs_utils_get_file_age()`, and `g_file_query_info()` in the
   function it calls for a file which is there. Read in the code.
-- `lib/gs-odrs-provider.c` does the same for the reviews and the ratings.
-  `gs_odrs_provider_fetch_reviews_for_app_async()` makes the cache folder,
-  reads the age of the cached file and parses it with
-  `json_parser_load_from_mapped_file()`; `parse_reviews_cb()` writes it with
-  `json_generator_to_file()`; `gs_odrs_provider_refresh_ratings_async()`,
-  `gs_odrs_provider_refine_async()` and
-  `gs_odrs_provider_invalidate_cache()` call
-  `gs_utils_get_cache_filename()`. The fetch and the refresh were seen to
-  run on the main thread; the rest was read in the code.
 - `gs_plugin_flatpak_url_to_app_async()`
   (`plugins/flatpak/gs-plugin-flatpak.c`) makes its cache folder with
   `gs_utils_get_cache_filename()` on the main thread, where a `flatpak+https`
