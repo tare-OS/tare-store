@@ -81,6 +81,88 @@ No comment in the code marks these.
   runtime. It opens if the source of the app has the runtime too and the
   file has `SuggestRemoteName`. Tested with Flatpak 1.18.6.
 
+## Found while fixing
+
+No comment in the code marks these either. They were found on 1 and 2
+January 2027 while the entries above were fixed, at `03b2a1477`.
+
+The main thread:
+
+- `gs_screenshot_image_load_async()` (`src/gs-screenshot-image.c`) asks the
+  disk on the main thread, each time a screenshot is loaded: `g_file_test()`
+  three times, `gs_utils_get_cache_filename()` twice, once making the
+  folder, `gs_utils_get_file_age()`, and `g_file_query_info()` in the
+  function it calls for a file which is there. Read in the code.
+- `lib/gs-odrs-provider.c` does the same for the reviews and the ratings.
+  `gs_odrs_provider_fetch_reviews_for_app_async()` makes the cache folder,
+  reads the age of the cached file and parses it with
+  `json_parser_load_from_mapped_file()`; `parse_reviews_cb()` writes it with
+  `json_generator_to_file()`; `gs_odrs_provider_refresh_ratings_async()`,
+  `gs_odrs_provider_refine_async()` and
+  `gs_odrs_provider_invalidate_cache()` call
+  `gs_utils_get_cache_filename()`. The fetch and the refresh were seen to
+  run on the main thread; the rest was read in the code.
+- `gs_plugin_flatpak_url_to_app_async()`
+  (`plugins/flatpak/gs-plugin-flatpak.c`) makes its cache folder with
+  `gs_utils_get_cache_filename()` on the main thread, where a `flatpak+https`
+  link was seen to run it.
+
+Progress:
+
+- Cancel is the transaction's, as the percentage is.
+  `gs_packagekit_helper_cb()` gives `PK_PROGRESS_TYPE_ALLOW_CANCEL` only to
+  the app of the package named last, so an app installed with the packages
+  it needs keeps Cancel sensitive until its own package is named. Read in
+  the code.
+- The install job of the PackageKit plugin uses one helper for the
+  transaction of the packages and for that of the local files. With both in
+  one job, the progress of each goes to the apps of the other. Read in the
+  code.
+- `proxy_member_cb()` (`lib/gs-store-runner.c`) averages over every package
+  of an OS update each time one of them reports. When all of them report
+  each percentage, which is what fixes the download of an OS update, a
+  report costs 13 µs with 100 packages, 0.89 ms with 1000 and 7.8 ms with
+  3000. Measured in a program with the real helper and apps and the
+  runner's `observe_proxy()` and `proxy_member_cb()`, `gs_store_post()`
+  replaced by a counter: 100 reports, timed around the callback, mean of the
+  last of 3 runs, debugoptimized, 16 cores at a load of about 1.8. A running
+  sum in `ProxyGroup` would make a report cost the same for any number.
+- While an operation of a Flatpak transaction fetches its metadata,
+  `_transaction_progress_changed_cb()`
+  (`plugins/flatpak/gs-flatpak-transaction.c`) sets the progress of its own
+  app to unknown. An app whose percentage follows the download of its
+  runtime goes back to no percentage for a moment when its own operation
+  starts. Read in the code, not seen.
+
+Tests:
+
+- No flow test loads the PackageKit plugin, and none reaches a download or
+  the review server: the runner has no HTTP server, `tests/flows/run.sh`
+  sets `review-server` to nothing, and the dummy catalogue has no videos.
+  The fixes of the progress of PackageKit and of the two blocking calls have
+  unit tests only.
+- No test sees the percentage of a real Flatpak download. The test
+  repositories are about 2 kB, and all 36 reports of the `flatpak` unit test
+  are estimates without a size. It would take a large repository behind a
+  slow server.
+- No flow test can see whether the idle store rests: with the trace the
+  frame clock always runs. The two fixes of that kind were measured with a
+  counter of frame clock ticks loaded into the store.
+- The unit tests reach the real session bus: the first `GFile` loads GVfs,
+  which connects to it.
+- `f14-updates-refresh-after-update` has a frame of 347 ms at the mark
+  `update` in its first run, over the budget of 250 ms, and passes when it
+  is run again. Seen with the flow run alone, headless, in a build with
+  `-Dui_trace=true`.
+- Three flows fail in a headless session made for these checks, which is
+  not that of `run.sh --headless`: a compositor of its own and a bus which
+  starts no service, as the machine has no `mutter`. Whether they fail with
+  the runner of the repo was not checked.
+  `f81-install-from-flatpakref-asks-flatpak`: the dialog asks "Add Software
+  Repositories?", lists `only-runtime/repo` too, and the install does not
+  end in 20 s. `f58-manual-critical-reminder` and
+  `f62-one-update-notification-per-reconnect`: no notification is counted.
+
 ## Comments in the code: only the comment is outdated
 
 The code is right in all of these. Remove the comment or reword it.
