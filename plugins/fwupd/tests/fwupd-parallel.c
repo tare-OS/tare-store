@@ -36,6 +36,7 @@ static const gchar fwupd_xml[] =
 	"    <property name='Status' type='u' access='read'/>"
 	"    <property name='Percentage' type='u' access='read'/>"
 	"    <method name='GetDevices'><arg type='aa{sv}' direction='out'/></method>"
+	"    <method name='GetRemotes'><arg type='aa{sv}' direction='out'/></method>"
 	"    <method name='SetHints'><arg type='a{ss}' direction='in'/></method>"
 	"    <method name='SetFeatureFlags'><arg type='t' direction='in'/></method>"
 	"    <method name='Install'>"
@@ -53,6 +54,7 @@ typedef struct {
 	GDBusServer *server;
 	GPtrArray *connections;  /* (element-type GDBusConnection) */
 	GHashTable *installs;  /* (element-type utf8 GDBusMethodInvocation); pending calls to install or unlock, by device ID */
+	const gchar *remote_uri;  /* (unowned) (nullable); where the metadata of the only remote is */
 } Daemon;
 
 static void
@@ -75,6 +77,26 @@ daemon_method_call_cb (GDBusConnection       *connection,
 	} else if (g_str_equal (method_name, "GetDevices")) {
 		g_dbus_method_invocation_return_value (invocation,
 						       g_variant_new ("(aa{sv})", NULL));
+	} else if (g_str_equal (method_name, "GetRemotes")) {
+		GVariantBuilder builder;
+
+		g_variant_builder_init (&builder, G_VARIANT_TYPE ("aa{sv}"));
+		if (daemon->remote_uri != NULL) {
+			g_autofree gchar *uri_sig = g_strconcat (daemon->remote_uri, ".jcat", NULL);
+
+			g_variant_builder_open (&builder, G_VARIANT_TYPE_VARDICT);
+			g_variant_builder_add (&builder, "{sv}", "RemoteId", g_variant_new_string ("test"));
+			g_variant_builder_add (&builder, "{sv}", "Type", g_variant_new_uint32 (FWUPD_REMOTE_KIND_DOWNLOAD));
+			g_variant_builder_add (&builder, "{sv}", "Enabled", g_variant_new_boolean (TRUE));
+			/* FWUPD_REMOTE_FLAG_ENABLED, since 1.9.4 */
+			g_variant_builder_add (&builder, "{sv}", "Flags", g_variant_new_uint64 (1 << 0));
+			g_variant_builder_add (&builder, "{sv}", "Uri", g_variant_new_string (daemon->remote_uri));
+			g_variant_builder_add (&builder, "{sv}", "MetadataUri", g_variant_new_string (daemon->remote_uri));
+			g_variant_builder_add (&builder, "{sv}", "MetadataUriSig", g_variant_new_string (uri_sig));
+			g_variant_builder_close (&builder);
+		}
+		g_dbus_method_invocation_return_value (invocation,
+						       g_variant_new ("(aa{sv})", &builder));
 	} else {
 		g_dbus_method_invocation_return_value (invocation, NULL);
 	}
@@ -565,13 +587,13 @@ server_cb (SoupServer        *server,
 	g_set_object ((SoupServerMessage **) user_data, msg);
 }
 
-/* Serves the firmware of @app. The answer waits in @msg until it is unpaused. */
+/* Serves the firmware at any path. The answer waits in @msg until it is
+ * unpaused. */
 static SoupServer *
-serve_firmware (GsApp              *app,
-                SoupServerMessage **msg)
+serve (SoupServerMessage **msg,
+       gchar             **out_uri)
 {
 	g_autoptr(SoupServer) server = soup_server_new (NULL, NULL);
-	g_autofree gchar *uri = NULL;
 	GSList *uris;
 	g_autoptr(GError) error = NULL;
 
@@ -579,8 +601,20 @@ serve_firmware (GsApp              *app,
 	soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error);
 	g_assert_no_error (error);
 	uris = soup_server_get_uris (server);
-	uri = g_uri_to_string (uris->data);
+	*out_uri = g_uri_to_string (uris->data);
 	g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+
+	return g_steal_pointer (&server);
+}
+
+/* Serves the firmware of @app. */
+static SoupServer *
+serve_firmware (GsApp              *app,
+                SoupServerMessage **msg)
+{
+	g_autofree gchar *uri = NULL;
+	g_autoptr(SoupServer) server = serve (msg, &uri);
+
 	gs_app_set_metadata (app, "fwupd::UpdateID", uri);
 
 	return g_steal_pointer (&server);
@@ -630,6 +664,80 @@ test_download (gconstpointer user_data)
 	assert_progress (app_b, 70);
 	daemon_device_changed (daemon, DEVICE_ID_B, FALSE);
 	daemon_finish_install (daemon, DEVICE_ID_B, -1);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+	g_assert_cmpuint (data.failed_apps->len, ==, 0);
+}
+
+static void
+refresh_cb (GObject      *source_object,
+            GAsyncResult *result,
+            gpointer      user_data)
+{
+	gboolean *finished = user_data;
+	g_autoptr(GError) error = NULL;
+
+	/* what was downloaded is no metadata, which doesn't matter here */
+	if (!gs_plugin_loader_job_process_finish (GS_PLUGIN_LOADER (source_object), result, NULL, &error))
+		g_debug ("The check failed: %s", error->message);
+	*finished = TRUE;
+}
+
+static void
+progress_changed_cb (GsApp      *app,
+                     GParamSpec *pspec,
+                     gpointer    user_data)
+{
+	guint *n_changes = user_data;
+	(*n_changes)++;
+}
+
+/* A check for new firmware during an install downloads too, and that is not
+ * the progress of the device either. */
+static void
+test_refresh (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	Daemon *daemon = &fixture->daemon;
+	g_autoptr(GsApp) app = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
+	g_autoptr(GsPluginJob) job = NULL;
+	g_autoptr(SoupServer) server = NULL;
+	g_autoptr(SoupServerMessage) msg = NULL;
+	g_autofree gchar *uri = NULL;
+	g_autofree gchar *metadata_uri = NULL;
+	gboolean refreshed = FALSE;
+	guint n_changes = 0;
+	gulong progress_id;
+	g_auto(UpdateData) data = { 0, };
+
+	start_update (fixture, app, NULL, &data);
+	wait_until (g_hash_table_size (daemon->installs) == 1);
+	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 1);
+	daemon_device_changed (daemon, DEVICE_ID_A, TRUE);
+	daemon_set_property (daemon, "Percentage", 20);
+	assert_progress (app, 20);
+	gs_test_flush_main_context ();
+
+	server = serve (&msg, &uri);
+	metadata_uri = g_strconcat (uri, "firmware.xml.gz", NULL);
+	daemon->remote_uri = metadata_uri;
+	progress_id = g_signal_connect (app, "notify::progress", G_CALLBACK (progress_changed_cb), &n_changes);
+	job = gs_plugin_job_refresh_metadata_new (0, GS_PLUGIN_REFRESH_METADATA_FLAGS_NONE);
+	gs_plugin_loader_job_process_async (fixture->plugin_loader, job, NULL, refresh_cb, &refreshed);
+	wait_until (msg != NULL);
+	g_assert_nonnull (msg);
+	soup_server_message_unpause (msg);
+	wait_until (refreshed);
+	g_assert_true (refreshed);
+	gs_test_flush_main_context ();
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 20);
+	g_assert_cmpuint (n_changes, ==, 0);
+	g_signal_handler_disconnect (app, progress_id);
+	daemon->remote_uri = NULL;
+
+	daemon_set_property (daemon, "Percentage", 50);
+	assert_progress (app, 50);
+	daemon_finish_install (daemon, DEVICE_ID_A, -1);
 	wait_until (data.finished);
 	g_assert_true (data.finished);
 	g_assert_cmpuint (data.failed_apps->len, ==, 0);
@@ -733,6 +841,8 @@ main (int argc, char **argv)
 			      &fixture, test_download_error);
 	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/download-cancel",
 			      &fixture, test_download_cancel);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/refresh",
+			      &fixture, test_refresh);
 
 	retval = g_test_run ();
 
