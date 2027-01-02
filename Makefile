@@ -4,7 +4,7 @@
 # Read here, before any include, so it names this file even when MAKEFILES loads others.
 THIS_MAKEFILE := $(lastword $(MAKEFILE_LIST))
 
-# The Check workflow runs make check on every pull request. It does not run
+# The CI workflow runs make check on every pull request. It does not run
 # make test: the store builds against the libraries of Debian testing, which
 # the workflow's runner does not have. Run make test on Tare or Debian testing.
 
