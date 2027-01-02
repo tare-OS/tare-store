@@ -60,18 +60,19 @@ The main thread:
 
 Firmware:
 
-- An update of a firmware whose download fails, or whose device cannot be
-  unlocked, ends without a word: the row offers the update again. The job
-  drops the errors of a plugin, which has to report them itself, and the
-  plugin does so only for a failed install and for an unlock which needs
-  something from the user. Seen in a test program with a fwupd daemon of its
-  own.
 - A check for new firmware uses the client the installs use, whose
   percentage is that of its downloads too. During an install, the app being
   updated can show the percentage of the check. Read in the code.
 
 Other:
 
+- An update which fails is titled "Unable to download updates", whatever
+  failed. `gs_shell_show_event()` (`src/gs-shell.c`) takes each update job
+  without the flag `NO_DOWNLOAD` for a download, and the Update button and
+  Update All start jobs which download and install. So the titles of
+  `gs_shell_show_event_update()`, such as "Unable to update: low battery",
+  are not shown for them either. It should look for `NO_APPLY` instead. Seen
+  in a flow whose update fails, with the dummy catalogue.
 - The store does not exit while a call to Flatpak's system helper waits for
   a password. Seen in a run of flow F81.
 - The Create, Develop and Socialize icons of the Explore page have radial

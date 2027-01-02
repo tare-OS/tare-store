@@ -1343,6 +1343,11 @@ download_download_cb (GObject      *source_object,
 	bytes = fwupd_client_download_bytes_finish (client, result, &local_error);
 	if (bytes == NULL) {
 		gs_app_set_state_recover (data->app);
+		/* fwupd has no error for this, and says that the file is invalid */
+		if (local_error->domain == FWUPD_ERROR) {
+			local_error->domain = GS_PLUGIN_ERROR;
+			local_error->code = GS_PLUGIN_ERROR_DOWNLOAD_FAILED;
+		}
 		gs_plugin_fwupd_error_convert (&local_error);
 		g_task_return_error (task, g_steal_pointer (&local_error));
 		return;
@@ -1792,8 +1797,10 @@ static void install_or_update_app_unlock_cb (GObject      *source_object,
 static void install_or_update_app_install_cb (GObject      *source_object,
                                               GAsyncResult *result,
                                               gpointer      user_data);
+static void fail_install_or_update_apps_op (GTask  *task,
+                                            GsApp  *app,
+                                            GError *error);
 static void finish_install_or_update_apps_op (GTask  *task,
-                                              GsApp  *app,
                                               GError *error);
 
 static void
@@ -1868,7 +1875,7 @@ install_or_update_apps_impl (GsPluginFwupd                      *self,
 		}
 	}
 
-	finish_install_or_update_apps_op (task, NULL, NULL);
+	finish_install_or_update_apps_op (task, NULL);
 }
 
 static void
@@ -1885,7 +1892,7 @@ install_or_update_app_download_cb (GObject      *source_object,
 
 	if (result != NULL &&
 	    !gs_plugin_fwupd_download_finish (self, result, &local_error)) {
-		finish_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
+		fail_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
 		return;
 	}
 
@@ -1896,10 +1903,10 @@ install_or_update_app_download_cb (GObject      *source_object,
 			const gchar *device_id = gs_fwupd_app_get_device_id (app_data->app);
 
 			if (device_id == NULL) {
-				finish_install_or_update_apps_op (task, app_data->app,
-								  g_error_new (GS_PLUGIN_ERROR,
-									       GS_PLUGIN_ERROR_INVALID_FORMAT,
-									       "not enough data for fwupd unlock"));
+				fail_install_or_update_apps_op (task, app_data->app,
+								g_error_new (GS_PLUGIN_ERROR,
+									     GS_PLUGIN_ERROR_INVALID_FORMAT,
+									     "not enough data for fwupd unlock"));
 				return;
 			}
 
@@ -1912,7 +1919,7 @@ install_or_update_app_download_cb (GObject      *source_object,
 		}
 	} else {
 		/* Not installing the firmware or applying the update, so finish the operation now. */
-		finish_install_or_update_apps_op (task, app_data->app, NULL);
+		finish_install_or_update_apps_op (task, NULL);
 	}
 }
 
@@ -1934,9 +1941,8 @@ install_or_update_app_unlock_cb (GObject      *source_object,
 
 	if (result != NULL &&
 	    !fwupd_client_unlock_finish (client, result, &local_error)) {
-		/* not converted yet, as finish_install_or_update_apps_op()
-		 * looks for an error of fwupd's */
-		finish_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
+		gs_plugin_fwupd_update_error_convert (&local_error);
+		fail_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
 		return;
 	}
 
@@ -1966,7 +1972,7 @@ install_or_update_app_install_cb (GObject      *source_object,
 
 	if (!gs_plugin_fwupd_install_finish (self, result, &local_error)) {
 		gs_plugin_fwupd_error_convert (&local_error);
-		finish_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
+		finish_install_or_update_apps_op (task, g_steal_pointer (&local_error));
 		return;
 	}
 
@@ -1978,42 +1984,47 @@ install_or_update_app_install_cb (GObject      *source_object,
 	}
 
 	/* App successfully installed/updated. */
-	finish_install_or_update_apps_op (task, app_data->app, NULL);
+	finish_install_or_update_apps_op (task, NULL);
 }
 
-/* @app is the one the operation was for, or %NULL if it was for none;
- * @error is (transfer full) if non-%NULL */
+/* Ends the operation of @app, whose download or unlock failed, and shows the
+ * user this: the job can’t, as it doesn’t know which errors are understandable
+ * by users. gs_plugin_fwupd_install_async() shows its own. @error is
+ * (transfer full). */
 static void
-finish_install_or_update_apps_op (GTask  *task,
-                                  GsApp  *app,
-                                  GError *error)
+fail_install_or_update_apps_op (GTask  *task,
+                                GsApp  *app,
+                                GError *error)
 {
 	GsPluginFwupd *self = g_task_get_source_object (task);
 	InstallOrUpdateAppsData *data = g_task_get_task_data (task);
 	gboolean interactive = is_install_or_update_install_flag_set (data->install_flags, GS_PLUGIN_INSTALL_APPS_FLAGS_INTERACTIVE) ||
 	                       is_install_or_update_update_flag_set (data->update_flags, GS_PLUGIN_UPDATE_APPS_FLAGS_INTERACTIVE);
-	g_autoptr(GError) error_owned = g_steal_pointer (&error);
 
-	/* Report certain errors to the user directly. Any errors which we
-	 * return from the `update_apps_async()` vfunc are logged but not
-	 * displayed in the UI as the #GsPluginJobUpdateApps code can’t know
-	 * which errors are understandable by users and which aren’t. This one is
-	 * from an unlock: gs_plugin_fwupd_install_async() reports its own. */
-	if (g_error_matches (error_owned, FWUPD_ERROR, FWUPD_ERROR_NEEDS_USER_ACTION)) {
+	if (data->event_callback != NULL &&
+	    !g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) &&
+	    !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
 		g_autoptr(GsPluginEvent) event = NULL;
 
-		gs_plugin_fwupd_update_error_convert (&error_owned);
-
 		event = gs_plugin_event_new ("app", app,
-					     "error", error_owned,
+					     "error", error,
 					     NULL);
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_WARNING);
 		if (interactive)
 			gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_INTERACTIVE);
-		if (data->event_callback != NULL)
-			data->event_callback (GS_PLUGIN (self), event, data->event_user_data);
+		data->event_callback (GS_PLUGIN (self), event, data->event_user_data);
 	}
-	gs_plugin_fwupd_error_convert (&error_owned);
+
+	finish_install_or_update_apps_op (task, error);
+}
+
+/* @error is (transfer full) if non-%NULL */
+static void
+finish_install_or_update_apps_op (GTask  *task,
+                                  GError *error)
+{
+	InstallOrUpdateAppsData *data = g_task_get_task_data (task);
+	g_autoptr(GError) error_owned = g_steal_pointer (&error);
 
 	if (error_owned != NULL && data->saved_error == NULL)
 		data->saved_error = g_steal_pointer (&error_owned);

@@ -255,6 +255,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   the store says "Firmware update could not be applied" with what fwupd
   asks for. Before, a failed install showed fwupd's sentence alone, and a
   failed unlock of a locked device showed nothing.
+- A firmware update whose download fails, or whose device cannot be
+  unlocked, shows a notification with the reason. Before, it ended without a
+  word and the row offered the update again. Cancelling it shows nothing.
 - Several parts of the store can ask for the same new cache folder at once.
   The ones which came second failed, as the folder was there already.
 

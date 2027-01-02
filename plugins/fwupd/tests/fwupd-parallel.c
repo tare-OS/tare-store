@@ -235,14 +235,15 @@ typedef struct {
 typedef struct {
 	gboolean finished;
 	GPtrArray *failed_apps;  /* (element-type GsApp) (nullable elements) */
-	GPtrArray *messages;  /* (owned) (element-type utf8); those of the errors of @failed_apps */
+	GPtrArray *errors;  /* (owned) (element-type GError); those of @failed_apps */
+	GCancellable *cancellable;  /* (unowned) (nullable) */
 } UpdateData;
 
 static void
 update_data_clear (UpdateData *data)
 {
 	g_clear_pointer (&data->failed_apps, g_ptr_array_unref);
-	g_clear_pointer (&data->messages, g_ptr_array_unref);
+	g_clear_pointer (&data->errors, g_ptr_array_unref);
 }
 
 G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (UpdateData, update_data_clear)
@@ -310,7 +311,7 @@ event_cb (GsPluginJob   *job,
 	GsApp *app = gs_plugin_event_get_app (event);
 
 	g_ptr_array_add (data->failed_apps, (app != NULL) ? g_object_ref (app) : NULL);
-	g_ptr_array_add (data->messages, g_strdup (gs_plugin_event_get_error (event)->message));
+	g_ptr_array_add (data->errors, g_error_copy (gs_plugin_event_get_error (event)));
 }
 
 static void
@@ -339,14 +340,14 @@ start_update (Fixture    *fixture,
 
 	data->finished = FALSE;
 	data->failed_apps = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
-	data->messages = g_ptr_array_new_with_free_func (g_free);
+	data->errors = g_ptr_array_new_with_free_func ((GDestroyNotify) g_error_free);
 
 	gs_app_list_add (list, app_a);
 	if (app_b != NULL)
 		gs_app_list_add (list, app_b);
 	job = gs_plugin_job_update_apps_new (list, GS_PLUGIN_UPDATE_APPS_FLAGS_NONE);
 	g_signal_connect (job, "event", G_CALLBACK (event_cb), data);
-	gs_plugin_loader_job_process_async (fixture->plugin_loader, job, NULL, update_cb, data);
+	gs_plugin_loader_job_process_async (fixture->plugin_loader, job, data->cancellable, update_cb, data);
 }
 
 /* Each app gets the progress of its own device, also when the daemon is idle
@@ -495,16 +496,17 @@ test_error (gconstpointer user_data)
 	g_assert_true (data.finished);
 	g_assert_cmpuint (data.failed_apps->len, ==, 2);
 	g_assert_true (g_ptr_array_index (data.failed_apps, 1) == app_b);
-	g_assert_cmpstr (g_ptr_array_index (data.messages, 0), ==, "failed on purpose");
+	g_assert_cmpstr (((GError *) g_ptr_array_index (data.errors, 0))->message, ==, "failed on purpose");
 }
 
-/* fwupd needs something from the user before it can update the device, and
- * its message says what. The user is told once, and what it is about. */
+/* Updates one device, which is locked first if @locked, and lets fwupd fail
+ * with @error_code. The user is told once. */
 static void
-test_user_action (gconstpointer user_data,
-                  gboolean      locked)
+check_failure (Fixture     *fixture,
+               gboolean     locked,
+               gint         error_code,
+               const gchar *message)
 {
-	Fixture *fixture = (Fixture *) user_data;
 	Daemon *daemon = &fixture->daemon;
 	g_autoptr(GsApp) app = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
 	g_auto(UpdateData) data = { 0, };
@@ -518,26 +520,35 @@ test_user_action (gconstpointer user_data,
 	wait_until (g_hash_table_size (daemon->installs) == 1);
 	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 1);
 
-	daemon_finish_install (daemon, DEVICE_ID_A, FWUPD_ERROR_NEEDS_USER_ACTION);
+	daemon_finish_install (daemon, DEVICE_ID_A, error_code);
 	wait_until (data.finished);
 	g_assert_true (data.finished);
 	g_assert_cmpuint (data.failed_apps->len, ==, 1);
 	g_assert_true (g_ptr_array_index (data.failed_apps, 0) == app);
-	g_assert_cmpstr (g_ptr_array_index (data.messages, 0), ==,
-			 "Firmware update could not be applied: failed on purpose");
+	g_assert_cmpstr (((GError *) g_ptr_array_index (data.errors, 0))->message, ==, message);
 	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_UPDATABLE_LIVE);
 }
 
+/* fwupd needs something from the user before it can update the device, and
+ * its message says what. The user is told what it is about, too. */
 static void
 test_user_action_install (gconstpointer user_data)
 {
-	test_user_action (user_data, FALSE);
+	check_failure ((Fixture *) user_data, FALSE, FWUPD_ERROR_NEEDS_USER_ACTION,
+		       "Firmware update could not be applied: failed on purpose");
 }
 
 static void
 test_user_action_unlock (gconstpointer user_data)
 {
-	test_user_action (user_data, TRUE);
+	check_failure ((Fixture *) user_data, TRUE, FWUPD_ERROR_NEEDS_USER_ACTION,
+		       "Firmware update could not be applied: failed on purpose");
+}
+
+static void
+test_unlock_error (gconstpointer user_data)
+{
+	check_failure ((Fixture *) user_data, TRUE, FWUPD_ERROR_WRITE, "failed on purpose");
 }
 
 static void
@@ -554,6 +565,27 @@ server_cb (SoupServer        *server,
 	g_set_object ((SoupServerMessage **) user_data, msg);
 }
 
+/* Serves the firmware of @app. The answer waits in @msg until it is unpaused. */
+static SoupServer *
+serve_firmware (GsApp              *app,
+                SoupServerMessage **msg)
+{
+	g_autoptr(SoupServer) server = soup_server_new (NULL, NULL);
+	g_autofree gchar *uri = NULL;
+	GSList *uris;
+	g_autoptr(GError) error = NULL;
+
+	soup_server_add_handler (server, NULL, server_cb, msg, NULL);
+	soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error);
+	g_assert_no_error (error);
+	uris = soup_server_get_uris (server);
+	uri = g_uri_to_string (uris->data);
+	g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+	gs_app_set_metadata (app, "fwupd::UpdateID", uri);
+
+	return g_steal_pointer (&server);
+}
+
 /* The download of one app is not the progress of the device which fwupd
  * updates in the meantime, and doesn't stop its progress from arriving. */
 static void
@@ -563,20 +595,11 @@ test_download (gconstpointer user_data)
 	Daemon *daemon = &fixture->daemon;
 	g_autoptr(GsApp) app_a = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
 	g_autoptr(GsApp) app_b = create_app (fixture, "com.example.b.firmware", DEVICE_ID_B, FALSE);
-	g_autoptr(SoupServer) server = soup_server_new (NULL, NULL);
+	g_autoptr(SoupServer) server = NULL;
 	g_autoptr(SoupServerMessage) msg = NULL;
-	g_autofree gchar *uri = NULL;
 	g_auto(UpdateData) data = { 0, };
-	GSList *uris;
-	g_autoptr(GError) error = NULL;
 
-	soup_server_add_handler (server, NULL, server_cb, &msg, NULL);
-	soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error);
-	g_assert_no_error (error);
-	uris = soup_server_get_uris (server);
-	uri = g_uri_to_string (uris->data);
-	g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
-	gs_app_set_metadata (app_b, "fwupd::UpdateID", uri);
+	server = serve_firmware (app_b, &msg);
 
 	start_update (fixture, app_a, app_b, &data);
 
@@ -610,6 +633,54 @@ test_download (gconstpointer user_data)
 	wait_until (data.finished);
 	g_assert_true (data.finished);
 	g_assert_cmpuint (data.failed_apps->len, ==, 0);
+}
+
+/* The firmware cannot be downloaded: the user is told, and that it was the
+ * download. */
+static void
+test_download_error (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	g_autoptr(GsApp) app = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, FALSE);
+	g_auto(UpdateData) data = { 0, };
+
+	/* nothing listens there */
+	gs_app_set_metadata (app, "fwupd::UpdateID", "http://127.0.0.1:1/a.cab");
+
+	start_update (fixture, app, NULL, &data);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+	g_assert_cmpuint (data.failed_apps->len, ==, 1);
+	g_assert_true (g_ptr_array_index (data.failed_apps, 0) == app);
+	g_assert_error ((GError *) g_ptr_array_index (data.errors, 0),
+			GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_DOWNLOAD_FAILED);
+	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_UPDATABLE_LIVE);
+}
+
+/* The user cancelled the download, and is not told that it failed. */
+static void
+test_download_cancel (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	g_autoptr(GsApp) app = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, FALSE);
+	g_autoptr(GCancellable) cancellable = g_cancellable_new ();
+	g_autoptr(SoupServer) server = NULL;
+	g_autoptr(SoupServerMessage) msg = NULL;
+	g_auto(UpdateData) data = { 0, };
+
+	server = serve_firmware (app, &msg);
+
+	data.cancellable = cancellable;
+	start_update (fixture, app, NULL, &data);
+	wait_until (msg != NULL);
+	g_assert_nonnull (msg);
+
+	g_cancellable_cancel (cancellable);
+	soup_server_message_unpause (msg);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+	g_assert_cmpuint (data.failed_apps->len, ==, 0);
+	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_UPDATABLE_LIVE);
 }
 
 int
@@ -656,6 +727,12 @@ main (int argc, char **argv)
 			      &fixture, test_user_action_unlock);
 	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/download",
 			      &fixture, test_download);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/unlock-error",
+			      &fixture, test_unlock_error);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/download-error",
+			      &fixture, test_download_error);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/download-cancel",
+			      &fixture, test_download_cancel);
 
 	retval = g_test_run ();
 
