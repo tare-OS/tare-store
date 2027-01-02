@@ -121,8 +121,12 @@ Tests:
 - No flow test can see whether the idle store rests: with the trace the
   frame clock always runs. The two fixes of that kind were measured with a
   counter of frame clock ticks loaded into the store.
-- The unit tests reach the real session bus: the first `GFile` loads GVfs,
-  which connects to it.
+- Five unit tests (core, dpkg, dummy, flatpak and fwupd) open the real
+  session bus and the real system bus: `GsPluginLoader` needs both, and its
+  setup fails without a session bus. A private bus as the wrapper of the
+  test setup would keep them off the session's, but `meson test --gdb` and
+  `--wrapper` refuse a setup which has a wrapper. Seen with a log of every
+  `connect()` of the tests.
 - `f14-updates-refresh-after-update` has a frame of 347 ms at the mark
   `update` in its first run, over the budget of 250 ms, and passes when it
   is run again. Seen with the flow run alone, headless, in a build with

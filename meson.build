@@ -216,6 +216,10 @@ common_test_env = [
   'GSETTINGS_SCHEMA_DIR=@0@/data/'.format(meson.project_build_root()),
   'GSETTINGS_BACKEND=memory',
 
+  # GVfs, which the first GFile of a test loads, connects to the session bus of
+  # the person running the tests.
+  'GIO_USE_VFS=local',
+
   # Make flatpak skip parental controls since it requires the system bus.
   # https://github.com/flatpak/flatpak/issues/2993
   'FLATPAK_SYSTEM_HELPER_ON_SESSION=1',
