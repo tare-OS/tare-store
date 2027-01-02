@@ -3,7 +3,7 @@
 # libraries of Debian testing, which the runner does not have, so make test is
 # run on a developer's machine and not here.
 
-name: Check
+name: CI
 
 on:
   push:
