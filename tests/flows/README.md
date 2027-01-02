@@ -35,6 +35,11 @@ windows is suspended by the compositor and gets no frames, and the flows'
 waits run on the frame clock, so they time out; input can reach the window,
 and other load shows up in the frame times.
 
+Each flow has a runtime folder of its own (`XDG_RUNTIME_DIR`), so several
+`run.sh --headless` can run side by side, each with its own `--log`. Keep to
+three: a session takes several of the 128 inotify instances a user has, and
+with none left the store does not start. Judge frame times in a run alone.
+
 The GPU driver's shader cache is kept across flows and runs, in
 `~/.cache/gnome-software-flow-tests/` or `MESA_SHADER_CACHE_DIR`. Every flow
 gets a fresh `XDG_CACHE_HOME`, and with cold shaders the first frames take

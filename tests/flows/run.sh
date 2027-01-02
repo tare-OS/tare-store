@@ -246,13 +246,35 @@ i5_only () {
 	[ "$(head -1 "$1")" = FAIL ] && ! tail -n +2 "$1" | grep -v -e '^I5:' -e '^$' -q
 }
 
-# Runs the flow $path in a session of its own and checks its trace: sets
-# result, rc and secs
+# Runs the flow $path in a session of its own, with a runtime folder of its own:
+# in that of the user, the sessions of two flows use the same socket of the
+# accessibility bus, and the first one to end removes it for the other.
+run_session () {
+	local runtime display=${WAYLAND_DISPLAY:-}
+	runtime=$(mktemp -d /tmp/gs-flow-run-XXXXXX) || return 1
+	# without --headless, the display is in the folder of the user
+	case $display in
+	"" | /*) ;;
+	*) display=${XDG_RUNTIME_DIR:-}/$display ;;
+	esac
+	# shellcheck disable=SC2086
+	XDG_RUNTIME_DIR=$runtime WAYLAND_DISPLAY=$display \
+		${FLOW_SESSION_WRAPPER:-dbus-run-session --} "$0" --log "$log" --one "$path"
+	# The services of the session, which end with its bus, can have mounted
+	# something in the folder: wait for them, and never delete what is in
+	# a mount.
+	for _ in $(seq 20); do
+		rm -rf --one-file-system "$runtime" 2>/dev/null && return
+		sleep 0.1
+	done
+	echo "run.sh: could not remove $runtime" >&2
+}
+
+# Runs the flow $path and checks its trace: sets result, rc and secs
 run_check () {
 	local start replay_opt=
 	start=$(date +%s.%N)
-	# shellcheck disable=SC2086
-	${FLOW_SESSION_WRAPPER:-dbus-run-session --} "$0" --log "$log" --one "$path" >"$log/$name.session" 2>&1
+	run_session >"$log/$name.session" 2>&1
 	# LC_ALL=C: with a decimal comma, the sum of two times would be wrong
 	secs=$(LC_ALL=C awk "BEGIN { printf \"%.1f\", $(date +%s.%N) - $start }")
 	# the store's message log, replayed through the reducer (flow-replay.c)

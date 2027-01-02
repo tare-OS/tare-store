@@ -82,13 +82,9 @@ Tests:
   default: on a flow's own system bus there is no Flatpak system helper, and
   the plugin installs for the user instead. A stub of the helper on that bus
   would show the calls the store makes.
-- Flows which run at the same time disturb each other. With
-  `run.sh --headless`, some stores log "Unable to connect to the
-  accessibility bus" and so fail I4: 21 of 90 runs, three at a time. The
-  sessions share `XDG_RUNTIME_DIR`, and probably one which ends removes the
-  socket of another; a folder for each flow was not tried. Each session also
+- Only about three sessions of `run.sh --headless` can run at a time. Each
   takes several of the 128 inotify instances a user has, and with none left
-  the store does not start. Run one suite at a time.
+  the store does not start. The runner does not count them or wait.
 
 ## Comments in the code: keep
 
