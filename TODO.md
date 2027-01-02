@@ -82,15 +82,6 @@ The main thread:
 
 Progress:
 
-- `proxy_member_cb()` (`lib/gs-store-runner.c`) averages over every package
-  of an OS update each time one of them reports. When all of them report
-  each percentage, which is what fixes the download of an OS update, a
-  report costs 13 µs with 100 packages, 0.89 ms with 1000 and 7.8 ms with
-  3000. Measured in a program with the real helper and apps and the
-  runner's `observe_proxy()` and `proxy_member_cb()`, `gs_store_post()`
-  replaced by a counter: 100 reports, timed around the callback, mean of the
-  last of 3 runs, debugoptimized, 16 cores at a load of about 1.8. A running
-  sum in `ProxyGroup` would make a report cost the same for any number.
 - While an operation of a Flatpak transaction fetches its metadata,
   `_transaction_progress_changed_cb()`
   (`plugins/flatpak/gs-flatpak-transaction.c`) sets the progress of its own

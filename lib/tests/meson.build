@@ -25,6 +25,7 @@ libgnomesoftware_tests = {
   'store-need': {},
   'store-reduce': {},
   'store-request': {},
+  'store-runner': {},
   'store-watch': {},
   'utils': {},
   'worker-thread': {},
