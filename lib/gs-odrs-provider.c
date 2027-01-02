@@ -578,26 +578,16 @@ gs_odrs_provider_parse_reviews (GsOdrsProvider  *self,
 	return g_steal_pointer (&reviews);
 }
 
+/* Whether the answer of ODRS loaded in @json_parser says the request
+ * succeeded. */
 static gboolean
-gs_odrs_provider_parse_success (GInputStream  *input_stream,
-                                GError       **error)
+gs_odrs_provider_parser_get_success (JsonParser  *json_parser,
+                                     GError     **error)
 {
 	JsonNode *json_root;
 	JsonObject *json_item;
 	const gchar *msg = NULL;
-	g_autoptr(JsonParser) json_parser = NULL;
-	g_autoptr(GError) local_error = NULL;
 
-	/* parse the data and find the success
-	 * FIXME: This should probably eventually be refactored and made async */
-	json_parser = json_parser_new_immutable ();
-	if (!json_parser_load_from_stream (json_parser, input_stream, NULL, &local_error)) {
-		g_set_error (error,
-			     GS_ODRS_PROVIDER_ERROR,
-			     GS_ODRS_PROVIDER_ERROR_PARSING_DATA,
-			     "Error parsing ODRS data: %s", local_error->message);
-		return FALSE;
-	}
 	json_root = json_parser_get_root (json_parser);
 	if (json_root == NULL) {
 		g_set_error_literal (error,
@@ -637,6 +627,28 @@ gs_odrs_provider_parse_success (GInputStream  *input_stream,
 	if (msg != NULL)
 		g_debug ("success: %s", msg);
 	return TRUE;
+}
+
+/* Reads @input_stream until its end before returning: only for data which is
+ * already in memory, never for a stream from the network. */
+static gboolean
+gs_odrs_provider_parse_success (GInputStream  *input_stream,
+                                GError       **error)
+{
+	g_autoptr(JsonParser) json_parser = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	/* parse the data and find the success */
+	json_parser = json_parser_new_immutable ();
+	if (!json_parser_load_from_stream (json_parser, input_stream, NULL, &local_error)) {
+		g_set_error (error,
+			     GS_ODRS_PROVIDER_ERROR,
+			     GS_ODRS_PROVIDER_ERROR_PARSING_DATA,
+			     "Error parsing ODRS data: %s", local_error->message);
+		return FALSE;
+	}
+
+	return gs_odrs_provider_parser_get_success (json_parser, error);
 }
 
 typedef struct {
@@ -772,25 +784,6 @@ is_json_response (const char *content_type)
 		return FALSE;
 
 	return (g_strcmp0 (content_type, "application/json") == 0);
-}
-
-/* Dump few bytes from @input_stream to log */
-static void
-dump_input_stream (GInputStream *input_stream)
-{
-	gssize count;
-	guint8 data[512];
-	g_autoptr(GError) local_error = NULL;
-
-	count = g_input_stream_read (input_stream, data, sizeof (data), NULL, &local_error);
-
-	if (count < 0)
-		g_warning ("Error while dumping ODRS response: %s", local_error->message);
-	else if (count == 0)
-		g_warning ("Got EOF while dumping ODRS response");
-	else
-		g_debug ("ODRS server returned data (first %" G_GSSIZE_FORMAT " bytes): %.*s",
-			 count, (gint) count, g_strescape ((gchar *) data, "\n\\\""));
 }
 
 static void
@@ -961,6 +954,12 @@ gs_odrs_provider_get_compat_ids (GsApp *app)
 }
 
 static void open_input_stream_cb (GObject      *source_object,
+                                  GAsyncResult *result,
+                                  gpointer      user_data);
+static void parse_error_cb (GObject      *source_object,
+                            GAsyncResult *result,
+                            gpointer      user_data);
+static void dump_input_stream_cb (GObject      *source_object,
                                   GAsyncResult *result,
                                   gpointer      user_data);
 static void parse_reviews_cb (GObject      *source_object,
@@ -1150,45 +1149,105 @@ open_input_stream_cb (GObject      *source_object,
 		 * from ODRS server, which contains odrs error
 		 * messages in json), not 5xx errors which are mostly
 		 * from CDN network (which return html error pages)
+		 *
+		 * Only the headers have arrived, so the body is read
+		 * asynchronously, like the reviews below: waiting for
+		 * it here would block the main thread on the network.
 		 */
 		if (SOUP_STATUS_IS_CLIENT_ERROR (status_code) && json_response) {
-			if (!gs_odrs_provider_parse_success (input_stream, &local_error)) {
-				/* we received a valid json error from odrs */
-			} else {
-				/* we should not reach here */
-				g_set_error_literal (&local_error,
-						     GS_ODRS_PROVIDER_ERROR,
-						     GS_ODRS_PROVIDER_ERROR_SERVER_ERROR,
-						     "ODRS internal error while fetching review");
-			}
+			json_parser = json_parser_new_immutable ();
+			json_parser_load_from_stream_async (json_parser, input_stream, cancellable,
+							    parse_error_cb, g_steal_pointer (&task));
 		} else {
 			/*
 			 * if we're here it's an unexpected error, so
 			 * we dump the stream to see what we received
 			 * than trying to parse it as json.
 			 */
-			dump_input_stream (input_stream);
-
-			if (SOUP_STATUS_IS_CLIENT_ERROR (status_code)) {
-				g_set_error (&local_error,
-					     GS_ODRS_PROVIDER_ERROR,
-					     GS_ODRS_PROVIDER_ERROR_CLIENT_ERROR,
-					     "Failed to fetch review from ODRS: %s", soup_status_get_phrase (status_code));
-			} else {
-				g_set_error (&local_error,
-					     GS_ODRS_PROVIDER_ERROR,
-					     GS_ODRS_PROVIDER_ERROR_SERVER_ERROR,
-					     "Failed to fetch review from ODRS: %s", soup_status_get_phrase (status_code));
-			}
+			g_input_stream_read_bytes_async (input_stream, 512, G_PRIORITY_DEFAULT, cancellable,
+							 dump_input_stream_cb, g_steal_pointer (&task));
 		}
 
-		g_task_return_error (task, g_steal_pointer (&local_error));
 		return;
 	}
 
 	/* parse the data and find the array of ratings */
 	json_parser = json_parser_new_immutable ();
 	json_parser_load_from_stream_async (json_parser, input_stream, cancellable, parse_reviews_cb, g_steal_pointer (&task));
+}
+
+static void
+parse_error_cb (GObject      *source_object,
+                GAsyncResult *result,
+                gpointer      user_data)
+{
+	JsonParser *json_parser = JSON_PARSER (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!json_parser_load_from_stream_finish (json_parser, result, &local_error)) {
+		g_task_return_new_error (task,
+					 GS_ODRS_PROVIDER_ERROR,
+					 GS_ODRS_PROVIDER_ERROR_PARSING_DATA,
+					 "Error parsing ODRS data: %s", local_error->message);
+		return;
+	}
+
+	if (!gs_odrs_provider_parser_get_success (json_parser, &local_error)) {
+		/* we received a valid json error from odrs */
+	} else {
+		/* we should not reach here */
+		g_set_error_literal (&local_error,
+				     GS_ODRS_PROVIDER_ERROR,
+				     GS_ODRS_PROVIDER_ERROR_SERVER_ERROR,
+				     "ODRS internal error while fetching review");
+	}
+
+	g_task_return_error (task, g_steal_pointer (&local_error));
+}
+
+/* Dump few bytes from the input stream to log */
+static void
+dump_input_stream_cb (GObject      *source_object,
+                      GAsyncResult *result,
+                      gpointer      user_data)
+{
+	GInputStream *input_stream = G_INPUT_STREAM (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	FetchReviewsForAppData *data = g_task_get_task_data (task);
+	guint status_code = soup_message_get_status (data->message);
+	g_autoptr(GBytes) bytes = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	bytes = g_input_stream_read_bytes_finish (input_stream, result, &local_error);
+
+	if (bytes == NULL) {
+		/* a cancelled fetch is no news */
+		if (!g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+			g_warning ("Error while dumping ODRS response: %s", local_error->message);
+	} else if (g_bytes_get_size (bytes) == 0) {
+		g_warning ("Got EOF while dumping ODRS response");
+	} else {
+		gsize size;
+		const gchar *bytes_data = g_bytes_get_data (bytes, &size);
+		g_autofree gchar *text = g_strndup (bytes_data, size);
+		g_autofree gchar *escaped = g_strescape (text, "\n\\\"");
+
+		g_debug ("ODRS server returned data (first %" G_GSIZE_FORMAT " bytes): %s",
+			 size, escaped);
+	}
+
+	if (SOUP_STATUS_IS_CLIENT_ERROR (status_code)) {
+		g_task_return_new_error (task,
+					 GS_ODRS_PROVIDER_ERROR,
+					 GS_ODRS_PROVIDER_ERROR_CLIENT_ERROR,
+					 "Failed to fetch review from ODRS: %s", soup_status_get_phrase (status_code));
+	} else {
+		g_task_return_new_error (task,
+					 GS_ODRS_PROVIDER_ERROR,
+					 GS_ODRS_PROVIDER_ERROR_SERVER_ERROR,
+					 "Failed to fetch review from ODRS: %s", soup_status_get_phrase (status_code));
+	}
 }
 
 static void

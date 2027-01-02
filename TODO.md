@@ -32,9 +32,6 @@ defect to patch.
 
 ## Comments in the code: fix these
 
-- `gs_odrs_provider_parse_success()` (`lib/gs-odrs-provider.c:592`) reads
-  synchronously. When the review server answers with a 4xx error, what it
-  reads is the network stream.
 - An app installed from Flatpak with a new runtime shows no percentage while
   the runtime downloads, then jumps to nearly done.
   `update_progress_for_op()` puts every operation it looks at in

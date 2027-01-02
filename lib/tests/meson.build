@@ -14,6 +14,7 @@ libgnomesoftware_tests = {
   'appstream-merge': {},
   'appstream-search': {},
   'key-diff': {},
+  'odrs-provider': {},
   'query-view': {},
   'remote-icon': {},
   'result-model': {},
