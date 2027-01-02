@@ -1047,6 +1047,93 @@ gs_plugins_packagekit_helper_query_percentage_func (HelperFixture *fixture,
 	g_assert_cmpuint (gs_app_get_progress (app_other), ==, GS_APP_PROGRESS_UNKNOWN);
 }
 
+/* Cancel is the transaction's as well. PackageKit's apt backend says that a
+ * transaction can no longer be cancelled once it has downloaded the packages,
+ * and then names them as dpkg works on them: an app whose dependency was the
+ * package named last kept a Cancel which did nothing, until its own package
+ * was named. */
+static void
+gs_plugins_packagekit_helper_dependencies_cancel_func (HelperFixture *fixture,
+                                                       gconstpointer  user_data)
+{
+	const PkRoleEnum roles[] = {
+		PK_ROLE_ENUM_INSTALL_PACKAGES,
+		PK_ROLE_ENUM_INSTALL_FILES,
+		PK_ROLE_ENUM_UPDATE_PACKAGES,
+		PK_ROLE_ENUM_REMOVE_PACKAGES,
+	};
+
+	for (gsize i = 0; i < G_N_ELEMENTS (roles); i++) {
+		g_autoptr(GsPackagekitHelper) helper = NULL;
+		g_autoptr(PkProgress) progress = pk_progress_new ();
+		g_autoptr(GsApp) app = gs_app_new ("org.gnome.Chess");
+		g_autoptr(GsApp) app_other = gs_app_new ("org.example.Other");
+
+		g_test_message ("%s", pk_role_enum_to_string (roles[i]));
+
+		helper = gs_packagekit_helper_new (gs_packagekit_helper_get_plugin (fixture->helper));
+		gs_app_add_source_id (app, "gnome-chess;1:50.1-1;amd64;debian-testing-main");
+		gs_packagekit_helper_add_app (helper, app);
+		gs_app_add_source_id (app_other, "other;1.0-1;amd64;debian-testing-main");
+		gs_packagekit_helper_add_app (helper, app_other);
+		g_set_object (&fixture->helper, helper);
+		g_set_object (&fixture->progress, progress);
+
+		/* the client's progress starts with no Cancel, which is not
+		 * the transaction's word: the first thing it reports is not
+		 * to take Cancel away */
+		pk_progress_set_role (fixture->progress, roles[i]);
+		gs_packagekit_helper_cb (fixture->progress, PK_PROGRESS_TYPE_ROLE, fixture->helper);
+		g_assert_true (gs_app_get_allow_cancel (app));
+		g_assert_true (gs_app_get_allow_cancel (app_other));
+
+		helper_fixture_report_allow_cancel (fixture, TRUE);
+		helper_fixture_report_package (fixture, "yelp;49.2-1;amd64;+auto:debian-testing-main");
+		g_assert_true (gs_app_get_allow_cancel (app));
+		g_assert_true (gs_app_get_allow_cancel (app_other));
+
+		helper_fixture_report_allow_cancel (fixture, FALSE);
+		g_assert_false (gs_app_get_allow_cancel (app));
+		g_assert_false (gs_app_get_allow_cancel (app_other));
+
+		/* the backend allows it again at the end, when there is
+		 * nothing left to cancel */
+		helper_fixture_report_allow_cancel (fixture, TRUE);
+		g_assert_false (gs_app_get_allow_cancel (app));
+		g_assert_false (gs_app_get_allow_cancel (app_other));
+	}
+}
+
+/* ... but that of a query is not the apps', nor is it that of a helper with
+ * an app for the progress */
+static void
+gs_plugins_packagekit_helper_query_cancel_func (HelperFixture *fixture,
+                                                gconstpointer  user_data)
+{
+	g_autoptr(GsApp) app_named = gs_app_new ("org.example.Named");
+	g_autoptr(GsApp) app_other = gs_app_new ("org.example.Other");
+	g_autoptr(GsApp) app_progress = gs_app_new ("org.example.Progress");
+
+	gs_app_add_source_id (app_named, "hello;2.12.3-1;amd64;manual:debian-testing-main");
+	gs_packagekit_helper_add_app (fixture->helper, app_named);
+	gs_app_add_source_id (app_other, "nano;8.4-1;amd64;manual:debian-testing-main");
+	gs_packagekit_helper_add_app (fixture->helper, app_other);
+
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_SEARCH_FILE);
+	helper_fixture_report_allow_cancel (fixture, TRUE);
+	helper_fixture_report_package (fixture, "hello;2.12.3-1;amd64;manual:debian-testing-main");
+	helper_fixture_report_allow_cancel (fixture, FALSE);
+	g_assert_false (gs_app_get_allow_cancel (app_named));
+	g_assert_true (gs_app_get_allow_cancel (app_other));
+
+	helper_fixture_report_allow_cancel (fixture, TRUE);
+	gs_packagekit_helper_set_progress_app (fixture->helper, app_progress);
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_UPDATE_PACKAGES);
+	helper_fixture_report_allow_cancel (fixture, FALSE);
+	g_assert_false (gs_app_get_allow_cancel (app_progress));
+	g_assert_true (gs_app_get_allow_cancel (app_other));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -1080,6 +1167,10 @@ main (int argc, char **argv)
 		    helper_fixture_set_up, gs_plugins_packagekit_helper_one_phase_func, helper_fixture_tear_down);
 	g_test_add ("/gnome-software/plugins/packagekit/helper/query-percentage", HelperFixture, NULL,
 		    helper_fixture_set_up, gs_plugins_packagekit_helper_query_percentage_func, helper_fixture_tear_down);
+	g_test_add ("/gnome-software/plugins/packagekit/helper/dependencies-cancel", HelperFixture, NULL,
+		    helper_fixture_set_up, gs_plugins_packagekit_helper_dependencies_cancel_func, helper_fixture_tear_down);
+	g_test_add ("/gnome-software/plugins/packagekit/helper/query-cancel", HelperFixture, NULL,
+		    helper_fixture_set_up, gs_plugins_packagekit_helper_query_cancel_func, helper_fixture_tear_down);
 
 	return g_test_run ();
 }

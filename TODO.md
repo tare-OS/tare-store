@@ -82,11 +82,6 @@ The main thread:
 
 Progress:
 
-- Cancel is the transaction's, as the percentage is.
-  `gs_packagekit_helper_cb()` gives `PK_PROGRESS_TYPE_ALLOW_CANCEL` only to
-  the app of the package named last, so an app installed with the packages
-  it needs keeps Cancel sensitive until its own package is named. Read in
-  the code.
 - `proxy_member_cb()` (`lib/gs-store-runner.c`) averages over every package
   of an OS update each time one of them reports. When all of them report
   each percentage, which is what fixes the download of an OS update, a

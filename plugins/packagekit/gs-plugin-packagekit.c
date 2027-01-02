@@ -473,12 +473,15 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (InstallAppsData, install_apps_data_free)
 /* Sets the @state of an operation which starts on @app. The app has no
  * progress yet: the percentage its last operation ended with, such as the
  * 100% of the install before a removal, would be the first which the store
- * is told, and it lets no percentage fall. */
+ * is told, and it lets no percentage fall. And it can be cancelled until its
+ * transaction says otherwise: gs_packagekit_helper_cb() only takes Cancel
+ * away, and the last operation has done so. */
 static void
 app_set_operation_state (GsApp      *app,
                          GsAppState  state)
 {
 	gs_app_set_progress (app, GS_APP_PROGRESS_UNKNOWN);
+	gs_app_set_allow_cancel (app, TRUE);
 	gs_app_set_state (app, state);
 }
 

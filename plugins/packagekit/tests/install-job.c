@@ -235,12 +235,17 @@ gs_plugins_packagekit_install_job_two_transactions_func (JobFixture    *fixture,
 	gs_app_set_state (app_local, GS_APP_STATE_AVAILABLE_LOCAL);
 	gs_app_list_add (list, app_local);
 
+	/* an earlier operation took Cancel away: this is another one */
+	gs_app_set_allow_cancel (app_remote, FALSE);
+
 	plugin_class->install_apps_async (fixture->plugin, list, GS_PLUGIN_INSTALL_APPS_FLAGS_NONE,
 					  NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 					  async_result_cb, &result);
 	wait_until (fixture->packages_path != NULL && fixture->files_path != NULL);
 	g_assert_cmpint (gs_app_get_state (app_remote), ==, GS_APP_STATE_INSTALLING);
 	g_assert_cmpint (gs_app_get_state (app_local), ==, GS_APP_STATE_INSTALLING);
+	g_assert_true (gs_app_get_allow_cancel (app_remote));
+	g_assert_true (gs_app_get_allow_cancel (app_local));
 
 	job_fixture_report (fixture, fixture->packages_path, "Role", g_variant_new_uint32 (PK_ROLE_ENUM_INSTALL_PACKAGES));
 	job_fixture_report (fixture, fixture->files_path, "Role", g_variant_new_uint32 (PK_ROLE_ENUM_INSTALL_FILES));
@@ -257,6 +262,12 @@ gs_plugins_packagekit_install_job_two_transactions_func (JobFixture    *fixture,
 	wait_until (gs_app_get_progress (app_local) != GS_APP_PROGRESS_UNKNOWN);
 	g_assert_cmpuint (gs_app_get_progress (app_local), ==, 11);
 	g_assert_cmpuint (gs_app_get_progress (app_remote), ==, 40);
+
+	/* one which cannot be cancelled any more says nothing of the other */
+	job_fixture_report (fixture, fixture->packages_path, "AllowCancel", g_variant_new_boolean (TRUE));
+	job_fixture_report (fixture, fixture->packages_path, "AllowCancel", g_variant_new_boolean (FALSE));
+	wait_until (!gs_app_get_allow_cancel (app_remote));
+	g_assert_true (gs_app_get_allow_cancel (app_local));
 
 	/* the job ends with the last of them */
 	job_fixture_finish (fixture, fixture->packages_path);

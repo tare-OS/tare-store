@@ -153,9 +153,20 @@ gs_packagekit_helper_cb (PkProgress *progress, PkProgressType type, gpointer use
 	}
 
 	/* Only go from TRUE to FALSE - it doesn't make sense for a package
-	 * install to become uncancellable later on */
-	if (app != NULL && gs_app_get_allow_cancel (app))
-		gs_app_set_allow_cancel (app, pk_progress_get_allow_cancel (progress));
+	 * install to become cancellable again later on */
+	if (self->progress_app != NULL ||
+	    !role_is_operation (pk_progress_get_role (progress))) {
+		if (app != NULL && gs_app_get_allow_cancel (app))
+			gs_app_set_allow_cancel (app, pk_progress_get_allow_cancel (progress));
+	} else if (type == PK_PROGRESS_TYPE_ALLOW_CANCEL &&
+		   !pk_progress_get_allow_cancel (progress)) {
+		/* as the percentage, it is the transaction's: no app can be
+		 * cancelled any more, whichever package was named last. Only
+		 * when it is reported, as @progress says FALSE before the
+		 * client has read it from the transaction. */
+		for (guint i = 0; i < self->app_list->len; i++)
+			gs_app_set_allow_cancel (g_ptr_array_index (self->app_list, i), FALSE);
+	}
 }
 
 void
