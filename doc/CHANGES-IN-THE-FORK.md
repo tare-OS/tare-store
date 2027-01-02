@@ -237,6 +237,18 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   headless, each run with an empty cache, a build with `-Dui_trace=true`),
   the frame which brings the picture took 455, 476 and 511 ms before, and
   under 50 ms after, in three runs each.
+- The icons of the categories Create, Develop and Socialize have linear
+  gradients in place of radial ones, and look almost the same. GTK compiled
+  shaders for the radial ones the first time it drew them with an empty
+  shader cache. When the store opens on the Explore page with the tiles of
+  all six categories and 12 new apps (a flow file of its own, headless, a
+  build with `-Dui_trace=true`, old and new in turn), the frame which brings
+  them took 971 to 1785 ms before, with a median of 977 ms, and 425 to 471 ms
+  after, with a median of 429 ms, in seven runs each with an empty cache and
+  GTK's Vulkan renderer on an AMD Lucienne GPU. With a warm cache (54 to
+  63 ms), or with the OpenGL renderer and an empty one (367 to 430 ms),
+  there is hardly a difference. `make check` fails when an icon has a radial
+  gradient.
 - A report of progress for one package of an OS update costs the same for
   any number of packages. Before, each one added up all of them.
 - The idle store rests. It woke up 60 times a second, painting nothing, for

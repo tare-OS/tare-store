@@ -35,13 +35,6 @@ defect to patch.
 No comment in the code marks these. They were found on 1 and 2 January 2027
 while other entries were fixed, at `03b2a1477`.
 
-Other:
-
-- The Create, Develop and Socialize icons of the Explore page have radial
-  gradients, as the picture of the Updates page had. With a cold shader
-  cache, drawing them took 0.5 to 0.8 s in a test program. Not measured in
-  the store.
-
 Tests:
 
 - No flow test loads the PackageKit plugin, and none reaches a download or
@@ -62,6 +55,9 @@ Tests:
   test setup would keep them off the session's, but `meson test --gdb` and
   `--wrapper` refuse a setup which has a wrapper. Seen with a log of every
   `connect()` of the tests.
+- No flow test sees the category tiles of the Explore page, as
+  `tests/flows/run.sh` gives the store an empty AppStream catalogue. Their
+  icons were timed with a runner which gives it one with apps.
 - No flow test sees an install for the whole system to its end, which is the
   store's default: on a flow's own system bus there is no Flatpak system
   helper, and the plugin installs for the user instead. Flow F98 has a stub

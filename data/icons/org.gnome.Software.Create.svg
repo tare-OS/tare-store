@@ -17,11 +17,23 @@
         <stop offset="0.415508" stop-color="#c0bfbc"/>
         <stop offset="1" stop-color="#deddda"/>
     </linearGradient>
-    <radialGradient id="d" cx="450.948059" cy="225.394623" gradientTransform="matrix(-0.658592 0 0 0.658592 370.111938 -72.351868)" gradientUnits="userSpaceOnUse" r="39.999989">
-        <stop offset="0" stop-color="#5b5b5b"/>
-        <stop offset="0.634455" stop-color="#262e39"/>
+    <linearGradient id="d" gradientUnits="userSpaceOnUse" x1="68.8" x2="66.3" y1="92.2" y2="101.5">
+        <stop offset="0" stop-color="#262e39"/>
         <stop offset="1" stop-color="#113f78"/>
-    </radialGradient>
+    </linearGradient>
+    <linearGradient id="l" gradientUnits="userSpaceOnUse" x1="73.1" x2="73.1" y1="59.4" y2="92.8">
+        <stop offset="0" stop-color="#5b5b5b" stop-opacity="0"/>
+        <stop offset="0.5" stop-color="#5b5b5b"/>
+        <stop offset="1" stop-color="#5b5b5b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="m" gradientUnits="userSpaceOnUse" x1="56.4" x2="89.8" y1="84" y2="84">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="0.5" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="n">
+        <rect fill="url(#m)" height="128" width="128"/>
+    </mask>
     <filter id="e" height="100%" width="100%" x="0%" y="0%">
         <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/>
     </filter>
@@ -37,11 +49,11 @@
         <stop offset="0" stop-color="#dc8add"/>
         <stop offset="1" stop-color="#103c72"/>
     </linearGradient>
-    <radialGradient id="i" cx="67.502945" cy="244.504639" gradientTransform="matrix(1.001091 -0.00000013 0.00000014 0.81247 -0.576645 -108.652573)" gradientUnits="userSpaceOnUse" r="11.077337">
-        <stop offset="0" stop-color="#113f78" stop-opacity="0"/>
-        <stop offset="0.786035" stop-color="#113f78" stop-opacity="0.105882"/>
+    <linearGradient id="i" gradientUnits="userSpaceOnUse" x1="67" x2="56" y1="90" y2="90">
+        <stop offset="0" stop-color="#113f78" stop-opacity="0.1"/>
+        <stop offset="0.786" stop-color="#113f78" stop-opacity="0.25"/>
         <stop offset="1" stop-color="#103c72"/>
-    </radialGradient>
+    </linearGradient>
     <mask id="j">
         <g filter="url(#e)">
             <rect fill-opacity="0.2" height="128" width="128"/>
@@ -59,6 +71,7 @@
     <path d="m 128 36 l -48.90625 48.910156 c -2.199219 2.285156 -5.84375 2.324219 -8.085938 0.082032 c -2.242187 -2.242188 -2.203124 -5.886719 0.082032 -8.085938 l 41.132812 -41.132812 c 4.898438 -4.203126 11.777344 -3.773438 15.777344 0.226562 z m 0 0" fill="url(#b)"/>
     <path d="m 90.683594 59.585938 c 5.148437 0.003906 7.6875 6.257812 3.996094 9.847656 l -19.066407 21.058594 c -2.785156 2.828124 -7.339843 2.847656 -10.144531 0.039062 c -2.804688 -2.804688 -2.785156 -7.359375 0.042969 -10.140625 l 21.058593 -19.066406 c 1.078126 -1.113281 2.5625 -1.738281 4.113282 -1.738281 z m 0 0" fill="url(#c)"/>
     <path d="m 72 68 c 8.835938 0 16 7.164062 16 16 s -7.164062 16 -16 16 h -16 v -16 c 0 -8.835938 7.164062 -16 16 -16 z m 0 0" fill="url(#d)"/>
+    <path d="m 72 68 c 8.835938 0 16 7.164062 16 16 s -7.164062 16 -16 16 h -16 v -16 c 0 -8.835938 7.164062 -16 16 -16 z m 0 0" fill="url(#l)" mask="url(#n)"/>
     <g clip-path="url(#g)" mask="url(#f)" transform="matrix(1 0 0 1 -8 -16)">
         <path d="m 72.003906 95 c 0 -1.65625 1.339844 -2.996094 2.996094 -2.996094 s 2.996094 1.339844 2.996094 2.996094 s -1.339844 2.996094 -2.996094 2.996094 s -2.996094 -1.339844 -2.996094 -2.996094 z m 0 0" fill="#ffffff"/>
     </g>

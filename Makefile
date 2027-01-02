@@ -43,7 +43,7 @@ help: ## List the targets
 deps: ## Install what building, running and testing the store needs
 	sudo apt-get satisfy "$(DEPS) $(DEPS_TOOLS)"
 
-check: ## Lint the scripts, the metainfo, the catalogue and the desktop files
+check: ## Lint the scripts, the icons, the metainfo, the catalogue and the desktop files
 	@branch=$${GITHUB_HEAD_REF:-$$(git rev-parse --abbrev-ref HEAD)}; \
 	case $$branch in dev/v*) \
 		if [ "$$branch" != "dev/v$(VERSION)" ]; then \
@@ -53,6 +53,10 @@ check: ## Lint the scripts, the metainfo, the catalogue and the desktop files
 		echo "version $(VERSION) is the release branch's" ;; \
 	esac
 	git ls-files -z '*.sh' | xargs -0 shellcheck
+	@if git grep -l '<radialGradient' -- 'data/icons/*.svg'; then \
+		echo "These icons have a radial gradient, which is slow to draw the first time: see src/gnome-software.gresource.xml." >&2; \
+		exit 1; \
+	fi
 	git ls-files -z '*.metainfo.xml.in' | xargs -0 appstreamcli validate --no-net
 	git ls-files -z 'data/catalog/*.xml' | xargs -0 appstreamcli validate --no-net
 	@set -e; mkdir -p "$(DESKTOP_COPIES)"; \
