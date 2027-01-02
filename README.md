@@ -229,4 +229,5 @@ The app is the work of the GNOME Software developers, listed in
 [AUTHORS](./AUTHORS). The new core and the speed are the work of Software
 Next's maintainer. Neither is involved in this store.
 
-The [GNOME Code of Conduct](https://conduct.gnome.org/) applies here.
+Tare's [code of conduct](https://github.com/tare-OS/.github/blob/main/CODE_OF_CONDUCT.md)
+applies here.

@@ -116,5 +116,5 @@ how something was made.
 
 ## Code of conduct
 
-The [GNOME Code of Conduct](https://conduct.gnome.org/) applies here, to
-people and to the agents they run.
+Tare's [code of conduct](https://github.com/tare-OS/.github/blob/main/CODE_OF_CONDUCT.md)
+applies here, to people and to the agents they run.
