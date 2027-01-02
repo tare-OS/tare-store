@@ -756,7 +756,6 @@ gs_plugins_flatpak_app_missing_runtime_func (GsPluginLoader *plugin_loader)
 
 typedef struct {
 	gint	 got_progress_installing;  /* atomic */
-	gint	 progress_cnt;  /* atomic */
 } UpdateObserved;
 
 /* The operation observer (ARCHITECTURE.md, 7.3): called on the thread
@@ -773,7 +772,6 @@ update_app_observer_cb (GsApp      *app,
 	g_debug ("state now %s, progress %u%%", gs_app_state_to_string (state), progress);
 	if (state == GS_APP_STATE_INSTALLING)
 		g_atomic_int_set (&observed->got_progress_installing, TRUE);
-	g_atomic_int_inc (&observed->progress_cnt);
 }
 
 static gboolean
@@ -1522,7 +1520,7 @@ gs_plugins_flatpak_app_update_func (GsPluginLoader *plugin_loader)
 	GsApp *app;
 	GsApp *app_tmp;
 	GsApp *runtime;
-	UpdateObserved observed = { FALSE, 0 };
+	UpdateObserved observed = { FALSE };
 	gboolean ret;
 	guint observer_id;
 	guint updates_changed_cnt = 0;
@@ -1707,7 +1705,6 @@ gs_plugins_flatpak_app_update_func (GsPluginLoader *plugin_loader)
 	g_assert_true (gs_app_get_progress (app) == GS_APP_PROGRESS_UNKNOWN ||
 		       gs_app_get_progress (app) == 100);
 	g_assert_true (g_atomic_int_get (&observed.got_progress_installing));
-	//g_assert_cmpint (g_atomic_int_get (&observed.progress_cnt), >, 20); //FIXME: bug in OSTree
 	g_assert_cmpint (updates_changed_cnt, ==, 1);
 
 	/* check that the app's runtime has changed */
@@ -1766,7 +1763,7 @@ gs_plugins_flatpak_runtime_extension_func (GsPluginLoader *plugin_loader)
 	GsApp *app;
 	GsApp *runtime;
 	GsApp *app_tmp;
-	UpdateObserved observed = { FALSE, 0 };
+	UpdateObserved observed = { FALSE };
 	gboolean ret;
 	guint observer_id;
 	guint updates_changed_cnt = 0;

@@ -1769,8 +1769,6 @@ uninstall_apps_thread_cb (GTask        *task,
 		}
 
 		/* run transaction */
-		/* FIXME: Link progress reporting from #FlatpakTransaction
-		 * up to `data->progress_callback`. */
 		if (!gs_flatpak_transaction_run (transaction, cancellable, &local_error)) {
 			GsApp *error_app = NULL;
 

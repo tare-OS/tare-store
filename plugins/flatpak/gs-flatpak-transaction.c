@@ -187,7 +187,7 @@ _transaction_ready (FlatpakTransaction *transaction)
 	/* nothing to do */
 	ops = flatpak_transaction_get_operations (transaction);
 	if (ops == NULL)
-		return TRUE; // FIXME: error?
+		return TRUE;
 	for (GList *l = ops; l != NULL; l = l->next) {
 		FlatpakTransactionOperation *op = l->data;
 		const gchar *ref = flatpak_transaction_operation_get_ref (op);
@@ -584,7 +584,9 @@ _transaction_new_operation (FlatpakTransaction *transaction,
 			       g_steal_pointer (&progress_data),
 			       progress_data_free_closure,
 			       0  /* flags */);
-	flatpak_transaction_progress_set_update_frequency (progress, 500); /* FIXME? */
+	/* Twice a second, and not libflatpak's ten times: each report which
+	 * changes a percentage is a commit of the store */
+	flatpak_transaction_progress_set_update_frequency (progress, 500);
 
 	/* set app status */
 	switch (flatpak_transaction_operation_get_operation_type (operation)) {
@@ -786,7 +788,8 @@ _transaction_choose_remote_for_ref (FlatpakTransaction *transaction,
 				    const char *runtime_ref,
 				    const char * const *remotes)
 {
-	//FIXME: do something smarter
+	/* The first one: libflatpak sorts @remotes by priority, and puts the
+	 * remote of the app before the others of its priority */
 	return 0;
 }
 
@@ -801,7 +804,6 @@ _transaction_end_of_lifed (FlatpakTransaction *transaction,
 	} else if (reason) {
 		g_message ("%s is end-of-life, with reason: %s", ref, reason);
 	}
-	//FIXME: show something in the UI
 }
 
 static gboolean

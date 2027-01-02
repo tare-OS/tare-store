@@ -140,12 +140,9 @@ Tests:
 
 The code is right in all of these. Remove the comment or reword it.
 
-- Progress reporting: `plugins/flatpak/gs-plugin-flatpak.c:1774` and
-  `plugins/packagekit/gs-plugin-packagekit.c:1188`. The uninstall job does
-  nothing in the callback these want to call.
+- Progress reporting: `plugins/packagekit/gs-plugin-packagekit.c:1188`. The
+  uninstall job does nothing in the callback this wants to call.
 - Already handled:
-  - `plugins/flatpak/gs-flatpak-transaction.c:749`: the end of life is
-    shown in the app's row, its context bar and its safety dialog.
   - `lib/gs-category.c:383`: the parent is needed, by the size, the
     translations and the queries of a category.
 - Wrong reference or wording:
@@ -156,12 +153,6 @@ The code is right in all of these. Remove the comment or reword it.
   - `meson.build:93`: the issue was closed as a duplicate of meson#13024,
     which is open.
 - Questions or notes, not tasks:
-  - `plugins/flatpak/gs-flatpak-transaction.c:190`: no operations means
-    that all were skipped, which is not an error.
-  - `plugins/flatpak/gs-flatpak-transaction.c:532`: 500 ms is a choice, as
-    each report is a commit of the store.
-  - `plugins/flatpak/gs-flatpak-transaction.c:734`: the first remote is the
-    right one, as libflatpak sorts them by priority.
   - `lib/gs-plugin-job-refine.c:143`, `:358` and `:503`
   - `src/gs-age-rating-context-dialog.c:859`: AppStream only has the long
     form.
@@ -170,9 +161,6 @@ The code is right in all of these. Remove the comment or reword it.
     D-Bus as the resource type `plasma-service`.
   - `src/gs-app-details-page.c:253`: no caller passes NULL. The setter's
     documentation is wrong to allow it.
-  - `plugins/flatpak/tests/flatpak.c:1674`, an assertion commented out: the
-    test's repository is too small for more than about 6 reports. It can go,
-    with `progress_cnt`.
 
 ## Comments in the code: keep
 
