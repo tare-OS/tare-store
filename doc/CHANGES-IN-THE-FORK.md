@@ -265,6 +265,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - Each operation which fails gets its own notification. Before, a failure
   could show the notification of an earlier one again, or nothing at all
   after an update had failed to download in the background.
+- A `.flatpakref` which doesn't say where its runtime is opens if the runtime
+  is installed or in a source which is set up, as with `flatpak install`.
+  Before, the store said that it couldn't find the app.
 - Several parts of the store can ask for the same new cache folder at once.
   The ones which came second failed, as the folder was there already.
 

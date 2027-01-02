@@ -30,23 +30,10 @@ defect to patch.
   what both do today; nothing compares them with apt or PackageKit
   themselves.
 
-## Found while checking the comments
-
-No comment in the code marks these.
-
-- A `.flatpakref` without `RuntimeRepo` does not open when its runtime comes
-  from another source, even if that runtime is installed. The details page
-  shows its error page, and the log says "requires the runtime … which was
-  not found"; `flatpak install --from` installs the same file.
-  `gs_flatpak_file_to_app_ref()` (`plugins/flatpak/gs-flatpak.c`) resolves
-  the file in a temporary installation, which has no other source and no
-  runtime. It opens if the source of the app has the runtime too and the
-  file has `SuggestRemoteName`. Tested with Flatpak 1.18.6.
-
 ## Found while fixing
 
-No comment in the code marks these either. They were found on 1 and 2
-January 2027 while the entries above were fixed, at `03b2a1477`.
+No comment in the code marks these. They were found on 1 and 2 January 2027
+while other entries were fixed, at `03b2a1477`.
 
 The main thread:
 
@@ -72,6 +59,10 @@ Other:
   gradients, as the picture of the Updates page had. With a cold shader
   cache, drawing them took 0.5 to 0.8 s in a test program. Not measured in
   the store.
+- The icon of an app opened from a `.flatpakref` is sometimes missing: GTK
+  logs "Failed to load icon" for the one in the temporary installation. Seen
+  in 14 of 32 runs of flow F81, three at a time; alone it seldom happens.
+  The cause was not looked for.
 
 Tests:
 

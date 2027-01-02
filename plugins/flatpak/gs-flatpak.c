@@ -4953,6 +4953,51 @@ _txn_choose_remote_for_ref (FlatpakTransaction *transaction,
 	return 0;
 }
 
+/* Starts to install the flatpakref in the installation, which adds its remotes
+ * and finds out what it would install, and stops there. Returns %NULL with
+ * @error set if that failed. */
+static FlatpakTransaction *
+resolve_flatpakref (FlatpakInstallation  *installation,
+		    GBytes               *ref_file_data,
+		    gboolean              with_dependencies,
+		    GPtrArray            *added_urls,
+		    GCancellable         *cancellable,
+		    GError              **error)
+{
+	gboolean success;
+	g_autoptr(FlatpakTransaction) transaction = NULL;
+	g_autoptr(GError) error_local = NULL;
+
+	transaction = flatpak_transaction_new_for_installation (installation, cancellable, error);
+	if (transaction == NULL)
+		return NULL;
+	flatpak_transaction_set_no_interaction (transaction, TRUE);
+	flatpak_transaction_set_disable_dependencies (transaction, !with_dependencies);
+	g_signal_connect (transaction, "ready-pre-auth", G_CALLBACK (_txn_abort_on_ready), NULL);
+	g_signal_connect (transaction, "add-new-remote", G_CALLBACK (_txn_add_new_remote), added_urls);
+	g_signal_connect (transaction, "choose-remote-for-ref", G_CALLBACK (_txn_choose_remote_for_ref), NULL);
+	if (!flatpak_transaction_add_install_flatpakref (transaction, ref_file_data, error))
+		return NULL;
+	success = flatpak_transaction_run (transaction, cancellable, &error_local);
+	g_assert (!success); /* aborted in _txn_abort_on_ready */
+
+	/* We don't check for FLATPAK_ERROR_ALREADY_INSTALLED here because it's
+	 * a temporary installation
+	 */
+	if (!g_error_matches (error_local, FLATPAK_ERROR, FLATPAK_ERROR_ABORTED)) {
+		g_propagate_error (error, g_steal_pointer (&error_local));
+		return NULL;
+	}
+
+	return g_steal_pointer (&transaction);
+}
+
+/* Makes the app of a .flatpakref, in @self, which is a temporary installation.
+ *
+ * That has only the remotes of the file, so flatpak may not find the runtime of
+ * the app there. Then @out_runtime_error is set, also if this succeeds: the
+ * caller has to look for the runtime in the other installations, and to fail
+ * with that error if it isn't there either. */
 GsApp *
 gs_flatpak_file_to_app_ref (GsFlatpak *self,
 			    GFile *file,
@@ -4960,12 +5005,13 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 			    gboolean interactive,
 			    GsPluginEventCallback event_callback,
 			    void *event_user_data,
+			    GError **out_runtime_error,
 			    GCancellable *cancellable,
 			    GError **error)
 {
 	GsApp *runtime;
 	const gchar *remote_name = NULL;
-	gboolean is_runtime, success;
+	gboolean is_runtime;
 	gsize len = 0;
 	GList *txn_ops;
 #if !FLATPAK_CHECK_VERSION(1,13,1)
@@ -5076,33 +5122,19 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 	/* Add the remote (to the temporary installation) but abort the
 	 * transaction before it installs the app
 	 */
-	transaction = flatpak_transaction_new_for_installation (installation, cancellable, error);
-	if (transaction == NULL) {
-		gs_flatpak_error_convert (error);
-		return NULL;
-	}
-	flatpak_transaction_set_no_interaction (transaction, TRUE);
-	g_signal_connect (transaction, "ready-pre-auth", G_CALLBACK (_txn_abort_on_ready), NULL);
-	g_signal_connect (transaction, "add-new-remote", G_CALLBACK (_txn_add_new_remote), added_urls);
-	g_signal_connect (transaction, "choose-remote-for-ref", G_CALLBACK (_txn_choose_remote_for_ref), NULL);
 	ref_file_data = g_bytes_new (contents, len);
-	if (!flatpak_transaction_add_install_flatpakref (transaction, ref_file_data, error)) {
-		gs_flatpak_error_convert (error);
-		return NULL;
+	transaction = resolve_flatpakref (installation, ref_file_data, TRUE, added_urls, cancellable, &error_local);
+	if (g_error_matches (error_local, FLATPAK_ERROR, FLATPAK_ERROR_RUNTIME_NOT_FOUND)) {
+		g_debug ("looking for the runtime elsewhere: %s", error_local->message);
+		gs_flatpak_error_convert (&error_local);
+		g_propagate_error (out_runtime_error, g_steal_pointer (&error_local));
+		transaction = resolve_flatpakref (installation, ref_file_data, FALSE, added_urls, cancellable, &error_local);
 	}
-	success = flatpak_transaction_run (transaction, cancellable, &error_local);
-	g_assert (!success); /* aborted in _txn_abort_on_ready */
-
-	/* We don't check for FLATPAK_ERROR_ALREADY_INSTALLED here because it's
-	 * a temporary installation
-	 */
-	if (!g_error_matches (error_local, FLATPAK_ERROR, FLATPAK_ERROR_ABORTED)) {
+	if (transaction == NULL) {
 		g_propagate_error (error, g_steal_pointer (&error_local));
 		gs_flatpak_error_convert (error);
 		return NULL;
 	}
-
-	g_clear_error (&error_local);
 
 	/* find the operation for the flatpakref */
 	txn_ops = flatpak_transaction_get_operations (transaction);

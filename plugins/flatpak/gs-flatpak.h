@@ -133,6 +133,7 @@ GsApp		*gs_flatpak_file_to_app_ref	(GsFlatpak		*self,
 						 gboolean		 interactive,
 						 GsPluginEventCallback	 event_callback,
 						 void			*event_user_data,
+						 GError			**out_runtime_error,
 						 GCancellable		*cancellable,
 						 GError			**error);
 GsApp		*gs_flatpak_file_to_app_bundle	(GsFlatpak		*self,

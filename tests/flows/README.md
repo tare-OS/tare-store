@@ -218,6 +218,7 @@ Rules of `[expect]`:
 | `spinner-phases <page> [@mark] <op> <n>` | times the page's stack went to the spinner while shown |
 | `rows-kept <page> [@mark]` | once the page shows its list, no spinner, no empty list and no row rebuilt for an app (installed, updates, search, extras, category and overview; the last two show their list while `state=ready` and `stack=ready`, and an app is compared within its section) |
 | `time <predicate> [@mark] <op> <ms>` | time from the start of the segment to the first frame where the predicate holds (scaled) |
+| `stderr <regex>` | I4 accepts the lines of stderr which match, in this flow only: for what a library logs about the very case the flow is about |
 | `xfail <reason>` | the flow is expected to fail, for a known bug |
 
 Invariants checked in every flow:
@@ -311,7 +312,8 @@ empty to the catalogue of the remote, as it was downloaded.
 `flatpakref=<name>` writes a `chiron.flatpakref` whose app is in another
 test repository, such as `app-with-runtime`, and whose runtime is in the
 one of `remote=`. The script names it `@TMP@/chiron.flatpakref`: `@TMP@`
-is the directory of the run.
+is the directory of the run. With `flatpakref_without_runtime_repo=true` the
+file doesn't say where the runtime is.
 
 The flows
 ---------

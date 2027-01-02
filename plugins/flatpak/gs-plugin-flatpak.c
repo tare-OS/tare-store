@@ -2416,6 +2416,7 @@ gs_plugin_flatpak_file_to_app_ref (GsPluginFlatpak        *self,
 	g_autoptr(GsApp) app = NULL;
 	g_autoptr(GsApp) app_tmp = NULL;
 	g_autoptr(GsFlatpak) flatpak_tmp = NULL;
+	g_autoptr(GError) runtime_error = NULL;
 
 	/* only use the temporary GsFlatpak to avoid the auth dialog */
 	flatpak_tmp = gs_plugin_flatpak_create_temporary (self, cancellable, error);
@@ -2424,7 +2425,7 @@ gs_plugin_flatpak_file_to_app_ref (GsPluginFlatpak        *self,
 
 	/* First make a quick GsApp to get the ref */
 	app = gs_flatpak_file_to_app_ref (flatpak_tmp, file, TRUE /* unrefined */,
-					  interactive, event_callback, event_user_data, cancellable, error);
+					  interactive, event_callback, event_user_data, NULL, cancellable, error);
 	if (app == NULL)
 		return NULL;
 
@@ -2437,7 +2438,7 @@ gs_plugin_flatpak_file_to_app_ref (GsPluginFlatpak        *self,
 	/* If not installed/available, make a fully refined GsApp */
 	g_clear_object (&app);
 	app = gs_flatpak_file_to_app_ref (flatpak_tmp, file, FALSE /* unrefined */,
-					  interactive, event_callback, event_user_data, cancellable, error);
+					  interactive, event_callback, event_user_data, &runtime_error, cancellable, error);
 	if (app == NULL)
 		return NULL;
 
@@ -2466,11 +2467,18 @@ gs_plugin_flatpak_file_to_app_ref (GsPluginFlatpak        *self,
 								 NULL);
 		if (runtime_tmp != NULL) {
 			gs_app_set_runtime (app, runtime_tmp);
+			g_clear_error (&runtime_error);
 		} else {
 			/* the new runtime is available from the RuntimeRepo */
 			if (gs_flatpak_app_get_runtime_url (runtime) != NULL)
 				gs_app_set_state (runtime, GS_APP_STATE_AVAILABLE);
 		}
+	}
+
+	/* the app can't be installed without its runtime */
+	if (runtime_error != NULL) {
+		g_propagate_error (error, g_steal_pointer (&runtime_error));
+		return NULL;
 	}
 
 	/* this is new */

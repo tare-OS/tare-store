@@ -88,7 +88,8 @@ flatpak_key () {
 # bundle= is a bundle of plugins/flatpak/tests which is installed as well.
 # flatpakref= names another of the test repositories: the file
 # @TMP@/chiron.flatpakref is of org.test.Chiron in it, suggests the name
-# "extra" for it, and has the runtime in the remote "test".
+# "extra" for it, and has the runtime in the remote "test". It says so,
+# unless flatpakref_without_runtime_repo=true.
 setup_flatpak () {
 	local flow=$1 tmp=$2 remote without_summary without_id catalogue id bundle ref
 	remote=$(flatpak_key "$flow" remote)
@@ -136,9 +137,11 @@ setup_flatpak () {
 		Branch=master
 		Url=file://$tmp/$ref/repo
 		SuggestRemoteName=extra
-		RuntimeRepo=file://$tmp/runtimes.flatpakrepo
 		IsRuntime=false
 		EOF
+		if [ "$(flatpak_key "$flow" flatpakref_without_runtime_repo)" != true ]; then
+			echo "RuntimeRepo=file://$tmp/runtimes.flatpakrepo" >>"$tmp/chiron.flatpakref"
+		fi
 	fi
 
 	export GS_TEST_FLATPAK_METADATA_DELAY_MS GS_TEST_FLATPAK_LIST_DELAY_MS GS_TEST_FLATPAK_INSTALL_TAIL_MS
