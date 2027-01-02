@@ -169,7 +169,7 @@ gs_dbus_helper_query_search_file_cb (GObject *source, GAsyncResult *res, gpointe
 						       G_IO_ERROR_INVALID_ARGUMENT,
 						       "failed to search: %s",
 						       error->message);
-		return;
+		goto out;
 	}
 
 	/* check error code */
@@ -180,18 +180,19 @@ gs_dbus_helper_query_search_file_cb (GObject *source, GAsyncResult *res, gpointe
 						       G_IO_ERROR_INVALID_ARGUMENT,
 						       "failed to search: %s",
 						       pk_error_get_details (error_code));
-		return;
+		goto out;
 	}
 
 	/* get results */
 	array = pk_results_get_package_array (results);
 	if (array->len == 0) {
-		//TODO: org.freedesktop.PackageKit.Query.unknown
+		/* the D-Bus interface names no error for a file that no package
+		 * owns, so this is the same one as for a failed search */
 		g_dbus_method_invocation_return_error (dtask->invocation,
 						       G_IO_ERROR,
 						       G_IO_ERROR_INVALID_ARGUMENT,
 						       "failed to find any packages");
-		return;
+		goto out;
 	}
 
 	/* get first item */
@@ -201,6 +202,8 @@ gs_dbus_helper_query_search_file_cb (GObject *source, GAsyncResult *res, gpointe
 	                                           dtask->invocation,
 	                                           info == PK_INFO_ENUM_INSTALLED,
 	                                           pk_package_get_name (item));
+out:
+	gs_dbus_helper_task_free (dtask);
 }
 #endif /* HAVE_PACKAGEKIT */
 

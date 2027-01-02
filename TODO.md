@@ -79,9 +79,6 @@ No comment in the code marks these.
   the button probably does nothing. On the Installed page the row calls
   `gs_page_remove_app()`, which probably asks to uninstall the app. Read in
   the code.
-- `gs_dbus_helper_query_search_file_cb()` (`src/gs-dbus-helper.c`) never
-  frees its task, so each SearchFile call leaks it and a reference to the
-  helper. Read in the code.
 - A `.flatpakref` without `RuntimeRepo` does not open when its runtime comes
   from another source, even if that runtime is installed. The details page
   shows its error page, and the log says "requires the runtime … which was
@@ -127,7 +124,6 @@ The code is right in all of these. Remove the comment or reword it.
   - `lib/gs-plugin-job-list-apps.c:456`
   - `lib/gs-app-query.h:57`: it is a Plasma service, which apps ask for over
     D-Bus as the resource type `plasma-service`.
-  - `src/gs-dbus-helper.c:189`: the interface names no error for this.
   - `src/gs-app-details-page.c:253`: no caller passes NULL. The setter's
     documentation is wrong to allow it.
   - `plugins/flatpak/tests/flatpak.c:1674`, an assertion commented out: the
