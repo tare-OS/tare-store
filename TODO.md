@@ -58,14 +58,24 @@ The main thread:
   the cached file on the main thread when the server answers that it did not
   change. Read in the code.
 
-Progress:
+Firmware, all read in the code:
 
-- While an operation of a Flatpak transaction fetches its metadata,
-  `_transaction_progress_changed_cb()`
-  (`plugins/flatpak/gs-flatpak-transaction.c`) sets the progress of its own
-  app to unknown. An app whose percentage follows the download of its
-  runtime goes back to no percentage for a moment when its own operation
-  starts. Read in the code, not seen.
+- "Firmware update could not be applied" is never shown.
+  `finish_install_or_update_apps_op()` (`plugins/fwupd/gs-plugin-fwupd.c`)
+  looks for `FWUPD_ERROR_NEEDS_USER_ACTION`, but the callbacks have made the
+  error one of the store's before they call it.
+- A check for new firmware uses the client the installs use, whose
+  percentage is that of its downloads too. During an install, the app being
+  updated can show the percentage of the check.
+
+Other:
+
+- The store does not exit while a call to Flatpak's system helper waits for
+  a password. Seen in a run of flow F81.
+- The Create, Develop and Socialize icons of the Explore page have radial
+  gradients, as the picture of the Updates page had. With a cold shader
+  cache, drawing them took 0.5 to 0.8 s in a test program. Not measured in
+  the store.
 
 Tests:
 
@@ -127,10 +137,6 @@ Nothing to do until what each one waits for changes.
 - Speed:
   - Plugins refine apps one after the other, because some need what another
     found (`lib/gs-plugin-job-refine.c:45` and `:325`). A large change.
-  - A Flatpak search asks libflatpak, one by one, whether the apps with a
-    silo of their own are still installed
-    (`plugins/flatpak/gs-flatpak.c:5252` and `:5329`). The list of
-    installed refs the plugin keeps could answer. Nothing was measured.
 - What users see:
   - Updates with no desktop app among them, such as runtimes alone, give no
     notification (`src/gs-update-monitor.c:392`).
