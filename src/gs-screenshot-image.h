@@ -32,6 +32,15 @@ G_DECLARE_FINAL_TYPE (GsScreenshotImage, gs_screenshot_image, GS, SCREENSHOT_IMA
 
 GtkWidget	*gs_screenshot_image_new		(SoupSession		*session);
 
+void		 gs_screenshot_image_find_async		(GPtrArray		*screenshots,
+							 guint			 width,
+							 guint			 height,
+							 GCancellable		*cancellable,
+							 GAsyncReadyCallback	 callback,
+							 gpointer		 user_data);
+GHashTable	*gs_screenshot_image_find_finish	(GAsyncResult		*result,
+							 GError			**error);
+
 void		 gs_screenshot_image_set_screenshot	(GsScreenshotImage	*ssimg,
 							 AsScreenshot		*screenshot);
 void		 gs_screenshot_image_set_size		(GsScreenshotImage	*ssimg,
@@ -39,7 +48,6 @@ void		 gs_screenshot_image_set_size		(GsScreenshotImage	*ssimg,
 							 guint			 height);
 void		 gs_screenshot_image_load_async		(GsScreenshotImage	*ssimg,
 							 GCancellable		*cancellable);
-void		 gs_screenshot_image_load_now		(GsScreenshotImage	*ssimg);
 void		 gs_screenshot_image_set_decode		(GsScreenshotImage	*ssimg,
 							 gboolean		 decode);
 AsScreenshot	*gs_screenshot_image_get_screenshot	(GsScreenshotImage	*ssimg);

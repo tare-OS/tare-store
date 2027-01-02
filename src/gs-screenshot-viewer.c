@@ -651,7 +651,7 @@ gs_screenshot_viewer_new (GPtrArray *screenshots,
 	/* as online, so that no screenshot is left out; one which cannot be
 	 * loaded says so, and the others keep their place */
 	gs_screenshot_carousel_load_screenshots (GS_SCREENSHOT_CAROUSEL (self->carousel), screenshots,
-						 AS_COMPONENT_KIND_DESKTOP_APP, TRUE, self->cancellable);
+						 AS_COMPONENT_KIND_DESKTOP_APP, TRUE, NULL, self->cancellable);
 	gtk_widget_set_visible (self->carousel, TRUE);
 	gs_screenshot_carousel_set_page (GS_SCREENSHOT_CAROUSEL (self->carousel), page);
 	/* the carousel shows @page only once it is placed */

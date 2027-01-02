@@ -17,6 +17,7 @@
 #include "gs-download-utils.h"
 #include "gs-screenshot-image.h"
 #include "gs-common.h"
+#include "gs-ui-trace.h"
 
 #define SPINNER_TIMEOUT_SECS 2
 
@@ -846,6 +847,9 @@ typedef struct {
 static void
 lookup_data_free (LookupData *data)
 {
+	if (data == NULL)
+		return;
+
 	g_free (data->url);
 	g_free (data->cache_kind);
 	g_free (data->basename);
@@ -860,12 +864,15 @@ lookup_data_free (LookupData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (LookupData, lookup_data_free)
 
-/* Finds the screenshot on the disk, and where to download it to unless it is
- * recent. Blocks until the disk answers. */
+/* Finds the screenshot on the disk. Blocks until the disk answers, so it is
+ * only called in threads. */
 static void
-gs_screenshot_image_lookup (LookupData *data)
+gs_screenshot_image_lookup_file (LookupData *data)
 {
 	g_autofree gchar *cache_filename = NULL;
+
+	if (g_main_context_is_owner (NULL))
+		GS_UI_TRACE_EVENT ("main-thread-disk", "screenshot");
 
 	/* check if the URL points to a local file */
 	if (g_str_has_prefix (data->url, "file://") &&
@@ -888,11 +895,19 @@ gs_screenshot_image_lookup (LookupData *data)
 		data->filename = g_steal_pointer (&cache_filename);
 
 		/* verify the cache age against the maximum allowed */
-		if (data->cache_age_max > 0 && gs_utils_get_file_age (file) < data->cache_age_max) {
+		if (data->cache_age_max > 0 && gs_utils_get_file_age (file) < data->cache_age_max)
 			data->is_recent = TRUE;
-			return;
-		}
 	}
+}
+
+/* Finds the screenshot on the disk, and where to download it to unless it is
+ * recent. Blocks as gs_screenshot_image_lookup_file() does. */
+static void
+gs_screenshot_image_lookup (LookupData *data)
+{
+	gs_screenshot_image_lookup_file (data);
+	if (data->is_recent)
+		return;
 
 	/* re-request the cache filename, which might be different as it needs
 	 * to be writable this time */
@@ -1054,32 +1069,101 @@ gs_screenshot_image_load_async (GsScreenshotImage *ssimg,
 	g_task_run_in_thread (task, gs_screenshot_image_lookup_thread);
 }
 
+typedef struct {
+	GPtrArray *screenshots;  /* (owned) (element-type AsScreenshot) */
+	GPtrArray *lookups;  /* (owned) (element-type LookupData), %NULL for one with no image to load */
+} FindData;
+
+static void
+find_data_free (FindData *data)
+{
+	g_ptr_array_unref (data->screenshots);
+	g_ptr_array_unref (data->lookups);
+	g_free (data);
+}
+
+static void
+gs_screenshot_image_find_thread (GTask *task,
+				 gpointer source_object,
+				 gpointer task_data,
+				 GCancellable *cancellable)
+{
+	FindData *data = task_data;
+	g_autoptr(GHashTable) found = g_hash_table_new_full (NULL, NULL, g_object_unref, NULL);
+
+	for (guint i = 0; i < data->screenshots->len && !g_cancellable_is_cancelled (cancellable); i++) {
+		LookupData *lookup = g_ptr_array_index (data->lookups, i);
+
+		if (lookup != NULL)
+			gs_screenshot_image_lookup_file (lookup);
+		g_hash_table_insert (found,
+				     g_object_ref (g_ptr_array_index (data->screenshots, i)),
+				     GINT_TO_POINTER (lookup != NULL && lookup->filename != NULL));
+	}
+
+	g_task_return_pointer (task, g_steal_pointer (&found), (GDestroyNotify) g_hash_table_unref);
+}
+
 /**
- * gs_screenshot_image_load_now:
- * @ssimg: a #GsScreenshotImage
+ * gs_screenshot_image_find_async:
+ * @screenshots: (element-type AsScreenshot): the screenshots to look for
+ * @width: the width they are shown at
+ * @height: the height they are shown at
+ * @cancellable: (nullable): a #GCancellable
+ * @callback: called once it is known which are on the disk
+ * @user_data: data for @callback
  *
- * Loads the screenshot as gs_screenshot_image_load_async() does, but looks for
- * it on the disk before it returns, so gs_screenshot_image_is_showing() says
- * whether it is there. This blocks until the disk answers: only use it when
- * what is shown next depends on that.
+ * Looks in a thread which of @screenshots are on the disk, for a page which
+ * leaves out the others, and so has to know it before it is drawn.
  */
 void
-gs_screenshot_image_load_now (GsScreenshotImage *ssimg)
+gs_screenshot_image_find_async (GPtrArray *screenshots,
+				guint width,
+				guint height,
+				GCancellable *cancellable,
+				GAsyncReadyCallback callback,
+				gpointer user_data)
 {
-	g_autoptr(LookupData) data = NULL;
+	g_autoptr(GTask) task = NULL;
+	g_autoptr(GsScreenshotImage) ssimg = NULL;
+	FindData *data = g_new0 (FindData, 1);
 
-	g_return_if_fail (GS_IS_SCREENSHOT_IMAGE (ssimg));
+	/* never shown, but asks for the same files as those which are */
+	ssimg = g_object_ref_sink (g_object_new (GS_TYPE_SCREENSHOT_IMAGE, NULL));
+	gs_screenshot_image_set_size (ssimg, width, height);
 
-	g_return_if_fail (AS_IS_SCREENSHOT (ssimg->screenshot));
-	g_return_if_fail (ssimg->width != 0);
-	g_return_if_fail (ssimg->height != 0);
+	data->screenshots = g_ptr_array_new_with_free_func (g_object_unref);
+	data->lookups = g_ptr_array_new_with_free_func ((GDestroyNotify) lookup_data_free);
+	for (guint i = 0; i < screenshots->len; i++) {
+		AsScreenshot *screenshot = g_ptr_array_index (screenshots, i);
 
-	data = gs_screenshot_image_start_load (ssimg);
-	if (data == NULL)
-		return;
+		gs_screenshot_image_set_screenshot (ssimg, screenshot);
+		g_ptr_array_add (data->screenshots, g_object_ref (screenshot));
+		g_ptr_array_add (data->lookups, gs_screenshot_image_start_load (ssimg));
+	}
 
-	gs_screenshot_image_lookup (data);
-	gs_screenshot_image_looked_up (ssimg, data);
+	task = g_task_new (NULL, cancellable, callback, user_data);
+	g_task_set_source_tag (task, gs_screenshot_image_find_async);
+	g_task_set_task_data (task, data, (GDestroyNotify) find_data_free);
+	g_task_run_in_thread (task, gs_screenshot_image_find_thread);
+}
+
+/**
+ * gs_screenshot_image_find_finish:
+ * @result: a #GAsyncResult
+ * @error: return location for a #GError, or %NULL
+ *
+ * Finishes gs_screenshot_image_find_async(). It only fails if it was
+ * cancelled.
+ *
+ * Returns: (transfer full) (element-type AsScreenshot gboolean): whether each
+ *   of the screenshots is on the disk, or %NULL with @error set
+ */
+GHashTable *
+gs_screenshot_image_find_finish (GAsyncResult *result,
+				 GError **error)
+{
+	return g_task_propagate_pointer (G_TASK (result), error);
 }
 
 static void

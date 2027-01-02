@@ -35,13 +35,6 @@ defect to patch.
 No comment in the code marks these. They were found on 1 and 2 January 2027
 while other entries were fixed, at `03b2a1477`.
 
-The main thread:
-
-- Without a network, the details page still looks for its screenshots on the
-  disk on the main thread (`gs_screenshot_image_load_now()`), as it leaves
-  out those which are not there. From a thread it would be drawn without
-  them first, and its text would then move down.
-
 Other:
 
 - The Create, Develop and Socialize icons of the Explore page have radial

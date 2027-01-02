@@ -227,8 +227,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   with `-Dui_trace=true`).
 - The reviews and the ratings are looked for, read and written on the disk
   in threads, and so are the folder of a `flatpak+https` link and the
-  screenshots of a details page. Without a network, the page still looks for
-  its screenshots before it is drawn, so its text does not move.
+  screenshots of a details page. Without a network, the page leaves out the
+  screenshots which are not on the disk, so it waits for the thread which
+  looks for them before it shows the app, and its text does not move. That
+  can show the app one frame later than looking on the main thread did.
 - The picture of the Updates page when there is nothing to update is a PNG.
   As an SVG with gradients it made GTK compile shaders the first time it was
   drawn with an empty shader cache: after updating all the apps (flow F7,

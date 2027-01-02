@@ -69,7 +69,8 @@ How it works
   plugin loader `event`s, a `toast` event with the title of each in-app
   notification, such as an error, a `notification` event with the ID of
   each desktop notification, a `reboot` event for each call to the session
-  manager to reboot, and the `step`s of the script. The pages describe
+  manager to reboot, a `main-thread-disk` event when the main thread looks
+  for a screenshot on the disk, and the `step`s of the script. The pages describe
   themselves in `gs_*_page_describe_ui()`.
 - With `GS_UI_SCRIPT=<flow file>`, the same module runs the flow's steps in
   the main loop and quits the application at the end.

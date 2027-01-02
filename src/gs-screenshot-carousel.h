@@ -26,6 +26,7 @@ void			 gs_screenshot_carousel_load_screenshots	(GsScreenshotCarousel *self,
 									 GPtrArray            *screenshots,
 									 AsComponentKind       kind,
 									 gboolean              is_online,
+									 GHashTable           *on_disk,
 									 GCancellable         *cancellable);
 gboolean		 gs_screenshot_carousel_get_has_screenshots	(GsScreenshotCarousel *self);
 guint			 gs_screenshot_carousel_get_page		(GsScreenshotCarousel *self);
