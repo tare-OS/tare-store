@@ -426,6 +426,41 @@ gs_utils_cache_threads_func (void)
 }
 
 static void
+gs_utils_touch_file_async_func (void)
+{
+	gint fd;
+	gint64 deadline;
+	g_autofree gchar *path = NULL;
+	g_autoptr(GFile) file = NULL;
+	g_autoptr(GFile) missing = g_file_new_for_path ("/nonexistent/gs-touch");
+	g_autoptr(GError) error = NULL;
+
+	fd = g_file_open_tmp ("gs-touch-XXXXXX", &path, &error);
+	g_assert_no_error (error);
+	g_assert_true (g_close (fd, &error));
+	g_assert_no_error (error);
+	file = g_file_new_for_path (path);
+
+	g_file_set_attribute_uint64 (file, G_FILE_ATTRIBUTE_TIME_MODIFIED,
+				     g_get_real_time () / G_USEC_PER_SEC - 3600,
+				     G_FILE_QUERY_INFO_NONE, NULL, &error);
+	g_assert_no_error (error);
+	g_assert_cmpuint (gs_utils_get_file_age (file), >=, 3600);
+
+	/* a file which is gone is no problem */
+	gs_utils_touch_file_async (missing);
+
+	gs_utils_touch_file_async (file);
+	deadline = g_get_monotonic_time () + 10 * G_USEC_PER_SEC;
+	while (gs_utils_get_file_age (file) >= 3600 && g_get_monotonic_time () < deadline)
+		g_main_context_iteration (NULL, FALSE);
+	g_assert_cmpuint (gs_utils_get_file_age (file), <, 3600);
+
+	gs_test_flush_main_context ();
+	g_assert_cmpint (g_unlink (path), ==, 0);
+}
+
+static void
 gs_utils_error_func (void)
 {
 	g_autofree gchar *app_id = NULL;
@@ -1497,6 +1532,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/utils{error}", gs_utils_error_func);
 	g_test_add_func ("/gnome-software/lib/utils{cache}", gs_utils_cache_func);
 	g_test_add_func ("/gnome-software/lib/utils/cache-threads", gs_utils_cache_threads_func);
+	g_test_add_func ("/gnome-software/lib/utils/touch-file-async", gs_utils_touch_file_async_func);
 	g_test_add_func ("/gnome-software/lib/utils{append-kv}", gs_utils_append_kv_func);
 	g_test_add_func ("/gnome-software/lib/utils{host-schema-overrides}", gs_utils_host_schema_overrides_func);
 	g_test_add_func ("/gnome-software/lib/debug/level", gs_debug_level_func);

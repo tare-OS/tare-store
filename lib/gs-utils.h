@@ -39,6 +39,7 @@ typedef enum {
 
 guint64		 gs_utils_get_file_age		(GFile		*file);
 void		 gs_utils_touch_file		(GFile		*file);
+void		 gs_utils_touch_file_async	(GFile		*file);
 gchar		*gs_utils_get_content_type	(GFile		*file,
 						 GCancellable	*cancellable,
 						 GError		**error);

@@ -211,6 +211,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   a thread. These waited for the disk on the main thread, for the videos
   among the screenshots of a details page, the ratings file and a
   `flatpak+https` link.
+- A cached screenshot which the server says is still current is marked as
+  such on the disk in a thread. This waited for the disk on the main thread.
 - The answer to a failed fetch of reviews is read without blocking. Its
   body was read on the main thread as soon as the headers came, so the
   details page froze until the review server had sent it. With a local

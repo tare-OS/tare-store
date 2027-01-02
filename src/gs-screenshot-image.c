@@ -577,7 +577,7 @@ gs_screenshot_image_complete_cb (GObject *source_object,
 		g_debug ("screenshot has not been modified");
 
 		/* the cache age is the file age, so reset it */
-		gs_utils_touch_file (file);
+		gs_utils_touch_file_async (file);
 
 		/* the cached file is already shown */
 		gs_screenshot_image_stop_spinner (ssimg);

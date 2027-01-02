@@ -41,9 +41,6 @@ The main thread:
   disk on the main thread (`gs_screenshot_image_load_now()`), as it leaves
   out those which are not there. From a thread it would be drawn without
   them first, and its text would then move down.
-- `gs_screenshot_image_complete_cb()` (`src/gs-screenshot-image.c`) touches
-  the cached file on the main thread when the server answers that it did not
-  change. Read in the code.
 
 Firmware:
 

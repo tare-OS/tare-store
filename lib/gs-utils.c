@@ -103,6 +103,8 @@ gs_utils_get_file_age (GFile *file)
  * starts again from zero. Use it when a cached file was found to be still
  * valid. Failures are only logged.
  *
+ * This blocks: on the main thread, use gs_utils_touch_file_async().
+ *
  * Since: 52
  */
 void
@@ -119,6 +121,38 @@ gs_utils_touch_file (GFile *file)
 		g_autofree gchar *uri = g_file_get_uri (file);
 		g_debug ("Failed to update the age of %s: %s", uri, local_error->message);
 	}
+}
+
+static void
+touch_file_cb (GObject      *source_object,
+               GAsyncResult *result,
+               gpointer      user_data)
+{
+	GFile *file = G_FILE (source_object);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!g_file_set_attributes_finish (file, result, NULL, &local_error)) {
+		g_autofree gchar *uri = g_file_get_uri (file);
+		g_debug ("Failed to update the age of %s: %s", uri, local_error->message);
+	}
+}
+
+/**
+ * gs_utils_touch_file_async:
+ * @file: A #GFile
+ *
+ * The same as gs_utils_touch_file(), but doesn't wait for the disk. There is no
+ * way to know when it is done.
+ */
+void
+gs_utils_touch_file_async (GFile *file)
+{
+	g_autoptr(GFileInfo) info = g_file_info_new ();
+
+	g_file_info_set_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED,
+					  (guint64) g_get_real_time () / G_USEC_PER_SEC);
+	g_file_set_attributes_async (file, info, G_FILE_QUERY_INFO_NONE,
+				     G_PRIORITY_DEFAULT, NULL, touch_file_cb, NULL);
 }
 
 static gchar *
