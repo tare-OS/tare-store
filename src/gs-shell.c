@@ -2054,12 +2054,14 @@ gs_shell_show_event (GsShell *shell, GsPluginEvent *event)
 	return gs_shell_show_event_fallback (shell, event);
 }
 
-static void
-gs_shell_rescan_events (GsShell *shell)
+/* Shows the next event which was not shown yet, if it is one to show.
+ * Returns %FALSE when there is none left. */
+static gboolean
+gs_shell_show_next_event (GsShell *shell)
 {
 	g_autoptr(GsPluginEvent) event = NULL;
 
-	/* find the first active event and show it */
+	/* find the oldest event not shown yet and show it */
 	event = gs_plugin_loader_get_event_default (shell->plugin_loader);
 	if (event != NULL) {
 		GsPluginJob *job = gs_plugin_event_get_job (event);
@@ -2109,11 +2111,20 @@ gs_shell_rescan_events (GsShell *shell)
 					g_debug ("%s", msg);
 			}
 			gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_INVALID);
-			return;
+			return TRUE;
 		}
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_VISIBLE);
-		return;
+		return TRUE;
 	}
+	return FALSE;
+}
+
+static void
+gs_shell_rescan_events (GsShell *shell)
+{
+	/* each call marks its event as shown or invalid, so this ends */
+	while (gs_shell_show_next_event (shell))
+		;
 }
 
 static void

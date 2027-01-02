@@ -39,6 +39,7 @@ struct _GsPluginEvent
 	GError			*error;
 	GsPluginEventFlag	 flags;
 	gchar			*unique_id;
+	gint64			 created_usec;  /* monotonic time */
 };
 
 G_DEFINE_TYPE (GsPluginEvent, gs_plugin_event, G_TYPE_OBJECT)
@@ -166,6 +167,20 @@ gs_plugin_event_get_unique_id (GsPluginEvent *event)
 							     NULL);
 	}
 	return event->unique_id;
+}
+
+/**
+ * gs_plugin_event_get_created_usec:
+ * @event: A #GsPluginEvent
+ *
+ * Gets when the event was created, to tell which of two came first.
+ *
+ * Returns: a monotonic time, in microseconds
+ **/
+gint64
+gs_plugin_event_get_created_usec (GsPluginEvent *event)
+{
+	return event->created_usec;
 }
 
 /**
@@ -409,6 +424,7 @@ gs_plugin_event_class_init (GsPluginEventClass *klass)
 static void
 gs_plugin_event_init (GsPluginEvent *event)
 {
+	event->created_usec = g_get_monotonic_time ();
 }
 
 /**

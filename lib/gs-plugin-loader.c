@@ -671,8 +671,10 @@ gs_plugin_loader_get_events (GsPluginLoader *plugin_loader)
  * gs_plugin_loader_get_event_default:
  * @plugin_loader: A #GsPluginLoader
  *
- * Gets an active plugin event where active means that it was not been
- * already dismissed by the user.
+ * Gets the oldest plugin event which was neither shown nor dismissed yet. One
+ * which is shown has to be left out: its notification stays until the user
+ * closes it, and an event which is ignored, such as one of a job in the
+ * background, counts as shown and is never dismissed.
  *
  * Returns: (transfer full): a #GsPluginEvent, or %NULL for none
  **/
@@ -682,8 +684,8 @@ gs_plugin_loader_get_event_default (GsPluginLoader *plugin_loader)
 	g_autoptr(GMutexLocker) locker = g_mutex_locker_new (&plugin_loader->events_by_id_mutex);
 	GHashTableIter iter;
 	gpointer key, value;
+	GsPluginEvent *oldest = NULL;
 
-	/* just add everything */
 	g_hash_table_iter_init (&iter, plugin_loader->events_by_id);
 	while (g_hash_table_iter_next (&iter, &key, &value)) {
 		const gchar *id = key;
@@ -692,10 +694,14 @@ gs_plugin_loader_get_event_default (GsPluginLoader *plugin_loader)
 			g_warning ("failed to get event for '%s'", id);
 			continue;
 		}
-		if (!gs_plugin_event_has_flag (event, GS_PLUGIN_EVENT_FLAG_INVALID))
-			return g_object_ref (event);
+		if (gs_plugin_event_has_flag (event, GS_PLUGIN_EVENT_FLAG_INVALID) ||
+		    gs_plugin_event_has_flag (event, GS_PLUGIN_EVENT_FLAG_VISIBLE))
+			continue;
+		if (oldest == NULL ||
+		    gs_plugin_event_get_created_usec (event) < gs_plugin_event_get_created_usec (oldest))
+			oldest = event;
 	}
-	return NULL;
+	return (oldest != NULL) ? g_object_ref (oldest) : NULL;
 }
 
 /**

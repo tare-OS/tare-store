@@ -66,12 +66,6 @@ Firmware:
 
 Other:
 
-- A second failure while the notification of a first one is still up can show
-  the first one again. `gs_plugin_loader_get_event_default()`
-  (`lib/gs-plugin-loader.c`) takes any event which is not dismissed, in the
-  order of a hash table, and the notifications stay until they are closed. So
-  the second failure is only shown once the user closes the first. Seen in a
-  flow with two uninstalls which fail: both notifications named the first app.
 - The store does not exit while a call to Flatpak's system helper waits for
   a password. Seen in a run of flow F81.
 - The Create, Develop and Socialize icons of the Explore page have radial

@@ -1,0 +1,44 @@
+# F93: an operation which fails is shown after a download in the background
+# failed. That one is not shown, and so nothing dismisses it: the shell
+# took it again when the operation failed, and the user saw nothing.
+
+auto-confirm on
+mark background
+fake fail next update
+fake network off
+sleep 1000
+fake network on
+sleep 2000
+wait jobs=0 15
+
+mark second
+details org.flows.Second
+wait details.buttons=open,trash
+fake fail next uninstall
+click details.remove
+wait ops=0 15
+wait jobs=0 15
+sleep 500
+quit
+
+[expect]
+count job-added:GsPluginJobUpdateApps @background == 1
+count toast @background == 0
+count toast @second == 1
+count toast:Unable to uninstall Second @second == 1
+
+[settings]
+download-updates=true
+check-timestamp=int64 0
+install-timestamp=int64 1
+
+[catalog]
+
+[app org.flows.First]
+name=First
+state=updatable
+offline=true
+
+[app org.flows.Second]
+name=Second
+state=installed

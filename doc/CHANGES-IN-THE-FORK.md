@@ -262,6 +262,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   battery or a missing charger. Before, the Update button and Update All said
   "Unable to download updates" for most failures, also when the download was
   fine.
+- Each operation which fails gets its own notification. Before, a failure
+  could show the notification of an earlier one again, or nothing at all
+  after an update had failed to download in the background.
 - Several parts of the store can ask for the same new cache folder at once.
   The ones which came second failed, as the folder was there already.
 
