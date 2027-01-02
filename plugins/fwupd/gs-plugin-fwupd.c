@@ -293,9 +293,7 @@ setup_connect_cb (GObject      *source_object,
 
 	/* send our implemented feature set */
 	fwupd_client_set_feature_flags_async (self->client,
-#if FWUPD_CHECK_VERSION(1, 8, 1)
 					      FWUPD_FEATURE_FLAG_SHOW_PROBLEMS |
-#endif
 					      FWUPD_FEATURE_FLAG_REQUESTS |
 					      FWUPD_FEATURE_FLAG_UPDATE_ACTION |
 					      FWUPD_FEATURE_FLAG_DETACH_ACTION,

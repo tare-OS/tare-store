@@ -57,7 +57,6 @@ gs_fwupd_app_set_is_locked (GsApp *app, gboolean is_locked)
 	gs_app_set_metadata_variant (app, "fwupd::IsLocked", tmp);
 }
 
-#if FWUPD_CHECK_VERSION(1, 8, 1)
 static gchar * /* (transfer full) */
 gs_fwupd_problem_to_string (FwupdClient *client,
 			    FwupdDevice *dev,
@@ -104,7 +103,6 @@ gs_fwupd_problem_to_string (FwupdClient *client,
 	}
 	return NULL;
 }
-#endif
 
 void
 gs_fwupd_app_set_from_device (GsApp *app,
@@ -114,11 +112,8 @@ gs_fwupd_app_set_from_device (GsApp *app,
 	GPtrArray *guids;
 
 	/* something can be done */
-	if (fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_UPDATABLE)
-#if FWUPD_CHECK_VERSION(1, 8, 1)
-	    || fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_UPDATABLE_HIDDEN)
-#endif
-	    )
+	if (fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_UPDATABLE) ||
+	    fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_UPDATABLE_HIDDEN))
 		gs_app_set_state (app, GS_APP_STATE_UPDATABLE_LIVE);
 
 	/* reboot required to apply update */
@@ -162,7 +157,6 @@ gs_fwupd_app_set_from_device (GsApp *app,
 	if (fwupd_device_get_created (dev) != 0)
 		gs_app_set_install_date (app, fwupd_device_get_created (dev));
 
-#if FWUPD_CHECK_VERSION(1, 8, 1)
 	if (fwupd_device_get_problems (dev) != FWUPD_DEVICE_PROBLEM_NONE) {
 		g_autoptr(GString) problems = g_string_new (NULL);
 		for (guint i = 0; i < sizeof (FwupdDeviceProblem) * 8; i++) {
@@ -184,15 +178,11 @@ gs_fwupd_app_set_from_device (GsApp *app,
 	} else {
 		gs_app_set_metadata (app, "GnomeSoftware::problems", NULL);
 	}
-#endif
 
 	/* needs action */
-	if (fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_NEEDS_BOOTLOADER)
-#if FWUPD_CHECK_VERSION(1, 8, 1)
-	    || fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_UPDATABLE_HIDDEN)
-	    || fwupd_device_get_problems (dev) != FWUPD_DEVICE_PROBLEM_NONE
-#endif
-	   )
+	if (fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_NEEDS_BOOTLOADER) ||
+	    fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_UPDATABLE_HIDDEN) ||
+	    fwupd_device_get_problems (dev) != FWUPD_DEVICE_PROBLEM_NONE)
 		gs_app_add_quirk (app, GS_APP_QUIRK_NEEDS_USER_ACTION);
 	else
 		gs_app_remove_quirk (app, GS_APP_QUIRK_NEEDS_USER_ACTION);

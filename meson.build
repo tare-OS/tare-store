@@ -149,7 +149,7 @@ if get_option('packagekit')
 endif
 
 if get_option('fwupd')
-  fwupd = dependency('fwupd', version : '>= 1.6.2')
+  fwupd = dependency('fwupd', version : '>= 1.8.11')
 endif
 
 if get_option('flatpak')

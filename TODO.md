@@ -35,8 +35,8 @@ defect to patch.
 - With several firmware updates at once, progress and errors can show on the
   wrong device (`plugins/fwupd/gs-plugin-fwupd.c:1404`). fwupd installs one
   at a time, but the plugin starts them all, and each start replaces
-  `app_current`. `fwupd_device_get_percentage()`, since fwupd 1.8.11, tells
-  them apart; `meson.build` asks for 1.6.2. Read in the code.
+  `app_current`. fwupd marks the device it is working on since 1.8.11. Read in
+  the code.
 
 ## Found while checking the comments
 
