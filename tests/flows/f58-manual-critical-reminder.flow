@@ -1,8 +1,7 @@
 # F58: with Manual updates (automatic downloads off), a known critical
 # update is still notified, although F57 shows that other updates bring no
 # reminder. The network goes away and comes back, which makes the update
-# monitor look at the updates it knows; the monitor does not check before
-# 6 am, when the flow proves nothing.
+# monitor look at the updates it knows.
 
 mark load
 mode updates

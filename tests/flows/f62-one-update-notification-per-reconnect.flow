@@ -6,8 +6,7 @@
 # after the refresh and the list of updates, so every change used to start
 # another refresh, download and update of the same app, and each one ended
 # with "Pipe has been updated" again (five times on 2026-11-26 for one
-# deploy). The monitor does not check before 6 am, when the flow proves
-# nothing.
+# deploy).
 
 mark load
 wait jobs=0 10

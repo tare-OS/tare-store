@@ -110,14 +110,15 @@ Tests:
   `update` in its first run, over the budget of 250 ms, and passes when it
   is run again. Seen with the flow run alone, headless, in a build with
   `-Dui_trace=true`.
-- Three flows fail in a headless session made for these checks, which is
-  not that of `run.sh --headless`: a compositor of its own and a bus which
-  starts no service, as the machine has no `mutter`. Whether they fail with
-  the runner of the repo was not checked.
-  `f81-install-from-flatpakref-asks-flatpak`: the dialog asks "Add Software
-  Repositories?", lists `only-runtime/repo` too, and the install does not
-  end in 20 s. `f58-manual-critical-reminder` and
-  `f62-one-update-notification-per-reconnect`: no notification is counted.
+- `f81-install-from-flatpakref-asks-flatpak` installs for the whole system,
+  the default of `install-bundles-system-wide`, so Flatpak calls its system
+  helper. `run.sh` leaves the real system bus in place, so on a machine
+  with the helper the flow asks for a password, fails, and, once given it,
+  leaves the sources `extra`, `runtimes` and `chiron-origin` in the system's
+  Flatpak, unsigned and in a folder under `/tmp` which is gone. With a stub
+  of the helper the flow passes, and doesn't call it, if it sets
+  `install-bundles-system-wide=false`. `run.sh` could also give each flow a
+  system bus of its own, which would hold for every flow.
 
 ## Comments in the code: keep
 

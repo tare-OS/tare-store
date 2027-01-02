@@ -4,8 +4,7 @@
 # then. Updates were never checked, and with the downloads off the
 # background check never does it, so the monitor used to notify every day,
 # blaming a metered network, power saver mode or game mode for what the
-# user chose. The monitor does not check before 6 am, when the flow proves
-# nothing. The same with the downloads on, where it should still notify,
+# user chose. The same with the downloads on, where it should still notify,
 # makes no flow: the monitor may refresh as it starts, before the network
 # goes away, and then there is nothing stale to notify about.
 

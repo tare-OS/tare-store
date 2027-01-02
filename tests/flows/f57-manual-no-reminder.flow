@@ -2,8 +2,7 @@
 # isn't critical brings no "Updates Available to Download" reminder: the
 # user checks and downloads updates when they choose. The network goes
 # away and comes back, which makes the update monitor look at the updates
-# it knows; the monitor does not check before 6 am, when the flow proves
-# nothing. F58 is the same with a critical update, which is still
+# it knows. F58 is the same with a critical update, which is still
 # notified.
 
 mark load

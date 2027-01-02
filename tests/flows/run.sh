@@ -160,6 +160,12 @@ run_one () {
 	export XDG_CONFIG_HOME=$tmp/config XDG_CACHE_HOME=$tmp/cache XDG_DATA_HOME=$tmp/data
 	mkdir -p "$XDG_CONFIG_HOME/glib-2.0/settings" "$XDG_DATA_HOME/applications"
 
+	# It is between 12 and 1 pm for the app, at any time of the day: the
+	# update monitor does not check for updates before 6 am, and up to
+	# 11 am it depends on a random number.
+	TZ=$(printf 'FLOW%+d' $(($(date -u +%-H) - 12)))
+	export TZ
+
 	# No automatic downloads, no reviews from the network, no first-run
 	# dialog, and no background check for updates unless the flow asks.
 	cat >"$XDG_CONFIG_HOME/glib-2.0/settings/keyfile" <<-EOF

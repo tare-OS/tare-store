@@ -72,6 +72,9 @@ How it works
   of the flow file through `GS_TEST_DUMMY_CATALOG`. `run.sh` also sets an
   empty `GS_TEST_APPSTREAM_XML` and a plugin allowlist, so the application
   sees exactly the flow's apps.
+  It also sets a time zone in which it is between 12 and 1 pm, as the
+  update monitor checks for updates only in the later part of the day. The
+  times in `<flow>.out` are of that zone.
 - A flow with a `[flatpak]` group instead runs against the real Flatpak
   plugin: `run.sh` gives it a user installation whose remote `test` is one
   of the test repositories of `plugins/flatpak/tests` (from
@@ -361,7 +364,7 @@ The flows
 | F59 details icon arrives | the icon of an app, downloaded after its details page was opened, never replaced the generic one (`fake icon <id>` gives the app another icon and says it is ready, as the icon downloader does; `details.icon`, the name of the icon the header shows) |
 | F60 details title shows no text cursor | the selectable title of the details page took the focus when the page was opened, and drew a text cursor after the app name (`details.title_focus`, whether the title holds the focus) |
 | F61 details of an installed app from a link | the page of an installed app opened from a link switched to another source of the app with the preferred packaging format, and offered to install it: an installed Firefox shown as the Flathub Firefox (#82); a link `catalog://<id>` gives a new object for the app |
-| F62 one update notification per reconnect | a reconnect changes the network a few times within a second or two, and the update monitor checked for updates on each change, so one app was refreshed, downloaded, updated and notified about again each time: "Pipe has been updated" five times for one deploy (`fake network off\|on` three times in a row; `count notification:updates-installed == 1`). The monitor does not check before 6 am, when the flow proves nothing |
+| F62 one update notification per reconnect | a reconnect changes the network a few times within a second or two, and the update monitor checked for updates on each change, so one app was refreshed, downloaded, updated and notified about again each time: "Pipe has been updated" five times for one deploy (`fake network off\|on` three times in a row; `count notification:updates-installed == 1`) |
 | F63 the icon theme before the catalogue's picture | an app drawn with its catalogue picture although the icon theme has an icon for it, so that the store showed another icon than the rest of the desktop; the second app guards that the picture stays when the theme has none (`theme_icon=<name>`, the icon name of the app's catalogue entry) |
 
 Proof: each flow against the fix it guards
