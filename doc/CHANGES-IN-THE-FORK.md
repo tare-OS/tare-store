@@ -174,6 +174,62 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   name as they are written. It took them for markup, so a name with "&" left
   its row empty, and one with tags could show a link there.
 
+## Progress
+
+- Installing a Debian package shows its percentage, and its Cancel goes
+  insensitive once the install can no longer be cancelled. Before, the row
+  showed no percentage from start to end. PackageKit's apt backend names a
+  package it installs with `+manual:` or `+auto:` before its origin, and the
+  store looked for the app by the ID a query had given.
+- The bar of an install moves through the download in its first half and
+  through dpkg in its second. PackageKit reports the two one after the
+  other, each from 0, and the store lets no percentage fall: the bar would
+  stay at the end of the download while dpkg ran. A removal, a package
+  already downloaded and the download of an OS update have the whole bar.
+- The download of an OS update shows the percentage of the whole download.
+  Before, it ended at about half: PackageKit's percentage is that of the
+  transaction, the store gave it only to the package named last, and the
+  row shows the average over the packages. An app installed with the
+  packages it needs has the percentage for the whole install too.
+- A Flatpak app installed or updated with a new runtime shows a percentage
+  while the runtime and its locale download. Before, it showed none and
+  then jumped to nearly done.
+
+## Speed
+
+- A download to a file makes its folder, and reads and writes its ETag, in
+  a thread. These waited for the disk on the main thread, for the videos
+  among the screenshots of a details page, the ratings file and a
+  `flatpak+https` link.
+- The answer to a failed fetch of reviews is read without blocking. Its
+  body was read on the main thread as soon as the headers came, so the
+  details page froze until the review server had sent it. With a local
+  server that sends the body 1.0 s after the headers, the longest frame
+  after the details page of a test app opened was 1009, 1008 and 1064 ms
+  before and 90, 96 and 101 ms after (three runs each, headless, a build
+  with `-Dui_trace=true`).
+- The idle store rests. It woke up 60 times a second, painting nothing, for
+  as long as the Updates page was open, and after an update was cancelled
+  or finished or an add-on installed, for as long as the row existed: an
+  animation which was no longer shown went on. Counted as ticks of the
+  frame clock, headless, with GTK 4.24.1: 60 a second before and none
+  after, in two runs of each case.
+
+## Fixes
+
+- The page of an OS update lists a downgrade of a Debian package under
+  Downgrades. The comparison of versions cut off the suffix two versions
+  share, for Fedora's `.fc40`, and so took `1.0-3+b1` and `1.0-2+b1` for
+  equal. AppStream's comparison is used as it is: it gave apt's order for
+  92,818 pairs of versions from the package lists of a real system, where
+  the old code got 18 wrong.
+- Cancel on the row of an app which waits for the network takes it out of
+  the queue. On the Installed page it asked whether to uninstall the app,
+  and on the page of the apps which open a file format it did nothing; the
+  app was installed once the network came back.
+- A search for the package of a file over D-Bus no longer leaks memory at
+  each call.
+
 ## Icons
 
 - An app is drawn with the icon the icon theme has for it, found by the
