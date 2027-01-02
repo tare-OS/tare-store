@@ -1,6 +1,5 @@
-# F48: open a category with a header (its web apps) above its
-# other apps, move the focus to the first tile of the grid, below
-# the header, and scroll back up, so the tile keeps the focus out of view.
+# F48: open a category, move the focus to the last tile of the grid, and
+# scroll back up, so the tile keeps the focus out of view.
 # Go back to the overview and open the category again: the window gives the
 # tile the focus again, and the page scrolls to show it. The page shows at
 # the top, as the shell scrolls it up, and not where the tile is.
@@ -31,4 +30,3 @@ never category.scroll!=0 @reopen
 [catalog]
 generate=300
 generate_categories=Education
-generate_web=60

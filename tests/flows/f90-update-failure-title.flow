@@ -1,0 +1,27 @@
+# F90: an update which fails says that the update failed. Update All and
+# the Update button download and install in one job. The shell took each job
+# which downloads for a download alone, and said "Unable to download
+# updates" whatever had failed. F91 is the download alone.
+
+auto-confirm on
+mode updates
+wait updates.stack=view
+wait jobs=0
+
+mark update
+fake fail next update
+click updates.update-all
+wait ops=0 15
+wait jobs=0 15
+sleep 500
+quit
+
+[expect]
+count toast @update == 1
+count toast:Unable to update: download failed @update == 1
+
+[catalog]
+
+[app org.flows.Online]
+name=Online App
+state=updatable

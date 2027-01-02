@@ -56,8 +56,7 @@
  *
  * generate=<n> adds n available apps, org.flows.Tile001 and on, in the
  * desktop categories of generate_categories, for flows which need many
- * apps, such as a category page. The first generate_web of them are web
- * apps, which a category page shows in a section above the others.
+ * apps, such as a category page.
  *
  * An app's catalogue entry can name an icon of the icon theme
  * (theme_icon=<name>), as a Debian package's does, besides the picture
@@ -101,8 +100,7 @@
  * flatpak, as the same app from Flathub and from FlatPark.
  *
  * A link catalog://<id> opens the app <id> of the catalogue's own source,
- * as a new object rather than the one the lists of apps return, as the snap
- * plugin makes one for a snap:// link and one per channel for its sources.
+ * as a new object rather than the one the lists of apps return.
  *
  * It runs entirely in the main thread, so it needs no locking. A flow can
  * inject failures and changes through the "fake" action of the action
@@ -377,7 +375,6 @@ catalog_generate (GsPluginDummyCatalog *self,
                   GKeyFile             *key_file)
 {
 	guint n_apps = get_ms (key_file, "generate", 0);
-	guint n_web = get_ms (key_file, "generate_web", 0);
 	g_auto(GStrv) categories = g_key_file_get_string_list (key_file, "catalog", "generate_categories", NULL, NULL);
 
 	for (guint i = 1; i <= n_apps; i++) {
@@ -386,7 +383,7 @@ catalog_generate (GsPluginDummyCatalog *self,
 		entry->id = g_strdup_printf ("org.flows.Tile%03u", i);
 		entry->name = g_strdup_printf ("Tile %03u", i);
 		entry->summary = g_strdup_printf ("The generated app %u of the flow tests", i);
-		entry->kind = (i <= n_web) ? AS_COMPONENT_KIND_WEB_APP : AS_COMPONENT_KIND_DESKTOP_APP;
+		entry->kind = AS_COMPONENT_KIND_DESKTOP_APP;
 		entry->state = CATALOG_STATE_AVAILABLE;
 		entry->desktop = TRUE;
 		entry->categories = g_strdupv (categories);

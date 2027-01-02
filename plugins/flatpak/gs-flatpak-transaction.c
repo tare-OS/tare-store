@@ -143,6 +143,162 @@ _transaction_operation_get_app (FlatpakTransactionOperation *op)
 	return g_object_get_data (G_OBJECT (op), "GsApp");
 }
 
+/* A transaction for the whole system asks flatpak's system helper to add the
+ * remotes of a .flatpakref or of a bundle, and the helper asks for a password.
+ * libflatpak makes that call without the cancellable of the transaction (it
+ * passes %NULL to flatpak_dir_modify_remote(), as of 1.18), so a cancelled
+ * transaction would wait for as long as the password is asked for, and the
+ * store could not exit.
+ *
+ * This answers the call in place of the helper once the transaction is
+ * cancelled, with the error that a cancelled call gives. The other calls to the
+ * helper have the cancellable. libflatpak adds the remotes before it downloads
+ * or installs anything, and the helper adds one completely or not at all. */
+typedef struct {
+	GMutex		 mutex;
+	gboolean	 cancelled;  /* (mutex mutex) */
+	guint32		 call_serial;  /* (mutex mutex); of the call to the helper, 0 if none waits */
+	guint32		 ping_serial;  /* (mutex mutex); see remote_call_answer(), 0 if none waits */
+	GDBusConnection	*connection;  /* (owned) */
+} RemoteCall;
+
+static void
+remote_call_clear (RemoteCall *call)
+{
+	g_mutex_clear (&call->mutex);
+	g_clear_object (&call->connection);
+}
+
+static void
+remote_call_unref (RemoteCall *call)
+{
+	g_atomic_rc_box_release_full (call, (GDestroyNotify) remote_call_clear);
+}
+
+/* Only a message which comes in can end the wait for a call. This asks the bus
+ * for one, which remote_call_filter_cb() turns into the answer. Called with the
+ * mutex held. */
+static void
+remote_call_answer (RemoteCall *call)
+{
+	g_autoptr(GDBusMessage) ping = NULL;
+
+	if (!call->cancelled || call->call_serial == 0 || call->ping_serial != 0)
+		return;
+
+	ping = g_dbus_message_new_method_call ("org.freedesktop.DBus", "/org/freedesktop/DBus",
+					       "org.freedesktop.DBus", "GetId");
+	/* this fails if the connection is closed, which ends the wait as well */
+	g_dbus_connection_send_message (call->connection, ping, G_DBUS_SEND_MESSAGE_FLAGS_NONE,
+					&call->ping_serial, NULL);
+}
+
+/* Run in the thread of the connection. */
+static GDBusMessage *
+remote_call_filter_cb (GDBusConnection *connection,
+                       GDBusMessage    *message,
+                       gboolean         incoming,
+                       gpointer         user_data)
+{
+	RemoteCall *call = user_data;
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new (&call->mutex);
+
+	if (!incoming) {
+		if (g_dbus_message_get_message_type (message) != G_DBUS_MESSAGE_TYPE_METHOD_CALL ||
+		    g_strcmp0 (g_dbus_message_get_interface (message), "org.freedesktop.Flatpak.SystemHelper") != 0 ||
+		    g_strcmp0 (g_dbus_message_get_member (message), "ConfigureRemote") != 0)
+			return message;
+
+		call->call_serial = g_dbus_message_get_serial (message);
+		if (!call->cancelled)
+			return message;
+
+		/* don't even ask for the password */
+		remote_call_answer (call);
+		g_object_unref (message);
+		return NULL;
+	}
+
+	if (call->call_serial != 0 &&
+	    g_dbus_message_get_reply_serial (message) == call->call_serial) {
+		call->call_serial = 0;
+	} else if (call->ping_serial != 0 &&
+		   g_dbus_message_get_reply_serial (message) == call->ping_serial) {
+		g_autoptr(GError) error = NULL;
+		g_autofree gchar *error_name = NULL;
+
+		call->ping_serial = 0;
+		/* the helper answered first; the next call gets its own ping */
+		if (call->call_serial == 0)
+			return message;
+
+		error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "Operation was cancelled");
+		error_name = g_dbus_error_encode_gerror (error);
+		g_object_unref (message);
+		message = g_dbus_message_new ();
+		g_dbus_message_set_message_type (message, G_DBUS_MESSAGE_TYPE_ERROR);
+		g_dbus_message_set_reply_serial (message, call->call_serial);
+		g_dbus_message_set_error_name (message, error_name);
+		g_dbus_message_set_body (message, g_variant_new ("(s)", error->message));
+		call->call_serial = 0;
+	}
+
+	return message;
+}
+
+static void
+remote_call_cancelled_cb (GCancellable *cancellable,
+                          gpointer      user_data)
+{
+	RemoteCall *call = user_data;
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new (&call->mutex);
+
+	call->cancelled = TRUE;
+	remote_call_answer (call);
+}
+
+/* flatpak_transaction_run(), which also returns when @cancellable is cancelled
+ * while the system helper is asked to add a remote. The transactions and the
+ * changes of repositories share one worker thread, so while this one runs, a
+ * call of ConfigureRemote is its own. */
+static gboolean
+transaction_run_cancellable (FlatpakTransaction  *transaction,
+                             GCancellable        *cancellable,
+                             GError             **error)
+{
+	g_autoptr(FlatpakInstallation) installation = flatpak_transaction_get_installation (transaction);
+	g_autoptr(GDBusConnection) connection = NULL;
+	RemoteCall *call;
+	gulong cancelled_id;
+	guint filter_id;
+	gboolean ret;
+
+	/* The connection which libflatpak uses; without it, it fails by itself.
+	 * Not with @cancellable: libflatpak can get as far as the call with one
+	 * which is cancelled already. The store has the connection open. */
+	if (cancellable != NULL && !flatpak_installation_get_is_user (installation))
+		connection = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, NULL);
+	if (connection == NULL)
+		return flatpak_transaction_run (transaction, cancellable, error);
+
+	call = g_atomic_rc_box_new0 (RemoteCall);
+	g_mutex_init (&call->mutex);
+	call->connection = g_object_ref (connection);
+
+	filter_id = g_dbus_connection_add_filter (connection, remote_call_filter_cb,
+						  g_atomic_rc_box_acquire (call),
+						  (GDestroyNotify) remote_call_unref);
+	cancelled_id = g_cancellable_connect (cancellable, G_CALLBACK (remote_call_cancelled_cb), call, NULL);
+
+	ret = flatpak_transaction_run (transaction, cancellable, error);
+
+	g_cancellable_disconnect (cancellable, cancelled_id);
+	g_dbus_connection_remove_filter (connection, filter_id);
+	remote_call_unref (call);
+
+	return ret;
+}
+
 gboolean
 gs_flatpak_transaction_run (FlatpakTransaction *transaction,
                             GCancellable *cancellable,
@@ -152,7 +308,7 @@ gs_flatpak_transaction_run (FlatpakTransaction *transaction,
 	GsFlatpakTransaction *self = GS_FLATPAK_TRANSACTION (transaction);
 	g_autoptr(GError) error_local = NULL;
 
-	if (!flatpak_transaction_run (transaction, cancellable, &error_local)) {
+	if (!transaction_run_cancellable (transaction, cancellable, &error_local)) {
 		/* whole transaction failed; restore the state for all the apps involved */
 		g_autolist(GObject) ops = flatpak_transaction_get_operations (transaction);
 		for (GList *l = ops; l != NULL; l = l->next) {
@@ -187,7 +343,7 @@ _transaction_ready (FlatpakTransaction *transaction)
 	/* nothing to do */
 	ops = flatpak_transaction_get_operations (transaction);
 	if (ops == NULL)
-		return TRUE; // FIXME: error?
+		return TRUE;
 	for (GList *l = ops; l != NULL; l = l->next) {
 		FlatpakTransactionOperation *op = l->data;
 		const gchar *ref = flatpak_transaction_operation_get_ref (op);
@@ -247,37 +403,88 @@ progress_data_free (ProgressData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (ProgressData, progress_data_free)
 
+/* What is known, for one root operation, of an operation met on the way to it */
+typedef enum {
+	OP_RELATION_FOLLOWING = 1,  /* its related-to operations are being followed */
+	OP_RELATION_RELATED,
+	OP_RELATION_UNRELATED,
+} OpRelation;
+
 static gboolean
-op_is_related_to_op (FlatpakTransactionOperation *op,
-		     FlatpakTransactionOperation *root_op,
-		     GHashTable *checked_ops)
+op_is_related_to_op_recurse (FlatpakTransactionOperation *op,
+			     FlatpakTransactionOperation *root_op,
+			     GHashTable *related_ops,
+			     gboolean *loop_seen)
 {
 	GPtrArray *related_to_ops;  /* (element-type FlatpakTransactionOperation) */
-	gpointer cached_is_related_to = NULL;
 
 	if (op == root_op)
 		return TRUE;
 
-	/* FIXME: Detect infinite loops. These indicate a bug in libflatpak,
-	 * but have been hard to track down so far.
+	/* The operations can be related in a loop: libflatpak relates an
+	 * extension to its runtime, and the runtime to an extension with
+	 * extra data, which needs it to be set up. An operation met again
+	 * while its related-to operations are followed ends that branch, so
+	 * the recursion is at most as deep as there are operations.
 	 * See: https://gitlab.gnome.org/GNOME/gnome-software/-/issues/2689 */
-	if (g_hash_table_lookup_extended (checked_ops, op, NULL, &cached_is_related_to))
-		return GPOINTER_TO_INT (cached_is_related_to);
+	switch (GPOINTER_TO_INT (g_hash_table_lookup (related_ops, op))) {
+	case OP_RELATION_RELATED:
+		return TRUE;
+	case OP_RELATION_UNRELATED:
+		return FALSE;
+	case OP_RELATION_FOLLOWING:
+		*loop_seen = TRUE;
+		return FALSE;
+	default:
+		break;
+	}
 
-	g_hash_table_insert (checked_ops, op, GINT_TO_POINTER (TRUE));
+	g_hash_table_insert (related_ops, op, GINT_TO_POINTER (OP_RELATION_FOLLOWING));
 
 	related_to_ops = flatpak_transaction_operation_get_related_to_ops (op);
 	for (gsize i = 0; related_to_ops != NULL && i < related_to_ops->len; i++) {
 		FlatpakTransactionOperation *related_to_op = g_ptr_array_index (related_to_ops, i);
-		if (related_to_op == root_op || op_is_related_to_op (related_to_op, root_op, checked_ops)) {
-			g_hash_table_insert (checked_ops, op, GINT_TO_POINTER (TRUE));
+		if (op_is_related_to_op_recurse (related_to_op, root_op, related_ops, loop_seen)) {
+			g_hash_table_insert (related_ops, op, GINT_TO_POINTER (OP_RELATION_RELATED));
 			return TRUE;
 		}
 	}
 
-	g_hash_table_insert (checked_ops, op, GINT_TO_POINTER (FALSE));
+	g_hash_table_insert (related_ops, op, GINT_TO_POINTER (OP_RELATION_UNRELATED));
 
 	return FALSE;
+}
+
+/*
+ * op_is_related_to_op:
+ * @op: the #FlatpakTransactionOperation to start from
+ * @root_op: the #FlatpakTransactionOperation to look for
+ * @related_ops: (element-type FlatpakTransactionOperation OpRelation): the
+ *    answers already found for @root_op, which are of no use for another root
+ *
+ * Get whether @op is @root_op or was added to the transaction because of it,
+ * directly or through other operations.
+ *
+ * Returns: %TRUE if following the related-to operations of @op leads to
+ *    @root_op
+ */
+static gboolean
+op_is_related_to_op (FlatpakTransactionOperation *op,
+		     FlatpakTransactionOperation *root_op,
+		     GHashTable *related_ops)
+{
+	gboolean loop_seen = FALSE;
+	gboolean is_related = op_is_related_to_op_recurse (op, root_op, related_ops, &loop_seen);
+
+	/* A search which went round a loop and then found @root_op may have
+	 * recorded an operation of the loop as unrelated: it came back to
+	 * that operation before another of its branches reached @root_op.
+	 * Forget what is recorded rather than tell those answers from the
+	 * right ones. A search which does not find @root_op leaves none. */
+	if (is_related && loop_seen)
+		g_hash_table_remove_all (related_ops);
+
+	return is_related;
 }
 
 static guint64
@@ -295,10 +502,8 @@ saturated_uint64_add (guint64 a, guint64 b)
  *    for; this is the operation currently being run by libflatpak
  * @root_op: the #FlatpakTransactionOperation at the root of the operation subtree
  *    to calculate progress for
- * @checked_ops: (element-type FlatpakTransactionOperation gboolean): hash table
- *    of already checked ops, to detect a dependency loop; an op being present in the table
- *    means it was already checked, and the stored value is the previous return value of
- *    op_is_related_to_op() for that op
+ * @related_ops: (element-type FlatpakTransactionOperation OpRelation): an empty
+ *    hash table, for op_is_related_to_op() to record its answers for @root_op
  *
  * Calculate and update the #GsApp:progress for each app associated with
  * @root_op in a flatpak transaction. This will include the #GsApp for the app
@@ -315,7 +520,7 @@ update_progress_for_op (GsFlatpakTransaction        *self,
                         GList                       *ops,
                         FlatpakTransactionOperation *current_op,
                         FlatpakTransactionOperation *root_op,
-                        GHashTable                  *checked_ops)
+                        GHashTable                  *related_ops)
 {
 	g_autoptr(GsApp) root_app = NULL;
 	guint64 related_prior_download_bytes = 0;
@@ -370,7 +575,7 @@ update_progress_for_op (GsFlatpakTransaction        *self,
 		if (op == root_op && root_op_skipped)
 			continue;
 
-		if (op_is_related_to_op (op, root_op, checked_ops)) {
+		if (op_is_related_to_op (op, root_op, related_ops)) {
 			/* Saturate instead of overflowing */
 			related_download_bytes = saturated_uint64_add (related_download_bytes, op_download_size);
 			if (!seen_current_op)
@@ -414,20 +619,24 @@ update_progress_for_op_recurse_up (GsFlatpakTransaction        *self,
 				   GList                       *ops,
 				   FlatpakTransactionOperation *current_op,
 				   FlatpakTransactionOperation *root_op,
-				   GHashTable                  *checked_ops)
+				   GHashTable                  *updated_ops,
+				   GHashTable                  *related_ops)
 {
 	GPtrArray *related_to_ops = flatpak_transaction_operation_get_related_to_ops (root_op);
 
-	if (g_hash_table_contains (checked_ops, root_op))
+	/* Once for each operation, which also ends a loop between them */
+	if (!g_hash_table_add (updated_ops, root_op))
 		return;
 
-	/* Update progress for @root_op */
-	update_progress_for_op (self, progress, ops, current_op, root_op, checked_ops);
+	/* Update progress for @root_op. What @related_ops holds is about the
+	 * root before this one. */
+	g_hash_table_remove_all (related_ops);
+	update_progress_for_op (self, progress, ops, current_op, root_op, related_ops);
 
 	/* Update progress for ops related to @root_op, e.g. apps whose runtime is @root_op */
 	for (gsize i = 0; related_to_ops != NULL && i < related_to_ops->len; i++) {
 		FlatpakTransactionOperation *related_to_op = g_ptr_array_index (related_to_ops, i);
-		update_progress_for_op_recurse_up (self, progress, ops, current_op, related_to_op, checked_ops);
+		update_progress_for_op_recurse_up (self, progress, ops, current_op, related_to_op, updated_ops, related_ops);
 	}
 }
 
@@ -438,7 +647,8 @@ _transaction_progress_changed_cb (FlatpakTransactionProgress *progress,
 	ProgressData *data = user_data;
 	GsApp *app = data->app;
 	GsFlatpakTransaction *self = data->transaction;
-	g_autoptr(GHashTable) checked_ops = NULL;
+	g_autoptr(GHashTable) updated_ops = NULL;
+	g_autoptr(GHashTable) related_ops = NULL;
 	g_autolist(FlatpakTransactionOperation) ops = NULL;
 
 	if (flatpak_transaction_progress_get_is_estimating (progress)) {
@@ -474,8 +684,9 @@ _transaction_progress_changed_cb (FlatpakTransactionProgress *progress,
 	 * ignored manually.
 	 */
 	ops = flatpak_transaction_get_operations (FLATPAK_TRANSACTION (self));
-	checked_ops = g_hash_table_new (NULL, NULL);
-	update_progress_for_op_recurse_up (self, progress, ops, data->operation, data->operation, checked_ops);
+	updated_ops = g_hash_table_new (NULL, NULL);
+	related_ops = g_hash_table_new (NULL, NULL);
+	update_progress_for_op_recurse_up (self, progress, ops, data->operation, data->operation, updated_ops, related_ops);
 }
 
 static const gchar *
@@ -529,7 +740,9 @@ _transaction_new_operation (FlatpakTransaction *transaction,
 			       g_steal_pointer (&progress_data),
 			       progress_data_free_closure,
 			       0  /* flags */);
-	flatpak_transaction_progress_set_update_frequency (progress, 500); /* FIXME? */
+	/* Twice a second, and not libflatpak's ten times: each report which
+	 * changes a percentage is a commit of the store */
+	flatpak_transaction_progress_set_update_frequency (progress, 500);
 
 	/* set app status */
 	switch (flatpak_transaction_operation_get_operation_type (operation)) {
@@ -653,7 +866,7 @@ _transaction_operation_done (FlatpakTransaction *transaction,
 		gs_app_set_update_urgency (app, AS_URGENCY_KIND_UNKNOWN);
 		gs_app_set_update_version (app, NULL);
 		/* force getting the new runtime */
-		gs_app_remove_kudo (app, GS_APP_KUDO_SANDBOXED);
+		gs_flatpak_app_set_metadata_read (app, FALSE);
                 /* downloaded, but not yet installed */
 		if (flatpak_transaction_get_no_deploy (transaction))
 			gs_app_set_state (app, GS_APP_STATE_UPDATABLE_LIVE);
@@ -731,7 +944,8 @@ _transaction_choose_remote_for_ref (FlatpakTransaction *transaction,
 				    const char *runtime_ref,
 				    const char * const *remotes)
 {
-	//FIXME: do something smarter
+	/* The first one: libflatpak sorts @remotes by priority, and puts the
+	 * remote of the app before the others of its priority */
 	return 0;
 }
 
@@ -746,7 +960,6 @@ _transaction_end_of_lifed (FlatpakTransaction *transaction,
 	} else if (reason) {
 		g_message ("%s is end-of-life, with reason: %s", ref, reason);
 	}
-	//FIXME: show something in the UI
 }
 
 static gboolean
@@ -806,10 +1019,11 @@ _transaction_add_new_remote (FlatpakTransaction *transaction,
 			     const char *remote_name,
 			     const char *url)
 {
-	/* additional apps */
+	/* Additional apps. The user agreed to this remote and to the one of the
+	 * runtime: gs_page_install_app() asks before it starts the install. */
 	if (reason == FLATPAK_TRANSACTION_REMOTE_GENERIC_REPO) {
 		g_debug ("configuring %s as new generic remote", url);
-		return TRUE; //FIXME?
+		return TRUE;
 	}
 
 	/* runtime deps always make sense */

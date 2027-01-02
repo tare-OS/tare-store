@@ -328,8 +328,7 @@ gs_need_entry_get_status (const GsNeedEntry          *entry,
  * select apps by what the catalogues say, not by what is installed. */
 static const gchar * const meta_only_parts[] = {
 	"keywords", "category", "released-since",
-	"developers", "is-langpack-for-locale",
-	"developer-verified-type", "max-results", "sort", "dedupe", NULL
+	"developers", "developer-verified-type", "max-results", "sort", "dedupe", NULL
 };
 
 /* Whether the part @name=@value of a query's key selects apps by the

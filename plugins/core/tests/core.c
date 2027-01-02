@@ -91,6 +91,51 @@ gs_plugins_core_search_repo_name_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpint (gs_app_get_kind (app), ==, AS_COMPONENT_KIND_DESKTOP_APP);
 }
 
+/* Returns the ID the catalogue has for the package @pkgname, if any */
+static gchar *
+dup_id_for_package (GsPluginLoader *plugin_loader,
+		    const gchar    *pkgname)
+{
+	gboolean ret;
+	g_autoptr(GError) error = NULL;
+	g_autoptr(GsApp) app = gs_app_new (NULL);
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+
+	gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_PACKAGE);
+	gs_app_add_source (app, pkgname);
+	plugin_job = gs_plugin_job_refine_new_for_app (app,
+						       GS_PLUGIN_REFINE_FLAGS_NONE,
+						       GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	gs_test_flush_main_context ();
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	return g_strdup (gs_app_get_id (app));
+}
+
+/* The store leaves the web apps of a catalogue out, by either name of their
+ * type: the package of one is a package like any other. */
+static void
+gs_plugins_core_web_apps_func (GsPluginLoader *plugin_loader)
+{
+	g_autofree gchar *desktop_id = NULL;
+	g_autofree gchar *web_id = NULL;
+	g_autofree gchar *old_web_id = NULL;
+
+	/* drop all caches */
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	desktop_id = dup_id_for_package (plugin_loader, "cockpit-client");
+	g_assert_cmpstr (desktop_id, ==, "cockpit-client.desktop");
+
+	web_id = dup_id_for_package (plugin_loader, "cockpit");
+	g_assert_null (web_id);
+	old_web_id = dup_id_for_package (plugin_loader, "oldcockpit");
+	g_assert_null (old_web_id);
+}
+
 static void
 gs_plugins_core_os_release_func (GsPluginLoader *plugin_loader)
 {
@@ -336,6 +381,91 @@ gs_plugins_core_provenance_signed_func (GsPluginLoader *plugin_loader)
 	g_assert_true (refine_provenance (plugin_loader, app_unsigned));
 }
 
+/* The name of a Flatpak remote is up to who adds it, or to the name of the
+ * file it is added from, so neither the remote nor its apps are official for
+ * having the name of an official repository, whether or not the keys which
+ * sign those are set. */
+static void
+gs_plugins_core_provenance_flatpak_func (GsPluginLoader *plugin_loader)
+{
+	const gchar * const no_keyrings[] = { NULL };
+	const gchar * const keyrings[] = { "/usr/share/keyrings/example-archive-keyring.gpg", NULL };
+	const gchar * const * const vectors[] = { no_keyrings, keyrings };
+	g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
+
+	for (gsize i = 0; i < G_N_ELEMENTS (vectors); i++) {
+		g_autoptr(GsApp) app = gs_app_new ("org.example.App");
+		g_autoptr(GsApp) remote = gs_app_new ("debian-apps");
+		g_autoptr(GsApp) repository = gs_app_new ("debian-apps");
+
+		/* the plugin reads the keyrings when it is made */
+		g_settings_set_strv (settings, "official-repos-keyrings", vectors[i]);
+		gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+		gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+		gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_FLATPAK);
+		gs_app_set_scope (app, AS_COMPONENT_SCOPE_SYSTEM);
+		gs_app_set_origin (app, "debian-apps");
+		g_assert_false (refine_provenance (plugin_loader, app));
+
+		gs_app_set_kind (remote, AS_COMPONENT_KIND_REPOSITORY);
+		gs_app_set_bundle_kind (remote, AS_BUNDLE_KIND_FLATPAK);
+		gs_app_set_scope (remote, AS_COMPONENT_SCOPE_SYSTEM);
+		g_assert_false (refine_provenance (plugin_loader, remote));
+
+		/* a repository of packages goes by its name, as before */
+		gs_app_set_kind (repository, AS_COMPONENT_KIND_REPOSITORY);
+		gs_app_set_bundle_kind (repository, AS_BUNDLE_KIND_PACKAGE);
+		gs_app_set_scope (repository, AS_COMPONENT_SCOPE_SYSTEM);
+		g_assert_true (refine_provenance (plugin_loader, repository));
+	}
+
+	g_settings_reset (settings, "official-repos-keyrings");
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+}
+
+/* A package file is from whoever made it. With the name of an installed
+ * package the app has the ID of that package too, and with the ID of an app
+ * in the catalogue it has the catalogue's origin, and neither says where the
+ * file is from. */
+static void
+gs_plugins_core_provenance_file_func (GsPluginLoader *plugin_loader)
+{
+	const gchar * const no_keyrings[] = { NULL };
+	const gchar * const keyrings[] = { "/usr/share/keyrings/example-archive-keyring.gpg", NULL };
+	const gchar * const * const vectors[] = { no_keyrings, keyrings };
+	g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
+
+	for (gsize i = 0; i < G_N_ELEMENTS (vectors); i++) {
+		g_autoptr(GsApp) app = gs_app_new ("org.example.Calculator.desktop");
+		g_autoptr(GFile) file = g_file_new_for_path ("/home/user/Downloads/calculator.deb");
+
+		/* the plugin reads the keyrings when it is made */
+		g_settings_set_strv (settings, "official-repos-keyrings", vectors[i]);
+		gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+		gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+		gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_PACKAGE);
+		gs_app_set_origin (app, "debian-forky-main");
+		gs_app_add_source_id (app, "calculator;99.0-1;amd64;local");
+		gs_app_add_source_id (app, "calculator;50.0-1;amd64;manual:debian-testing-main");
+		gs_app_add_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED);
+		gs_app_set_local_file (app, file);
+		g_assert_false (refine_provenance (plugin_loader, app));
+
+		/* the same app without the file is the installed one */
+		gs_app_set_local_file (app, NULL);
+		g_assert_true (refine_provenance (plugin_loader, app));
+
+		/* and stops being official when it is of a file */
+		gs_app_set_local_file (app, file);
+		g_assert_false (refine_provenance (plugin_loader, app));
+	}
+
+	g_settings_reset (settings, "official-repos-keyrings");
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -398,6 +528,27 @@ main (int argc, char **argv)
 		"    <summary>A component whose ID is empty</summary>\n"
 		"    <pkgname>nameless</pkgname>\n"
 		"  </component>\n"
+		"  <component type=\"web-application\">\n"
+		"    <id>org.test.cockpit</id>\n"
+		"    <name>Cockpit</name>\n"
+		"    <summary>A web app</summary>\n"
+		"    <icon type=\"stock\">system-file-manager</icon>\n"
+		"    <pkgname>cockpit</pkgname>\n"
+		"  </component>\n"
+		"  <component type=\"webapp\">\n"
+		"    <id>org.test.oldcockpit</id>\n"
+		"    <name>Cockpit</name>\n"
+		"    <summary>A web app of an older catalogue</summary>\n"
+		"    <icon type=\"stock\">system-file-manager</icon>\n"
+		"    <pkgname>oldcockpit</pkgname>\n"
+		"  </component>\n"
+		"  <component type=\"desktop-application\">\n"
+		"    <id>cockpit-client.desktop</id>\n"
+		"    <name>Cockpit Client</name>\n"
+		"    <summary>A desktop app</summary>\n"
+		"    <icon type=\"stock\">system-file-manager</icon>\n"
+		"    <pkgname>cockpit-client</pkgname>\n"
+		"  </component>\n"
 		"  <info>\n"
 		"    <scope>user</scope>\n"
 		"  </info>\n"
@@ -419,6 +570,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/core/search-repo-name",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_search_repo_name_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/web-apps",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_web_apps_func);
 	g_test_add_data_func ("/gnome-software/plugins/core/os-release",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_os_release_func);
@@ -431,6 +585,12 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/core/provenance/signed",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_core_provenance_signed_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/provenance/flatpak",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_provenance_flatpak_func);
+	g_test_add_data_func ("/gnome-software/plugins/core/provenance/file",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_core_provenance_file_func);
 	retval = g_test_run ();
 
 	/* Clean up. */

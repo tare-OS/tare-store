@@ -46,19 +46,6 @@ pending_search_free (PendingSearch *search)
 	g_slice_free (PendingSearch, search);
 }
 
-static gint
-search_sort_by_kudo_cb (GsApp *app1, GsApp *app2, gpointer user_data)
-{
-	guint pa, pb;
-	pa = gs_app_get_kudos_percentage (app1);
-	pb = gs_app_get_kudos_percentage (app2);
-	if (pa < pb)
-		return 1;
-	else if (pa > pb)
-		return -1;
-	return 0;
-}
-
 static void
 search_done_cb (GObject *source,
 		GAsyncResult *res,
@@ -82,9 +69,6 @@ search_done_cb (GObject *source,
 	}
 
 	list = gs_plugin_job_list_apps_get_result_list (list_apps_job);
-
-	/* sort by kudos, as there is no ratings data by default */
-	gs_app_list_sort (list, search_sort_by_kudo_cb, NULL);
 
 	g_variant_builder_init (&builder, G_VARIANT_TYPE ("as"));
 	for (i = 0; i < gs_app_list_length (list); i++) {

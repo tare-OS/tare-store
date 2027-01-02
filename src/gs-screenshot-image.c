@@ -17,6 +17,7 @@
 #include "gs-download-utils.h"
 #include "gs-screenshot-image.h"
 #include "gs-common.h"
+#include "gs-ui-trace.h"
 
 #define SPINNER_TIMEOUT_SECS 2
 
@@ -43,6 +44,7 @@ struct _GsScreenshotImage
 	SoupSession	*session;
 	SoupMessage	*message;
 	GCancellable	*cancellable;
+	GCancellable	*lookup_cancellable;  /* (owned) (nullable), while a thread looks for the file */
 	GCancellable	*texture_cancellable;
 	gchar		*filename;
 	const gchar	*current_image;
@@ -52,6 +54,7 @@ struct _GsScreenshotImage
 	guint		 load_timeout_id;
 	gboolean	 showing_image;
 	gboolean	 decode;
+	gboolean	 lookup_decodes;  /* the thread which looks for the file decodes it too */
 	gboolean	 texture_pending;  /* the cache file is not decoded, as @decode is unset */
 	GdkTexture	*texture;  /* (owned) (nullable) the image shown */
 	GdkTexture	*placeholder;  /* (owned) (nullable) shown until the image is */
@@ -319,47 +322,41 @@ gs_screenshot_image_texture_new_from_pixbuf (GdkPixbuf *pixbuf)
 				       gdk_pixbuf_get_rowstride (pixbuf));
 }
 
-static void
-gs_screenshot_image_load_texture_thread (GTask *task,
-					 gpointer source_object,
-					 gpointer task_data,
-					 GCancellable *cancellable)
+/* Called in a thread, as it reads the file and decodes the image. */
+static GdkTexture *
+gs_screenshot_image_decode (LoadTextureData *data,
+			    GCancellable *cancellable,
+			    GError **error)
 {
-	LoadTextureData *data = task_data;
 	g_autoptr(GBytes) bytes = NULL;
 	g_autoptr(GdkPixbuf) shrunk_pixbuf = NULL;
 	g_autoptr(GdkTexture) texture = NULL;
-	g_autoptr(GError) error = NULL;
 	gint width, height;
 
 	if (data->bytes != NULL) {
 		bytes = g_bytes_ref (data->bytes);
 	} else {
 		g_autoptr(GFile) file = g_file_new_for_path (data->filename);
-		bytes = g_file_load_bytes (file, cancellable, NULL, &error);
-		if (bytes == NULL) {
-			g_task_return_error (task, g_steal_pointer (&error));
-			return;
-		}
+		bytes = g_file_load_bytes (file, cancellable, NULL, error);
+		if (bytes == NULL)
+			return NULL;
 	}
 
 	if (gs_screenshot_image_get_size (bytes, &width, &height)) {
 		if (width > SCREENSHOT_MAX_SIDE || height > SCREENSHOT_MAX_SIDE ||
 		    (guint64) width * (guint64) height > SCREENSHOT_MAX_PIXELS) {
-			g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-						 "Screenshot is too large: %d×%d", width, height);
-			return;
+			g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+				     "Screenshot is too large: %d×%d", width, height);
+			return NULL;
 		}
 
 		/* if the image is larger than needed, show and cache a scaled
 		 * down copy instead, as the texture would take more memory */
 		if (data->max_width > 0 &&
 		    ((guint) width > data->max_width || (guint) height > data->max_height)) {
-			shrunk_pixbuf = gs_screenshot_image_shrink (bytes, data->max_width, data->max_height, &error);
-			if (shrunk_pixbuf == NULL) {
-				g_task_return_error (task, g_steal_pointer (&error));
-				return;
-			}
+			shrunk_pixbuf = gs_screenshot_image_shrink (bytes, data->max_width, data->max_height, error);
+			if (shrunk_pixbuf == NULL)
+				return NULL;
 		}
 	}
 
@@ -368,54 +365,65 @@ gs_screenshot_image_load_texture_thread (GTask *task,
 	if (shrunk_pixbuf != NULL) {
 		texture = gs_screenshot_image_texture_new_from_pixbuf (shrunk_pixbuf);
 	} else {
-		texture = gdk_texture_new_from_bytes (bytes, &error);
-		if (texture == NULL) {
-			g_task_return_error (task, g_steal_pointer (&error));
-			return;
-		}
+		texture = gdk_texture_new_from_bytes (bytes, error);
+		if (texture == NULL)
+			return NULL;
 	}
 
 	/* only cache downloaded data which could be loaded */
 	if (data->bytes != NULL) {
+		g_autoptr(GError) save_error = NULL;
 		gboolean saved;
 
 		if (shrunk_pixbuf != NULL) {
 			g_autofree gchar *buffer = NULL;
 			gsize buffer_size = 0;
 
-			saved = gdk_pixbuf_save_to_buffer (shrunk_pixbuf, &buffer, &buffer_size, "png", &error, NULL) &&
-				g_file_set_contents (data->filename, buffer, (gssize) buffer_size, &error);
+			saved = gdk_pixbuf_save_to_buffer (shrunk_pixbuf, &buffer, &buffer_size, "png", &save_error, NULL) &&
+				g_file_set_contents (data->filename, buffer, (gssize) buffer_size, &save_error);
 		} else {
 			saved = g_file_set_contents (data->filename,
 						     g_bytes_get_data (bytes, NULL),
 						     (gssize) g_bytes_get_size (bytes),
-						     &error);
+						     &save_error);
 		}
 
 		if (!saved)
 			g_warning ("Failed to save screenshot '%s': %s",
-				   data->filename, error->message);
+				   data->filename, save_error->message);
 	}
 
-	g_task_return_pointer (task, g_steal_pointer (&texture), g_object_unref);
+	return g_steal_pointer (&texture);
 }
 
 static void
-gs_screenshot_image_load_texture_cb (GObject *source_object,
-				     GAsyncResult *result,
-				     gpointer user_data)
+gs_screenshot_image_load_texture_thread (GTask *task,
+					 gpointer source_object,
+					 gpointer task_data,
+					 GCancellable *cancellable)
 {
-	GsScreenshotImage *ssimg = GS_SCREENSHOT_IMAGE (source_object);
-	LoadTextureData *data = g_task_get_task_data (G_TASK (result));
-	g_autoptr(GdkTexture) texture = NULL;
+	LoadTextureData *data = task_data;
+	GdkTexture *texture;
 	g_autoptr(GError) error = NULL;
 
-	texture = g_task_propagate_pointer (G_TASK (result), &error);
+	texture = gs_screenshot_image_decode (data, cancellable, &error);
+	if (texture == NULL)
+		g_task_return_error (task, g_steal_pointer (&error));
+	else
+		g_task_return_pointer (task, texture, g_object_unref);
+}
+
+/* Shows @texture, decoded from @filename, or that it could not be decoded
+ * if it is %NULL */
+static void
+gs_screenshot_image_take_decoded (GsScreenshotImage *ssimg,
+				  const gchar *filename,
+				  GdkTexture *texture,
+				  const GError *error)
+{
 	if (texture == NULL) {
-		if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-			return;
 		g_debug ("Failed to load screenshot for '%s': %s",
-			 data->filename, error->message);
+			 filename, error->message);
 		/* TRANSLATORS: possibly image file corrupt or not an image */
 		gs_screenshot_image_set_error (ssimg, _("Failed to load image"));
 		return;
@@ -429,6 +437,43 @@ gs_screenshot_image_load_texture_cb (GObject *source_object,
 	}
 
 	gs_screenshot_image_set_texture (ssimg, texture);
+}
+
+static void
+gs_screenshot_image_load_texture_cb (GObject *source_object,
+				     GAsyncResult *result,
+				     gpointer user_data)
+{
+	GsScreenshotImage *ssimg = GS_SCREENSHOT_IMAGE (source_object);
+	LoadTextureData *data = g_task_get_task_data (G_TASK (result));
+	g_autoptr(GdkTexture) texture = NULL;
+	g_autoptr(GError) error = NULL;
+
+	texture = g_task_propagate_pointer (G_TASK (result), &error);
+	if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+		return;
+	gs_screenshot_image_take_decoded (ssimg, data->filename, texture, error);
+}
+
+static void
+gs_screenshot_image_cancel_texture (GsScreenshotImage *ssimg)
+{
+	g_cancellable_cancel (ssimg->texture_cancellable);
+	g_clear_object (&ssimg->texture_cancellable);
+}
+
+/* @filename is set by the caller */
+static LoadTextureData *
+gs_screenshot_image_new_load_data (GsScreenshotImage *ssimg)
+{
+	LoadTextureData *data = g_new0 (LoadTextureData, 1);
+
+	if (!gs_screenshot_image_is_full_size (ssimg)) {
+		data->max_width = ssimg->width * ssimg->scale;
+		data->max_height = ssimg->height * ssimg->scale;
+	}
+
+	return data;
 }
 
 /* Decodes the image in a thread and shows it. If @bytes is set, it is the
@@ -450,20 +495,13 @@ gs_screenshot_image_load_texture (GsScreenshotImage *ssimg,
 	}
 
 	/* a new load replaces a running one */
-	if (ssimg->texture_cancellable != NULL) {
-		g_cancellable_cancel (ssimg->texture_cancellable);
-		g_clear_object (&ssimg->texture_cancellable);
-	}
+	gs_screenshot_image_cancel_texture (ssimg);
 	ssimg->texture_cancellable = g_cancellable_new ();
 
-	data = g_new0 (LoadTextureData, 1);
+	data = gs_screenshot_image_new_load_data (ssimg);
 	data->filename = g_strdup (ssimg->filename);
 	if (bytes != NULL)
 		data->bytes = g_bytes_ref (bytes);
-	if (!gs_screenshot_image_is_full_size (ssimg)) {
-		data->max_width = ssimg->width * ssimg->scale;
-		data->max_height = ssimg->height * ssimg->scale;
-	}
 
 	task = g_task_new (ssimg, ssimg->texture_cancellable,
 			   gs_screenshot_image_load_texture_cb, NULL);
@@ -540,7 +578,7 @@ gs_screenshot_image_complete_cb (GObject *source_object,
 		g_debug ("screenshot has not been modified");
 
 		/* the cache age is the file age, so reset it */
-		gs_utils_touch_file (file);
+		gs_utils_touch_file_async (file);
 
 		/* the cached file is already shown */
 		gs_screenshot_image_stop_spinner (ssimg);
@@ -570,6 +608,13 @@ gs_screenshot_image_complete_cb (GObject *source_object,
 	gs_screenshot_image_load_texture (ssimg, bytes);
 }
 
+static void
+gs_screenshot_image_cancel_lookup (GsScreenshotImage *ssimg)
+{
+	g_cancellable_cancel (ssimg->lookup_cancellable);
+	g_clear_object (&ssimg->lookup_cancellable);
+}
+
 void
 gs_screenshot_image_set_screenshot (GsScreenshotImage *ssimg,
 				    AsScreenshot *screenshot)
@@ -579,6 +624,9 @@ gs_screenshot_image_set_screenshot (GsScreenshotImage *ssimg,
 
 	if (ssimg->screenshot == screenshot)
 		return;
+	/* they would show the previous screenshot */
+	gs_screenshot_image_cancel_lookup (ssimg);
+	gs_screenshot_image_cancel_texture (ssimg);
 	if (ssimg->screenshot)
 		g_object_unref (ssimg->screenshot);
 	ssimg->screenshot = g_object_ref (screenshot);
@@ -624,12 +672,12 @@ gs_screenshot_get_cachefn_for_url (const gchar *url)
 	return g_strdup_printf ("%s-%s", checksum, basename);
 }
 
-static void
-gs_screenshot_soup_msg_set_modified_request (SoupMessage *msg, GFile *file)
+/* Returns when @file was modified as an HTTP date, or %NULL if there is none */
+static gchar *
+gs_screenshot_get_modified_date (GFile *file)
 {
 	g_autoptr(GDateTime) date_time = NULL;
 	g_autoptr(GFileInfo) info = NULL;
-	g_autofree gchar *mod_date = NULL;
 
 	info = g_file_query_info (file,
 				  G_FILE_ATTRIBUTE_TIME_MODIFIED,
@@ -637,17 +685,14 @@ gs_screenshot_soup_msg_set_modified_request (SoupMessage *msg, GFile *file)
 				  NULL,
 				  NULL);
 	if (info == NULL)
-		return;
+		return NULL;
 	date_time = g_file_info_get_modification_date_time (info);
 	if (date_time == NULL)
-		return;
+		return NULL;
 
 	/* g_date_time_format() would use the locale and print "UTC",
 	 * which servers do not accept as an HTTP date */
-	mod_date = soup_date_time_to_string (date_time, SOUP_DATE_HTTP);
-	soup_message_headers_append (soup_message_get_request_headers (msg),
-				     "If-Modified-Since",
-				     mod_date);
+	return soup_date_time_to_string (date_time, SOUP_DATE_HTTP);
 }
 
 static gboolean
@@ -780,21 +825,182 @@ gs_screenshot_video_downloaded_cb (GObject *source_object,
 	}
 }
 
-void
-gs_screenshot_image_load_async (GsScreenshotImage *ssimg,
-				GCancellable *cancellable)
+typedef struct {
+	/* Input data. */
+	gchar *url;  /* (owned) (not nullable) */
+	gchar *cache_kind;  /* (owned) (not nullable) */
+	gchar *basename;  /* (owned) (not nullable) */
+	guint64 cache_age_max;  /* in seconds, 0 for none */
+	LoadTextureData *load_data;  /* (owned) (nullable), if the file found is to be decoded */
+
+	/* What is on the disk. */
+	gchar *filename;  /* (owned) (nullable), the file to show now */
+	gboolean is_recent;  /* @filename does not have to be downloaded again */
+	gchar *download_filename;  /* (owned) (nullable), if its folder could not be made */
+	gchar *modified_date;  /* (owned) (nullable), of @download_filename */
+
+	/* @filename decoded: neither is set if it was not to be. */
+	GdkTexture *texture;  /* (owned) (nullable) */
+	GError *texture_error;  /* (owned) (nullable) */
+} LookupData;
+
+static void
+lookup_data_free (LookupData *data)
+{
+	if (data == NULL)
+		return;
+
+	g_free (data->url);
+	g_free (data->cache_kind);
+	g_free (data->basename);
+	g_clear_pointer (&data->load_data, load_texture_data_free);
+	g_free (data->filename);
+	g_free (data->download_filename);
+	g_free (data->modified_date);
+	g_clear_object (&data->texture);
+	g_clear_error (&data->texture_error);
+	g_free (data);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (LookupData, lookup_data_free)
+
+/* Finds the screenshot on the disk. Blocks until the disk answers, so it is
+ * only called in threads. */
+static void
+gs_screenshot_image_lookup_file (LookupData *data)
+{
+	g_autofree gchar *cache_filename = NULL;
+
+	if (g_main_context_is_owner (NULL))
+		GS_UI_TRACE_EVENT ("main-thread-disk", "screenshot");
+
+	/* check if the URL points to a local file */
+	if (g_str_has_prefix (data->url, "file://") &&
+	    g_file_test (data->url + 7, G_FILE_TEST_EXISTS)) {
+		data->filename = g_strdup (data->url + 7);
+		data->is_recent = TRUE;
+		return;
+	}
+
+	cache_filename = gs_utils_get_cache_filename (data->cache_kind,
+						      data->basename,
+						      GS_UTILS_CACHE_FLAG_NONE,
+						      NULL);
+	g_assert (cache_filename != NULL);
+
+	/* does local file already exist and has recently been downloaded */
+	if (g_file_test (cache_filename, G_FILE_TEST_EXISTS)) {
+		g_autoptr(GFile) file = g_file_new_for_path (cache_filename);
+
+		data->filename = g_steal_pointer (&cache_filename);
+
+		/* verify the cache age against the maximum allowed */
+		if (data->cache_age_max > 0 && gs_utils_get_file_age (file) < data->cache_age_max)
+			data->is_recent = TRUE;
+	}
+}
+
+/* Finds the screenshot on the disk, and where to download it to unless it is
+ * recent. Blocks as gs_screenshot_image_lookup_file() does. */
+static void
+gs_screenshot_image_lookup (LookupData *data)
+{
+	gs_screenshot_image_lookup_file (data);
+	if (data->is_recent)
+		return;
+
+	/* re-request the cache filename, which might be different as it needs
+	 * to be writable this time */
+	data->download_filename = gs_utils_get_cache_filename (data->cache_kind,
+							       data->basename,
+							       GS_UTILS_CACHE_FLAG_WRITEABLE |
+							       GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
+							       NULL);
+	if (data->download_filename != NULL) {
+		g_autoptr(GFile) download_file = g_file_new_for_path (data->download_filename);
+		data->modified_date = gs_screenshot_get_modified_date (download_file);
+	}
+}
+
+/* Runs in a thread of the #GTask pool. The file found is decoded here too,
+ * rather than in a thread started for it on the main thread after this one
+ * ended, which would show the image a frame later. */
+static void
+gs_screenshot_image_lookup_thread (GTask *task,
+				   gpointer source_object,
+				   gpointer task_data,
+				   GCancellable *cancellable)
+{
+	LookupData *data = task_data;
+
+	gs_screenshot_image_lookup (data);
+
+	if (data->filename != NULL && data->load_data != NULL) {
+		data->load_data->filename = g_strdup (data->filename);
+		data->texture = gs_screenshot_image_decode (data->load_data, cancellable, &data->texture_error);
+	}
+
+	g_task_return_boolean (task, TRUE);
+}
+
+static void gs_screenshot_image_download (GsScreenshotImage *ssimg,
+					  LookupData        *data);
+
+/* Shows the file which was found, and downloads the screenshot if it has to
+ * be */
+static void
+gs_screenshot_image_looked_up (GsScreenshotImage *ssimg,
+			       LookupData *data)
+{
+	/* show the image we have in cache while we're checking for the
+	 * new screenshot (which probably won't have changed) */
+	if (data->filename != NULL) {
+		g_free (ssimg->filename);
+		ssimg->filename = g_strdup (data->filename);
+
+		if (data->texture != NULL || data->texture_error != NULL) {
+			/* as gs_screenshot_image_load_texture() does */
+			gs_screenshot_image_cancel_texture (ssimg);
+			ssimg->texture_pending = FALSE;
+			ssimg->showing_image = TRUE;
+			gs_screenshot_image_take_decoded (ssimg, data->filename, data->texture, data->texture_error);
+		} else {
+			as_screenshot_show_image (ssimg);
+		}
+	}
+
+	/* image new enough, not re-requesting from server */
+	if (!data->is_recent)
+		gs_screenshot_image_download (ssimg, data);
+}
+
+static void
+gs_screenshot_image_lookup_cb (GObject *source_object,
+			       GAsyncResult *result,
+			       gpointer user_data)
+{
+	GsScreenshotImage *ssimg = GS_SCREENSHOT_IMAGE (source_object);
+	LookupData *data = g_task_get_task_data (G_TASK (result));
+
+	/* only fails if it was cancelled: another load replaced it, or the
+	 * widget is in destruction */
+	if (!g_task_propagate_boolean (G_TASK (result), NULL))
+		return;
+
+	g_clear_object (&ssimg->lookup_cancellable);
+	gs_screenshot_image_looked_up (ssimg, data);
+}
+
+/* Starts a load, which replaces a running one. Returns what to look for on
+ * the disk, or %NULL if there is no image to load. */
+static LookupData *
+gs_screenshot_image_start_load (GsScreenshotImage *ssimg)
 {
 	const gchar *url;
-	g_autofree gchar *basename = NULL;
-	g_autofree gchar *cache_kind = NULL;
 	g_autofree gchar *sizedir = NULL;
-	g_autoptr(GUri) base_uri = NULL;
+	LookupData *data;
 
-	g_return_if_fail (GS_IS_SCREENSHOT_IMAGE (ssimg));
-
-	g_return_if_fail (AS_IS_SCREENSHOT (ssimg->screenshot));
-	g_return_if_fail (ssimg->width != 0);
-	g_return_if_fail (ssimg->height != 0);
+	gs_screenshot_image_cancel_lookup (ssimg);
 
 	/* Reset the width request, thus the image shrinks when the window width is small */
 	gtk_widget_set_size_request (ssimg->stack, -1, (gint) ssimg->height);
@@ -804,59 +1010,170 @@ gs_screenshot_image_load_async (GsScreenshotImage *ssimg,
 		/* TRANSLATORS: this is when we request a screenshot size that
 		 * the generator did not create or the parser did not add */
 		gs_screenshot_image_set_error (ssimg, _("Screenshot size not found"));
-		return;
+		return NULL;
 	}
 
-	/* check if the URL points to a local file */
-	if (g_str_has_prefix (url, "file://")) {
-		g_free (ssimg->filename);
-		ssimg->filename = g_strdup (url + 7);
-		if (g_file_test (ssimg->filename, G_FILE_TEST_EXISTS)) {
-			as_screenshot_show_image (ssimg);
-			return;
-		}
-	}
-
-	basename = gs_screenshot_get_cachefn_for_url (url);
 	if (gs_screenshot_image_is_full_size (ssimg)) {
 		sizedir = g_strdup ("unknown");
 	} else {
 		sizedir = g_strdup_printf ("%ux%u", ssimg->width * ssimg->scale, ssimg->height * ssimg->scale);
 	}
-	cache_kind = g_build_filename ("screenshots", sizedir, NULL);
-	g_free (ssimg->filename);
-	ssimg->filename = gs_utils_get_cache_filename (cache_kind,
-						       basename,
-						       GS_UTILS_CACHE_FLAG_NONE,
-						       NULL);
-	g_assert (ssimg->filename != NULL);
 
-	/* does local file already exist and has recently been downloaded */
-	if (g_file_test (ssimg->filename, G_FILE_TEST_EXISTS)) {
-		guint64 age_max;
-		g_autoptr(GFile) file = NULL;
+	data = g_new0 (LookupData, 1);
+	data->url = g_strdup (url);
+	data->cache_kind = g_build_filename ("screenshots", sizedir, NULL);
+	data->basename = gs_screenshot_get_cachefn_for_url (url);
+	data->cache_age_max = g_settings_get_uint (ssimg->settings,
+						   "screenshot-cache-age-maximum");
 
-		/* show the image we have in cache while we're checking for the
-		 * new screenshot (which probably won't have changed) */
-		as_screenshot_show_image (ssimg);
+	return data;
+}
 
-		/* verify the cache age against the maximum allowed */
-		age_max = g_settings_get_uint (ssimg->settings,
-					       "screenshot-cache-age-maximum");
-		file = g_file_new_for_path (ssimg->filename);
-		/* image new enough, not re-requesting from server */
-		if (age_max > 0 && gs_utils_get_file_age (file) < age_max)
-			return;
+/**
+ * gs_screenshot_image_load_async:
+ * @ssimg: a #GsScreenshotImage
+ * @cancellable: (nullable): not used
+ *
+ * Shows the screenshot from the disk if it is there, and downloads it unless
+ * that file is recent. The disk is only used in threads, so
+ * gs_screenshot_image_is_showing() may be %FALSE for a while after this
+ * returns also if the file is there.
+ */
+void
+gs_screenshot_image_load_async (GsScreenshotImage *ssimg,
+				GCancellable *cancellable)
+{
+	g_autoptr(GTask) task = NULL;
+	LookupData *data;
+
+	g_return_if_fail (GS_IS_SCREENSHOT_IMAGE (ssimg));
+
+	g_return_if_fail (AS_IS_SCREENSHOT (ssimg->screenshot));
+	g_return_if_fail (ssimg->width != 0);
+	g_return_if_fail (ssimg->height != 0);
+
+	data = gs_screenshot_image_start_load (ssimg);
+	if (data == NULL)
+		return;
+
+	ssimg->lookup_decodes = ssimg->decode;
+	if (ssimg->decode &&
+	    as_screenshot_get_media_kind (ssimg->screenshot) != AS_SCREENSHOT_MEDIA_KIND_VIDEO)
+		data->load_data = gs_screenshot_image_new_load_data (ssimg);
+
+	ssimg->lookup_cancellable = g_cancellable_new ();
+	task = g_task_new (ssimg, ssimg->lookup_cancellable,
+			   gs_screenshot_image_lookup_cb, NULL);
+	g_task_set_source_tag (task, gs_screenshot_image_load_async);
+	g_task_set_task_data (task, data, (GDestroyNotify) lookup_data_free);
+	g_task_run_in_thread (task, gs_screenshot_image_lookup_thread);
+}
+
+typedef struct {
+	GPtrArray *screenshots;  /* (owned) (element-type AsScreenshot) */
+	GPtrArray *lookups;  /* (owned) (element-type LookupData), %NULL for one with no image to load */
+} FindData;
+
+static void
+find_data_free (FindData *data)
+{
+	g_ptr_array_unref (data->screenshots);
+	g_ptr_array_unref (data->lookups);
+	g_free (data);
+}
+
+static void
+gs_screenshot_image_find_thread (GTask *task,
+				 gpointer source_object,
+				 gpointer task_data,
+				 GCancellable *cancellable)
+{
+	FindData *data = task_data;
+	g_autoptr(GHashTable) found = g_hash_table_new_full (NULL, NULL, g_object_unref, NULL);
+
+	for (guint i = 0; i < data->screenshots->len && !g_cancellable_is_cancelled (cancellable); i++) {
+		LookupData *lookup = g_ptr_array_index (data->lookups, i);
+
+		if (lookup != NULL)
+			gs_screenshot_image_lookup_file (lookup);
+		g_hash_table_insert (found,
+				     g_object_ref (g_ptr_array_index (data->screenshots, i)),
+				     GINT_TO_POINTER (lookup != NULL && lookup->filename != NULL));
 	}
 
-	/* re-request the cache filename, which might be different as it needs
-	 * to be writable this time */
+	g_task_return_pointer (task, g_steal_pointer (&found), (GDestroyNotify) g_hash_table_unref);
+}
+
+/**
+ * gs_screenshot_image_find_async:
+ * @screenshots: (element-type AsScreenshot): the screenshots to look for
+ * @width: the width they are shown at
+ * @height: the height they are shown at
+ * @cancellable: (nullable): a #GCancellable
+ * @callback: called once it is known which are on the disk
+ * @user_data: data for @callback
+ *
+ * Looks in a thread which of @screenshots are on the disk, for a page which
+ * leaves out the others, and so has to know it before it is drawn.
+ */
+void
+gs_screenshot_image_find_async (GPtrArray *screenshots,
+				guint width,
+				guint height,
+				GCancellable *cancellable,
+				GAsyncReadyCallback callback,
+				gpointer user_data)
+{
+	g_autoptr(GTask) task = NULL;
+	g_autoptr(GsScreenshotImage) ssimg = NULL;
+	FindData *data = g_new0 (FindData, 1);
+
+	/* never shown, but asks for the same files as those which are */
+	ssimg = g_object_ref_sink (g_object_new (GS_TYPE_SCREENSHOT_IMAGE, NULL));
+	gs_screenshot_image_set_size (ssimg, width, height);
+
+	data->screenshots = g_ptr_array_new_with_free_func (g_object_unref);
+	data->lookups = g_ptr_array_new_with_free_func ((GDestroyNotify) lookup_data_free);
+	for (guint i = 0; i < screenshots->len; i++) {
+		AsScreenshot *screenshot = g_ptr_array_index (screenshots, i);
+
+		gs_screenshot_image_set_screenshot (ssimg, screenshot);
+		g_ptr_array_add (data->screenshots, g_object_ref (screenshot));
+		g_ptr_array_add (data->lookups, gs_screenshot_image_start_load (ssimg));
+	}
+
+	task = g_task_new (NULL, cancellable, callback, user_data);
+	g_task_set_source_tag (task, gs_screenshot_image_find_async);
+	g_task_set_task_data (task, data, (GDestroyNotify) find_data_free);
+	g_task_run_in_thread (task, gs_screenshot_image_find_thread);
+}
+
+/**
+ * gs_screenshot_image_find_finish:
+ * @result: a #GAsyncResult
+ * @error: return location for a #GError, or %NULL
+ *
+ * Finishes gs_screenshot_image_find_async(). It only fails if it was
+ * cancelled.
+ *
+ * Returns: (transfer full) (element-type AsScreenshot gboolean): whether each
+ *   of the screenshots is on the disk, or %NULL with @error set
+ */
+GHashTable *
+gs_screenshot_image_find_finish (GAsyncResult *result,
+				 GError **error)
+{
+	return g_task_propagate_pointer (G_TASK (result), error);
+}
+
+static void
+gs_screenshot_image_download (GsScreenshotImage *ssimg,
+			      LookupData *data)
+{
+	g_autoptr(GUri) base_uri = NULL;
+
 	g_free (ssimg->filename);
-	ssimg->filename = gs_utils_get_cache_filename (cache_kind,
-						       basename,
-						       GS_UTILS_CACHE_FLAG_WRITEABLE |
-						       GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
-						       NULL);
+	ssimg->filename = g_strdup (data->download_filename);
 	if (ssimg->filename == NULL) {
 		/* TRANSLATORS: this is when we try create the cache directory
 		 * but we were out of space or permission was denied */
@@ -865,8 +1182,8 @@ gs_screenshot_image_load_async (GsScreenshotImage *ssimg,
 	}
 
 	/* download file */
-	g_debug ("downloading %s to %s", url, ssimg->filename);
-	base_uri = g_uri_parse (url, SOUP_HTTP_URI_FLAGS, NULL);
+	g_debug ("downloading %s to %s", data->url, ssimg->filename);
+	base_uri = g_uri_parse (data->url, SOUP_HTTP_URI_FLAGS, NULL);
 	if (base_uri == NULL ||
 	    (g_strcmp0 (g_uri_get_scheme (base_uri), "http") != 0 &&
 	     g_strcmp0 (g_uri_get_scheme (base_uri), "https") != 0) ||
@@ -921,10 +1238,10 @@ gs_screenshot_image_load_async (GsScreenshotImage *ssimg,
 
 	/* not all servers support If-Modified-Since, but worst case we just
 	 * re-download the entire file again every 30 days */
-	if (g_file_test (ssimg->filename, G_FILE_TEST_EXISTS)) {
-		g_autoptr(GFile) file = g_file_new_for_path (ssimg->filename);
-		gs_screenshot_soup_msg_set_modified_request (ssimg->message, file);
-	}
+	if (data->modified_date != NULL)
+		soup_message_headers_append (soup_message_get_request_headers (ssimg->message),
+					     "If-Modified-Since",
+					     data->modified_date);
 
 	ssimg->load_timeout_id = g_timeout_add_seconds (SPINNER_TIMEOUT_SECS,
 		gs_screenshot_show_spinner_cb, ssimg);
@@ -958,6 +1275,9 @@ gs_screenshot_image_set_decode (GsScreenshotImage *ssimg,
 		gs_screenshot_image_show_placeholder (ssimg);
 		if (ssimg->texture_pending)
 			gs_screenshot_image_load_texture (ssimg, NULL);
+		/* look again, and decode the file as soon as it is found */
+		else if (ssimg->lookup_cancellable != NULL && !ssimg->lookup_decodes)
+			gs_screenshot_image_load_async (ssimg, NULL);
 		return;
 	}
 
@@ -1512,10 +1832,8 @@ gs_screenshot_image_dispose (GObject *object)
 		g_clear_object (&ssimg->cancellable);
 	}
 
-	if (ssimg->texture_cancellable != NULL) {
-		g_cancellable_cancel (ssimg->texture_cancellable);
-		g_clear_object (&ssimg->texture_cancellable);
-	}
+	gs_screenshot_image_cancel_lookup (ssimg);
+	gs_screenshot_image_cancel_texture (ssimg);
 
 	if (ssimg->message != NULL) {
 		g_clear_object (&ssimg->message);

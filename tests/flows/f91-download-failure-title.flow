@@ -1,0 +1,26 @@
+# F91: a download of updates which fails, without installing them, says that
+# the download failed. F90 is an update which downloads and installs.
+
+auto-confirm on
+mode updates
+wait updates.stack=view
+wait jobs=0
+
+mark download
+fake fail next update
+click updates.download
+wait ops=0 15
+wait jobs=0 15
+sleep 500
+quit
+
+[expect]
+count toast @download == 1
+count toast:Unable to download updates @download == 1
+
+[catalog]
+
+[app org.flows.Offline]
+name=Offline App
+state=updatable
+offline=true

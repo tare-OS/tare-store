@@ -58,31 +58,6 @@ typedef enum {
 } GsSearchPageProperty;
 
 static void
-gs_search_page_app_row_clicked_cb (GsAppRow *app_row,
-                                   GsSearchPage *self)
-{
-	GsApp *app = gs_app_row_get_app (app_row);
-	/* act on what the row shows */
-	GsAppState state = gs_app_row_get_state (app_row);
-
-	if (state == GS_APP_STATE_AVAILABLE)
-		gs_page_install_app (GS_PAGE (self), app, GS_SHELL_INTERACTION_FULL,
-				     self->cancellable);
-	else if (state == GS_APP_STATE_INSTALLED)
-		gs_page_remove_app (GS_PAGE (self), app, self->cancellable);
-	else if (state == GS_APP_STATE_UNAVAILABLE) {
-		if (gs_app_get_url_missing (app) == NULL) {
-			gs_page_install_app (GS_PAGE (self), app,
-					     GS_SHELL_INTERACTION_FULL,
-					     self->cancellable);
-			return;
-		}
-		gs_shell_show_uri (self->shell,
-		                   gs_app_get_url_missing (app));
-	}
-}
-
-static void
 gs_search_page_waiting_cancel (GsSearchPage *self)
 {
 	if (self->waiting_id > 0)
@@ -248,7 +223,6 @@ static gint
 gs_search_page_sort_cb (GsApp *app1, GsApp *app2, gpointer user_data)
 {
 	gint rating1, rating2;
-	guint kudos1, kudos2;
 	gint rc;
 
 	rc = gs_search_page_presort_cb (app1, app2, user_data);
@@ -261,12 +235,8 @@ gs_search_page_sort_cb (GsApp *app1, GsApp *app2, gpointer user_data)
 	if (rating1 != rating2)
 		return rating1 > rating2 ? -1 : 1;
 
-	/* sort by kudos */
-	kudos1 = gs_app_get_kudos_percentage (app1);
-	kudos2 = gs_app_get_kudos_percentage (app2);
-	if (kudos1 != kudos2)
-		return kudos1 > kudos2 ? -1 : 1;
-
+	/* not by anything only the details page asks for: an app would move up
+	 * once it was looked at */
 	return 0;
 }
 
@@ -469,9 +439,6 @@ gs_search_page_create_row_cb (gpointer item,
 	app_row = gs_app_row_new (app);
 	gs_app_row_set_store (GS_APP_ROW (app_row), self->store);
 	gs_app_row_set_show_rating (GS_APP_ROW (app_row), TRUE);
-	g_signal_connect (app_row, "button-clicked",
-			  G_CALLBACK (gs_search_page_app_row_clicked_cb),
-			  self);
 	gs_app_row_set_size_groups (GS_APP_ROW (app_row),
 				    self->sizegroup_name,
 				    self->sizegroup_button_label,

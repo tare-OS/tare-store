@@ -46,12 +46,12 @@
  *
  * An app’s origin describes where it _has_ come from. For example, this could
  * be a remote ID for a flatpak repository (such as `flathub-beta`), the ID
- * of an RPM repository (such as `rpmfusion-nonfree`) or `local` for apps
+ * of an apt repository (such as `debian-forky-main`) or `local` for apps
  * installed from a local package file which didn’t come from a repository.
  *
  * An app itself may be of kind %AS_COMPONENT_KIND_REPOSITORY, which means the
  * app represents a software repository — either one on the internet, or a local
- * `.flatpakrepo` or `.repo` file which the user has opened. Semantically, a
+ * `.flatpakrepo` file which the user has opened. Semantically, a
  * repository is one possible origin for an app, although #GsApp’s origin
  * properties don’t point to another #GsApp instance of kind
  * %AS_COMPONENT_KIND_REPOSITORY.
@@ -159,7 +159,6 @@ typedef struct
 	GsAppList		*related;
 	guint64			 install_date;
 	guint64			 release_date;
-	guint64			 kudos;
 	GsAppQuirk		 quirk;
 	gboolean		 license_is_free;
 	GsApp			*runtime;
@@ -170,6 +169,7 @@ typedef struct
 	GPtrArray		*version_history; /* (element-type AsRelease) (nullable) (owned) */
 	GPtrArray		*relations;  /* (nullable) (element-type AsRelation) (owned) */
 	gboolean		 has_translations;
+	gboolean		 is_translated;
 	GsAppIconsState		 icons_state;
 	GPtrArray		*observers;  /* (nullable) (owned) (element-type OperationObserver), under mutex */
 	guint			 next_observer_id;  /* under mutex */
@@ -356,8 +356,6 @@ _as_component_quirk_flag_to_string (GsAppQuirk quirk)
 		return "is-wildcard";
 	case GS_APP_QUIRK_NEEDS_REBOOT:
 		return "needs-reboot";
-	case GS_APP_QUIRK_NOT_REVIEWABLE:
-		return "not-reviewable";
 	case GS_APP_QUIRK_NOT_LAUNCHABLE:
 		return "not-launchable";
 	case GS_APP_QUIRK_NEEDS_USER_ACTION:
@@ -368,14 +366,8 @@ _as_component_quirk_flag_to_string (GsAppQuirk quirk)
 		return "unusable-during-update";
 	case GS_APP_QUIRK_DEVELOPER_VERIFIED:
 		return "developer-verified";
-	case GS_APP_QUIRK_PARENTAL_FILTER:
-		return "parental-filter";
 	case GS_APP_QUIRK_NEW_PERMISSIONS:
 		return "new-permissions";
-	case GS_APP_QUIRK_PARENTAL_NOT_LAUNCHABLE:
-		return "parental-not-launchable";
-	case GS_APP_QUIRK_HIDE_FROM_SEARCH:
-		return "hide-from-search";
 	case GS_APP_QUIRK_HIDE_EVERYWHERE:
 		return "hide-everywhere";
 	case GS_APP_QUIRK_DO_NOT_AUTO_UPDATE:
@@ -526,28 +518,6 @@ gs_app_quirk_to_string (GsAppQuirk quirk)
 	return g_string_free (str, FALSE);
 }
 
-static gchar *
-gs_app_kudos_to_string (guint64 kudos)
-{
-	g_autoptr(GPtrArray) array = g_ptr_array_new ();
-	if ((kudos & GS_APP_KUDO_MY_LANGUAGE) > 0)
-		g_ptr_array_add (array, (gpointer) "my-language");
-	if ((kudos & GS_APP_KUDO_RECENT_RELEASE) > 0)
-		g_ptr_array_add (array, (gpointer) "recent-release");
-	if ((kudos & GS_APP_KUDO_HAS_KEYWORDS) > 0)
-		g_ptr_array_add (array, (gpointer) "has-keywords");
-	if ((kudos & GS_APP_KUDO_HAS_SCREENSHOTS) > 0)
-		g_ptr_array_add (array, (gpointer) "has-screenshots");
-	if ((kudos & GS_APP_KUDO_HI_DPI_ICON) > 0)
-		g_ptr_array_add (array, (gpointer) "hi-dpi-icon");
-	if ((kudos & GS_APP_KUDO_SANDBOXED) > 0)
-		g_ptr_array_add (array, (gpointer) "sandboxed");
-	if ((kudos & GS_APP_KUDO_SANDBOXED_SECURE) > 0)
-		g_ptr_array_add (array, (gpointer) "sandboxed-secure");
-	g_ptr_array_add (array, NULL);
-	return g_strjoinv ("|", (gchar **) array->pdata);
-}
-
 /**
  * gs_app_to_string:
  * @app: a #GsApp
@@ -625,13 +595,6 @@ gs_app_to_string_append (GsApp *app, GString *str)
 		gs_app_kv_lpad (str, "bundle-kind",
 				as_bundle_kind_to_string (priv->bundle_kind));
 	}
-	if (priv->kudos > 0) {
-		g_autofree gchar *kudo_str = NULL;
-		kudo_str = gs_app_kudos_to_string (priv->kudos);
-		gs_app_kv_lpad (str, "kudos", kudo_str);
-	}
-	gs_app_kv_printf (str, "kudo-percentage", "%u",
-			  gs_app_get_kudos_percentage (app));
 	if (priv->name != NULL)
 		gs_app_kv_lpad (str, "name", priv->name);
 	if (priv->action_screenshot != NULL)
@@ -3219,7 +3182,9 @@ gs_app_set_origin_hostname (GsApp *app, const gchar *origin_hostname)
 	/* same */
 	if (g_strcmp0 (origin_hostname, priv->origin_hostname) == 0)
 		return;
-	g_free (priv->origin_hostname);
+	g_clear_pointer (&priv->origin_hostname, g_free);
+	if (origin_hostname == NULL)
+		return;
 
 	/* convert a URL */
 	uri = g_uri_parse (origin_hostname, SOUP_HTTP_URI_FLAGS, NULL);
@@ -3592,11 +3557,9 @@ gs_app_get_show_reviews (GsApp *app)
 	app_kind = gs_app_get_kind (app);
 	app_state = gs_app_get_state (app);
 
-	return (!gs_app_has_quirk (app, GS_APP_QUIRK_NOT_REVIEWABLE) &&
-		(app_kind == AS_COMPONENT_KIND_DESKTOP_APP ||
+	return ((app_kind == AS_COMPONENT_KIND_DESKTOP_APP ||
 		 app_kind == AS_COMPONENT_KIND_FONT ||
-		 app_kind == AS_COMPONENT_KIND_INPUT_METHOD ||
-		 app_kind == AS_COMPONENT_KIND_WEB_APP) &&
+		 app_kind == AS_COMPONENT_KIND_INPUT_METHOD) &&
 		/* don't show a missing rating on a local file: */
 		app_state != GS_APP_STATE_AVAILABLE_LOCAL);
 }
@@ -4678,97 +4641,6 @@ gs_app_is_updatable (GsApp *app)
 }
 
 /**
- * gs_app_add_kudo:
- * @app: a #GsApp
- * @kudo: a #GsAppKudo, e.g. %GS_APP_KUDO_MY_LANGUAGE
- *
- * Adds a kudo to the application.
- *
- * Since: 3.22
- **/
-void
-gs_app_add_kudo (GsApp *app, GsAppKudo kudo)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_return_if_fail (GS_IS_APP (app));
-	if (kudo & GS_APP_KUDO_SANDBOXED_SECURE)
-		kudo |= GS_APP_KUDO_SANDBOXED;
-	priv->kudos |= kudo;
-}
-
-/**
- * gs_app_remove_kudo:
- * @app: a #GsApp
- * @kudo: a #GsAppKudo, e.g. %GS_APP_KUDO_MY_LANGUAGE
- *
- * Removes a kudo from the application.
- *
- * Since: 3.30
- **/
-void
-gs_app_remove_kudo (GsApp *app, GsAppKudo kudo)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_return_if_fail (GS_IS_APP (app));
-	priv->kudos &= ~kudo;
-}
-
-/**
- * gs_app_has_kudo:
- * @app: a #GsApp
- * @kudo: a #GsAppKudo, e.g. %GS_APP_KUDO_MY_LANGUAGE
- *
- * Finds out if a kudo has been awarded by the application.
- *
- * Returns: %TRUE if the app has the specified kudo
- *
- * Since: 3.22
- **/
-gboolean
-gs_app_has_kudo (GsApp *app, GsAppKudo kudo)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	g_return_val_if_fail (GS_IS_APP (app), FALSE);
-	return (priv->kudos & kudo) > 0;
-}
-
-/**
- * gs_app_get_kudos_percentage:
- * @app: a #GsApp
- *
- * Gets the kudos, as a percentage value.
- *
- * Returns: a percentage, with 0 for no kudos and a maximum of 100.
- *
- * Since: 3.22
- **/
-guint
-gs_app_get_kudos_percentage (GsApp *app)
-{
-	GsAppPrivate *priv = gs_app_get_instance_private (app);
-	guint percentage = 0;
-
-	g_return_val_if_fail (GS_IS_APP (app), 0);
-
-	if ((priv->kudos & GS_APP_KUDO_MY_LANGUAGE) > 0)
-		percentage += 20;
-	if ((priv->kudos & GS_APP_KUDO_RECENT_RELEASE) > 0)
-		percentage += 20;
-	if ((priv->kudos & GS_APP_KUDO_HAS_KEYWORDS) > 0)
-		percentage += 5;
-	if ((priv->kudos & GS_APP_KUDO_HAS_SCREENSHOTS) > 0)
-		percentage += 20;
-	if ((priv->kudos & GS_APP_KUDO_HI_DPI_ICON) > 0)
-		percentage += 20;
-	if ((priv->kudos & GS_APP_KUDO_SANDBOXED) > 0)
-		percentage += 20;
-	if ((priv->kudos & GS_APP_KUDO_SANDBOXED_SECURE) > 0)
-		percentage += 20;
-
-	return MIN (percentage, 100);
-}
-
-/**
  * gs_app_has_quirk:
  * @app: a #GsApp
  * @quirk: a #GsAppQuirk, e.g. %GS_APP_QUIRK_COMPULSORY
@@ -5221,7 +5093,7 @@ gs_app_dup_origin_ui_internal (GsApp *app,
 		if (packaging_format) {
 			/* TRANSLATORS: the first %s is replaced with an origin name;
 			   the second %s is replaced with the packaging format.
-			   Example string: "Local file (RPM)" */
+			   Example string: "Local file (deb)" */
 			return g_strdup_printf (_("%s (%s)"), origin_str, packaging_format);
 		}
 	}
@@ -5303,7 +5175,7 @@ gs_app_set_origin_ui (GsApp *app,
  * gs_app_get_packaging_format:
  * @app: a #GsApp
  *
- * Gets the packaging format, e.g. 'RPM' or 'Flatpak'.
+ * Gets the packaging format, e.g. 'deb' or 'Flatpak'.
  *
  * Returns: The packaging format
  *
@@ -5329,14 +5201,8 @@ gs_app_get_packaging_format (GsApp *app)
 	case AS_BUNDLE_KIND_UNKNOWN:
 		bundle_kind_ui = NULL;
 		break;
-	case AS_BUNDLE_KIND_LIMBA:
-		bundle_kind_ui = "Limba";
-		break;
 	case AS_BUNDLE_KIND_FLATPAK:
 		bundle_kind_ui = "Flatpak";
-		break;
-	case AS_BUNDLE_KIND_SNAP:
-		bundle_kind_ui = "Snap";
 		break;
 	case AS_BUNDLE_KIND_PACKAGE:
 		bundle_kind_ui = _("Package");
@@ -5361,7 +5227,7 @@ gs_app_get_packaging_format (GsApp *app)
  *
  * Similar to gs_app_get_packaging_format(), but it does not return a newly
  * allocated string and the value is not suitable for the UI. Depending on
- * the plugin, it can be "deb", "flatpak", "package", "RPM", "snap", ....
+ * the plugin, it can be "deb", "flatpak", "package", ....
  *
  * Returns: The raw value of the packaging format
  *
@@ -5717,6 +5583,51 @@ gs_app_set_has_translations (GsApp    *app,
 		return;
 
 	priv->has_translations = has_translations;
+}
+
+/**
+ * gs_app_get_is_translated:
+ * @app: a #GsApp
+ *
+ * Gets whether the app is translated into the user’s language. A translation
+ * is missing only if gs_app_get_has_translations() is %TRUE and this is %FALSE:
+ * many apps don't say which translations they have.
+ *
+ * Returns: %TRUE if the app is translated or the user’s language needs no
+ *   translation, %FALSE otherwise or if it is not known
+ * Since: 52
+ */
+gboolean
+gs_app_get_is_translated (GsApp *app)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+
+	g_return_val_if_fail (GS_IS_APP (app), FALSE);
+
+	return priv->is_translated;
+}
+
+/**
+ * gs_app_set_is_translated:
+ * @app: a #GsApp
+ * @is_translated: %TRUE if the app is translated into the user’s language
+ *
+ * Sets whether the app is translated into the user’s language.
+ *
+ * Since: 52
+ */
+void
+gs_app_set_is_translated (GsApp    *app,
+                          gboolean  is_translated)
+{
+	GsAppPrivate *priv = gs_app_get_instance_private (app);
+	g_autoptr(GMutexLocker) locker = NULL;
+
+	g_return_if_fail (GS_IS_APP (app));
+
+	locker = g_mutex_locker_new (&priv->mutex);
+
+	priv->is_translated = is_translated;
 }
 
 /**

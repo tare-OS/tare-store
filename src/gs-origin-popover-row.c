@@ -40,7 +40,6 @@ refresh_ui (GsOriginPopoverRow *row)
 	g_autofree gchar *info = NULL;
 	g_autofree gchar *css = NULL;
 	g_autofree gchar *origin_ui = NULL;
-	g_autofree gchar *url = NULL;
 
 	g_assert (GS_IS_ORIGIN_POPOVER_ROW (row));
 	g_assert (GS_IS_APP (priv->app));
@@ -52,51 +51,9 @@ refresh_ui (GsOriginPopoverRow *row)
 	if (gs_app_get_state (priv->app) == GS_APP_STATE_AVAILABLE_LOCAL ||
 	    gs_app_get_local_file (priv->app) != NULL) {
 		GFile *local_file = gs_app_get_local_file (priv->app);
-		url = g_file_get_basename (local_file);
+		info = g_file_get_basename (local_file);
 	} else {
-		url = g_strdup (gs_app_get_origin_hostname (priv->app));
-	}
-
-	if (gs_app_get_bundle_kind (priv->app) == AS_BUNDLE_KIND_SNAP) {
-		const gchar *branch = NULL, *version = NULL;
-		const gchar *order[3];
-		const gchar *items[7] = { NULL, };
-		guint index = 0;
-
-		branch = gs_app_get_branch (priv->app);
-		version = gs_app_get_version (priv->app);
-
-		if (gtk_widget_get_direction (GTK_WIDGET (row)) == GTK_TEXT_DIR_RTL) {
-			order[0] = version;
-			order[1] = branch;
-			order[2] = url;
-		} else {
-			order[0] = url;
-			order[1] = branch;
-			order[2] = version;
-		}
-
-		for (guint ii = 0; ii < G_N_ELEMENTS (order); ii++) {
-			const gchar *value = order[ii];
-
-			if (value != NULL) {
-				if (index > 0) {
-					items[index] = "•";
-					index++;
-				}
-				items[index] = value;
-				index++;
-			}
-		}
-
-		if (index > 0) {
-			g_assert (index + 1 < G_N_ELEMENTS (items));
-			items[index] = NULL;
-
-			info = g_strjoinv (" ", (gchar **) items);
-		}
-	} else {
-		info = g_steal_pointer (&url);
+		info = g_strdup (gs_app_get_origin_hostname (priv->app));
 	}
 
 	/* the second line says where the source is. A source with no host

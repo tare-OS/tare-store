@@ -1,0 +1,35 @@
+# F94: open a .flatpakref which doesn't say where its runtime is, with the
+# real Flatpak plugin. The runtime is in a source which is set up, and
+# flatpak installs such a file. The store looked for the runtime in the
+# sources of the file alone, and showed that it couldn't find the app.
+mark open
+remote --local-filename=@TMP@/chiron.flatpakref
+wait mode=details 20
+wait details.stack=ready 20
+wait jobs=0 20
+
+mark install
+click details.install
+wait dialog=true 5
+sleep 300
+click alert.install
+wait details.app.state=installed 20
+wait jobs=0 20
+sleep 500
+quit
+
+[expect]
+never details.stack=failed @open
+eventually details.app.id=org.test.Chiron @open
+eventually alert.body~/app-missing-runtime/repo @install
+never alert.body~/only-runtime/repo @install
+eventually details.app.state=installed @install
+count toast == 0
+# libflatpak logs both for such a file, also in the command flatpak
+stderr flatpak WARNING: Flatpakref file does not contain a RuntimeRepo$
+stderr GLib CRITICAL: g_key_file_get_string: assertion 'key_file != NULL' failed$
+
+[flatpak]
+remote=only-runtime
+flatpakref=app-missing-runtime
+flatpakref_without_runtime_repo=true

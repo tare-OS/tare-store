@@ -443,7 +443,9 @@ typedef struct {
 	GsAppList *remote_apps_to_install;  /* (owned) (nullable) */
 	GsAppList *local_apps_to_install;  /* (owned) (nullable) */
 	GPtrArray *stage_dirs;  /* (owned) (nullable) (element-type utf8) */
-	GsPackagekitHelper *progress_data;  /* (owned) (nullable) */
+	/* one per transaction, as each reports to the apps of its helper */
+	GsPackagekitHelper *remote_progress_data;  /* (owned) (nullable) */
+	GsPackagekitHelper *local_progress_data;  /* (owned) (nullable) */
 } InstallAppsData;
 
 static void
@@ -452,7 +454,8 @@ install_apps_data_free (InstallAppsData *data)
 	g_clear_object (&data->apps);
 	g_clear_object (&data->remote_apps_to_install);
 	g_clear_object (&data->local_apps_to_install);
-	g_clear_object (&data->progress_data);
+	g_clear_object (&data->remote_progress_data);
+	g_clear_object (&data->local_progress_data);
 	/* copies of the local files for the daemon */
 	g_clear_pointer (&data->stage_dirs, g_ptr_array_unref);
 
@@ -466,6 +469,21 @@ install_apps_data_free (InstallAppsData *data)
 }
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (InstallAppsData, install_apps_data_free)
+
+/* Sets the @state of an operation which starts on @app. The app has no
+ * progress yet: the percentage its last operation ended with, such as the
+ * 100% of the install before a removal, would be the first which the store
+ * is told, and it lets no percentage fall. And it can be cancelled until its
+ * transaction says otherwise: gs_packagekit_helper_cb() only takes Cancel
+ * away, and the last operation has done so. */
+static void
+app_set_operation_state (GsApp      *app,
+                         GsAppState  state)
+{
+	gs_app_set_progress (app, GS_APP_PROGRESS_UNKNOWN);
+	gs_app_set_allow_cancel (app, TRUE);
+	gs_app_set_state (app, state);
+}
 
 static void finish_install_apps_enable_repo_op (GTask  *task,
                                                 GError *error);
@@ -540,9 +558,7 @@ gs_plugin_packagekit_install_apps_async (GsPlugin                           *plu
 	 *
 	 * When all installs are finished for all apps,
 	 * finish_install_apps_install_op() will return success/error for the
-	 * overall #GTask.
-	 *
-	 * FIXME: Tie @progress_callback to number of completed operations. */
+	 * overall #GTask. */
 	data->n_pending_enable_repo_ops = 1;
 
 	/* Firstly, find all the apps which need their origin repo to be enabled
@@ -832,7 +848,6 @@ finish_install_apps_enable_repo_op (GTask  *task,
 	}
 
 	/* Set up a #PkTask to handle the D-Bus calls to packagekitd. */
-	data->progress_data = gs_packagekit_helper_new (GS_PLUGIN (self));
 	task_install = gs_packagekit_task_new (GS_PLUGIN (self));
 	gs_packagekit_task_setup (GS_PACKAGEKIT_TASK (task_install), GS_PACKAGEKIT_TASK_QUESTION_TYPE_INSTALL, interactive);
 
@@ -846,17 +861,18 @@ finish_install_apps_enable_repo_op (GTask  *task,
 		g_ptr_array_add (overall_remote_package_ids, NULL);
 
 		/* Update the app’s and its addons‘ states. */
+		data->remote_progress_data = gs_packagekit_helper_new (GS_PLUGIN (self));
 		for (guint i = 0; i < gs_app_list_length (data->remote_apps_to_install); i++) {
 			GsApp *app = gs_app_list_index (data->remote_apps_to_install, i);
-			gs_app_set_state (app, GS_APP_STATE_INSTALLING);
-			gs_packagekit_helper_add_app (data->progress_data, app);
+			app_set_operation_state (app, GS_APP_STATE_INSTALLING);
+			gs_packagekit_helper_add_app (data->remote_progress_data, app);
 		}
 
 		data->n_pending_install_ops++;
 		pk_task_install_packages_async (task_install,
 		                                (gchar **) overall_remote_package_ids->pdata,
 		                                cancellable,
-		                                gs_packagekit_helper_cb, data->progress_data,
+		                                gs_packagekit_helper_cb, data->remote_progress_data,
 		                                install_apps_remote_cb,
 		                                g_object_ref (task));
 	}
@@ -868,17 +884,18 @@ finish_install_apps_enable_repo_op (GTask  *task,
 		g_ptr_array_add (overall_local_package_ids, NULL);
 
 		/* Update the apps’ states. */
+		data->local_progress_data = gs_packagekit_helper_new (GS_PLUGIN (self));
 		for (guint i = 0; i < gs_app_list_length (data->local_apps_to_install); i++) {
 			GsApp *app = gs_app_list_index (data->local_apps_to_install, i);
-			gs_app_set_state (app, GS_APP_STATE_INSTALLING);
-			gs_packagekit_helper_add_app (data->progress_data, app);
+			app_set_operation_state (app, GS_APP_STATE_INSTALLING);
+			gs_packagekit_helper_add_app (data->local_progress_data, app);
 		}
 
 		data->n_pending_install_ops++;
 		pk_task_install_files_async (task_install,
 		                             (gchar **) overall_local_package_ids->pdata,
 		                             cancellable,
-		                             gs_packagekit_helper_cb, data->progress_data,
+		                             gs_packagekit_helper_cb, data->local_progress_data,
 		                             install_apps_local_cb,
 		                             g_object_ref (task));
 	}
@@ -1184,8 +1201,7 @@ gs_plugin_packagekit_uninstall_apps_async (GsPlugin                           *p
 	/* NULL-terminate the array. */
 	g_ptr_array_add (overall_package_ids, NULL);
 
-	/* Set up a #PkTask to handle the D-Bus calls to packagekitd.
-	 * FIXME: Tie @progress_callback to number of completed operations. */
+	/* Set up a #PkTask to handle the D-Bus calls to packagekitd. */
 	data->progress_data = gs_packagekit_helper_new (GS_PLUGIN (self));
 	task_uninstall = gs_packagekit_task_new (GS_PLUGIN (self));
 	gs_packagekit_task_setup (GS_PACKAGEKIT_TASK (task_uninstall), GS_PACKAGEKIT_TASK_QUESTION_TYPE_NONE, interactive);
@@ -1193,7 +1209,7 @@ gs_plugin_packagekit_uninstall_apps_async (GsPlugin                           *p
 	/* Update the app’s and its addons‘ states. */
 	for (guint i = 0; i < gs_app_list_length (data->apps_to_uninstall); i++) {
 		GsApp *app = gs_app_list_index (data->apps_to_uninstall, i);
-		gs_app_set_state (app, GS_APP_STATE_REMOVING);
+		app_set_operation_state (app, GS_APP_STATE_REMOVING);
 		gs_packagekit_helper_add_app (data->progress_data, app);
 	}
 
@@ -1761,18 +1777,15 @@ gs_plugin_packagekit_list_apps_finish (GsPlugin      *plugin,
 }
 
 static gboolean
-plugin_packagekit_pick_rpm_desktop_file_cb (GsPlugin *plugin,
+plugin_packagekit_pick_deb_desktop_file_cb (GsPlugin *plugin,
 					    GsApp *app,
 					    const gchar *filename,
 					    GKeyFile *key_file,
 					    gpointer user_data)
 {
-	return strstr (filename, "/snapd/") == NULL &&
-	       strstr (filename, "/snap/") == NULL &&
-	       strstr (filename, "/flatpak/") == NULL &&
+	return strstr (filename, "/flatpak/") == NULL &&
 	       g_key_file_has_group (key_file, "Desktop Entry") &&
-	       !g_key_file_has_key (key_file, "Desktop Entry", "X-Flatpak", NULL) &&
-	       !g_key_file_has_key (key_file, "Desktop Entry", "X-SnapInstanceName", NULL);
+	       !g_key_file_has_key (key_file, "Desktop Entry", "X-Flatpak", NULL);
 }
 
 static void
@@ -1784,7 +1797,7 @@ gs_plugin_packagekit_launch_async (GsPlugin            *plugin,
 				   gpointer             user_data)
 {
 	gs_plugin_app_launch_filtered_async (plugin, app, flags,
-					     plugin_packagekit_pick_rpm_desktop_file_cb, NULL,
+					     plugin_packagekit_pick_deb_desktop_file_cb, NULL,
 					     cancellable,
 					     callback, user_data);
 }
@@ -2212,34 +2225,79 @@ refine_app_wants_source_verified (GsPluginPackagekit *self,
 static void
 refine_sources_verified (GsPluginPackagekit *self,
                          GsAppList          *list,
-                         GHashTable         *verified)
+                         GHashTable         *verified,
+                         GHashTable         *maintainers)
 {
 	for (guint i = 0; i < gs_app_list_length (list); i++) {
 		GsApp *app = gs_app_list_index (list, i);
 
 		if (!refine_app_wants_source_verified (self, app))
 			continue;
-		if (gs_packagekit_apt_hosts_app_is_verified (verified, app))
+		if (gs_packagekit_apt_hosts_app_is_verified (verified, maintainers, app))
 			gs_app_add_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED);
 		else
 			gs_app_remove_quirk (app, GS_APP_QUIRK_SOURCE_VERIFIED);
 	}
 }
 
+/* The name is taken away as it is given, as the mark above is. */
+static void
+refine_unknown_sources (GsPluginPackagekit *self,
+                        GsAppList          *list,
+                        GHashTable         *maintainers)
+{
+	for (guint i = 0; i < gs_app_list_length (list); i++) {
+		GsApp *app = gs_app_list_index (list, i);
+
+		if (!refine_app_wants_source_verified (self, app))
+			continue;
+		if (gs_packagekit_apt_hosts_app_is_unsourced (maintainers, app)) {
+			/* TRANSLATORS: this stands where the name of the source of
+			 * an app does, for an installed package which is in no
+			 * repository, so that it is not known where it came from */
+			gs_app_set_origin_ui (app, _("Unknown source"));
+			gs_app_set_origin_hostname (app, NULL);
+		} else {
+			gs_app_set_origin_ui (app, NULL);
+		}
+	}
+}
+
+/* Writes what was read of the sources to the apps of the refine */
+static void
+refine_sources (GsPluginPackagekit *self,
+                RefineData         *data,
+                GHashTable         *hosts,
+                GHashTable         *verified,
+                GHashTable         *maintainers)
+{
+	if (hosts != NULL && (data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME) != 0)
+		refine_origin_hostnames (self, data->full_list, hosts);
+	if ((data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE) != 0) {
+		if (verified != NULL)
+			refine_sources_verified (self, data->full_list, verified, maintainers);
+		refine_unknown_sources (self, data->full_list, maintainers);
+	}
+}
+
 typedef struct {
 	guint generation;  /* of apt's lists when the read started */
 	gboolean want_hosts;
-	GStrv keyrings;  /* (nullable) (owned), when the signed sources are wanted */
+	GStrv keyrings;  /* (nullable) (owned), when the signed sources are to be read */
+	GPtrArray *packages;  /* (nullable) (owned) (element-type utf8), whose maintainers are wanted */
 	GHashTable *hosts;  /* (nullable) (owned) */
 	GHashTable *verified;  /* (nullable) (owned) */
+	GHashTable *maintainers;  /* (nullable) (owned) */
 } AptListsData;
 
 static void
 apt_lists_data_free (AptListsData *load)
 {
 	g_strfreev (load->keyrings);
+	g_clear_pointer (&load->packages, g_ptr_array_unref);
 	g_clear_pointer (&load->hosts, g_hash_table_unref);
 	g_clear_pointer (&load->verified, g_hash_table_unref);
+	g_clear_pointer (&load->maintainers, g_hash_table_unref);
 	g_free (load);
 }
 
@@ -2257,6 +2315,8 @@ apt_lists_load_thread_cb (GTask        *task,
 		load->verified = gs_packagekit_apt_hosts_load_verified (APT_LISTS_DIR,
 									(const gchar * const *) load->keyrings,
 									cancellable);
+	if (load->packages != NULL)
+		load->maintainers = gs_packagekit_apt_hosts_load_maintainers (load->packages, cancellable);
 	g_task_return_boolean (task, TRUE);
 }
 
@@ -2284,17 +2344,16 @@ refine_apt_lists_loaded_cb (GObject      *source_object,
 			self->apt_verified = g_hash_table_ref (load->verified);
 	}
 
-	if (load->hosts != NULL)
-		refine_origin_hostnames (self, data->full_list, load->hosts);
-	if (load->verified != NULL)
-		refine_sources_verified (self, data->full_list, load->verified);
+	refine_sources (self, data, load->hosts, load->verified, load->maintainers);
 	refine_task_complete_operation (refine_task);
 }
 
 /* Gives the apps of the refine what apt's lists say of their sources: the
  * host of each, and whether a key of the official repositories signed it.
  * The lists are read for that, in a thread, the first time and after they
- * changed. The signatures are only checked where the keyrings are set, and
+ * changed. Who maintains an installed package and its update is asked of
+ * apt there too, each time: it takes about 20 ms, and only an app with both
+ * needs it. The signatures are only checked where the keyrings are set, and
  * when a refine first asks whose an app is, which a list of apps does not.
  *
  * Returns: %TRUE if an operation of @refine_task was started for it */
@@ -2305,39 +2364,47 @@ refine_task_start_apt_lists (GTask *refine_task)
 	RefineData *data = g_task_get_task_data (refine_task);
 	g_autoptr(GTask) load_task = NULL;
 	g_auto(GStrv) keyrings = NULL;
+	g_autoptr(GPtrArray) packages = g_ptr_array_new_with_free_func (g_free);
 	gboolean want_hosts = FALSE;
 	gboolean want_verified = FALSE;
 	AptListsData *load;
 
-	if ((data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME) != 0) {
-		if (self->apt_hosts != NULL) {
-			refine_origin_hostnames (self, data->full_list, self->apt_hosts);
-		} else {
-			for (guint i = 0; i < gs_app_list_length (data->full_list) && !want_hosts; i++)
-				want_hosts = refine_app_wants_origin_hostname (self, gs_app_list_index (data->full_list, i));
-		}
+	if ((data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME) != 0 &&
+	    self->apt_hosts == NULL) {
+		for (guint i = 0; i < gs_app_list_length (data->full_list) && !want_hosts; i++)
+			want_hosts = refine_app_wants_origin_hostname (self, gs_app_list_index (data->full_list, i));
 	}
 
 	if ((data->require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE) != 0) {
 		keyrings = g_settings_get_strv (self->settings_store, "official-repos-keyrings");
-		if (keyrings[0] == NULL) {
+		if (keyrings[0] == NULL)
 			g_clear_pointer (&keyrings, g_strfreev);
-		} else if (self->apt_verified != NULL) {
-			refine_sources_verified (self, data->full_list, self->apt_verified);
-		} else {
-			for (guint i = 0; i < gs_app_list_length (data->full_list) && !want_verified; i++)
-				want_verified = refine_app_wants_source_verified (self, gs_app_list_index (data->full_list, i));
+		for (guint i = 0; i < gs_app_list_length (data->full_list); i++) {
+			GsApp *app = gs_app_list_index (data->full_list, i);
+
+			if (!refine_app_wants_source_verified (self, app))
+				continue;
+			if (keyrings != NULL && self->apt_verified == NULL)
+				want_verified = TRUE;
+			gs_packagekit_apt_hosts_app_add_packages (app, packages);
 		}
 	}
 
-	if (!want_hosts && !want_verified)
+	if (!want_hosts && !want_verified && packages->len == 0) {
+		refine_sources (self, data, self->apt_hosts, self->apt_verified, NULL);
 		return FALSE;
+	}
 
 	load = g_new0 (AptListsData, 1);
 	load->generation = self->apt_hosts_generation;
 	load->want_hosts = want_hosts;
+	if (self->apt_hosts != NULL)
+		load->hosts = g_hash_table_ref (self->apt_hosts);
 	if (want_verified)
 		load->keyrings = g_steal_pointer (&keyrings);
+	else if (self->apt_verified != NULL)
+		load->verified = g_hash_table_ref (self->apt_verified);
+	load->packages = g_steal_pointer (&packages);
 
 	load_task = g_task_new (self, g_task_get_cancellable (refine_task),
 				refine_apt_lists_loaded_cb,
@@ -3929,8 +3996,8 @@ gs_plugin_packagekit_refine_history_finish (GsPluginPackagekit  *self,
 static void
 add_quirks_from_package_name (GsApp *app, const gchar *package_name)
 {
-	/* these packages don't have a .repo file in their file lists, but
-	 * instead install one through rpm scripts / cron job */
+	/* these packages don't have an apt source file in their file lists, but
+	 * instead install one through maintainer scripts / cron job */
 	const gchar *packages_with_repos[] = {
 		"google-chrome-stable",
 		"google-earth-pro-stable",
@@ -5108,7 +5175,7 @@ download_get_updates_cb (GObject      *source_object,
 
 		/* so the progress is reported as that of an operation */
 		g_array_append_val (data->prior_states, state);
-		gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
+		app_set_operation_state (app, GS_APP_STATE_DOWNLOADING);
 	}
 
 	/* make 'download' operation always low priority, so other interactive
@@ -5242,7 +5309,10 @@ gs_plugin_packagekit_update_apps_async (GsPlugin                           *plug
 	g_task_set_source_tag (task, gs_plugin_packagekit_update_apps_async);
 
 	if (!(flags & GS_PLUGIN_UPDATE_APPS_FLAGS_NO_DOWNLOAD)) {
-		/* FIXME: Add progress reporting */
+		/* @progress_callback is not called, as the job does nothing
+		 * with it: the store follows the download on the apps, each
+		 * of which gs_packagekit_helper_cb() gives the percentage of
+		 * the transaction */
 		gs_plugin_packagekit_download_async (self, apps, interactive,
 						     (flags & GS_PLUGIN_UPDATE_APPS_FLAGS_NO_APPLY) != 0,
 						     event_callback, event_user_data,

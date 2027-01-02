@@ -9,6 +9,7 @@
 
 #include "config.h"
 
+#include <dlfcn.h>
 #include <glib/gstdio.h>
 
 #include "gnome-software-private.h"
@@ -24,6 +25,29 @@ const gchar * const allowlist[] = {
 	"icons",
 	NULL
 };
+
+static GThread *main_thread = NULL;
+static gint n_directories_made = 0;  /* atomic */
+static gint n_directories_made_on_main_thread = 0;  /* atomic */
+
+/* The program is searched for a function before the libraries are, so the
+ * library of the plugins calls this, which counts the calls made on the main
+ * thread, as they block until the disk answers. */
+gboolean
+g_file_make_directory_with_parents (GFile         *file,
+                                    GCancellable  *cancellable,
+                                    GError       **error)
+{
+	static gsize next = 0;
+
+	g_atomic_int_inc (&n_directories_made);
+	if (g_thread_self () == main_thread)
+		g_atomic_int_inc (&n_directories_made_on_main_thread);
+
+	if (g_once_init_enter (&next))
+		g_once_init_leave (&next, (gsize) dlsym (RTLD_NEXT, "g_file_make_directory_with_parents"));
+	return ((__typeof__ (&g_file_make_directory_with_parents)) next) (file, cancellable, error);
+}
 
 static void
 async_result_cb (GObject      *source_object,
@@ -47,6 +71,17 @@ app_create (GsPluginLoader  *plugin_loader,
 	while (result == NULL)
 		g_main_context_iteration (NULL, TRUE);
 	return gs_plugin_loader_app_create_finish (plugin_loader, result, error);
+}
+
+/* Deletes the caches, and the Flatpak installation with them. The plugins are
+ * shut down first, as the flatpak plugin watches the installation and would
+ * start to create it again while it is being deleted. They stay shut down until
+ * gs_test_reinitialise_plugin_loader() sets them up again. */
+static void
+gs_flatpak_test_drop_caches (GsPluginLoader *plugin_loader)
+{
+	gs_plugin_loader_shutdown (plugin_loader, NULL);
+	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
 }
 
 /* Returns the path of a file or directory of the test data, which meson
@@ -94,7 +129,6 @@ gs_flatpak_test_write_ref_file (const gchar *filename, const gchar *url, const g
 
 	g_return_val_if_fail (filename != NULL, FALSE);
 	g_return_val_if_fail (url != NULL, FALSE);
-	g_return_val_if_fail (runtimerepo != NULL, FALSE);
 
 	g_string_append (str, "[Flatpak Ref]\n");
 	g_string_append (str, "Title=Chiron\n");
@@ -105,12 +139,31 @@ gs_flatpak_test_write_ref_file (const gchar *filename, const gchar *url, const g
 	g_string_append (str, "Comment=Single line synopsis\n");
 	g_string_append (str, "Description=A Testing Application\n");
 	g_string_append (str, "Icon=https://www.debian.org/logos/openlogo-nd-100.png\n");
-	g_string_append_printf (str, "RuntimeRepo=%s\n", runtimerepo);
+	if (runtimerepo != NULL)
+		g_string_append_printf (str, "RuntimeRepo=%s\n", runtimerepo);
 
 	path = g_build_filename (g_getenv ("GS_TEST_FLATPAK_DATADIR"), filename, NULL);
 	*file_out = g_file_new_for_path (path);
 
 	return g_file_set_contents (path, str->str, -1, error);
+}
+
+/* Checks which repositories the store says that installing @app adds; %NULL
+ * for none */
+static void
+gs_flatpak_test_assert_new_repositories (GsApp *app, const gchar *url1, const gchar *url2)
+{
+	GVariant *value = gs_app_get_metadata_variant (app, "GnomeSoftware::NewRepositories");
+	const gchar *expected[] = { url1, url2, NULL };
+	g_autofree const gchar **urls = NULL;
+
+	if (url1 == NULL) {
+		g_assert_null (value);
+		return;
+	}
+	g_assert_nonnull (value);
+	urls = g_variant_get_strv (value, NULL);
+	g_assert_cmpstrv (urls, expected);
 }
 
 /* create duplicate file as if downloaded in firefox */
@@ -169,7 +222,8 @@ gs_plugins_flatpak_repo_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsPluginJob) plugin_job_manage_repository2 = NULL;
 	g_autoptr(GsPluginJob) plugin_job_manage_repository3 = NULL;
 	g_autoptr(GsPluginJob) plugin_job_manage_repository4 = NULL;
-	g_autoptr(GIcon) icon = NULL;
+	g_autoptr(GPtrArray) icons = NULL;
+	g_autofree gchar *icon_name = NULL;
 	g_autoptr(GsPlugin) management_plugin = NULL;
 
 	/* no flatpak, abort */
@@ -210,10 +264,14 @@ gs_plugins_flatpak_repo_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpstr (gs_app_get_description (app), ==,
 			 "Longer multiline comment that does into detail.");
 	g_assert_true (gs_app_get_local_file (app) != NULL);
-	/* The app has an icon, but cannot be found since it is not installed */
-	g_assert_true (gs_app_has_icons (app));
-	icon = gs_app_get_icon_for_size (app, 64, 1, NULL);
-	g_assert_null (icon);
+	/* The file names no icon, so the app is given a stock one. It is not
+	 * looked up in the icon theme, which has it only where the store is
+	 * installed. */
+	icons = gs_app_dup_icons (app);
+	g_assert_nonnull (icons);
+	g_assert_cmpuint (icons->len, ==, 1);
+	icon_name = g_icon_to_string (g_ptr_array_index (icons, 0));
+	g_assert_cmpstr (icon_name, ==, "system-component-application");
 
 	/* now install the remote */
 	plugin_job_manage_repository = gs_plugin_job_manage_repository_new (app, GS_PLUGIN_MANAGE_REPOSITORY_FLAGS_INSTALL);
@@ -342,7 +400,7 @@ gs_plugins_flatpak_app_with_runtime_func (GsPluginLoader *plugin_loader)
 	const gchar *keywords[2] = { NULL, };
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -436,7 +494,7 @@ gs_plugins_flatpak_app_with_runtime_func (GsPluginLoader *plugin_loader)
 				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_PERMISSIONS |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_VERSION |
-							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS |
+							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_TRANSLATIONS |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_RUNTIME |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
 				  "dedupe-flags", GS_APP_QUERY_DEDUPE_FLAGS_DEFAULT,
@@ -456,11 +514,7 @@ gs_plugins_flatpak_app_with_runtime_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpstr (gs_app_get_id (app), ==, "org.test.Chiron");
 	g_assert_cmpint (gs_app_get_kind (app), ==, AS_COMPONENT_KIND_DESKTOP_APP);
 	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_AVAILABLE);
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_MY_LANGUAGE));
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_HAS_KEYWORDS));
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_HI_DPI_ICON));
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_SANDBOXED_SECURE));
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_SANDBOXED));
+	g_assert_true (gs_app_get_is_translated (app));
 	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "localhost");
 	g_assert_cmpstr (gs_app_get_version (app), ==, "1.2.3");
 	g_assert_cmpstr (gs_app_get_update_version (app), ==, NULL);
@@ -639,7 +693,7 @@ gs_plugins_flatpak_app_missing_runtime_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GPtrArray) events_after = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -722,7 +776,6 @@ gs_plugins_flatpak_app_missing_runtime_func (GsPluginLoader *plugin_loader)
 
 typedef struct {
 	gint	 got_progress_installing;  /* atomic */
-	gint	 progress_cnt;  /* atomic */
 } UpdateObserved;
 
 /* The operation observer (ARCHITECTURE.md, 7.3): called on the thread
@@ -739,7 +792,6 @@ update_app_observer_cb (GsApp      *app,
 	g_debug ("state now %s, progress %u%%", gs_app_state_to_string (state), progress);
 	if (state == GS_APP_STATE_INSTALLING)
 		g_atomic_int_set (&observed->got_progress_installing, TRUE);
-	g_atomic_int_inc (&observed->progress_cnt);
 }
 
 static gboolean
@@ -776,6 +828,7 @@ gs_plugins_flatpak_runtime_repo_func (GsPluginLoader *plugin_loader)
 	g_autofree gchar *testdir2 = NULL;
 	g_autofree gchar *testdir2_repourl = NULL;
 	g_autofree gchar *testdir = NULL;
+	g_autofree gchar *testdir_repourl = NULL;
 	g_autoptr(GError) error = NULL;
 	g_autoptr(GFile) file = NULL;
 	g_autoptr(GMainLoop) loop = g_main_loop_new (NULL, FALSE);
@@ -794,7 +847,7 @@ gs_plugins_flatpak_runtime_repo_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsPluginJob) plugin_job_manage_repository = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* write a flatpakrepo file */
@@ -833,6 +886,10 @@ gs_plugins_flatpak_runtime_repo_func (GsPluginLoader *plugin_loader)
 			"user/flatpak/*/org.test.Chiron/master"));
 	g_assert_true (gs_app_get_local_file (app) != NULL);
 
+	/* installing it adds the repository of the app and the one of the runtime */
+	testdir_repourl = g_strdup_printf ("file://%s/repo", testdir);
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, testdir_repourl);
+
 	/* get runtime */
 	runtime = gs_app_get_runtime (app);
 	g_assert_cmpstr (gs_app_get_unique_id (runtime), ==, "user/flatpak/test/org.test.Runtime/master");
@@ -859,6 +916,10 @@ gs_plugins_flatpak_runtime_repo_func (GsPluginLoader *plugin_loader)
 	gs_test_flush_main_context ();
 	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_INSTALLED);
 	g_assert_cmpint (gs_app_get_state (runtime), ==, GS_APP_STATE_INSTALLED);
+
+	/* the repository of the runtime is there now; the one of the app, which
+	 * has nothing else, goes with the app, and comes back with it */
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, NULL);
 
 	/* check the number of sources */
 	query = gs_app_query_new ("component-kinds", (AsComponentKind[]) { AS_COMPONENT_KIND_REPOSITORY, 0 }, NULL);
@@ -935,7 +996,7 @@ gs_plugins_flatpak_runtime_repo_redundant_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsPluginJob) plugin_job_manage_repository2 = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* write a flatpakrepo file */
@@ -998,6 +1059,9 @@ gs_plugins_flatpak_runtime_repo_redundant_func (GsPluginLoader *plugin_loader)
 	g_assert_true (as_utils_data_id_equal (gs_app_get_unique_id (app),
 			"user/flatpak/*/org.test.Chiron/master"));
 	g_assert_true (gs_app_get_local_file (app) != NULL);
+
+	/* the repository of the runtime is there already */
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, NULL);
 
 	/* get runtime */
 	runtime = gs_app_get_runtime (app);
@@ -1064,6 +1128,133 @@ gs_plugins_flatpak_runtime_repo_redundant_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpint (gs_app_get_state (app_source), ==, GS_APP_STATE_UNAVAILABLE);
 }
 
+/* Opens @file, and returns the app if @error stays unset */
+static GsApp *
+gs_flatpak_test_open_file (GsPluginLoader *plugin_loader, GFile *file, GError **error)
+{
+	GsAppList *list;
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+
+	plugin_job = gs_plugin_job_file_to_app_new (file, GS_PLUGIN_FILE_TO_APP_FLAGS_NONE,
+						    GS_PLUGIN_REFINE_REQUIRE_FLAGS_RUNTIME);
+	if (!gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, error))
+		return NULL;
+	gs_test_flush_main_context ();
+	list = gs_plugin_job_file_to_app_get_result_list (GS_PLUGIN_JOB_FILE_TO_APP (plugin_job));
+	g_assert_cmpuint (gs_app_list_length (list), ==, 1);
+	return g_object_ref (gs_app_list_index (list, 0));
+}
+
+static void
+gs_flatpak_test_install (GsPluginLoader *plugin_loader, GsApp *app, gboolean install)
+{
+	gboolean ret;
+	g_autoptr(GsAppList) list = gs_app_list_new ();
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+	g_autoptr(GError) error = NULL;
+
+	gs_app_list_add (list, app);
+	if (install)
+		plugin_job = gs_plugin_job_install_apps_new (list, GS_PLUGIN_INSTALL_APPS_FLAGS_NONE);
+	else
+		plugin_job = gs_plugin_job_uninstall_apps_new (list, GS_PLUGIN_UNINSTALL_APPS_FLAGS_NONE);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	gs_test_flush_main_context ();
+	g_assert_no_error (error);
+	g_assert_true (ret);
+}
+
+/* A flatpakref which doesn't say where the runtime is: flatpak looks for it
+ * in the sources which are set up, and so does the store */
+static void
+gs_plugins_flatpak_ref_runtime_elsewhere_func (GsPluginLoader *plugin_loader)
+{
+	GsApp *runtime;
+	GsPlugin *plugin;
+	GLogLevelFlags fatal_mask;
+	gboolean ret;
+	g_autofree gchar *testdir = NULL;
+	g_autofree gchar *testdir_repourl = NULL;
+	g_autofree gchar *testdir2 = NULL;
+	g_autofree gchar *testdir2_repourl = NULL;
+	g_autoptr(GError) error = NULL;
+	g_autoptr(GFile) file = NULL;
+	g_autoptr(GsApp) app = NULL;
+	g_autoptr(GsApp) app2 = NULL;
+	g_autoptr(GsApp) app_source = NULL;
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+	g_autoptr(GsPluginJob) plugin_job2 = NULL;
+
+	/* drop all caches */
+	gs_flatpak_test_drop_caches (plugin_loader);
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	testdir = gs_flatpak_test_get_filename ("only-runtime");
+	testdir2 = gs_flatpak_test_get_filename ("app-missing-runtime");
+	if (testdir == NULL || testdir2 == NULL)
+		return;
+	testdir_repourl = g_strdup_printf ("file://%s/repo", testdir);
+	testdir2_repourl = g_strdup_printf ("file://%s/repo", testdir2);
+	ret = gs_flatpak_test_write_ref_file ("test.flatpakref", testdir2_repourl, NULL, &file, &error);
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	/* libflatpak warns about a file without a RuntimeRepo */
+	fatal_mask = g_log_set_always_fatal (G_LOG_FATAL_MASK);
+
+	/* no source has the runtime, so the app can't be installed */
+	app = gs_flatpak_test_open_file (plugin_loader, file, &error);
+	g_assert_null (app);
+	g_assert_nonnull (error);
+	g_assert_nonnull (strstr (error->message, "requires the runtime"));
+	g_clear_error (&error);
+
+	/* another source has it */
+	app_source = gs_flatpak_app_new ("test");
+	plugin = gs_plugin_loader_find_plugin (plugin_loader, "flatpak");
+	gs_app_set_kind (app_source, AS_COMPONENT_KIND_REPOSITORY);
+	gs_app_set_management_plugin (app_source, plugin);
+	gs_app_set_state (app_source, GS_APP_STATE_AVAILABLE);
+	gs_flatpak_app_set_repo_url (app_source, testdir_repourl);
+	plugin_job = gs_plugin_job_manage_repository_new (app_source, GS_PLUGIN_MANAGE_REPOSITORY_FLAGS_INSTALL);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	app = gs_flatpak_test_open_file (plugin_loader, file, &error);
+	g_assert_no_error (error);
+	g_assert_nonnull (app);
+	g_assert_cmpstr (gs_app_get_id (app), ==, "org.test.Chiron");
+	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_AVAILABLE);
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, NULL);
+	runtime = gs_app_get_runtime (app);
+	g_assert_nonnull (runtime);
+	g_assert_cmpstr (gs_app_get_unique_id (runtime), ==, "user/flatpak/test/org.test.Runtime/master");
+	g_assert_cmpint (gs_app_get_state (runtime), ==, GS_APP_STATE_AVAILABLE);
+
+	gs_flatpak_test_install (plugin_loader, app, TRUE);
+	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_INSTALLED);
+	g_assert_cmpint (gs_app_get_state (runtime), ==, GS_APP_STATE_INSTALLED);
+
+	/* the runtime is installed already */
+	gs_flatpak_test_install (plugin_loader, app, FALSE);
+	g_assert_cmpint (gs_app_get_state (runtime), ==, GS_APP_STATE_INSTALLED);
+	app2 = gs_flatpak_test_open_file (plugin_loader, file, &error);
+	g_assert_no_error (error);
+	g_assert_nonnull (app2);
+	g_assert_cmpint (gs_app_get_state (app2), ==, GS_APP_STATE_AVAILABLE);
+	g_assert_true (gs_app_get_runtime (app2) == runtime);
+	g_log_set_always_fatal (fatal_mask);
+
+	/* clean up */
+	gs_flatpak_test_install (plugin_loader, runtime, FALSE);
+	plugin_job2 = gs_plugin_job_manage_repository_new (app_source, GS_PLUGIN_MANAGE_REPOSITORY_FLAGS_REMOVE);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job2, NULL, &error);
+	gs_test_flush_main_context ();
+	g_assert_no_error (error);
+	g_assert_true (ret);
+}
+
 static void
 gs_plugins_flatpak_broken_remote_func (GsPluginLoader *plugin_loader)
 {
@@ -1086,7 +1277,7 @@ gs_plugins_flatpak_broken_remote_func (GsPluginLoader *plugin_loader)
 	GsPlugin *plugin;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -1146,6 +1337,9 @@ gs_plugins_flatpak_broken_remote_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpstr (gs_app_get_version (app), ==, "1.2.3");
 	g_assert_true (gs_app_get_local_file (app) != NULL);
 
+	/* the app and its runtime are in one repository, which counts once */
+	gs_flatpak_test_assert_new_repositories (app, testdir2_repourl, NULL);
+
 	/* remove source */
 	plugin_job_manage_repository2 = gs_plugin_job_manage_repository_new (app_source, GS_PLUGIN_MANAGE_REPOSITORY_FLAGS_REMOVE);
 	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job_manage_repository2, NULL, &error);
@@ -1194,7 +1388,7 @@ flatpak_bundle_or_ref_helper (GsPluginLoader *plugin_loader,
 	const gchar *keywords[2] = { NULL, };
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -1343,6 +1537,9 @@ flatpak_bundle_or_ref_helper (GsPluginLoader *plugin_loader,
 	g_assert_cmpstr (gs_app_get_update_version (app), ==, NULL);
 	g_assert_cmpstr (gs_app_get_update_details_markup (app), ==, NULL);
 
+	/* the repository of a .flatpakref is there now, with its other apps */
+	gs_flatpak_test_assert_new_repositories (app, NULL, NULL);
+
 	/* search for the application */
 	keywords[0] = "chiron";
 	query = gs_app_query_new ("keywords", keywords,
@@ -1470,7 +1667,7 @@ gs_plugins_flatpak_app_update_func (GsPluginLoader *plugin_loader)
 	GsApp *app;
 	GsApp *app_tmp;
 	GsApp *runtime;
-	UpdateObserved observed = { FALSE, 0 };
+	UpdateObserved observed = { FALSE };
 	gboolean ret;
 	guint observer_id;
 	guint updates_changed_cnt = 0;
@@ -1505,7 +1702,7 @@ gs_plugins_flatpak_app_update_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsAppList) update_apps_list = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -1598,9 +1795,10 @@ gs_plugins_flatpak_app_update_func (GsPluginLoader *plugin_loader)
 	g_assert_no_error (error);
 	g_assert_true (ret);
 
-	/* get the updates list */
+	/* get the updates list, with the runtimes before the update */
 	query = gs_app_query_new ("is-for-update", GS_APP_QUERY_TRISTATE_TRUE,
 				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON |
+							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_RUNTIME |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_UPDATE_DETAILS,
 				  NULL);
 	plugin_job_list_apps2 = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);
@@ -1655,7 +1853,6 @@ gs_plugins_flatpak_app_update_func (GsPluginLoader *plugin_loader)
 	g_assert_true (gs_app_get_progress (app) == GS_APP_PROGRESS_UNKNOWN ||
 		       gs_app_get_progress (app) == 100);
 	g_assert_true (g_atomic_int_get (&observed.got_progress_installing));
-	//g_assert_cmpint (g_atomic_int_get (&observed.progress_cnt), >, 20); //FIXME: bug in OSTree
 	g_assert_cmpint (updates_changed_cnt, ==, 1);
 
 	/* check that the app's runtime has changed */
@@ -1714,7 +1911,7 @@ gs_plugins_flatpak_runtime_extension_func (GsPluginLoader *plugin_loader)
 	GsApp *app;
 	GsApp *runtime;
 	GsApp *app_tmp;
-	UpdateObserved observed = { FALSE, 0 };
+	UpdateObserved observed = { FALSE };
 	gboolean ret;
 	guint observer_id;
 	guint updates_changed_cnt = 0;
@@ -1747,7 +1944,7 @@ gs_plugins_flatpak_runtime_extension_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsAppList) runtime_list = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -2077,7 +2274,7 @@ gs_plugins_flatpak_ref_published_later_func (GsPluginLoader *plugin_loader)
 	g_autoptr(GsPluginJob) plugin_job_manage_repository2 = NULL;
 
 	/* drop all caches */
-	gs_utils_rmtree (g_getenv ("GS_TEST_CACHEDIR"), NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
 
 	/* no flatpak, abort */
@@ -2119,6 +2316,214 @@ gs_plugins_flatpak_ref_published_later_func (GsPluginLoader *plugin_loader)
 	g_assert_no_error (error);
 	g_assert_true (ret);
 	gs_utils_rmtree (serverdir, NULL);
+}
+
+/* Adds the remote "test" to the test installation with @catalogue as its
+ * AppStream data, before the plugin looks at either. Returns the
+ * installation, to remove the remote from. */
+static FlatpakInstallation *
+gs_flatpak_test_add_remote_with_catalogue (GsPluginLoader *plugin_loader,
+                                           const gchar    *catalogue)
+{
+	g_autofree gchar *testdir = gs_flatpak_test_get_filename ("app-with-runtime");
+	g_autofree gchar *url = g_strdup_printf ("file://%s/repo", testdir);
+	g_autoptr(GFile) path = NULL;
+	g_autoptr(GFile) appstream_dir = NULL;
+	g_autoptr(GFile) file = NULL;
+	g_autoptr(GFileOutputStream) file_stream = NULL;
+	g_autoptr(GZlibCompressor) compressor = NULL;
+	g_autoptr(GOutputStream) stream = NULL;
+	g_autoptr(FlatpakInstallation) installation = NULL;
+	g_autoptr(FlatpakRemote) remote = NULL;
+	g_autoptr(FlatpakRemote) remote_added = NULL;
+	g_autoptr(GError) error = NULL;
+
+	g_assert_nonnull (testdir);
+
+	/* drop all caches, and the installation with them */
+	gs_flatpak_test_drop_caches (plugin_loader);
+
+	path = g_file_new_build_filename (g_getenv ("GS_TEST_FLATPAK_DATADIR"), "flatpak", NULL);
+	installation = flatpak_installation_new_for_path (path, TRUE, NULL, &error);
+	g_assert_no_error (error);
+	remote = flatpak_remote_new ("test");
+	flatpak_remote_set_url (remote, url);
+	flatpak_remote_set_gpg_verify (remote, FALSE);
+	flatpak_installation_add_remote (installation, remote, FALSE, NULL, &error);
+	g_assert_no_error (error);
+	flatpak_installation_update_appstream_sync (installation, "test", NULL, NULL, NULL, &error);
+	g_assert_no_error (error);
+
+	remote_added = flatpak_installation_get_remote_by_name (installation, "test", NULL, &error);
+	g_assert_no_error (error);
+	appstream_dir = flatpak_remote_get_appstream_dir (remote_added, NULL);
+	g_assert_nonnull (appstream_dir);
+	file = g_file_get_child (appstream_dir, "appstream.xml.gz");
+	g_assert_true (g_file_query_exists (file, NULL));
+	file_stream = g_file_replace (file, NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION, NULL, &error);
+	g_assert_no_error (error);
+	compressor = g_zlib_compressor_new (G_ZLIB_COMPRESSOR_FORMAT_GZIP, -1);
+	stream = g_converter_output_stream_new (G_OUTPUT_STREAM (file_stream), G_CONVERTER (compressor));
+	g_output_stream_write_all (stream, catalogue, strlen (catalogue), NULL, NULL, &error);
+	g_assert_no_error (error);
+	g_output_stream_close (stream, NULL, &error);
+	g_assert_no_error (error);
+
+	gs_test_reinitialise_plugin_loader (plugin_loader, allowlist, NULL);
+
+	return g_steal_pointer (&installation);
+}
+
+/* Searches for @keyword, and returns what was found */
+static GsAppList *
+gs_flatpak_test_search (GsPluginLoader *plugin_loader,
+                        const gchar    *keyword)
+{
+	const gchar *keywords[] = { keyword, NULL };
+	g_autoptr(GsAppQuery) query = NULL;
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+	g_autoptr(GError) error = NULL;
+	gboolean ret;
+
+	query = gs_app_query_new ("keywords", keywords,
+				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
+				  "dedupe-flags", GS_APP_QUERY_DEDUPE_FLAGS_DEFAULT,
+				  "sort-func", gs_utils_app_sort_match_value,
+				  NULL);
+	plugin_job = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	return g_object_ref (gs_plugin_job_list_apps_get_result_list (GS_PLUGIN_JOB_LIST_APPS (plugin_job)));
+}
+
+/* A search which matched a component without an ID never ended. Such a
+ * component cannot be shown, and keeps no other app out of the results. */
+static void
+gs_plugins_flatpak_component_without_id_func (GsPluginLoader *plugin_loader)
+{
+	g_autofree gchar *catalogue = NULL;
+	g_autoptr(FlatpakInstallation) installation = NULL;
+	g_autoptr(GsAppList) list = NULL;
+	g_autoptr(GError) error = NULL;
+
+	catalogue = g_strdup_printf (
+		"<?xml version=\"1.0\"?>\n"
+		"<components version=\"0.9\">\n"
+		/* an empty ID, and no ref to take one from */
+		"  <component type=\"desktop\">\n"
+		"    <id/>\n"
+		"    <name>Nameless</name>\n"
+		"    <summary>A centaur whose ID is empty</summary>\n"
+		"  </component>\n"
+		/* no ID at all */
+		"  <component type=\"desktop\">\n"
+		"    <name>Unnamed</name>\n"
+		"    <summary>A centaur with no ID</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.Unnamed/%s/master</bundle>\n"
+		"  </component>\n"
+		"  <component type=\"desktop\">\n"
+		"    <id>org.test.Chiron</id>\n"
+		"    <name>Chiron</name>\n"
+		"    <summary>A centaur with an ID</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.Chiron/%s/master</bundle>\n"
+		"  </component>\n"
+		"</components>\n",
+		flatpak_get_default_arch (), flatpak_get_default_arch ());
+	installation = gs_flatpak_test_add_remote_with_catalogue (plugin_loader, catalogue);
+
+	list = gs_flatpak_test_search (plugin_loader, "centaur");
+	g_assert_cmpint (gs_app_list_length (list), ==, 1);
+	g_assert_cmpstr (gs_app_get_id (gs_app_list_index (list, 0)), ==, "org.test.Chiron");
+
+	flatpak_installation_remove_remote (installation, "test", NULL, &error);
+	g_assert_no_error (error);
+}
+
+/* The store does not show the web apps of a remote's catalogue. */
+static void
+gs_plugins_flatpak_web_apps_func (GsPluginLoader *plugin_loader)
+{
+	g_autofree gchar *catalogue = NULL;
+	g_autoptr(FlatpakInstallation) installation = NULL;
+	g_autoptr(GsAppList) list = NULL;
+	g_autoptr(GError) error = NULL;
+
+	catalogue = g_strdup_printf (
+		"<?xml version=\"1.0\"?>\n"
+		"<components version=\"0.9\">\n"
+		"  <component type=\"web-application\">\n"
+		"    <id>org.test.WebChiron</id>\n"
+		"    <name>Web Chiron</name>\n"
+		"    <summary>A centaur in a browser</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.WebChiron/%s/master</bundle>\n"
+		"  </component>\n"
+		"  <component type=\"desktop-application\">\n"
+		"    <id>org.test.Chiron</id>\n"
+		"    <name>Chiron</name>\n"
+		"    <summary>A centaur on the desktop</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.Chiron/%s/master</bundle>\n"
+		"  </component>\n"
+		"</components>\n",
+		flatpak_get_default_arch (), flatpak_get_default_arch ());
+	installation = gs_flatpak_test_add_remote_with_catalogue (plugin_loader, catalogue);
+
+	list = gs_flatpak_test_search (plugin_loader, "centaur");
+	g_assert_cmpint (gs_app_list_length (list), ==, 1);
+	g_assert_cmpstr (gs_app_get_id (gs_app_list_index (list, 0)), ==, "org.test.Chiron");
+
+	flatpak_installation_remove_remote (installation, "test", NULL, &error);
+	g_assert_no_error (error);
+}
+
+/* A component whose ID is empty gets that of its ref, as one whose ID is
+ * another does, and the app is found. */
+static void
+gs_plugins_flatpak_component_id_from_ref_func (GsPluginLoader *plugin_loader)
+{
+	g_autofree gchar *catalogue = NULL;
+	g_autoptr(FlatpakInstallation) installation = NULL;
+	g_autoptr(GsAppList) list = NULL;
+	g_autoptr(GError) error = NULL;
+
+	catalogue = g_strdup_printf (
+		"<?xml version=\"1.0\"?>\n"
+		"<components version=\"0.9\">\n"
+		"  <component type=\"desktop\">\n"
+		"    <id/>\n"
+		"    <name>Chiron</name>\n"
+		"    <summary>A centaur whose ID is empty</summary>\n"
+		"    <bundle type=\"flatpak\">app/org.test.Chiron/%s/master</bundle>\n"
+		"  </component>\n"
+		"</components>\n",
+		flatpak_get_default_arch ());
+	installation = gs_flatpak_test_add_remote_with_catalogue (plugin_loader, catalogue);
+
+	list = gs_flatpak_test_search (plugin_loader, "centaur");
+	g_assert_cmpint (gs_app_list_length (list), ==, 1);
+	g_assert_cmpstr (gs_app_get_id (gs_app_list_index (list, 0)), ==, "org.test.Chiron");
+
+	flatpak_installation_remove_remote (installation, "test", NULL, &error);
+	g_assert_no_error (error);
+}
+
+/* Returns the strings of @array with a %NULL after the last one, which
+ * g_assert_cmpstrv() needs and @array does not have, or %NULL for %NULL. The
+ * strings stay those of @array. */
+static const char **
+strv_from_ptr_array (const GPtrArray *array)
+{
+	const char **strv;
+
+	if (array == NULL)
+		return NULL;
+
+	strv = g_new0 (const char *, array->len + 1);
+	for (guint i = 0; i < array->len; i++)
+		strv[i] = g_ptr_array_index (array, i);
+
+	return strv;
 }
 
 static void
@@ -2372,6 +2777,8 @@ gs_plugins_flatpak_app_permissions (GsPluginLoader *plugin_loader)
 		g_autoptr(GsAppPermissions) permissions = NULL;
 		GsAppPermissionsFlags flags;
 		const GPtrArray *read, *full;
+		g_autofree const char **read_strv = NULL;
+		g_autofree const char **full_strv = NULL;
 		const GsBusPolicy * const *bus_policies;
 		size_t n_bus_policies;
 
@@ -2428,8 +2835,10 @@ gs_plugins_flatpak_app_permissions (GsPluginLoader *plugin_loader)
 		/* If this flag is set, it needs to list at least one ‘other’ filesystem */
 		g_assert_true (((flags & GS_APP_PERMISSIONS_FLAGS_FILESYSTEM_OTHER) != 0) == (read != NULL || full != NULL));
 
-		g_assert_cmpstrv ((read != NULL) ? read->pdata : NULL, vectors[i].expected_filesystem_read);
-		g_assert_cmpstrv ((full != NULL) ? full->pdata : NULL, vectors[i].expected_filesystem_full);
+		read_strv = strv_from_ptr_array (read);
+		full_strv = strv_from_ptr_array (full);
+		g_assert_cmpstrv (read_strv, vectors[i].expected_filesystem_read);
+		g_assert_cmpstrv (full_strv, vectors[i].expected_filesystem_full);
 
 		/* Finally, check the bus policies */
 		bus_policies = gs_app_permissions_get_bus_policies (permissions, &n_bus_policies);
@@ -2440,6 +2849,44 @@ gs_plugins_flatpak_app_permissions (GsPluginLoader *plugin_loader)
 		assert_compare_bus_policies (bus_policies, n_bus_policies,
 					     vectors[i].expected_bus_policies, vectors[i].n_expected_bus_policies);
 	}
+}
+
+/* The file a flatpak+https link points to is downloaded to a folder of the
+ * cache, which is not made on the main thread. */
+static void
+gs_plugins_flatpak_url_download_func (GsPluginLoader *plugin_loader)
+{
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+	g_autoptr(GSocketListener) listener = g_socket_listener_new ();
+	g_autoptr(GError) error = NULL;
+	g_autofree gchar *url = NULL;
+	guint16 port;
+	gboolean ret;
+
+	if (!gs_plugin_loader_get_enabled (plugin_loader, "flatpak")) {
+		g_test_skip ("not enabled");
+		return;
+	}
+
+	/* a port which was free a moment ago, so nothing answers there: the
+	 * folder is made before the server is asked */
+	port = g_socket_listener_add_any_inet_port (listener, NULL, &error);
+	g_assert_no_error (error);
+	g_socket_listener_close (listener);
+	url = g_strdup_printf ("flatpak+https://127.0.0.1:%u/chiron.flatpakref", port);
+
+	g_atomic_int_set (&n_directories_made, 0);
+	g_atomic_int_set (&n_directories_made_on_main_thread, 0);
+
+	plugin_job = gs_plugin_job_url_to_app_new (url, GS_PLUGIN_URL_TO_APP_FLAGS_NONE, 0);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	gs_test_flush_main_context ();
+	g_test_message ("%s: %s", url, (error != NULL) ? error->message : "no error");
+	g_assert_nonnull (error);
+	g_assert_false (ret);
+
+	g_assert_cmpint (g_atomic_int_get (&n_directories_made), >, 0);
+	g_assert_cmpint (g_atomic_int_get (&n_directories_made_on_main_thread), ==, 0);
 }
 
 int
@@ -2461,16 +2908,19 @@ main (int argc, char **argv)
 	 * overwritten by %G_TEST_OPTION_ISOLATE_DIRS. */
 	gs_test_expose_icon_theme_paths ();
 
-	gs_test_init (&argc, &argv);
-	g_setenv ("GS_XMLB_VERBOSE", "1", TRUE);
-	g_setenv ("GS_TEST_PLUGIN_ERROR_FAIL_HARD", "1", TRUE);
-
 	/* Use a common cache directory for all tests, since the appstream
-	 * plugin uses it and cannot be reinitialised for each test. */
+	 * plugin uses it and cannot be reinitialised for each test.
+	 * Create it outside of the directories of %G_TEST_OPTION_ISOLATE_DIRS:
+	 * g_test_run() deletes those while the plugins still use them. */
 	tmp_root = g_dir_make_tmp ("gnome-software-flatpak-test-XXXXXX", NULL);
 	g_assert_true (tmp_root != NULL);
 	g_setenv ("GS_TEST_CACHEDIR", tmp_root, TRUE);
 	g_setenv ("GS_TEST_FLATPAK_DATADIR", tmp_root, TRUE);
+
+	gs_test_init (&argc, &argv);
+	main_thread = g_thread_self ();
+	g_setenv ("GS_XMLB_VERBOSE", "1", TRUE);
+	g_setenv ("GS_TEST_PLUGIN_ERROR_FAIL_HARD", "1", TRUE);
 
 	/* allow dist'ing with no gnome-software installed */
 	if (g_getenv ("GS_TEST_SKIP_ALL") != NULL)
@@ -2520,6 +2970,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/runtime-repo-redundant",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_runtime_repo_redundant_func);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/ref-runtime-elsewhere",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_ref_runtime_elsewhere_func);
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/app-runtime-extension",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_runtime_extension_func);
@@ -2535,13 +2988,25 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/ref-published-later",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_ref_published_later_func);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/component-without-id",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_component_without_id_func);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/web-apps",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_web_apps_func);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/component-id-from-ref",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_component_id_from_ref_func);
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/app-permissions",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_app_permissions);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/url-download",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_url_download_func);
 	retval = g_test_run ();
 
 	/* Clean up. */
-	gs_utils_rmtree (tmp_root, NULL);
+	gs_flatpak_test_drop_caches (plugin_loader);
 
 	return retval;
 }

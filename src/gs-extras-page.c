@@ -375,6 +375,8 @@ app_row_button_clicked_cb (GsAppRow *app_row,
 				     self->search_cancellable);
 	} else if (state == GS_APP_STATE_INSTALLED) {
 		gs_page_remove_app (GS_PAGE (self), app, self->search_cancellable);
+	} else if (state == GS_APP_STATE_QUEUED_FOR_INSTALL) {
+		gs_page_cancel_app (GS_PAGE (self), app);
 	} else {
 		g_critical ("extras: app in unexpected state %u", state);
 	}

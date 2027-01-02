@@ -13,6 +13,9 @@ G_BEGIN_DECLS
 /* What apt checks the signatures of its sources with */
 #define GS_PACKAGEKIT_APT_SQV "/usr/bin/sqv"
 
+/* What says who maintains a package */
+#define GS_PACKAGEKIT_APT_CACHE "/usr/bin/apt-cache"
+
 GHashTable	*gs_packagekit_apt_hosts_load		(const gchar	*lists_dir,
 							 GCancellable	*cancellable);
 const gchar	*gs_packagekit_apt_hosts_lookup		(GHashTable	*hosts,
@@ -25,7 +28,14 @@ GHashTable	*gs_packagekit_apt_hosts_load_verified	(const gchar	*lists_dir,
 							 GCancellable	*cancellable);
 gboolean	 gs_packagekit_apt_hosts_is_verified	(GHashTable	*verified,
 							 const gchar	*origin);
+void		 gs_packagekit_apt_hosts_app_add_packages	(GsApp		*app,
+							 GPtrArray	*packages);
+GHashTable	*gs_packagekit_apt_hosts_load_maintainers	(GPtrArray	*packages,
+							 GCancellable	*cancellable);
 gboolean	 gs_packagekit_apt_hosts_app_is_verified	(GHashTable	*verified,
+							 GHashTable	*maintainers,
+							 GsApp		*app);
+gboolean	 gs_packagekit_apt_hosts_app_is_unsourced	(GHashTable	*maintainers,
 							 GsApp		*app);
 
 G_END_DECLS

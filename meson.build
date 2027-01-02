@@ -1,5 +1,5 @@
 project('gnome-software', 'c',
-  version : '1.2.0',
+  version : '1.3.0',
   license : 'GPL-2.0-or-later',
   default_options : ['warning_level=2', 'c_std=c11'],
   meson_version : '>=1.6.0'
@@ -89,8 +89,8 @@ foreach arg: test_args
   endif
 endforeach
 
-# enable full RELRO where possible
-# FIXME: until https://github.com/mesonbuild/meson/issues/1140 is fixed
+# enable full RELRO where possible; Meson has no option for it, see
+# https://github.com/mesonbuild/meson/issues/13024
 global_link_args = []
 test_link_args = [
   '-Wl,-z,relro',
@@ -149,7 +149,7 @@ if get_option('packagekit')
 endif
 
 if get_option('fwupd')
-  fwupd = dependency('fwupd', version : '>= 1.6.2')
+  fwupd = dependency('fwupd', version : '>= 1.8.11')
 endif
 
 if get_option('flatpak')
@@ -216,6 +216,10 @@ common_test_env = [
   'GSETTINGS_SCHEMA_DIR=@0@/data/'.format(meson.project_build_root()),
   'GSETTINGS_BACKEND=memory',
 
+  # GVfs, which the first GFile of a test loads, connects to the session bus of
+  # the person running the tests.
+  'GIO_USE_VFS=local',
+
   # Make flatpak skip parental controls since it requires the system bus.
   # https://github.com/flatpak/flatpak/issues/2993
   'FLATPAK_SYSTEM_HELPER_ON_SESSION=1',
@@ -242,5 +246,8 @@ subdir('plugins')
 subdir('po')
 subdir('help')
 
-# FIXME: remove when https://github.com/mesonbuild/meson/issues/837 fixed
-meson.add_install_script('meson_post_install.sh')
+gnome.post_install(
+  glib_compile_schemas: true,
+  gtk_update_icon_cache: true,
+  update_desktop_database: true,
+)

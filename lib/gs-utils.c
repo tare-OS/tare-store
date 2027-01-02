@@ -103,6 +103,8 @@ gs_utils_get_file_age (GFile *file)
  * starts again from zero. Use it when a cached file was found to be still
  * valid. Failures are only logged.
  *
+ * This blocks: on the main thread, use gs_utils_touch_file_async().
+ *
  * Since: 52
  */
 void
@@ -119,6 +121,38 @@ gs_utils_touch_file (GFile *file)
 		g_autofree gchar *uri = g_file_get_uri (file);
 		g_debug ("Failed to update the age of %s: %s", uri, local_error->message);
 	}
+}
+
+static void
+touch_file_cb (GObject      *source_object,
+               GAsyncResult *result,
+               gpointer      user_data)
+{
+	GFile *file = G_FILE (source_object);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!g_file_set_attributes_finish (file, result, NULL, &local_error)) {
+		g_autofree gchar *uri = g_file_get_uri (file);
+		g_debug ("Failed to update the age of %s: %s", uri, local_error->message);
+	}
+}
+
+/**
+ * gs_utils_touch_file_async:
+ * @file: A #GFile
+ *
+ * The same as gs_utils_touch_file(), but doesn't wait for the disk. There is no
+ * way to know when it is done.
+ */
+void
+gs_utils_touch_file_async (GFile *file)
+{
+	g_autoptr(GFileInfo) info = g_file_info_new ();
+
+	g_file_info_set_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED,
+					  (guint64) g_get_real_time () / G_USEC_PER_SEC);
+	g_file_set_attributes_async (file, info, G_FILE_QUERY_INFO_NONE,
+				     G_PRIORITY_DEFAULT, NULL, touch_file_cb, NULL);
 }
 
 static gchar *
@@ -232,10 +266,14 @@ gs_utils_get_cache_filename (const gchar *kind,
 		if (!gs_utils_rmtree (cachedir, error))
 			return NULL;
 	}
+	/* another thread which asked for the same kind may have made it since */
 	if ((flags & GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY) &&
 	    !g_file_query_exists (cachedir_file, NULL) &&
-	    !g_file_make_directory_with_parents (cachedir_file, NULL, error))
+	    !g_file_make_directory_with_parents (cachedir_file, NULL, &local_error) &&
+	    !g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_EXISTS)) {
+		g_propagate_error (error, g_steal_pointer (&local_error));
 		return NULL;
+	}
 	g_ptr_array_add (candidates, g_build_filename (cachedir, basename, NULL));
 
 	/* common case: we only have one option */
@@ -1677,22 +1715,20 @@ get_app_kind_rank (GsApp *app)
 	switch (gs_app_get_kind (app)) {
 	case AS_COMPONENT_KIND_DESKTOP_APP:
 		return 2;
-	case AS_COMPONENT_KIND_WEB_APP:
-		return 3;
 	case AS_COMPONENT_KIND_RUNTIME:
-		return 4;
+		return 3;
 	case AS_COMPONENT_KIND_ADDON:
-		return 5;
+		return 4;
 	case AS_COMPONENT_KIND_CODEC:
 	case AS_COMPONENT_KIND_FONT:
-		return 6;
+		return 5;
 	case AS_COMPONENT_KIND_INPUT_METHOD:
-		return 7;
+		return 6;
 	default:
 		if (gs_app_get_special_kind (app) == GS_APP_SPECIAL_KIND_OS_UPDATE)
 			return 1;
 		else
-			return 8;
+			return 7;
 	}
 }
 
@@ -1733,8 +1769,8 @@ gs_utils_app_sort_kind (GsApp *app1, GsApp *app2)
  * @ver2: the second version string
  *
  * Compares @ver1 and @ver2, return value as `strcmp()`, that is, a number
- * below zero, when the @ver1 is before @ver2 zero, when @ver1 is the same
- * as @ver2, and a number above zero, when @ver1 is lower than @ver2.
+ * below zero, when @ver1 is lower than @ver2, zero, when @ver1 is the same
+ * as @ver2, and a number above zero, when @ver1 is higher than @ver2.
  *
  * Returns: a compare result of the two version string comparison
  *
@@ -1744,44 +1780,10 @@ gint
 gs_utils_compare_versions (const gchar *ver1,
 			   const gchar *ver2)
 {
-	int rc;
-
 	if (ver1 == NULL || ver2 == NULL)
 		return ver1 == ver2 ? 0 : ver1 == NULL ? -1 : 1;
 
-	/* compare with epoch */
-	rc = as_vercmp (ver1, ver2, AS_VERCMP_FLAG_NONE);
-	if (rc > 0) {
-		/* the version can sometimes end with a non-version string, common
-		   in both strings, which can confuse the comparison, thus try without
-		   the suffix, if such exists and is not a number. For example:
-		   "2:2.1-61.fc40" and "2:2.1-61.1.fc40" is reported as a downgrade,
-		   but without the common suffix ".fc40" it's correctly reported
-		   as an update.
-
-		   FIXME: Eventually this needs to be factored out into a plugin-specific
-		   implementation so we can use
-		   https://github.com/PackageKit/PackageKit/issues/826. */
-		size_t lenv1, lenv2;
-
-		lenv1 = strlen (ver1);
-		lenv2 = strlen (ver2);
-
-		for (size_t i = 0; i < lenv1 && i < lenv2; i++) {
-			if (ver1[lenv1 - i - 1] != ver2[lenv2 - i - 1] ||
-			    ver1[lenv1 - i - 1] == '.' ||
-			    ver1[lenv1 - i - 1] == '-') {
-				if (i > 0 && !g_ascii_isdigit (ver1[lenv1 - i])) {
-					g_autofree gchar *cut_v1 = g_strndup (ver1, lenv1 - i - 1);
-					g_autofree gchar *cut_v2 = g_strndup (ver2, lenv2 - i - 1);
-					rc = as_vercmp (cut_v1, cut_v2, AS_VERCMP_FLAG_NONE);
-				}
-				break;
-			}
-		}
-	}
-
-	return rc;
+	return as_vercmp (ver1, ver2, AS_VERCMP_FLAG_NONE);
 }
 
 /**

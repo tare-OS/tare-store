@@ -594,31 +594,6 @@
 
                             <child>
                               <object class="AdwClamp">
-                                <property name="visible" bind-source="label_webapp_warning" bind-property="visible" bind-flags="sync-create"/>
-                                <property name="maximum-size">860</property>
-                                <!-- ~⅔ of the maximum size. -->
-                                <property name="tightening-threshold">576</property>
-                                <property name="margin-start">12</property>
-                                <property name="margin-end">12</property>
-                                <child>
-                                  <object class="GtkLabel" id="label_webapp_warning">
-                                    <property name="visible">False</property>
-                                    <property name="halign">center</property>
-                                    <property name="hexpand">True</property>
-                                    <property name="valign">start</property>
-                                    <property name="xalign">0.0</property>
-                                    <property name="wrap">True</property>
-                                    <property name="label" translatable="yes">This app can only be used when there is an active internet connection.</property>
-                                    <style>
-                                      <class name="heading"/>
-                                    </style>
-                                  </object>
-                                </child>
-                              </object>
-                            </child>
-
-                            <child>
-                              <object class="AdwClamp">
                                 <property name="visible" bind-source="infobar_details_app_repo" bind-property="visible" bind-flags="sync-create"/>
                                 <property name="maximum-size">860</property>
                                 <!-- ~⅔ of the maximum size. -->
@@ -1222,7 +1197,6 @@
       <widget name="box_addons"/>
       <widget name="context_bar"/>
       <widget name="list_box_version_history"/>
-      <widget name="label_webapp_warning"/>
       <widget name="infobar_details_app_repo"/>
       <widget name="infobar_details_app_norepo"/>
       <widget name="infobar_details_package_baseos"/>

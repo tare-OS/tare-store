@@ -77,7 +77,6 @@ test_table (void)
 		  "provides=2:mp3" },
 		{ gs_app_query_new ("provides-files", files, NULL), "provides-files=%2Fusr%2Fbin%2Fgimp" },
 		{ gs_app_query_new ("component-kinds", kinds, NULL), "component-kinds=desktop-application,addon" },
-		{ gs_app_query_new ("is-langpack-for-locale", "de_DE", NULL), "is-langpack-for-locale=de_DE" },
 	};
 
 	for (gsize i = 0; i < G_N_ELEMENTS (table); i++) {

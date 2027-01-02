@@ -217,7 +217,6 @@ gs_app_notify_unavailable (GsApp     *app,
 	GsAppLicenseHint hint = GS_APP_LICENSE_FREE;
 	AdwDialog *dialog;
 	const gchar *license;
-	gboolean already_enabled = FALSE;	/* FIXME */
 	g_autofree gchar *origin_ui = NULL;
 	g_autofree gchar *origin_escaped = NULL;
 	g_autofree gchar *name_escaped = NULL;
@@ -253,19 +252,11 @@ gs_app_notify_unavailable (GsApp     *app,
 	 * found, as for the rest of the store. */
 	official = gs_app_has_quirk (app, GS_APP_QUIRK_PROVENANCE);
 
-	if (already_enabled) {
-		title = official ?
-			/* TRANSLATORS: window title */
-			_("Install Software?") :
-			/* TRANSLATORS: window title */
-			_("Install Third-Party Software?");
-	} else {
-		title = official ?
-			/* TRANSLATORS: window title */
-			_("Enable Software Repository?") :
-			/* TRANSLATORS: window title */
-			_("Enable Third-Party Software Repository?");
-	}
+	title = official ?
+		/* TRANSLATORS: window title */
+		_("Enable Software Repository?") :
+		/* TRANSLATORS: window title */
+		_("Enable Third-Party Software Repository?");
 
 	body = g_string_new ("");
 	origin_ui = gs_app_dup_origin_ui_with_host (app, TRUE);
@@ -298,12 +289,10 @@ gs_app_notify_unavailable (GsApp     *app,
 	}
 
 	/* tell the use what needs to be done */
-	if (!already_enabled) {
-		g_string_append (body, " ");
-		g_string_append (body,
-				_("This software repository must be "
-				  "enabled to continue installation."));
-	}
+	g_string_append (body, " ");
+	g_string_append (body,
+			 _("This software repository must be "
+			   "enabled to continue installation."));
 
 	/* be aware of patent clauses */
 	if (hint & GS_APP_LICENSE_PATENT_CONCERN) {
@@ -328,19 +317,85 @@ gs_app_notify_unavailable (GsApp     *app,
 	adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog),
 				       "cancel",  _("_Cancel"));
 
-	/* TRANSLATORS: this is button text to not ask about non-free content again */
-	if (0) adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog), "dont-warn-again",  _("Don’t _Warn Again"));
-	if (already_enabled) {
-		adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog),
-					       /* TRANSLATORS: button text */
-					       "install", _("_Install"));
+	adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog),
+				       /* TRANSLATORS: button text */
+				       "install", _("Enable and _Install"));
 
-	} else {
-		adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog),
-					       /* TRANSLATORS: button text */
-					       "install", _("Enable and _Install"));
+	adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
+
+	g_signal_connect (dialog, "response", response_func, user_data);
+	adw_dialog_present (dialog, parent);
+}
+
+/* Returns @url as text which cannot be taken for another address: without a
+ * user name, as in "https://flathub.org@example.org/", and with everything
+ * encoded which is not plain ASCII, such as a character which turns the order
+ * of the next ones around. */
+static gchar *
+dup_plain_url (const gchar *url)
+{
+	g_autoptr(GUri) uri = g_uri_parse (url, G_URI_FLAGS_ENCODED | G_URI_FLAGS_PARSE_RELAXED, NULL);
+
+	if (uri == NULL)
+		return g_strescape (url, NULL);
+	return g_uri_to_string_partial (uri, G_URI_HIDE_USERINFO);
+}
+
+/**
+ * gs_app_notify_new_repositories:
+ * @app: a #GsApp whose install adds repositories, which its metadata
+ *   `GnomeSoftware::NewRepositories` has the addresses of
+ * @parent: a widget of the window to ask in
+ * @response_func: (scope call): handler of the response, which is `install`
+ *   or `cancel`
+ * @user_data: data for @response_func
+ *
+ * Asks whether to add the repositories which the file @app is from brings. It
+ * shows their addresses and not their names, as a file can give any name to
+ * its repository.
+ */
+void
+gs_app_notify_new_repositories (GsApp     *app,
+                                GtkWidget *parent,
+                                GCallback  response_func,
+                                gpointer   user_data)
+{
+	GVariant *value = gs_app_get_metadata_variant (app, "GnomeSoftware::NewRepositories");
+	g_autofree const gchar **urls = g_variant_get_strv (value, NULL);
+	guint n_urls = g_strv_length ((gchar **) urls);
+	const gchar *name = gs_app_get_name (app);
+	g_autoptr(GString) body = g_string_new (NULL);
+	AdwDialog *dialog;
+
+	g_string_append_printf (body,
+				/* TRANSLATORS: the replacement is the name of an app.
+				 * The addresses of the repositories follow */
+				ngettext ("Installing %s also adds this software repository:",
+					  "Installing %s also adds these software repositories:",
+					  n_urls),
+				name != NULL ? name : gs_app_get_id (app));
+	/* an address may take several lines, so an empty one sets them apart */
+	for (guint i = 0; i < n_urls; i++) {
+		g_autofree gchar *url = dup_plain_url (urls[i]);
+		g_string_append_printf (body, "\n\n%s", url);
 	}
+	g_string_append (body, "\n\n");
+	g_string_append (body,
+			 _("A software repository provides updates, and can offer other apps. "
+			   "Only continue if you trust where it comes from."));
 
+	/* the body is plain text: the names and addresses are the file's */
+	dialog = adw_alert_dialog_new (ngettext ("Add Software Repository?",
+						 "Add Software Repositories?",
+						 n_urls),
+				       body->str);
+
+	adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
+					"cancel",  _("_Cancel"),
+					/* TRANSLATORS: button text: adds the software
+					 * repositories and installs the app */
+					"install", _("Add and _Install"),
+					NULL);
 	adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
 
 	g_signal_connect (dialog, "response", response_func, user_data);

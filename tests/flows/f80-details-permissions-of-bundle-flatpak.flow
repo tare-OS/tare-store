@@ -1,0 +1,22 @@
+# F80: the details page of an app which was installed from a Flatpak bundle,
+# with the real Flatpak plugin. The remote of such an app is disabled, so it
+# cannot tell whether the app reached its end of life. That failed the whole
+# refine, and the page never knew the permissions of the app: its safety tile
+# said "Provided by a third party".
+mark details
+remote --details=org.test.Chiron
+wait mode=details 20
+wait details.stack=ready 20
+wait jobs=0 20
+sleep 500
+quit
+
+[expect]
+eventually details.stack=ready&details.source~chiron-origin @details
+sequence details.safety @details (.* )?No permissions; Auditable code
+count toast == 0
+
+[flatpak]
+remote=only-runtime
+installed=org.test.Runtime
+bundle=chiron.flatpak

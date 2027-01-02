@@ -1,0 +1,38 @@
+# F89: without a network, the details page shows the screenshots which are
+# on the disk and leaves out the others, whose place would stay empty. It
+# has them from the first frame it is drawn in: looking for them in a thread
+# would draw it without them, and then move its text down.
+fake network off
+mark open
+details org.flows.SomeShots
+wait details.carousel.pages=2
+wait details.carousel.width=624
+sleep 500
+mark next
+click details.screenshot-next
+wait details.carousel.page=1
+wait details.carousel.width=624
+sleep 300
+mark none
+details org.flows.NoShots
+wait details.app.id=org.flows.NoShots
+wait details.stack=ready
+sleep 500
+quit
+
+[expect]
+never details.carousel.pages=3 @open
+never details.stack=ready&details.carousel.pages=0 @open
+never details.stack=ready&details.carousel.pages=1 @open
+eventually details.carousel.pages=0 @none
+never details.carousel.pages=1 @none
+
+[catalog]
+
+[app org.flows.SomeShots]
+name=SomeShots
+screenshots=data/ss-overview.png;data/not-there.png;data/ss-details.png
+
+[app org.flows.NoShots]
+name=NoShots
+screenshots=data/not-there.png

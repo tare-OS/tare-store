@@ -93,29 +93,6 @@ typedef enum {
 } GsAppSpecialKind;
 
 /**
- * GsAppKudo:
- * @GS_APP_KUDO_MY_LANGUAGE:		Localised in my language
- * @GS_APP_KUDO_RECENT_RELEASE:		Released recently
- * @GS_APP_KUDO_HAS_KEYWORDS:		Has at least 1 keyword
- * @GS_APP_KUDO_HAS_SCREENSHOTS:	Supplies screenshots
- * @GS_APP_KUDO_HI_DPI_ICON:		Installs a HiDPI icon
- * @GS_APP_KUDO_SANDBOXED:		Application is sandboxed
- * @GS_APP_KUDO_SANDBOXED_SECURE:	Application is sandboxed securely
- *
- * Any awards given to the application.
- **/
-typedef enum {
-	GS_APP_KUDO_MY_LANGUAGE			= 1 << 0,
-	GS_APP_KUDO_RECENT_RELEASE		= 1 << 1,
-	GS_APP_KUDO_HAS_KEYWORDS		= 1 << 7,
-	GS_APP_KUDO_HAS_SCREENSHOTS		= 1 << 9,
-	GS_APP_KUDO_HI_DPI_ICON			= 1 << 14,
-	GS_APP_KUDO_SANDBOXED			= 1 << 15,
-	GS_APP_KUDO_SANDBOXED_SECURE		= 1 << 16,
-	GS_APP_KUDO_LAST  /*< skip >*/
-} GsAppKudo;
-
-/**
  * GsAppQuirk:
  * @GS_APP_QUIRK_NONE:			No special attributes
  * @GS_APP_QUIRK_PROVENANCE:		Installed by OS vendor
@@ -123,20 +100,15 @@ typedef enum {
  * @GS_APP_QUIRK_LOCAL_HAS_REPOSITORY:	App is from a local file, but it contains repository information which allows it to be kept up-to-date (Since: 49)
  * @GS_APP_QUIRK_IS_WILDCARD:		Matches applications from any plugin
  * @GS_APP_QUIRK_NEEDS_REBOOT:		A reboot is required after the action
- * @GS_APP_QUIRK_NOT_REVIEWABLE:	The app is not reviewable
  * @GS_APP_QUIRK_NOT_LAUNCHABLE:	The app is not launchable (run-able)
  * @GS_APP_QUIRK_NEEDS_USER_ACTION:	The component requires some kind of user action
  * @GS_APP_QUIRK_IS_PROXY:		Is a proxy app that operates on other applications
  * @GS_APP_QUIRK_UNUSABLE_DURING_UPDATE:The device is unusable whilst the action is performed
  * @GS_APP_QUIRK_DEVELOPER_VERIFIED:	The app developer has been verified
- * @GS_APP_QUIRK_PARENTAL_FILTER:	The app has been filtered by parental controls, and should be hidden
  * @GS_APP_QUIRK_NEW_PERMISSIONS:	The update requires new permissions
- * @GS_APP_QUIRK_PARENTAL_NOT_LAUNCHABLE:	The app cannot be run by the current user due to parental controls, and should not be launchable
- * @GS_APP_QUIRK_HIDE_FROM_SEARCH:	The app should not be shown in search results
  * @GS_APP_QUIRK_HIDE_EVERYWHERE:	The app should not be shown anywhere (it’s blocklisted)
  * @GS_APP_QUIRK_DO_NOT_AUTO_UPDATE:	The app should not be automatically updated
  * @GS_APP_QUIRK_FROM_DEVELOPMENT_REPOSITORY: The app is from a development/beta repository (Since: 49)
- * @GS_APP_QUIRK_HARDWARE_MATCHED:	The app provides support for hardware attached to this system (Since: 52)
  * @GS_APP_QUIRK_SOURCE_VERIFIED:	The source the app comes from is signed by a key of the official repositories (Since: 52)
  *
  * The application attributes.
@@ -148,21 +120,19 @@ typedef enum {
 	GS_APP_QUIRK_LOCAL_HAS_REPOSITORY	= 1 << 2,	/* Since: 49 */
 	GS_APP_QUIRK_IS_WILDCARD	= 1 << 3,	/* Since: 3.32 */
 	GS_APP_QUIRK_NEEDS_REBOOT	= 1 << 4,	/* Since: 3.32 */
-	GS_APP_QUIRK_NOT_REVIEWABLE	= 1 << 5,	/* Since: 3.32 */
-	/* there’s a hole here where GS_APP_QUIRK_HAS_SHORTCUT used to be */
+	/* there are holes at 5 and 6, where GS_APP_QUIRK_NOT_REVIEWABLE and GS_APP_QUIRK_HAS_SHORTCUT used to be */
 	GS_APP_QUIRK_NOT_LAUNCHABLE	= 1 << 7,	/* Since: 3.32 */
 	GS_APP_QUIRK_NEEDS_USER_ACTION	= 1 << 8,	/* Since: 3.32 */
 	GS_APP_QUIRK_IS_PROXY 		= 1 << 9,	/* Since: 3.32 */
 	GS_APP_QUIRK_UNUSABLE_DURING_UPDATE	= 1 << 10,	/* Since: 44 */
 	GS_APP_QUIRK_DEVELOPER_VERIFIED	= 1 << 11,	/* Since: 3.32 */
-	GS_APP_QUIRK_PARENTAL_FILTER	= 1 << 12,	/* Since: 3.32 */
+	/* there are holes at 12 and 14, where the quirks of the parental controls used to be,
+	 * and at 15, where GS_APP_QUIRK_HIDE_FROM_SEARCH used to be */
 	GS_APP_QUIRK_NEW_PERMISSIONS	= 1 << 13,	/* Since: 3.32 */
-	GS_APP_QUIRK_PARENTAL_NOT_LAUNCHABLE	= 1 << 14,	/* Since: 3.32 */
-	GS_APP_QUIRK_HIDE_FROM_SEARCH	= 1 << 15,	/* Since: 3.32 */
 	GS_APP_QUIRK_HIDE_EVERYWHERE	= 1 << 16,	/* Since: 3.36 */
 	GS_APP_QUIRK_DO_NOT_AUTO_UPDATE	= 1 << 17,	/* Since: 3.36 */
 	GS_APP_QUIRK_FROM_DEVELOPMENT_REPOSITORY = 1 << 18,	/* Since: 49 */
-	GS_APP_QUIRK_HARDWARE_MATCHED   = 1 << 19,	/* Since: 52 */
+	/* there’s a hole here where GS_APP_QUIRK_HARDWARE_MATCHED used to be */
 	GS_APP_QUIRK_SOURCE_VERIFIED	= 1 << 20,	/* Since: 52 */
 	GS_APP_QUIRK_LAST  /*< skip >*/
 } GsAppQuirk;
@@ -450,13 +420,6 @@ void		 gs_app_set_install_date	(GsApp		*app,
 guint64		 gs_app_get_release_date	(GsApp		*app);
 void		 gs_app_set_release_date	(GsApp		*app,
 						 guint64	 release_date);
-void		 gs_app_add_kudo		(GsApp		*app,
-						 GsAppKudo	 kudo);
-void		 gs_app_remove_kudo		(GsApp		*app,
-						 GsAppKudo	 kudo);
-gboolean	 gs_app_has_kudo		(GsApp		*app,
-						 GsAppKudo	 kudo);
-guint		 gs_app_get_kudos_percentage	(GsApp		*app);
 void		 gs_app_set_match_value		(GsApp		*app,
 						 guint		 match_value);
 guint		 gs_app_get_match_value		(GsApp		*app);
@@ -503,6 +466,9 @@ void		 gs_app_set_relations		(GsApp		*app,
 gboolean	 gs_app_get_has_translations	(GsApp		*app);
 void		 gs_app_set_has_translations	(GsApp		*app,
 						 gboolean	 has_translations);
+gboolean	 gs_app_get_is_translated	(GsApp		*app);
+void		 gs_app_set_is_translated	(GsApp		*app,
+						 gboolean	 is_translated);
 gboolean	 gs_app_is_downloaded		(GsApp		*app);
 
 GsAppIconsState	 gs_app_get_icons_state		(GsApp		*app);

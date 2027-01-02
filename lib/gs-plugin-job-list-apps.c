@@ -218,8 +218,7 @@ filter_freely_licensed_apps (GsApp    *app,
 {
 	return (gs_app_get_kind (app) != AS_COMPONENT_KIND_GENERIC &&
 		gs_app_get_kind (app) != AS_COMPONENT_KIND_DESKTOP_APP &&
-		gs_app_get_kind (app) != AS_COMPONENT_KIND_CONSOLE_APP &&
-		gs_app_get_kind (app) != AS_COMPONENT_KIND_WEB_APP) ||
+		gs_app_get_kind (app) != AS_COMPONENT_KIND_CONSOLE_APP) ||
 	       gs_app_get_state (app) == GS_APP_STATE_INSTALLED ||
 	       gs_app_get_state (app) == GS_APP_STATE_UPDATABLE ||
 	       gs_app_get_state (app) == GS_APP_STATE_UPDATABLE_LIVE ||
@@ -452,9 +451,7 @@ filter_apps (GsPluginJobListApps *self,
 		/* Filtering for sources/repositories. */
 		gs_app_list_filter (list, filter_sources, self);
 	} else {
-		/* Standard filtering for apps.
-		 *
-		 * FIXME: It feels like this filter should be done in a different layer. */
+		/* Standard filtering for apps. */
 		gs_app_list_filter (list, filter_valid_apps, self);
 		gs_app_list_filter (list, app_filter_qt_for_gtk_and_compatible, plugin_loader);
 

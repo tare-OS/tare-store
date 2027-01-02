@@ -4,12 +4,13 @@
 # source nobody knows.
 #
 # - A deb whose catalogue names who makes the app is named after them, with
-#   the host of the source below, as a Flatpak remote is. On the button,
-#   where the name stands alone, the host follows it: the source chose the
-#   name, and could have chosen "Debian".
+#   the host of the source below, as a Flatpak remote is. The button has
+#   room for the name alone, and its tooltip has the host: the source chose
+#   the name, and could have chosen "Debian".
 # - A deb with no such name is named by its origin. When that is the host
-#   itself, the row has no second line to repeat it.
-# - A deb whose host is not known has no second line either.
+#   itself, the row has no second line to repeat it, and the button no
+#   tooltip.
+# - A deb whose host is not known has no second line and no tooltip either.
 # - A deb of Debian's is Debian's, whoever makes the app.
 mark named
 search Assistant
@@ -44,11 +45,15 @@ sleep 700
 quit
 
 [expect]
-sequence details.source_label @named Example Labs • downloads\.example\.org
+sequence details.source_label @named Example Labs
+sequence details.source_tooltip @named downloads\.example\.org
 sequence details.sources @named Example Labs\|downloads\.example\.org
 sequence details.sources @host packages\.example\.com
+sequence details.source_tooltip @host none
 sequence details.sources @bare tool_stable-stable-main
+sequence details.source_tooltip @bare none
 sequence details.sources @debian Debian\|deb\.debian\.org
+sequence details.source_tooltip @debian deb\.debian\.org
 
 [settings]
 official-repos=['debian-*']

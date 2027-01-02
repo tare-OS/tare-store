@@ -368,6 +368,98 @@ gs_utils_cache_func (void)
 	g_assert (g_str_has_suffix (fn2, "test/295099f59d12b3eb0b955325fcb699cd23792a89-baz"));
 }
 
+#define CACHE_THREADS 8
+
+typedef struct {
+	const gchar *kind;
+	gint *start;  /* (atomic) */
+	gchar *filename;  /* (owned) (nullable) */
+	GError *error;  /* (owned) (nullable) */
+} CacheThreadData;
+
+static gpointer
+cache_thread_cb (gpointer user_data)
+{
+	CacheThreadData *data = user_data;
+
+	/* ask together */
+	while (!g_atomic_int_get (data->start))
+		g_thread_yield ();
+
+	data->filename = gs_utils_get_cache_filename (data->kind,
+						      "file",
+						      GS_UTILS_CACHE_FLAG_WRITEABLE |
+						      GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
+						      &data->error);
+	return NULL;
+}
+
+/* The folder of a kind is made for the first caller which asks for it, and
+ * several ask at once: each screenshot of a page looks for its file in a
+ * thread of its own. None may fail as another made the folder meanwhile. */
+static void
+gs_utils_cache_threads_func (void)
+{
+	for (guint round = 0; round < 200; round++) {
+		g_autofree gchar *kind = g_strdup_printf ("test-threads-%u", round);
+		g_autofree gchar *folder = g_build_filename (g_get_user_cache_dir (), "gnome-software", kind, NULL);
+		CacheThreadData data[CACHE_THREADS] = { 0, };
+		GThread *threads[CACHE_THREADS];
+		gint start = 0;
+
+		for (guint i = 0; i < CACHE_THREADS; i++) {
+			data[i].kind = kind;
+			data[i].start = &start;
+			threads[i] = g_thread_new ("cache", cache_thread_cb, &data[i]);
+		}
+		g_atomic_int_set (&start, 1);
+
+		for (guint i = 0; i < CACHE_THREADS; i++) {
+			g_thread_join (threads[i]);
+			g_assert_no_error (data[i].error);
+			g_assert_nonnull (data[i].filename);
+			g_free (data[i].filename);
+		}
+
+		g_assert_cmpint (g_rmdir (folder), ==, 0);
+	}
+}
+
+static void
+gs_utils_touch_file_async_func (void)
+{
+	gint fd;
+	gint64 deadline;
+	g_autofree gchar *path = NULL;
+	g_autoptr(GFile) file = NULL;
+	g_autoptr(GFile) missing = g_file_new_for_path ("/nonexistent/gs-touch");
+	g_autoptr(GError) error = NULL;
+
+	fd = g_file_open_tmp ("gs-touch-XXXXXX", &path, &error);
+	g_assert_no_error (error);
+	g_assert_true (g_close (fd, &error));
+	g_assert_no_error (error);
+	file = g_file_new_for_path (path);
+
+	g_file_set_attribute_uint64 (file, G_FILE_ATTRIBUTE_TIME_MODIFIED,
+				     g_get_real_time () / G_USEC_PER_SEC - 3600,
+				     G_FILE_QUERY_INFO_NONE, NULL, &error);
+	g_assert_no_error (error);
+	g_assert_cmpuint (gs_utils_get_file_age (file), >=, 3600);
+
+	/* a file which is gone is no problem */
+	gs_utils_touch_file_async (missing);
+
+	gs_utils_touch_file_async (file);
+	deadline = g_get_monotonic_time () + 10 * G_USEC_PER_SEC;
+	while (gs_utils_get_file_age (file) >= 3600 && g_get_monotonic_time () < deadline)
+		g_main_context_iteration (NULL, FALSE);
+	g_assert_cmpuint (gs_utils_get_file_age (file), <, 3600);
+
+	gs_test_flush_main_context ();
+	g_assert_cmpint (g_unlink (path), ==, 0);
+}
+
 static void
 gs_utils_error_func (void)
 {
@@ -833,6 +925,8 @@ gs_app_func (void)
 	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "docker.com");
 	gs_app_set_origin_hostname (app, "file:///home/hughsie");
 	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "localhost");
+	gs_app_set_origin_hostname (app, NULL);
+	g_assert_null (gs_app_get_origin_hostname (app));
 
 	/* check setting the progress */
 	gs_app_set_progress (app, 42);
@@ -1375,6 +1469,56 @@ gs_utils_host_schema_overrides_func (void)
 	g_assert_no_error (error);
 }
 
+/* A warning and a critical say which they are: the flow tests find them on
+ * stderr by that, and so does who reads the output. */
+static void
+gs_debug_level_func (void)
+{
+	if (g_test_subprocess ()) {
+		/* neither is to end the process, as gs_test_init() has it */
+		g_log_set_always_fatal (G_LOG_FATAL_MASK);
+		g_log_set_fatal_mask (NULL, G_LOG_FATAL_MASK);
+		g_warning ("the first");
+		g_critical ("the second");
+		return;
+	}
+
+	g_test_trap_subprocess (NULL, 0, 0);
+	g_test_trap_assert_passed ();
+	g_test_trap_assert_stderr ("*WARNING: the first*CRITICAL: the second*");
+}
+
+static void
+gs_utils_compare_versions_func (void)
+{
+	/* each pair in the order dpkg gives it, the lower version first */
+	const struct {
+		const gchar *lower;
+		const gchar *higher;
+	} versions[] = {
+		{ "1.0-2", "1.0-3" },
+		{ "9:1.0-1", "10:0.1-1" },
+		{ "1.0~rc1-1", "1.0-1" },
+		{ "1.0-5", "1.0+dfsg-1" },
+		/* the same suffix on both */
+		{ "1.0-2+b1", "1.0-3+b1" },
+		{ "2.0-2~deb13u1", "2.0-3~deb13u1" },
+		{ "1.2+dfsg", "1.3+dfsg" },
+		{ "162.0~build1", "162.0.1~build1" },
+	};
+
+	for (gsize i = 0; i < G_N_ELEMENTS (versions); i++) {
+		g_test_message ("%s and %s", versions[i].lower, versions[i].higher);
+		g_assert_cmpint (gs_utils_compare_versions (versions[i].lower, versions[i].higher), <, 0);
+		g_assert_cmpint (gs_utils_compare_versions (versions[i].higher, versions[i].lower), >, 0);
+		g_assert_cmpint (gs_utils_compare_versions (versions[i].lower, versions[i].lower), ==, 0);
+	}
+
+	g_assert_cmpint (gs_utils_compare_versions (NULL, NULL), ==, 0);
+	g_assert_cmpint (gs_utils_compare_versions (NULL, "1.0"), <, 0);
+	g_assert_cmpint (gs_utils_compare_versions ("1.0", NULL), >, 0);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -1387,11 +1531,15 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/utils/estimate-average-rating-score", test_estimate_average_rating_score);
 	g_test_add_func ("/gnome-software/lib/utils{error}", gs_utils_error_func);
 	g_test_add_func ("/gnome-software/lib/utils{cache}", gs_utils_cache_func);
+	g_test_add_func ("/gnome-software/lib/utils/cache-threads", gs_utils_cache_threads_func);
+	g_test_add_func ("/gnome-software/lib/utils/touch-file-async", gs_utils_touch_file_async_func);
 	g_test_add_func ("/gnome-software/lib/utils{append-kv}", gs_utils_append_kv_func);
 	g_test_add_func ("/gnome-software/lib/utils{host-schema-overrides}", gs_utils_host_schema_overrides_func);
+	g_test_add_func ("/gnome-software/lib/debug/level", gs_debug_level_func);
 	g_test_add_func ("/gnome-software/lib/os-release", gs_os_release_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui", gs_app_origin_ui_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui/developer", gs_app_origin_ui_developer_func);
+	g_test_add_func ("/gnome-software/lib/utils{compare-versions}", gs_utils_compare_versions_func);
 	g_test_add_func ("/gnome-software/lib/app/origin-ui/with-host", gs_app_origin_ui_with_host_func);
 	g_test_add_func ("/gnome-software/lib/app", gs_app_func);
 	g_test_add_func ("/gnome-software/lib/app/progress-clamping", gs_app_progress_clamping_func);

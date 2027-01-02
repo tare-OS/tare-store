@@ -521,6 +521,7 @@ class Checker:
 
     def run(self, rules):
         xfail = None
+        self.stderr_expected = []
         self.check_run()
         self.check_cancel_has_job()
         self.check_button_area()
@@ -532,6 +533,9 @@ class Checker:
             name, args = words[0], words[1:]
             if name == 'xfail':
                 xfail = ' '.join(args)
+                continue
+            if name == 'stderr':
+                self.stderr_expected.append(re.compile(line.split(None, 1)[1]))
                 continue
             fn = getattr(self, 'rule_' + name.replace('-', '_'), None)
             if fn is None:
@@ -593,8 +597,10 @@ def main():
             checker.fail('replay: no result')
 
     # I4: no warning, critical or error on stderr, other than the ones the
-    # ignore file lists as noise of the test environment
-    unexpected = [l for l in stderr if is_problem(l) and not ignored(l, load_ignore(args.ignore))]
+    # ignore file lists as noise of the test environment and the ones the
+    # flow expects
+    accepted = load_ignore(args.ignore) + checker.stderr_expected
+    unexpected = [l for l in stderr if is_problem(l) and not ignored(l, accepted)]
     if unexpected:
         checker.fail('I4: %d warnings, criticals or errors on stderr, first: %s'
                      % (len(unexpected), unexpected[0]))

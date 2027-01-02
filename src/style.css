@@ -191,7 +191,6 @@ clamp.large .category-tile:not(.category-tile-iconless) {
 }
 
 .category-tile.category-work {
-	padding: 1px; /* FIXME: work around https://gitlab.gnome.org/GNOME/gtk/-/issues/4324 */
 	color: #1c71d8;
 	background-color:#fdf8d7;
 	background-image: linear-gradient(#deddda 1px, transparent 1px),
@@ -371,21 +370,17 @@ star-image > image.non-starred {
 	font-weight: bold;
 }
 
-/* The following style are taken from libhandy's AdwPreferencesPage style, which
- * implements the style for titled lists of lists.
- * FIXME: Drop these styles if the pages using it are ported to
- * AdwPreferencesPage or its successor in Libadwaita, if their clamp size can be
- * set as a property. */
+/* The following style is that of AdwPreferencesPage, for titled lists of lists.
+ * The pages using it have a scrolled window and a clamp of their own instead. */
 
 scrolledwindow.list-page > viewport > clamp > box {
 	margin: 24px 12px;
 	border-spacing: 24px;
 }
 
-/* The following style is taken from libhandy's AdwPreferencesGroup style, which
- * implements the style for titled and described sections with a list box.
- * FIXME: Drop this style if we use the successor of AdwPreferencesGroup in
- * Libadwaita when porting to GTK 4. */
+/* The following style is that of AdwPreferencesGroup, for titled and described
+ * sections with a list box. The sections of the Updates page are boxes of their
+ * own, and this sets their description and their list apart from the title. */
 
 .section > label:not(:first-child) { margin-top: 6px; }
 
@@ -519,12 +514,9 @@ window.narrow .app-developer {
 	font-feature-settings: "tnum";
 }
 
-/* FIXME: These are needed in the updates page until we can use AdwStatusPage
- * again. See the note in gs-updates-page.ui. */
-scrolledwindow.fake-adw-status-page > viewport > box { margin: 36px 12px; }
-scrolledwindow.fake-adw-status-page > viewport > box > clamp:not(:last-child) > box { margin-bottom: 36px; }
-scrolledwindow.fake-adw-status-page > viewport > box > clamp > box > .icon:not(:last-child) { margin-bottom: 36px; }
-scrolledwindow.fake-adw-status-page > viewport > box > clamp > box > .title:not(:last-child) { margin-bottom: 12px; }
+/* The picture of the updates page: larger than an icon */
+statuspage.up-to-date .icon { -gtk-icon-size: 300px; }
+window.narrow statuspage.up-to-date .icon { -gtk-icon-size: 280px; }
 
 statuspage.icon-dropshadow image.icon {
 	/* This copies the style of .icon-dropshadow from Adwaita. */
@@ -684,7 +676,6 @@ spinner.fade-in:checked {
   }
 
   .category-tile.category-work {
-    padding: 1px; /* FIXME: work around https://gitlab.gnome.org/GNOME/gtk/-/issues/4324 */
     color: #1c71d8;
     background-color:#ECDDA8;
     background-image: linear-gradient(#C2C1BE 1px, transparent 1px),

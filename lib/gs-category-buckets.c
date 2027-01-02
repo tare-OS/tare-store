@@ -60,8 +60,8 @@ merge_if_small (GPtrArray *from,
  *
  * Splits the apps of a category into the sections of its page, in the
  * order each section shows them: every app goes into exactly one. The
- * recently updated apps are the newest first, the others by name. Sections
- * which would show too few apps are merged into the other apps.
+ * recently updated apps are the newest first, the others by name. If too
+ * few are recently updated, they are among the others.
  */
 void
 gs_category_buckets (const GsCategoryEntry *entries,
@@ -70,7 +70,6 @@ gs_category_buckets (const GsCategoryEntry *entries,
 		     GPtrArray             *buckets[GS_CATEGORY_BUCKET_LAST])
 {
 	GPtrArray *recent = buckets[GS_CATEGORY_BUCKET_RECENT];
-	GPtrArray *web = buckets[GS_CATEGORY_BUCKET_WEB];
 	GPtrArray *other = buckets[GS_CATEGORY_BUCKET_OTHER];
 	guint64 recent_cutoff = (now > RECENT_SECS) ? now - RECENT_SECS : 0;
 
@@ -82,13 +81,9 @@ gs_category_buckets (const GsCategoryEntry *entries,
 
 		if (entry->release_date > recent_cutoff)
 			g_ptr_array_add (recent, (gpointer) entry);
-		else if (entry->web_app)
-			g_ptr_array_add (web, (gpointer) entry);
 		else
 			g_ptr_array_add (other, (gpointer) entry);
 	}
-
-	merge_if_small (web, other, GS_CATEGORY_MIN_SECTION_APPS);
 
 	/* the recently updated section needs many, and shows the newest */
 	merge_if_small (recent, other, GS_CATEGORY_MIN_RECENT_APPS);
@@ -98,6 +93,5 @@ gs_category_buckets (const GsCategoryEntry *entries,
 	if (recent->len > GS_CATEGORY_MAX_RECENT_APPS)
 		g_ptr_array_set_size (recent, GS_CATEGORY_MAX_RECENT_APPS);
 
-	g_ptr_array_sort (web, compare_by_name);
 	g_ptr_array_sort (other, compare_by_name);
 }

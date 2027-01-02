@@ -50,9 +50,11 @@
   <file preprocess="xml-stripblanks">gs-utils-error-dialog-simple.ui</file>
   <file preprocess="xml-stripblanks">org.freedesktop.PackageKit.xml</file>
   <file>style.css</file>
-  <file preprocess="xml-stripblanks" alias="up-to-date.svg">../data/assets/up-to-date.svg</file>
   <!-- We need to ship an icon for apps in the dummy plugin to use; choose an icon we’re already shipping, to not increase the size of the compiled gresource -->
   <file preprocess="xml-stripblanks" alias="icons/scalable/apps/org.gnome.Software.Dummy.svg">../data/icons/org.gnome.Software.Generic.svg</file>
+  <!-- No icon has a radial gradient: the first time GTK draws one, the driver
+       compiles shaders for it, which holds the main thread for 0.7 s or so.
+       Linear gradients take their place; make check looks for radial ones. -->
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Create.svg">../data/icons/org.gnome.Software.Create.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Develop.svg">../data/icons/org.gnome.Software.Develop.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Generic.svg">../data/icons/org.gnome.Software.Generic.svg</file>
@@ -60,6 +62,11 @@
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Play.svg">../data/icons/org.gnome.Software.Play.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Socialize.svg">../data/icons/org.gnome.Software.Socialize.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Work.svg">../data/icons/org.gnome.Software.Work.svg</file>
+  <!-- Drawn from up-to-date.svg beforehand: the first time GTK draws its
+       gradients, the driver compiles shaders for them, which holds the main
+       thread for half a second. At 600 px, twice the size it is shown at:
+       rsvg-convert -w 600 -h 600 up-to-date.svg -o up-to-date.png -->
+  <file alias="icons/scalable/status/org.gnome.Software.UpToDate.png">../data/assets/up-to-date.png</file>
   <!-- Shipped symbolic icon assets -->
   <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-remove-symbolic.svg">../data/icons/symbolic/app-remove-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/actions/contact-symbolic.svg">../data/icons/symbolic/contact-symbolic.svg</file>
@@ -104,7 +111,6 @@
   <file preprocess="xml-stripblanks" alias="icons/scalable/emblems/violence-symbolic.svg">../data/icons/symbolic/ratings/violence-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/mimetypes/package-flatpak-symbolic.svg">../data/icons/symbolic/package-flatpak-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/mimetypes/package-generic-symbolic.svg">../data/icons/symbolic/package-generic-symbolic.svg</file>
-  <file preprocess="xml-stripblanks" alias="icons/scalable/mimetypes/package-snap-symbolic.svg">../data/icons/symbolic/package-snap-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/app-beta-software-symbolic.svg">../data/icons/symbolic/app-beta-software-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/app-info-loading-symbolic.svg">../data/icons/symbolic/app-info-loading-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/app-installed-symbolic.svg">../data/icons/symbolic/app-installed-symbolic.svg</file>
@@ -133,6 +139,5 @@
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/proprietary-code-symbolic.svg">../data/icons/symbolic/proprietary-code-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/software-license-symbolic.svg">../data/icons/symbolic/software-license-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/status/starred-symbolic.svg">../data/icons/symbolic/starred-symbolic.svg</file>
-  <file preprocess="xml-stripblanks" alias="icons/scalable/status/warning-outline-symbolic.svg">../data/icons/symbolic/warning-outline-symbolic.svg</file>
  </gresource>
 </gresources>

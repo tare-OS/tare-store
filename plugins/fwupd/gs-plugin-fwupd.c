@@ -41,7 +41,9 @@ struct _GsPluginFwupd {
 	GsPlugin		 parent;
 
 	FwupdClient		*client;
-	GsApp			*app_current;
+	FwupdClient		*download_client; /* (owned); connected at the first download, see gs_plugin_fwupd_connect_download_client_async() */
+	GHashTable		*installing_apps; /* (owned) (element-type utf8 GsApp); apps being installed, by the device ID the install was asked for */
+	GsApp			*app_current; /* (nullable) (owned); the one of @installing_apps which the progress of @client is about */
 	GsApp			*cached_origin;
 	GHashTable		*cached_sources; /* (nullable) (owned) (element-type utf8 GsApp); sources by id, each value is weak reffed */
 };
@@ -123,10 +125,22 @@ gs_plugin_fwupd_error_convert (GError **perror)
 	error->domain = GS_PLUGIN_ERROR;
 }
 
+/* Converts the error of an update. When fwupd needs something from the user
+ * first, its message says only what, so say what it is about. */
+static void
+gs_plugin_fwupd_update_error_convert (GError **perror)
+{
+	if (g_error_matches (*perror, FWUPD_ERROR, FWUPD_ERROR_NEEDS_USER_ACTION))
+		g_prefix_error_literal (perror, _("Firmware update could not be applied: "));
+	gs_plugin_fwupd_error_convert (perror);
+}
+
 static void
 gs_plugin_fwupd_init (GsPluginFwupd *self)
 {
 	self->client = fwupd_client_new ();
+	self->download_client = fwupd_client_new ();
+	self->installing_apps = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
 }
 
 static void
@@ -134,7 +148,10 @@ gs_plugin_fwupd_dispose (GObject *object)
 {
 	GsPluginFwupd *self = GS_PLUGIN_FWUPD (object);
 
+	g_clear_object (&self->app_current);
+	g_clear_pointer (&self->installing_apps, g_hash_table_unref);
 	g_clear_object (&self->cached_origin);
+	g_clear_object (&self->download_client);
 	g_clear_object (&self->client);
 
 	if (self->cached_sources != NULL) {
@@ -161,6 +178,23 @@ gs_plugin_fwupd_adopt_app (GsPlugin *plugin,
 		gs_app_set_management_plugin (app, plugin);
 }
 
+/* The mark which gs_plugin_fwupd_device_changed_cb() waits for says which app
+ * the progress is about, but a single install must not depend on it. With more
+ * than one, and no mark, keep the app there is rather than guess. */
+static void
+gs_plugin_fwupd_ensure_app_current (GsPluginFwupd *self)
+{
+	GHashTableIter iter;
+	gpointer app;
+
+	if (g_hash_table_size (self->installing_apps) != 1)
+		return;
+
+	g_hash_table_iter_init (&iter, self->installing_apps);
+	if (g_hash_table_iter_next (&iter, NULL, &app))
+		g_set_object (&self->app_current, GS_APP (app));
+}
+
 static void
 gs_plugin_fwupd_changed_cb (FwupdClient *client, GsPlugin *plugin)
 {
@@ -171,6 +205,22 @@ gs_plugin_fwupd_device_changed_cb (FwupdClient *client,
 				   FwupdDevice *dev,
 				   GsPlugin *plugin)
 {
+	GsPluginFwupd *self = GS_PLUGIN_FWUPD (plugin);
+
+	/* Several installs can be waiting in fwupd, which does one at a time.
+	 * The percentage and status of the client don't say which one they are
+	 * about, but fwupd marks the device before it starts on it. The
+	 * percentage of the device itself is no use here: fwupd doesn't emit
+	 * this signal when that changes. */
+	if (fwupd_device_has_problem (dev, FWUPD_DEVICE_PROBLEM_UPDATE_IN_PROGRESS)) {
+		GsApp *app = g_hash_table_lookup (self->installing_apps, fwupd_device_get_id (dev));
+
+		if (app == NULL)
+			app = g_hash_table_lookup (self->installing_apps, FWUPD_DEVICE_ID_ANY);
+		if (app != NULL)
+			g_set_object (&self->app_current, app);
+	}
+
 	/* limit number of UI refreshes */
 	if (!fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_SUPPORTED)) {
 		g_debug ("%s changed (not supported) so ignoring",
@@ -228,9 +278,6 @@ gs_plugin_fwupd_notify_status_cb (GObject    *object,
 	case FWUPD_STATUS_DEVICE_WRITE:
 	case FWUPD_STATUS_DEVICE_VERIFY:
 		gs_app_set_state (self->app_current, GS_APP_STATE_INSTALLING);
-		break;
-	case FWUPD_STATUS_IDLE:
-		g_clear_object (&self->app_current);
 		break;
 	default:
 		break;
@@ -293,9 +340,7 @@ setup_connect_cb (GObject      *source_object,
 
 	/* send our implemented feature set */
 	fwupd_client_set_feature_flags_async (self->client,
-#if FWUPD_CHECK_VERSION(1, 8, 1)
 					      FWUPD_FEATURE_FLAG_SHOW_PROBLEMS |
-#endif
 					      FWUPD_FEATURE_FLAG_REQUESTS |
 					      FWUPD_FEATURE_FLAG_UPDATE_ACTION |
 					      FWUPD_FEATURE_FLAG_DETACH_ACTION,
@@ -1013,6 +1058,57 @@ remote_cache_is_expired (FwupdRemote *remote,
 	return TRUE;
 }
 
+static void connect_download_client_cb (GObject      *source_object,
+                                        GAsyncResult *result,
+                                        gpointer      user_data);
+
+/* Connects the client for downloads, if it isn't yet. Firmware and metadata are
+ * downloaded with another client than the one for the installs. A client writes
+ * the progress of its downloads to the same properties as the progress it gets
+ * from the daemon, and fwupd may be updating the device of an app in the
+ * meantime. */
+static void
+gs_plugin_fwupd_connect_download_client_async (GsPluginFwupd       *self,
+                                               GCancellable        *cancellable,
+                                               GAsyncReadyCallback  callback,
+                                               gpointer             user_data)
+{
+	g_autoptr(GTask) task = NULL;
+
+	task = g_task_new (self, cancellable, callback, user_data);
+	g_task_set_source_tag (task, gs_plugin_fwupd_connect_download_client_async);
+
+	fwupd_client_connect_async (self->download_client, cancellable,
+				    connect_download_client_cb,
+				    g_steal_pointer (&task));
+}
+
+static void
+connect_download_client_cb (GObject      *source_object,
+                            GAsyncResult *result,
+                            gpointer      user_data)
+{
+	FwupdClient *client = FWUPD_CLIENT (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!fwupd_client_connect_finish (client, result, &local_error)) {
+		g_task_return_error (task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	fwupd_client_set_user_agent_for_package (client, PACKAGE_NAME, PACKAGE_VERSION);
+	g_task_return_boolean (task, TRUE);
+}
+
+static gboolean
+gs_plugin_fwupd_connect_download_client_finish (GsPluginFwupd  *self,
+                                                GAsyncResult   *result,
+                                                GError        **error)
+{
+	return g_task_propagate_boolean (G_TASK (result), error);
+}
+
 typedef struct {
 	/* Input data. */
 	guint64 cache_age_secs;
@@ -1031,6 +1127,9 @@ refresh_metadata_data_free (RefreshMetadataData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (RefreshMetadataData, refresh_metadata_data_free)
 
+static void refresh_connect_cb (GObject      *source_object,
+                                GAsyncResult *result,
+                                gpointer      user_data);
 static void get_remotes_cb (GObject      *source_object,
                             GAsyncResult *result,
                             gpointer      user_data);
@@ -1060,8 +1159,27 @@ gs_plugin_fwupd_refresh_metadata_async (GsPlugin                     *plugin,
 	data->cache_age_secs = cache_age_secs;
 	g_task_set_task_data (task, g_steal_pointer (&data), (GDestroyNotify) refresh_metadata_data_free);
 
+	gs_plugin_fwupd_connect_download_client_async (self, cancellable, refresh_connect_cb, g_steal_pointer (&task));
+}
+
+static void
+refresh_connect_cb (GObject      *source_object,
+                    GAsyncResult *result,
+                    gpointer      user_data)
+{
+	GsPluginFwupd *self = GS_PLUGIN_FWUPD (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!gs_plugin_fwupd_connect_download_client_finish (self, result, &local_error)) {
+		gs_plugin_fwupd_error_convert (&local_error);
+		g_task_return_error (task, g_steal_pointer (&local_error));
+		return;
+	}
+
 	/* get the list of enabled remotes */
-	fwupd_client_get_remotes_async (self->client, cancellable, get_remotes_cb, g_steal_pointer (&task));
+	fwupd_client_get_remotes_async (self->download_client, cancellable, get_remotes_cb, g_steal_pointer (&task));
 }
 
 static void
@@ -1191,6 +1309,9 @@ download_data_free (DownloadData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (DownloadData, download_data_free)
 
+static void download_connect_cb (GObject      *source_object,
+                                 GAsyncResult *result,
+                                 gpointer      user_data);
 static void download_download_cb (GObject      *source_object,
                                   GAsyncResult *result,
                                   gpointer      user_data);
@@ -1242,9 +1363,32 @@ gs_plugin_fwupd_download_async (GsPluginFwupd       *self,
 
 	gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
 
+	gs_plugin_fwupd_connect_download_client_async (self, cancellable,
+						       download_connect_cb,
+						       g_steal_pointer (&task));
+}
+
+static void
+download_connect_cb (GObject      *source_object,
+                     GAsyncResult *result,
+                     gpointer      user_data)
+{
+	GsPluginFwupd *self = GS_PLUGIN_FWUPD (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	DownloadData *data = g_task_get_task_data (task);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!gs_plugin_fwupd_connect_download_client_finish (self, result, &local_error)) {
+		gs_app_set_state_recover (data->app);
+		gs_plugin_fwupd_error_convert (&local_error);
+		g_task_return_error (task, g_steal_pointer (&local_error));
+		return;
+	}
+
 	/* Download the firmware contents. */
-	fwupd_client_download_bytes_async (self->client,
-					   gs_fwupd_app_get_update_uri (app),
+	fwupd_client_download_bytes_async (self->download_client,
+					   gs_fwupd_app_get_update_uri (data->app),
 					   FWUPD_CLIENT_DOWNLOAD_FLAG_NONE,
 					   cancellable,
 					   download_download_cb,
@@ -1266,6 +1410,11 @@ download_download_cb (GObject      *source_object,
 	bytes = fwupd_client_download_bytes_finish (client, result, &local_error);
 	if (bytes == NULL) {
 		gs_app_set_state_recover (data->app);
+		/* fwupd has no error for this, and says that the file is invalid */
+		if (local_error->domain == FWUPD_ERROR) {
+			local_error->domain = GS_PLUGIN_ERROR;
+			local_error->code = GS_PLUGIN_ERROR_DOWNLOAD_FAILED;
+		}
 		gs_plugin_fwupd_error_convert (&local_error);
 		g_task_return_error (task, g_steal_pointer (&local_error));
 		return;
@@ -1399,14 +1548,9 @@ gs_plugin_fwupd_install_async (GsPluginFwupd                      *self,
 	g_signal_connect (self->client, "device-request", G_CALLBACK (install_device_request_cb), task);
 
 	/* Store the app pointer for getting status and progress updates from
-	 * the daemon.
-	 *
-	 * FIXME: This only supports one operation in parallel, so progress
-	 * reporting with gs_app_set_progress() will get a little confused if
-	 * there are multiple firmware updates being applied. We need more API
-	 * from libfwupd to improve on this; see
-	 * https://github.com/fwupd/fwupd/issues/5522. */
-	g_set_object (&self->app_current, app);
+	 * the daemon, see gs_plugin_fwupd_device_changed_cb(). */
+	g_hash_table_insert (self->installing_apps, g_strdup (data->device_id), g_object_ref (app));
+	gs_plugin_fwupd_ensure_app_current (self);
 
 	gs_app_set_state (app, GS_APP_STATE_INSTALLING);
 
@@ -1472,12 +1616,19 @@ install_install_cb (GObject      *source_object,
 	/* no longer handling requests */
 	g_signal_handlers_disconnect_by_func (client, G_CALLBACK (install_device_request_cb), task);
 
+	/* nor progress; fwupd may already be updating the device of another app */
+	if (g_hash_table_lookup (self->installing_apps, data->device_id) == data->app)
+		g_hash_table_remove (self->installing_apps, data->device_id);
+	if (self->app_current == data->app)
+		g_clear_object (&self->app_current);
+	gs_plugin_fwupd_ensure_app_current (self);
+
 	if (!fwupd_client_install_finish (client, result, &local_error)) {
 		g_autoptr(GsPluginEvent) event = NULL;
 
 		/* show the user this failed */
-		gs_plugin_fwupd_error_convert (&local_error);
-		event = gs_plugin_event_new ("app", self->app_current,
+		gs_plugin_fwupd_update_error_convert (&local_error);
+		event = gs_plugin_event_new ("app", data->app,
 					     "error", local_error,
 					     NULL);
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_WARNING);
@@ -1713,6 +1864,9 @@ static void install_or_update_app_unlock_cb (GObject      *source_object,
 static void install_or_update_app_install_cb (GObject      *source_object,
                                               GAsyncResult *result,
                                               gpointer      user_data);
+static void fail_install_or_update_apps_op (GTask  *task,
+                                            GsApp  *app,
+                                            GError *error);
 static void finish_install_or_update_apps_op (GTask  *task,
                                               GError *error);
 
@@ -1805,7 +1959,7 @@ install_or_update_app_download_cb (GObject      *source_object,
 
 	if (result != NULL &&
 	    !gs_plugin_fwupd_download_finish (self, result, &local_error)) {
-		finish_install_or_update_apps_op (task, g_steal_pointer (&local_error));
+		fail_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
 		return;
 	}
 
@@ -1816,9 +1970,10 @@ install_or_update_app_download_cb (GObject      *source_object,
 			const gchar *device_id = gs_fwupd_app_get_device_id (app_data->app);
 
 			if (device_id == NULL) {
-				finish_install_or_update_apps_op (task, g_error_new (GS_PLUGIN_ERROR,
-										     GS_PLUGIN_ERROR_INVALID_FORMAT,
-										     "not enough data for fwupd unlock"));
+				fail_install_or_update_apps_op (task, app_data->app,
+								g_error_new (GS_PLUGIN_ERROR,
+									     GS_PLUGIN_ERROR_INVALID_FORMAT,
+									     "not enough data for fwupd unlock"));
 				return;
 			}
 
@@ -1853,8 +2008,8 @@ install_or_update_app_unlock_cb (GObject      *source_object,
 
 	if (result != NULL &&
 	    !fwupd_client_unlock_finish (client, result, &local_error)) {
-		gs_plugin_fwupd_error_convert (&local_error);
-		finish_install_or_update_apps_op (task, g_steal_pointer (&local_error));
+		gs_plugin_fwupd_update_error_convert (&local_error);
+		fail_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
 		return;
 	}
 
@@ -1899,38 +2054,44 @@ install_or_update_app_install_cb (GObject      *source_object,
 	finish_install_or_update_apps_op (task, NULL);
 }
 
-/* @error is (transfer full) if non-%NULL */
+/* Ends the operation of @app, whose download or unlock failed, and shows the
+ * user this: the job can’t, as it doesn’t know which errors are understandable
+ * by users. gs_plugin_fwupd_install_async() shows its own. @error is
+ * (transfer full). */
 static void
-finish_install_or_update_apps_op (GTask  *task,
-                                  GError *error)
+fail_install_or_update_apps_op (GTask  *task,
+                                GsApp  *app,
+                                GError *error)
 {
 	GsPluginFwupd *self = g_task_get_source_object (task);
 	InstallOrUpdateAppsData *data = g_task_get_task_data (task);
 	gboolean interactive = is_install_or_update_install_flag_set (data->install_flags, GS_PLUGIN_INSTALL_APPS_FLAGS_INTERACTIVE) ||
 	                       is_install_or_update_update_flag_set (data->update_flags, GS_PLUGIN_UPDATE_APPS_FLAGS_INTERACTIVE);
-	g_autoptr(GError) error_owned = g_steal_pointer (&error);
 
-	/* Report certain errors to the user directly. Any errors which we
-	 * return from the `update_apps_async()` vfunc are logged but not
-	 * displayed in the UI as the #GsPluginJobUpdateApps code can’t know
-	 * which errors are understandable by users and which aren’t. */
-	if (g_error_matches (error_owned, FWUPD_ERROR, FWUPD_ERROR_NEEDS_USER_ACTION)) {
-		g_autoptr(GError) event_error = NULL;
+	if (data->event_callback != NULL &&
+	    !g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) &&
+	    !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
 		g_autoptr(GsPluginEvent) event = NULL;
 
-		event_error = g_error_copy (error_owned);
-		g_prefix_error_literal (&event_error, _("Firmware update could not be applied: "));
-		gs_plugin_fwupd_error_convert (&event_error);
-
-		event = gs_plugin_event_new ("app", self->app_current,
-					     "error", event_error,
+		event = gs_plugin_event_new ("app", app,
+					     "error", error,
 					     NULL);
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_WARNING);
 		if (interactive)
 			gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_INTERACTIVE);
-		if (data->event_callback != NULL)
-			data->event_callback (GS_PLUGIN (self), event, data->event_user_data);
+		data->event_callback (GS_PLUGIN (self), event, data->event_user_data);
 	}
+
+	finish_install_or_update_apps_op (task, error);
+}
+
+/* @error is (transfer full) if non-%NULL */
+static void
+finish_install_or_update_apps_op (GTask  *task,
+                                  GError *error)
+{
+	InstallOrUpdateAppsData *data = g_task_get_task_data (task);
+	g_autoptr(GError) error_owned = g_steal_pointer (&error);
 
 	if (error_owned != NULL && data->saved_error == NULL)
 		data->saved_error = g_steal_pointer (&error_owned);
@@ -2149,19 +2310,19 @@ gs_plugin_fwupd_enable_repository_get_remotes_ready_cb (GObject      *source_obj
 			is_enabled = fwupd_remote_get_enabled (remote);
 			#endif
 			if (is_enabled &&
-			    fwupd_remote_get_kind (remote) != FWUPD_REMOTE_KIND_LOCAL &&
-			    !remote_cache_is_expired (remote, cache_age)) {
+			    fwupd_remote_get_kind (remote) == FWUPD_REMOTE_KIND_DOWNLOAD &&
+			    remote_cache_is_expired (remote, cache_age)) {
 				GCancellable *cancellable = g_task_get_cancellable (task);
 				#if FWUPD_CHECK_VERSION(2, 0, 0)
-				fwupd_client_refresh_remote_async (self->client, remote, FWUPD_CLIENT_DOWNLOAD_FLAG_NONE, cancellable,
+				fwupd_client_refresh_remote_async (self->download_client, remote, FWUPD_CLIENT_DOWNLOAD_FLAG_NONE, cancellable,
 								   gs_plugin_fwupd_enable_repository_remote_refresh_ready_cb,
 								   g_steal_pointer (&task));
 				#elif FWUPD_CHECK_VERSION(1, 9, 4)
-				fwupd_client_refresh_remote2_async (self->client, remote, FWUPD_CLIENT_DOWNLOAD_FLAG_NONE, cancellable,
+				fwupd_client_refresh_remote2_async (self->download_client, remote, FWUPD_CLIENT_DOWNLOAD_FLAG_NONE, cancellable,
 								    gs_plugin_fwupd_enable_repository_remote_refresh_ready_cb,
 								    g_steal_pointer (&task));
 				#else
-				fwupd_client_refresh_remote_async (self->client, remote, cancellable,
+				fwupd_client_refresh_remote_async (self->download_client, remote, cancellable,
 								   gs_plugin_fwupd_enable_repository_remote_refresh_ready_cb,
 								   g_steal_pointer (&task));
 				#endif
@@ -2172,6 +2333,29 @@ gs_plugin_fwupd_enable_repository_get_remotes_ready_cb (GObject      *source_obj
 	}
 
 	g_task_return_boolean (task, TRUE);
+}
+
+static void
+gs_plugin_fwupd_enable_repository_connect_ready_cb (GObject      *source_object,
+						    GAsyncResult *result,
+						    gpointer      user_data)
+{
+	g_autoptr(GTask) task = user_data;
+	g_autoptr(GError) local_error = NULL;
+	GsPluginFwupd *self = GS_PLUGIN_FWUPD (source_object);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+
+	if (!gs_plugin_fwupd_connect_download_client_finish (self, result, &local_error)) {
+		g_debug ("Failed to connect to refresh remote after enable: %s", local_error->message);
+		/* Silently ignore refresh errors */
+		g_task_return_boolean (task, TRUE);
+		return;
+	}
+
+	fwupd_client_get_remotes_async (self->download_client,
+					cancellable,
+					gs_plugin_fwupd_enable_repository_get_remotes_ready_cb,
+					g_steal_pointer (&task));
 }
 
 static void
@@ -2191,10 +2375,9 @@ gs_plugin_fwupd_enable_repository_ready_cb (GObject	 *source_object,
 
 	/* This can fail silently, it's only to update necessary caches, to provide
 	 * up-to-date information after the successful repository enable/install. */
-	fwupd_client_get_remotes_async (self->client,
-					cancellable,
-					gs_plugin_fwupd_enable_repository_get_remotes_ready_cb,
-					g_steal_pointer (&task));
+	gs_plugin_fwupd_connect_download_client_async (self, cancellable,
+						       gs_plugin_fwupd_enable_repository_connect_ready_cb,
+						       g_steal_pointer (&task));
 }
 
 static void

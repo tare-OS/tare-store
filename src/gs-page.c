@@ -354,13 +354,8 @@ gs_page_notify_unavailable_response_cb (AdwAlertDialog *dialog,
 	g_autoptr(GsPluginJob) plugin_job = NULL;
 	g_autoptr(GsAppList) list = NULL;
 
-	if (g_strcmp0 (response, "dont-warn-again") == 0) {
-		g_autoptr(GSettings) settings = g_settings_new ("org.gnome.software");
-		g_settings_set_boolean (settings, "prompt-for-nonfree", FALSE);
-	}
-
 	/* not agreed */
-	if (response != NULL && g_strcmp0 (response, "install") != 0 && g_strcmp0 (response, "dont-warn-again") != 0) {
+	if (response != NULL && g_strcmp0 (response, "install") != 0) {
 		g_autoptr(GError) error_local = NULL;
 		g_set_error_literal (&error_local, G_IO_ERROR, G_IO_ERROR_CANCELLED, _("User declined installation"));
 		gs_application_emit_install_resources_done (GS_APPLICATION (g_application_get_default ()), NULL, error_local);
@@ -419,6 +414,14 @@ gs_page_install_app (GsPage *page,
 	helper->page = g_object_ref (page);
 	helper->cancellable = (cancellable != NULL) ? g_object_ref (cancellable) : NULL;
 	helper->interaction = interaction;
+
+	/* the file the app is from brings repositories which are not set up */
+	if (gs_app_get_metadata_variant (app, "GnomeSoftware::NewRepositories") != NULL) {
+		gs_app_notify_new_repositories (app, GTK_WIDGET (page),
+						G_CALLBACK (gs_page_notify_unavailable_response_cb),
+						g_steal_pointer (&helper));
+		return;
+	}
 
 	gs_page_notify_unavailable_response_cb (NULL, NULL, g_steal_pointer (&helper));
 }

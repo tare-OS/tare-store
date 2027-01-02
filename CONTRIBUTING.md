@@ -60,7 +60,7 @@ how something was made.
 - **The store's rules.** App state lives in one store, written only on the
   main thread. Plugins report what they found as messages; pages are views of
   the store and never change an app themselves. Read
-  [ARCHITECTURE.md](./ARCHITECTURE.md) before touching the core, and
+  [ARCHITECTURE.md](./doc/ARCHITECTURE.md) before touching the core, and
   [doc/store-views.md](./doc/store-views.md) before writing a page.
 - **Tested behaviour.** A fix for something the user sees comes with a flow
   test in [tests/flows](./tests/flows/README.md) that fails without it, where
@@ -83,14 +83,12 @@ how something was made.
 
 1. Branch from the release branch in progress, the newest `dev/vX.Y.Z` on
    GitHub, or from `main` when there is none.
-2. Install what the build needs, on Tare or Debian testing:
+2. Install what the build and the tests need, on Tare or Debian testing:
 
-       ln -s build-aux/debian debian
-       sudo apt build-dep .
-       rm debian
+       make deps
 
 3. Build with `-Dui_trace=true`, run the unit tests, and run the flows that
-   cover what you changed, headless (this needs `mutter`):
+   cover what you changed, headless:
 
        meson setup -Dui_trace=true --prefix $PWD/install build
        ninja -C build install

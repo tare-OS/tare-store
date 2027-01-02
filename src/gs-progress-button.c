@@ -59,10 +59,16 @@ gs_progress_button_set_progress (GsProgressButton *button, guint percentage)
 void
 gs_progress_button_set_show_progress (GsProgressButton *button, gboolean show_progress)
 {
-	if (show_progress)
+	if (show_progress) {
 		gtk_widget_add_css_class (GTK_WIDGET (button), "install-progress");
-	else
+	} else {
 		gtk_widget_remove_css_class (GTK_WIDGET (button), "install-progress");
+
+		/* the CSS of the progress is set for the button's name, not for the
+		 * class: the animation of an unknown progress would go on, unseen,
+		 * and keep the frame clock running */
+		gs_utils_widget_set_css (GTK_WIDGET (button), &button->css_provider, NULL);
+	}
 }
 
 /**

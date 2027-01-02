@@ -35,6 +35,11 @@ windows is suspended by the compositor and gets no frames, and the flows'
 waits run on the frame clock, so they time out; input can reach the window,
 and other load shows up in the frame times.
 
+Each flow has a runtime folder of its own (`XDG_RUNTIME_DIR`), so several
+`run.sh --headless` can run side by side, each with its own `--log`. Keep to
+three: a session takes several of the 128 inotify instances a user has, and
+with none left the store does not start. Judge frame times in a run alone.
+
 The GPU driver's shader cache is kept across flows and runs, in
 `~/.cache/gnome-software-flow-tests/` or `MESA_SHADER_CACHE_DIR`. Every flow
 gets a fresh `XDG_CACHE_HOME`, and with cold shaders the first frames take
@@ -64,7 +69,8 @@ How it works
   plugin loader `event`s, a `toast` event with the title of each in-app
   notification, such as an error, a `notification` event with the ID of
   each desktop notification, a `reboot` event for each call to the session
-  manager to reboot, and the `step`s of the script. The pages describe
+  manager to reboot, a `main-thread-disk` event when the main thread looks
+  for a screenshot on the disk, and the `step`s of the script. The pages describe
   themselves in `gs_*_page_describe_ui()`.
 - With `GS_UI_SCRIPT=<flow file>`, the same module runs the flow's steps in
   the main loop and quits the application at the end.
@@ -72,6 +78,14 @@ How it works
   of the flow file through `GS_TEST_DUMMY_CATALOG`. `run.sh` also sets an
   empty `GS_TEST_APPSTREAM_XML` and a plugin allowlist, so the application
   sees exactly the flow's apps.
+  It also gives the flow a system bus of its own with no service on it
+  (`system-bus.conf`), so a flow cannot change the system or ask for a
+  password over D-Bus. Flatpak's system helper is not there either, so the
+  store installs Flatpak apps for the user. Only for a flow with
+  `system_helper_waits` there is a stub of it (`system-helper.py`).
+  And it sets a time zone in which it is between 12 and 1 pm, as the
+  update monitor checks for updates only in the later part of the day. The
+  times in `<flow>.out` are of that zone.
 - A flow with a `[flatpak]` group instead runs against the real Flatpak
   plugin: `run.sh` gives it a user installation whose remote `test` is one
   of the test repositories of `plugins/flatpak/tests` (from
@@ -101,7 +115,7 @@ Steps:
 | `extras <mode> <resource>…` | open the extras page for what provides the resources, as another application asks over D-Bus: `extras install-mime-types text/x-flow` |
 | `details <id>` | open the details page of an app: from its row or tile when the search or category page shows one, else from a search for the ID |
 | `back` | go back, as the back button does |
-| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.safety` (the safety tile, which opens the safety dialog), `alert.cancel` (closes the alert over the window, as its Cancel does), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
+| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `installed.button <id>` (the same on the Installed page), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.safety` (the safety tile, which opens the safety dialog), `alert.cancel` (closes the alert over the window, as its Cancel does), `alert.<response>` (another button of that alert, such as `alert.install`), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
 | `auto-confirm on\|off`, `confirm` | answer every (or the next) uninstall dialog |
 | `wait <predicate> [seconds]` | wait until the predicate holds (default 10 s) |
 | `sleep <ms>` | wait for a while |
@@ -119,9 +133,9 @@ Steps:
 | `fake uninstalled <id>` | uninstall an installed app, silently, as another program does |
 | `fake reinstalled <id>` | install an app again, silently, as another program does |
 | `scroll <page> <pixels>\|end` | scroll the visible page |
-| `focus <page>` | move the focus into the list of the visible page, as Tab does (`category`: the first tile of the grid) |
+| `focus <page>` | move the focus into the list of the visible page (`category`: the last tile of the grid, which the page scrolls to) |
 | `remote <arguments>` | run a second `gnome-software <arguments>`, in the directory of the flow file, as another program does: `remote --local-filename=FILE` opens a file, `remote appstream://ID` a link |
-| `dbus <interface>.<method> <arguments>` | call a method of the session installer the store offers on the session bus as `org.freedesktop.PackageKit`, as another program does; the arguments are the text of a GVariant tuple: `dbus org.freedesktop.PackageKit.Modify.InstallResources (uint32 0, 'plasma-service', ['x'], '')`. The step ends with the answer, an error included |
+| `dbus <interface>.<method> <arguments>` | call a method of the session installer the store offers on the session bus as `org.freedesktop.PackageKit`, as another program does; the arguments are the text of a GVariant tuple: `dbus org.freedesktop.PackageKit.Modify.InstallResources (uint32 0, 'plasma-service', ['x'], '')`. With the interface `org.gnome.Shell.SearchProvider2` it is a method of the search provider, as GNOME Shell calls it. The step ends with the answer, an error included, and the event `dbus-reply` has its text |
 | `checkpoint [pages…]` | record every page, for invariant I3 |
 | `quit` | end the flow |
 
@@ -131,7 +145,8 @@ where the path names a member of the frame (`mode`, `updates_badge` (the
 number on the Updates tab), `details.buttons`,
 `details.app.state`, `details.source` (`<origin>:<scope>` of the app
 shown), `details.source_label` (the name of that source on the origin
-button), `details.sources` (the rows of the origin popover: the name of
+button), `details.source_tooltip` (the host in the tooltip of that
+button, or `none`), `details.sources` (the rows of the origin popover: the name of
 each source, and after a `|` its second line when the row shows one),
 `details.safety` (what the safety tile says below its title),
 `details.addons` (the addon rows: `id`, `label`, the state label
@@ -210,6 +225,7 @@ Rules of `[expect]`:
 | `spinner-phases <page> [@mark] <op> <n>` | times the page's stack went to the spinner while shown |
 | `rows-kept <page> [@mark]` | once the page shows its list, no spinner, no empty list and no row rebuilt for an app (installed, updates, search, extras, category and overview; the last two show their list while `state=ready` and `stack=ready`, and an app is compared within its section) |
 | `time <predicate> [@mark] <op> <ms>` | time from the start of the segment to the first frame where the predicate holds (scaled) |
+| `stderr <regex>` | I4 accepts the lines of stderr which match, in this flow only: for what a library logs about the very case the flow is about |
 | `xfail <reason>` | the flow is expected to fail, for a known bug |
 
 Invariants checked in every flow:
@@ -221,6 +237,9 @@ Invariants checked in every flow:
 - I2: the ready details page never shows an empty button area;
 - I3: at each checkpoint, all objects shown for one app ID have the same
   state (the pages named, or the visible page and the details page);
+- I4: no warning, critical or error on stderr, from the store or a library
+  it uses, other than those `stderr.ignore` lists as noise of the test
+  environment. The store's log lines there name their level;
 - I6: a list shows a key at most once within a section, and at most once
   across a page apart from rows sliding shut; a row sliding shut is gone
   or hidden within 1 s (times `FLOW_TIME_SCALE`), also when the page or
@@ -247,8 +266,7 @@ lookup finds an updatable app installed, as Flatpak's does),
 is off, as libflatpak's), `branch_when_installed=<branch>` (an
 installed app has that branch, an available one none, so an install gives
 the app another unique ID), and `generate=<n>` with
-`generate_categories=<list>` for n available apps `org.flows.Tile001` on,
-the first `generate_web=<n>` of them web apps.
+`generate_categories=<list>` for n available apps `org.flows.Tile001` on.
 App groups take `name`, `summary`, `version` (1.0 without it),
 `state=available|installed|updatable`,
 `offline=true` (an update installed offline, under Requires Restart, whose
@@ -288,12 +306,29 @@ metadata from the remote, as for its permissions), `list_delay_ms` (added
 to each listing of the refs of the remote, as for Flathub) and
 `install_tail_ms` (the install job goes on after the transaction, as
 flatpak prunes the repository and runs the triggers), `silo_rebuild_ms`
-(added to each build of the silo but the first, as for Flathub) and
+(added to each build of the silo but the first, as for Flathub),
 `refresh_delay_ms` (added to each download of the metadata of a remote by
-a refresh, as for Flathub on a slow connection). The delays only exist in a
-build with the UI trace. `remote_without_summary=<name>` adds a second
-remote, a copy of the repository without its summary, whose metadata
-flatpak can never download.
+a refresh, as for Flathub on a slow connection) and `temporary_delay_ms`
+(the temporary installation in which a `.flatpakref` or a bundle is opened
+stays empty for that long, as until the data of a large source is there).
+The delays only exist in a build with the UI trace.
+`remote_without_summary=<name>` adds a second remote, a copy of the
+repository without its summary, whose metadata flatpak can never download.
+`component_without_id=<name>` adds a component of that name whose ID is
+empty to the catalogue of the remote, as it was downloaded.
+`bundle=<file>` installs a bundle of `plugins/flatpak/tests`, such as
+`chiron.flatpak`, before the application starts.
+`flatpakref=<name>` writes a `chiron.flatpakref` whose app is in another
+test repository, such as `app-with-runtime`, and whose runtime is in the
+one of `remote=`. The script names it `@TMP@/chiron.flatpakref`: `@TMP@`
+is the directory of the run. With `flatpakref_without_runtime_repo=true` the
+file doesn't say where the runtime is.
+`system_helper_waits=<method>` puts a stub of Flatpak's system helper on the
+flow's system bus, so the store installs for the whole system. The stub does
+nothing. It never answers that method, such as `ConfigureRemote`, as if a
+password was asked for, and says of the others that they worked. The flow
+fails if the store doesn't call the method; `<flow>.helper` has the calls. It
+needs `python3-gi`.
 
 The flows
 ---------
@@ -349,9 +384,10 @@ The flows
 | F58 critical update still notified with Manual updates | none: guards that the reminder of critical updates stays when F57's is gone |
 | F59 details icon arrives | the icon of an app, downloaded after its details page was opened, never replaced the generic one (`fake icon <id>` gives the app another icon and says it is ready, as the icon downloader does; `details.icon`, the name of the icon the header shows) |
 | F60 details title shows no text cursor | the selectable title of the details page took the focus when the page was opened, and drew a text cursor after the app name (`details.title_focus`, whether the title holds the focus) |
-| F61 details of an installed app from a link | the page of an installed app opened from a link switched to another source of the app with the preferred packaging format, and offered to install it: the Firefox snap shown as the Flathub Firefox (#82); a link `catalog://<id>` gives a new object for the app, as the snap plugin does |
-| F62 one update notification per reconnect | a reconnect changes the network a few times within a second or two, and the update monitor checked for updates on each change, so one app was refreshed, downloaded, updated and notified about again each time: "Pipe has been updated" five times for one deploy (`fake network off\|on` three times in a row; `count notification:updates-installed == 1`). The monitor does not check before 6 am, when the flow proves nothing |
+| F61 details of an installed app from a link | the page of an installed app opened from a link switched to another source of the app with the preferred packaging format, and offered to install it: an installed Firefox shown as the Flathub Firefox (#82); a link `catalog://<id>` gives a new object for the app |
+| F62 one update notification per reconnect | a reconnect changes the network a few times within a second or two, and the update monitor checked for updates on each change, so one app was refreshed, downloaded, updated and notified about again each time: "Pipe has been updated" five times for one deploy (`fake network off\|on` three times in a row; `count notification:updates-installed == 1`) |
 | F63 the icon theme before the catalogue's picture | an app drawn with its catalogue picture although the icon theme has an icon for it, so that the store showed another icon than the rest of the desktop; the second app guards that the picture stays when the theme has none (`theme_icon=<name>`, the icon name of the app's catalogue entry) |
+| F98 quit while a password is asked for (real Flatpak) | the store not exiting while Flatpak's system helper waits for the password to add the source of a `.flatpakref`, as libflatpak makes that call without the cancellable of the install |
 
 Proof: each flow against the fix it guards
 ------------------------------------------

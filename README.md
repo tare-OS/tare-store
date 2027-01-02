@@ -47,6 +47,10 @@ distributions has been removed from Software Next's code:
   Flatpak build.
 - The bundled list of web apps, and the plugin that listed the web apps
   installed with GNOME Web.
+- The plugins for the parental controls, GNOME Shell extensions, drivers that
+  match the hardware (`modalias`), and the repositories in
+  `/etc/yum.repos.d`.
+- The enrolment of a Secure Boot key for drivers built with DKMS or akmods.
 - Software Next's GitLab pipeline, with its Fedora and Flatpak builds.
 
 What is left:
@@ -65,7 +69,7 @@ Two things were corrected for Tare on the way:
 - A local `.deb` file is recognised as bringing its own apt source when it
   ships a file in `/etc/apt/sources.list.d`.
 
-[CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md) lists these changes and
+[CHANGES-IN-THE-FORK.md](./doc/CHANGES-IN-THE-FORK.md) lists these changes and
 everything inherited from Software Next.
 
 ## What comes from Software Next
@@ -74,7 +78,7 @@ Software Next gave GNOME Software a new core. App state lives in one store,
 written only on the main thread, once per frame. Plugins work on their own
 objects and report what they found as messages. Pages are views of the store,
 so every page shows the same state and progress.
-[ARCHITECTURE.md](./ARCHITECTURE.md) describes the design, and
+[ARCHITECTURE.md](./doc/ARCHITECTURE.md) describes the design, and
 [doc/store-views.md](./doc/store-views.md) is a short guide for writing a
 page against the store.
 
@@ -109,13 +113,12 @@ Seen on a Tare installation with Software Next's Flatpak build:
 
 ## Building
 
-On Tare or Debian testing, install what the build needs from the Debian
-packaging in this tree:
+On Tare or Debian testing, install what the store needs to be built, run and
+tested. The list comes from the Debian packaging in this tree, and apt asks
+before it installs anything:
 
 ```
-ln -s build-aux/debian debian
-sudo apt build-dep .
-rm debian
+make deps
 ```
 
 Then build and run it:
@@ -146,14 +149,10 @@ remove in it is installed or removed on your system.
 meson test -C build
 ```
 
-On a Tare installation, three cases fail for reasons that have not been looked
-into: `remote-icon/cache`, `flatpak/ref` and `flatpak/repo`. They fail in the
-same way in Software Next's code.
-
-65 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
+96 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
 through short scenarios, such as installing an app while its details page
 loads, record what every frame shows, and check it. They need a build with
-`-Dui_trace=true` and the `mutter` program. Nothing runs them automatically.
+`-Dui_trace=true` and the `mutter` program, which `make deps` installs. Nothing runs them automatically.
 
 ## Reporting problems
 
@@ -184,11 +183,9 @@ Contributions made with AI are welcome here.
 
 ## More documentation
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md): the design of the core.
-- [CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md): what differs from
+- [ARCHITECTURE.md](./doc/ARCHITECTURE.md): the design of the core.
+- [CHANGES-IN-THE-FORK.md](./doc/CHANGES-IN-THE-FORK.md): what differs from
   GNOME Software.
-- [FORK-AUDIT.md](./FORK-AUDIT.md): Software Next's audit of 2026-09-25,
-  which led to the new core.
 - [doc/debugging.md](./doc/debugging.md): debugging the app.
 - [doc/app-developers.md](./doc/app-developers.md): checking how an app
   appears in the store.

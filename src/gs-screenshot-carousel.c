@@ -275,6 +275,10 @@ get_screenshots_key (GPtrArray *screenshots,
  * @screenshots: (element-type AsScreenshot): the screenshots of the app
  * @kind: the kind of the app, which decides whether the fallback is shown
  * @is_online: %TRUE if the network is expected to work to load screenshots, %FALSE otherwise
+ * @on_disk: (nullable) (element-type AsScreenshot gboolean): whether each of
+ *   @screenshots is on the disk, from gs_screenshot_image_find_finish(); only
+ *   used if @is_online is %FALSE, when the others are left out
+ * @cancellable: (nullable): a #GCancellable
  *
  * Clear the existing set of screenshot images, and load
  * @screenshots instead. Display them, or display a
@@ -293,6 +297,7 @@ gs_screenshot_carousel_load_screenshots (GsScreenshotCarousel *self,
 					 GPtrArray            *screenshots,
 					 AsComponentKind       kind,
 					 gboolean              is_online,
+					 GHashTable           *on_disk,
 					 GCancellable         *cancellable)
 {
 	g_autoptr(GPtrArray) screenshots_sorted = NULL;
@@ -376,7 +381,14 @@ gs_screenshot_carousel_load_screenshots (GsScreenshotCarousel *self,
 
 	for (guint i = 0; i < screenshots->len && !g_cancellable_is_cancelled (cancellable); i++) {
 		AsScreenshot *ss = g_ptr_array_index (screenshots, i);
-		GtkWidget *ssimg = gs_screenshot_image_new (self->session);
+		GtkWidget *ssimg;
+
+		/* it could not be downloaded, so leave out its thumbnail too */
+		if (!is_online && !self->full_size &&
+		    (on_disk == NULL || !GPOINTER_TO_INT (g_hash_table_lookup (on_disk, ss))))
+			continue;
+
+		ssimg = gs_screenshot_image_new (self->session);
 		gtk_widget_set_can_focus (gtk_widget_get_first_child (ssimg), FALSE);
 		/* the shown one opens the viewer from the keyboard too */
 		gtk_widget_set_focusable (ssimg, !self->full_size && num_screenshots_loaded == 0);
@@ -403,16 +415,6 @@ gs_screenshot_carousel_load_screenshots (GsScreenshotCarousel *self,
 			g_object_set_data (G_OBJECT (ssimg), "load-pending", GINT_TO_POINTER (TRUE));
 		else
 			gs_screenshot_image_load_async (GS_SCREENSHOT_IMAGE (ssimg), cancellable);
-
-		/* when we're offline, the load will be immediate, so we
-		 * can check if it succeeded, and just skip it and its
-		 * thumbnails otherwise */
-		if (!is_online && !self->full_size &&
-		    !gs_screenshot_image_is_showing (GS_SCREENSHOT_IMAGE (ssimg))) {
-			g_object_ref_sink (ssimg);
-			g_object_unref (ssimg);
-			continue;
-		}
 
 		g_signal_connect_object (ssimg, "clicked",
 			G_CALLBACK (gs_screenshot_carousel_img_clicked_cb), self, 0);

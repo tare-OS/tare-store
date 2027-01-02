@@ -1,49 +1,10 @@
 # To do
 
-What the memory-safety audit of December 2026 and the fixes after it left
-open. Each entry says what is wrong, where, and what was checked. Line
-numbers are those of `c59f3940a`. Remove an entry with the commit that
-closes it.
-
-## Bugs
-
-### The flow checker does not see the store's own warnings
-
-Invariant I4 of the flow tests fails a flow when a line on stderr has
-`WARNING`, `CRITICAL`, `ERROR` or `Bail out!` in it
-(`tests/flows/check.py:547`). The store's log writer prints its warnings
-and criticals without the level, as the time, the domain and the message
-(`lib/gs-debug.c:97-115`), so I4 matches none of them.
-
-Seen: flow F72 passed on the safety dialog with the bug it was written
-for, while GTK warned on stderr that it could not set the row's text from
-markup. The flow now reads the row's text instead.
-
-To fix it, have the log writer print the level, or have the checker read
-the levels some other way. Either will turn up warnings in flows that pass
-today; each one needs a fix or a line in `tests/flows/stderr.ignore`.
-
-### A repository is official by its ID alone
-
-The provenance plugin marks a repository as official when its ID matches
-`official-repos` (`plugins/core/gs-plugin-provenance.c`, the branch for
-`AS_COMPONENT_KIND_REPOSITORY`). The signature check covers packages, not
-repositories. The Software Repositories dialog reads the mark to decide
-which repositories cannot be turned off or removed
-(`src/gs-repo-row.c:99`).
-
-Not checked: whether a repository can choose an ID that matches, and what
-the dialog then lets through.
-
-### The Flatpak plugin's catalogue keeps components without an ID
-
-A component with an empty `<id/>` crashed the store through the appstream
-plugin; that plugin now drops such components as it builds its silo
-(`b50923b7d`). The Flatpak plugin builds a silo of its own
-(`plugins/flatpak/gs-flatpak.c`, from line 1331) and has no such filter.
-
-Not checked: whether a remote's catalogue with such a component reaches
-the same crash.
+What is left open by the memory-safety audit of December 2026 and the fixes
+after it, and by a review on 1 January 2027 of every `FIXME` and `TODO` in
+the code. Each entry says what is wrong, where, and what was checked. Line
+numbers are those of `ecd9eb325`. Remove an entry with the commit that
+closes it, and the comment in the code with it.
 
 ## Limits of the signature check
 
@@ -51,12 +12,15 @@ These follow from how the check works. Each is a decision to take, not a
 defect to patch.
 
 - An installed package whose version is in no index any more has the
-  origin `local` in PackageKit. When another package of the app names a
-  signed source, as an update does, the app is official. So an installed
-  package from elsewhere, with a package of the same name in Debian, is
-  shown as Debian's.
-- For the same reason an installed package that no official source offers
-  any more is shown as a third party's, even if it came from Debian.
+  origin `local` in PackageKit. When an official source has an update for
+  it, it is official if both have the same maintainer. So a package of
+  Debian's that someone built again under the same maintainer is shown as
+  Debian's, and one whose maintainer Debian changed is shown as a third
+  party's until it is updated. In December 2026 Debian changed that of 149
+  of the 14,611 packages it updated in forky.
+- An installed package that no official source offers any more has nothing
+  to be compared with. It is shown as a third party's, even if it came from
+  Debian.
 - The signed sources are read again when apt's lists change or the setting
   does. A keyring that changes on disk without either is noticed at the
   next start.
@@ -65,3 +29,82 @@ defect to patch.
   wrong. The unit tests in `plugins/packagekit/tests/packagekit.c` hold
   what both do today; nothing compares them with apt or PackageKit
   themselves.
+
+## Found while fixing
+
+No comment in the code marks these. They were found on 1 and 2 January 2027
+while other entries were fixed, at `03b2a1477`.
+
+Tests:
+
+- No flow test loads the PackageKit plugin, and none reaches a download or
+  the review server: the runner has no HTTP server, `tests/flows/run.sh`
+  sets `review-server` to nothing, and the dummy catalogue has no videos.
+  The fixes of the progress of PackageKit and of the two blocking calls have
+  unit tests only.
+- No test sees the percentage of a real Flatpak download. The test
+  repositories are about 2 kB, and all 36 reports of the `flatpak` unit test
+  are estimates without a size. It would take a large repository behind a
+  slow server.
+- No flow test can see whether the idle store rests: with the trace the
+  frame clock always runs. The two fixes of that kind were measured with a
+  counter of frame clock ticks loaded into the store.
+- Five unit tests (core, dpkg, dummy, flatpak and fwupd) open the real
+  session bus and the real system bus: `GsPluginLoader` needs both, and its
+  setup fails without a session bus. A private bus as the wrapper of the
+  test setup would keep them off the session's, but `meson test --gdb` and
+  `--wrapper` refuse a setup which has a wrapper. Seen with a log of every
+  `connect()` of the tests.
+- No flow test sees the category tiles of the Explore page, as
+  `tests/flows/run.sh` gives the store an empty AppStream catalogue. Their
+  icons were timed with a runner which gives it one with apps.
+- No flow test sees an install for the whole system to its end, which is the
+  store's default: on a flow's own system bus there is no Flatpak system
+  helper, and the plugin installs for the user instead. Flow F98 has a stub
+  of the helper there (`tests/flows/system-helper.py`), which does nothing.
+- Only about three sessions of `run.sh --headless` can run at a time. Each
+  takes several of the 128 inotify instances a user has, and with none left
+  the store does not start. The runner does not count them or wait.
+
+## Comments in the code: keep
+
+Nothing to do until what each one waits for changes.
+
+- The issue it names is still open:
+  - `src/gs-app-details-page.c:412` (libadwaita#718)
+  - `src/gs-shell.ui:227` (gtk#3134)
+  - `lib/gs-icon.c:294`, `lib/gs-remote-icon.h:22` and
+    `lib/gs-remote-icon.c:45` (glib#2345)
+  - `plugins/packagekit/gs-plugin-packagekit.c:5362` (PackageKit#605)
+- A workaround or a limit still in use:
+  - `lib/gs-silo-wrapper.c:119` and `:130`, and
+    `plugins/flatpak/gs-flatpak.c:3736` and `:3803`: the issue they name is
+    closed, but whether the code works without them was not tested.
+  - `lib/gs-icon.c:210`: appstream-glib was fixed in March 2021, but a
+    Flatpak source may still have data made before that.
+  - `plugins/packagekit/gs-packagekit-helper.c:51`
+- `src/gs-age-rating-context-dialog.c:124`: AppStream has the titles, the
+  groups and the descriptions for unknown values since 1.2.2, but few of the
+  translations. The store has them in 60 languages and AppStream 1.2.4 in
+  14, without German, Spanish, French or Italian. Look again when AppStream
+  has caught up. It does not have the icons.
+- Not verified: `src/gs-description-box.c:98`. The GTK merge request it
+  names (gtk!3949) could not be loaded.
+
+## Comments in the code: future work
+
+- Speed:
+  - Plugins refine apps one after the other, because some need what another
+    found (`lib/gs-plugin-job-refine.c:45` and `:325`). A large change.
+- What users see:
+  - Updates with no desktop app among them, such as runtimes alone, give no
+    notification (`src/gs-update-monitor.c:392`).
+  - The storage dialog leaves out add-ons
+    (`src/gs-storage-context-dialog.c:192`).
+- Structure:
+  - `gs_utils_ask_user_accepts()` waits for the answer in a nested main loop
+    (`src/gs-common.c:664`).
+  - The D-Bus objects are exported while the helper is constructed, where a
+    failure can't be reported (`src/gs-dbus-helper.c:877`).
+  - The dummy plugin sleeps during an update
+    (`plugins/dummy/gs-plugin-dummy.c:1280`).

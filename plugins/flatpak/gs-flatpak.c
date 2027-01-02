@@ -445,6 +445,7 @@ typedef enum {
 	REMOTE_REFS_LISTING,
 	REMOTE_REFS_LISTED,  /* all the refs of the default arch are known */
 	REMOTE_REFS_UNLISTABLE,  /* not listed again until the refs are dropped */
+	REMOTE_REFS_FAILED,  /* not listed again either, until a lookup of a ref succeeds */
 } RemoteRefsState;
 
 /* The refs of a remote which were listed or looked up. */
@@ -993,7 +994,7 @@ gs_flatpak_ensure_remote_listed (GsFlatpak           *self,
 
 	if (xrefs == NULL) {
 		g_debug ("failed to list the refs of %s: %s", origin, error_local->message);
-		remote->state = REMOTE_REFS_UNLISTABLE;
+		remote->state = REMOTE_REFS_FAILED;
 		return;
 	}
 
@@ -1077,11 +1078,28 @@ gs_flatpak_fetch_remote_ref (GsFlatpak            *self,
 
 	/* do not keep a ref which may be outdated */
 	locker = g_mutex_locker_new (&self->remote_refs_mutex);
-	if (generation == self->remote_refs_generation)
-		remote_refs_add (gs_flatpak_get_remote_refs_locked (self, origin), remote_ref,
-				 arch != NULL, branch != NULL);
+	if (generation == self->remote_refs_generation) {
+		remote = gs_flatpak_get_remote_refs_locked (self, origin);
+		remote_refs_add (remote, remote_ref, arch != NULL, branch != NULL);
+
+		/* the remote can be reached again */
+		if (remote->state == REMOTE_REFS_FAILED)
+			remote->state = REMOTE_REFS_NOT_LISTED;
+	}
 
 	return g_steal_pointer (&remote_ref);
+}
+
+/* Whether the refs of @origin could not be listed, as it is disabled or
+ * cannot be reached. A lookup of one ref would likely fail too, and may take
+ * until the network times out. */
+static gboolean
+gs_flatpak_remote_has_failed (GsFlatpak   *self,
+                              const gchar *origin)
+{
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new (&self->remote_refs_mutex);
+
+	return gs_flatpak_get_remote_refs_locked (self, origin)->state == REMOTE_REFS_FAILED;
 }
 
 /* Reports a change of the installation, once per change: the file monitor
@@ -1190,12 +1208,37 @@ gs_flatpak_fix_id_desktop_suffix_cb (XbBuilderFixup *self,
 		if (g_strv_length (split) != 4)
 			return TRUE;
 		if (g_strcmp0 (xb_builder_node_get_text (id), split[1]) != 0) {
+			const gchar *old_id = xb_builder_node_get_text (id);
+
 			g_debug ("fixing up <id>%s</id> to %s",
-				 xb_builder_node_get_text (id), split[1]);
-			gs_appstream_component_add_provide (bn, xb_builder_node_get_text (id));
+				 old_id != NULL ? old_id : "", split[1]);
+			/* an empty ID is none to be found by */
+			if (old_id != NULL && *old_id != '\0')
+				gs_appstream_component_add_provide (bn, old_id);
 			xb_builder_node_set_text (id, split[1], -1);
 		}
 	}
+	return TRUE;
+}
+
+/* As in the appstream plugin: a component without an ID cannot be shown,
+ * and a search which matched it never ended. */
+static gboolean
+gs_flatpak_drop_without_id_cb (XbBuilderFixup *self,
+			       XbBuilderNode *bn,
+			       gpointer user_data,
+			       GError **error)
+{
+	g_autoptr(XbBuilderNode) id = NULL;
+	const gchar *text;
+
+	if (g_strcmp0 (xb_builder_node_get_element (bn), "component") != 0)
+		return TRUE;
+
+	id = xb_builder_node_get_child (bn, "id", NULL);
+	text = (id != NULL) ? xb_builder_node_get_text (id) : NULL;
+	if (text == NULL || *text == '\0')
+		xb_builder_node_add_flag (bn, XB_BUILDER_NODE_FLAG_IGNORE);
 	return TRUE;
 }
 
@@ -1322,6 +1365,8 @@ fixup_flatpak_appstream_xml (XbBuilderSource *source,
 	g_autoptr(XbBuilderFixup) fixup2 = NULL;
 	g_autoptr(XbBuilderFixup) fixup3 = NULL;
 	g_autoptr(XbBuilderFixup) fixup5 = NULL;
+	g_autoptr(XbBuilderFixup) fixup6 = NULL;
+	g_autoptr(XbBuilderFixup) fixup7 = NULL;
 
 	/* add the flatpak search keyword */
 	fixup1 = xb_builder_fixup_new ("AddKeywordFlatpak",
@@ -1336,6 +1381,19 @@ fixup_flatpak_appstream_xml (XbBuilderSource *source,
 				       NULL, NULL);
 	xb_builder_fixup_set_max_depth (fixup2, 2);
 	xb_builder_source_add_fixup (source, fixup2);
+
+	/* after the fixup above, which gives an empty <id> that of the ref */
+	fixup6 = xb_builder_fixup_new ("DropComponentsWithoutId",
+				       gs_flatpak_drop_without_id_cb,
+				       NULL, NULL);
+	xb_builder_fixup_set_max_depth (fixup6, 2);
+	xb_builder_source_add_fixup (source, fixup6);
+
+	fixup7 = xb_builder_fixup_new ("DropWebApps",
+				       gs_appstream_drop_web_apps_cb,
+				       NULL, NULL);
+	xb_builder_fixup_set_max_depth (fixup7, 2);
+	xb_builder_source_add_fixup (source, fixup7);
 
 	/* Fixup <metadata> to <custom> for appstream versions >= 0.9 */
 	fixup3 = xb_builder_fixup_new ("FixMetadataTag",
@@ -3087,7 +3145,7 @@ gs_flatpak_create_runtime (GsFlatpak   *self,
 	gs_app_set_branch (app, split[2]);
 
 	origin = gs_app_get_origin (parent);
-	if (origin != NULL) {
+	if (origin != NULL && !gs_flatpak_remote_has_failed (self, origin)) {
 		g_autoptr(FlatpakRemoteRef) xref = NULL;
 
 		xref = gs_flatpak_fetch_remote_ref (self, gs_flatpak_get_installation (self, interactive),
@@ -3158,15 +3216,11 @@ gs_flatpak_set_app_metadata (GsFlatpak *self,
 			     GCancellable *cancellable,
 			     GError **error)
 {
-	gboolean secure = TRUE;
 	g_autofree gchar *name = NULL;
 	g_autofree gchar *runtime = NULL;
 	g_autoptr(GKeyFile) kf = NULL;
 	g_autoptr(GsApp) app_runtime = NULL;
 	g_autoptr(GsAppPermissions) permissions = NULL;
-	g_auto(GStrv) shared = NULL;
-	g_auto(GStrv) sockets = NULL;
-	g_auto(GStrv) filesystems = NULL;
 
 	kf = g_key_file_new ();
 	if (!g_key_file_load_from_data (kf, data, length, G_KEY_FILE_NONE, error)) {
@@ -3185,43 +3239,8 @@ gs_flatpak_set_app_metadata (GsFlatpak *self,
 		return FALSE;
 	}
 
-	shared = g_key_file_get_string_list (kf, "Context", "shared", NULL, NULL);
-	if (shared != NULL) {
-		/* SHM isn't secure enough */
-		if (g_strv_contains ((const gchar * const *) shared, "ipc"))
-			secure = FALSE;
-	}
-	sockets = g_key_file_get_string_list (kf, "Context", "sockets", NULL, NULL);
-	if (sockets != NULL) {
-		/* Sockets predate portals, so any unknown socket has to be
-		 * assumed to be unsafe. Many of the known sockets are also
-		 * unsafe for potentially malicious apps.
-		 * See https://docs.flatpak.org/en/latest/sandbox-permissions.html#standard-permissions */
-		const char *known_safe_sockets[] = {
-			"fallback-x11",
-			"wayland",
-			NULL,
-		};
-
-		for (size_t i = 0; sockets[i] != NULL; i++) {
-			if (!g_strv_contains (known_safe_sockets, sockets[i])) {
-				secure = FALSE;
-				break;
-			}
-		}
-	}
-	filesystems = g_key_file_get_string_list (kf, "Context", "filesystems", NULL, NULL);
-	if (filesystems != NULL) {
-		/* secure apps should be using portals */
-		if (g_strv_contains ((const gchar * const *) filesystems, "home"))
-			secure = FALSE;
-	}
-
 	permissions = gs_flatpak_app_build_permissions_from_metadata (kf);
 	gs_app_set_permissions (app, permissions);
-	/* this is actually quite hard to achieve */
-	if (secure)
-		gs_app_add_kudo (app, GS_APP_KUDO_SANDBOXED_SECURE);
 
 	/* create runtime */
 	app_runtime = gs_flatpak_create_runtime (self, app, runtime, interactive, cancellable);
@@ -3230,8 +3249,7 @@ gs_flatpak_set_app_metadata (GsFlatpak *self,
 		gs_app_set_runtime (app, app_runtime);
 	}
 
-	/* we always get this, but it's a low bar... */
-	gs_app_add_kudo (app, GS_APP_KUDO_SANDBOXED);
+	gs_flatpak_app_set_metadata_read (app, TRUE);
 
 	return TRUE;
 }
@@ -3303,7 +3321,7 @@ gs_plugin_refine_item_metadata (GsFlatpak *self,
 		return TRUE;
 
 	/* already done */
-	if (gs_app_has_kudo (app, GS_APP_KUDO_SANDBOXED))
+	if (gs_flatpak_app_get_metadata_read (app))
 		return TRUE;
 
 	/* this is quicker than doing network IO */
@@ -4258,10 +4276,16 @@ gs_flatpak_refine_app_internal (GsFlatpak *self,
 	}
 
 	/* EOL data, which we can only get from a FlatpakRemoteRef (or a
-	 * FlatpakInstalledRef, but that’s easy and always happens in create_installed()) */
+	 * FlatpakInstalledRef, but that’s easy and always happens in create_installed()).
+	 * Not every remote can tell: the one of an app installed from a bundle is
+	 * disabled, and others cannot be reached. That is no reason to leave out
+	 * the rest, such as the permissions, nor to wait for the same remote
+	 * again for every app of a list. */
 	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_SETUP_ACTION) &&
-	    gs_app_get_metadata_item (app, "GnomeSoftware::EolReason") == NULL) {
+	    gs_app_get_metadata_item (app, "GnomeSoftware::EolReason") == NULL &&
+	    !gs_flatpak_remote_has_failed (self, gs_app_get_origin (app))) {
 		g_autoptr(FlatpakRemoteRef) remote_ref = NULL;
+		g_autoptr(GError) error_local = NULL;
 		FlatpakInstallation *installation = gs_flatpak_get_installation (self, interactive);
 
 		remote_ref = gs_flatpak_fetch_remote_ref (self, installation,
@@ -4270,12 +4294,15 @@ gs_flatpak_refine_app_internal (GsFlatpak *self,
 							  gs_flatpak_app_get_ref_name (app),
 							  gs_flatpak_app_get_ref_arch (app),
 							  gs_app_get_branch (app),
-							  cancellable, error);
-		if (remote_ref == NULL)
-			return FALSE;
-
-		if (flatpak_remote_ref_get_eol (remote_ref) != NULL)
+							  cancellable, &error_local);
+		if (remote_ref == NULL) {
+			if (propagate_cancelled_error (error, &error_local))
+				return FALSE;
+			g_debug ("failed to get EOL data for %s: %s",
+				 gs_app_get_unique_id (app), error_local->message);
+		} else if (flatpak_remote_ref_get_eol (remote_ref) != NULL) {
 			gs_app_set_metadata (app, "GnomeSoftware::EolReason", flatpak_remote_ref_get_eol (remote_ref));
+		}
 	}
 
 	/* size */
@@ -4785,13 +4812,93 @@ _txn_abort_on_ready (FlatpakTransaction *transaction)
 	return FALSE;
 }
 
+/* Whether flatpak takes two addresses for the same */
+static gboolean
+remote_urls_equal (const gchar *url1,
+		   const gchar *url2)
+{
+	gsize len1 = strlen (url1);
+	gsize len2 = strlen (url2);
+
+	if (len1 > 0 && url1[len1 - 1] == '/')
+		len1--;
+	if (len2 > 0 && url2[len2 - 1] == '/')
+		len2--;
+	return len1 == len2 && strncmp (url1, url2, len1) == 0;
+}
+
+/**
+ * gs_flatpak_update_new_repositories:
+ * @self: the installation @app goes into
+ * @app: an app made from a .flatpakref
+ * @interactive: whether the user is waiting for this
+ * @cancellable: (nullable): a #GCancellable, or %NULL
+ *
+ * Takes the repositories which are set up in @self out of the list of those
+ * which installing @app adds. Flatpak does not add a repository again when an
+ * enabled one has its address, and a hidden one, which exists for a single
+ * app, does not count: that is removed with its app.
+ *
+ * If the remotes of @self cannot be listed, the list stays as it is: it is
+ * better to ask about a repository too many than about one too few.
+ */
+void
+gs_flatpak_update_new_repositories (GsFlatpak    *self,
+				    GsApp        *app,
+				    gboolean      interactive,
+				    GCancellable *cancellable)
+{
+	GVariant *value = gs_app_get_metadata_variant (app, "GnomeSoftware::NewRepositories");
+	g_autoptr(GPtrArray) xremotes = NULL;
+	g_autoptr(GStrvBuilder) builder = NULL;
+	g_auto(GStrv) urls = NULL;
+	g_auto(GStrv) new_urls = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	if (value == NULL)
+		return;
+	urls = g_variant_dup_strv (value, NULL);
+
+	xremotes = flatpak_installation_list_remotes (gs_flatpak_get_installation (self, interactive),
+						      cancellable, &local_error);
+	if (xremotes == NULL) {
+		g_debug ("failed to list the remotes of %s: %s", gs_flatpak_get_id (self), local_error->message);
+		return;
+	}
+
+	builder = g_strv_builder_new ();
+	for (guint i = 0; urls[i] != NULL; i++) {
+		gboolean found = FALSE;
+
+		for (guint j = 0; j < xremotes->len && !found; j++) {
+			FlatpakRemote *xremote = g_ptr_array_index (xremotes, j);
+			g_autofree gchar *url = flatpak_remote_get_url (xremote);
+
+			found = url != NULL &&
+				!flatpak_remote_get_disabled (xremote) &&
+				!flatpak_remote_get_noenumerate (xremote) &&
+				remote_urls_equal (url, urls[i]);
+		}
+		if (!found)
+			g_strv_builder_add (builder, urls[i]);
+	}
+	new_urls = g_strv_builder_end (builder);
+	gs_flatpak_app_set_new_repositories (app, (const gchar * const *) new_urls);
+}
+
+/* Accepts every repository, as they only go into the temporary installation,
+ * and collects their addresses for the question before the real install. */
 static gboolean
 _txn_add_new_remote (FlatpakTransaction *transaction,
 		     FlatpakTransactionRemoteReason reason,
 		     const char *from_id,
 		     const char *remote_name,
-		     const char *url)
+		     const char *url,
+		     gpointer user_data)
 {
+	GPtrArray *new_urls = user_data;
+
+	g_ptr_array_add (new_urls, g_strdup (url));
 	return TRUE;
 }
 
@@ -4806,6 +4913,91 @@ _txn_choose_remote_for_ref (FlatpakTransaction *transaction,
 	return 0;
 }
 
+/* Starts to install the flatpakref in the installation, which adds its remotes
+ * and finds out what it would install, and stops there. Returns %NULL with
+ * @error set if that failed. */
+static FlatpakTransaction *
+resolve_flatpakref (FlatpakInstallation  *installation,
+		    GBytes               *ref_file_data,
+		    gboolean              with_dependencies,
+		    GPtrArray            *added_urls,
+		    GCancellable         *cancellable,
+		    GError              **error)
+{
+	gboolean success;
+	g_autoptr(FlatpakTransaction) transaction = NULL;
+	g_autoptr(GError) error_local = NULL;
+
+	transaction = flatpak_transaction_new_for_installation (installation, cancellable, error);
+	if (transaction == NULL)
+		return NULL;
+	flatpak_transaction_set_no_interaction (transaction, TRUE);
+	flatpak_transaction_set_disable_dependencies (transaction, !with_dependencies);
+	g_signal_connect (transaction, "ready-pre-auth", G_CALLBACK (_txn_abort_on_ready), NULL);
+	g_signal_connect (transaction, "add-new-remote", G_CALLBACK (_txn_add_new_remote), added_urls);
+	g_signal_connect (transaction, "choose-remote-for-ref", G_CALLBACK (_txn_choose_remote_for_ref), NULL);
+	if (!flatpak_transaction_add_install_flatpakref (transaction, ref_file_data, error))
+		return NULL;
+	success = flatpak_transaction_run (transaction, cancellable, &error_local);
+	g_assert (!success); /* aborted in _txn_abort_on_ready */
+
+	/* We don't check for FLATPAK_ERROR_ALREADY_INSTALLED here because it's
+	 * a temporary installation
+	 */
+	if (!g_error_matches (error_local, FLATPAK_ERROR, FLATPAK_ERROR_ABORTED)) {
+		g_propagate_error (error, g_steal_pointer (&error_local));
+		return NULL;
+	}
+
+	return g_steal_pointer (&transaction);
+}
+
+/* Replaces the icons of @app which are files with their content. The files are
+ * in the temporary installation, which the next file opened empties, also when
+ * the store opens the same one again to look for the alternates of its app. The
+ * page may only draw the icon then. */
+static void
+load_file_icons (GsApp        *app,
+		 GCancellable *cancellable)
+{
+	g_autoptr(GPtrArray) icons = gs_app_dup_icons (app);
+
+	if (icons == NULL)
+		return;
+
+	gs_app_remove_all_icons (app);
+	for (guint i = 0; i < icons->len; i++) {
+		GIcon *icon = g_ptr_array_index (icons, i);
+		g_autoptr(GIcon) bytes_icon = NULL;
+		g_autoptr(GBytes) bytes = NULL;
+		g_autoptr(GError) error_local = NULL;
+
+		if (!G_IS_FILE_ICON (icon)) {
+			gs_app_add_icon (app, icon);
+			continue;
+		}
+
+		bytes = g_file_load_bytes (g_file_icon_get_file (G_FILE_ICON (icon)),
+					   cancellable, NULL, &error_local);
+		if (bytes == NULL) {
+			/* a catalogue can name icons it doesn't have */
+			g_debug ("no icon for %s: %s", gs_app_get_id (app), error_local->message);
+			continue;
+		}
+		bytes_icon = g_bytes_icon_new (bytes);
+		gs_icon_set_width (bytes_icon, gs_icon_get_width (icon));
+		gs_icon_set_height (bytes_icon, gs_icon_get_height (icon));
+		gs_icon_set_scale (bytes_icon, gs_icon_get_scale (icon));
+		gs_app_add_icon (app, bytes_icon);
+	}
+}
+
+/* Makes the app of a .flatpakref, in @self, which is a temporary installation.
+ *
+ * That has only the remotes of the file, so flatpak may not find the runtime of
+ * the app there. Then @out_runtime_error is set, also if this succeeds: the
+ * caller has to look for the runtime in the other installations, and to fail
+ * with that error if it isn't there either. */
 GsApp *
 gs_flatpak_file_to_app_ref (GsFlatpak *self,
 			    GFile *file,
@@ -4813,12 +5005,13 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 			    gboolean interactive,
 			    GsPluginEventCallback event_callback,
 			    void *event_user_data,
+			    GError **out_runtime_error,
 			    GCancellable *cancellable,
 			    GError **error)
 {
 	GsApp *runtime;
 	const gchar *remote_name = NULL;
-	gboolean is_runtime, success;
+	gboolean is_runtime;
 	gsize len = 0;
 	GList *txn_ops;
 #if !FLATPAK_CHECK_VERSION(1,13,1)
@@ -4836,6 +5029,9 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 	g_autoptr(XbBuilder) builder = xb_builder_new ();
 	g_autoptr(XbSilo) silo = NULL;
 	g_autoptr(GsSiloHandle) silo_handle = NULL;
+	g_autoptr(GPtrArray) added_urls = g_ptr_array_new_with_free_func (g_free);
+	g_autoptr(GStrvBuilder) new_urls_builder = g_strv_builder_new ();
+	g_auto(GStrv) new_urls = NULL;
 	g_autofree gchar *origin_url = NULL;
 	g_autofree gchar *ref_comment = NULL;
 	g_autofree gchar *ref_description = NULL;
@@ -4926,33 +5122,19 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 	/* Add the remote (to the temporary installation) but abort the
 	 * transaction before it installs the app
 	 */
-	transaction = flatpak_transaction_new_for_installation (installation, cancellable, error);
-	if (transaction == NULL) {
-		gs_flatpak_error_convert (error);
-		return NULL;
-	}
-	flatpak_transaction_set_no_interaction (transaction, TRUE);
-	g_signal_connect (transaction, "ready-pre-auth", G_CALLBACK (_txn_abort_on_ready), NULL);
-	g_signal_connect (transaction, "add-new-remote", G_CALLBACK (_txn_add_new_remote), NULL);
-	g_signal_connect (transaction, "choose-remote-for-ref", G_CALLBACK (_txn_choose_remote_for_ref), NULL);
 	ref_file_data = g_bytes_new (contents, len);
-	if (!flatpak_transaction_add_install_flatpakref (transaction, ref_file_data, error)) {
-		gs_flatpak_error_convert (error);
-		return NULL;
+	transaction = resolve_flatpakref (installation, ref_file_data, TRUE, added_urls, cancellable, &error_local);
+	if (g_error_matches (error_local, FLATPAK_ERROR, FLATPAK_ERROR_RUNTIME_NOT_FOUND)) {
+		g_debug ("looking for the runtime elsewhere: %s", error_local->message);
+		gs_flatpak_error_convert (&error_local);
+		g_propagate_error (out_runtime_error, g_steal_pointer (&error_local));
+		transaction = resolve_flatpakref (installation, ref_file_data, FALSE, added_urls, cancellable, &error_local);
 	}
-	success = flatpak_transaction_run (transaction, cancellable, &error_local);
-	g_assert (!success); /* aborted in _txn_abort_on_ready */
-
-	/* We don't check for FLATPAK_ERROR_ALREADY_INSTALLED here because it's
-	 * a temporary installation
-	 */
-	if (!g_error_matches (error_local, FLATPAK_ERROR, FLATPAK_ERROR_ABORTED)) {
+	if (transaction == NULL) {
 		g_propagate_error (error, g_steal_pointer (&error_local));
 		gs_flatpak_error_convert (error);
 		return NULL;
 	}
-
-	g_clear_error (&error_local);
 
 	/* find the operation for the flatpakref */
 	txn_ops = flatpak_transaction_get_operations (transaction);
@@ -5076,6 +5258,18 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 	}
 	gs_app_set_origin_hostname (app, origin_url);
 
+	/* The repositories the file brings. Flatpak does not tell of the one of
+	 * the app when the file suggests no name for it, so it goes first. */
+	g_strv_builder_add (new_urls_builder, origin_url);
+	for (guint i = 0; i < added_urls->len; i++) {
+		const gchar *url = g_ptr_array_index (added_urls, i);
+
+		if (!remote_urls_equal (url, origin_url))
+			g_strv_builder_add (new_urls_builder, url);
+	}
+	new_urls = g_strv_builder_end (new_urls_builder);
+	gs_flatpak_app_set_new_repositories (app, (const gchar * const *) new_urls);
+
 	/* get the new appstream data (nonfatal for failure) */
 	if (!gs_flatpak_refresh_appstream_remote (self, remote_name, interactive,
 						  cancellable, &error_local)) {
@@ -5134,6 +5328,8 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 					  cancellable,
 					  error))
 		return NULL;
+
+	load_file_icons (app, cancellable);
 
 	/* success */
 	return g_steal_pointer (&app);

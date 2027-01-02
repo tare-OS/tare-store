@@ -29,7 +29,6 @@
  * category_buckets() puts in it */
 typedef enum {
 	SECTION_RECENT,
-	SECTION_WEB,
 	SECTION_OTHER,
 	SECTION_LAST
 } Section;
@@ -88,7 +87,6 @@ struct _GsCategoryPage
 	GListStore	*other_apps_store;  /* (element-type GObject), the grid's placeholders */
 	GtkWidget	*scrolledwindow_category;
 	GtkWidget	*recently_updated_flow_box;
-	GtkWidget	*web_apps_flow_box;
 };
 
 G_DEFINE_TYPE (GsCategoryPage, gs_category_page, GS_TYPE_PAGE)
@@ -169,35 +167,20 @@ queue_icon_download (GsCategoryPage *self,
 		gs_icon_downloader_queue_app (icon_downloader, app, TRUE);
 }
 
-/* A tile of a flow box; a flow box is bound to a model, so its tiles stay
- * while their keys stay */
+/* A tile of the recently updated apps, which shows the latest release date
+ * of the app on hover. A flow box is bound to a model, so its tiles stay
+ * while their keys stay. */
 static GtkWidget *
-new_tile (GsCategoryPage *self,
-	  gpointer        item,
-	  gboolean        release_date_tooltip)
+create_recent_tile_cb (gpointer item,
+		       gpointer user_data)
 {
-	GtkWidget *tile = gs_summary_tile_new_for_handle (self->store, GS_APP_HANDLE (item),
-							  release_date_tooltip);
+	GsCategoryPage *self = GS_CATEGORY_PAGE (user_data);
+	GtkWidget *tile = gs_summary_tile_new_for_handle (self->store, GS_APP_HANDLE (item), TRUE);
 	GsApp *app = gs_app_tile_get_app (GS_APP_TILE (tile));
 
 	if (app != NULL)
 		queue_icon_download (self, app);
 	return tile;
-}
-
-static GtkWidget *
-create_tile_cb (gpointer item,
-		gpointer user_data)
-{
-	return new_tile (GS_CATEGORY_PAGE (user_data), item, FALSE);
-}
-
-/* Shows the latest release date of the app on hover */
-static GtkWidget *
-create_recent_tile_cb (gpointer item,
-		       gpointer user_data)
-{
-	return new_tile (GS_CATEGORY_PAGE (user_data), item, TRUE);
 }
 
 static GtkNoSelection *
@@ -297,9 +280,7 @@ show_placeholders (GsCategoryPage *self)
 		g_ptr_array_set_size (self->target_keys[i], 0);
 	g_clear_pointer (&self->shown_main_keys, g_ptr_array_unref);
 
-	gtk_widget_set_visible (self->web_apps_flow_box, FALSE);
 	gtk_widget_set_visible (self->other_heading, FALSE);
-	gtk_flow_box_bind_model (GTK_FLOW_BOX (self->web_apps_flow_box), NULL, NULL, NULL, NULL);
 	g_list_store_remove_all (self->other_apps_store);
 	gtk_no_selection_set_model (get_grid_selection (self), G_LIST_MODEL (self->other_apps_store));
 
@@ -324,7 +305,6 @@ update_visibility (GsCategoryPage *self)
 {
 	GtkWidget *widgets[SECTION_LAST] = {
 		self->recently_updated_flow_box,
-		self->web_apps_flow_box,
 		self->other_apps_grid,
 	};
 
@@ -334,9 +314,9 @@ update_visibility (GsCategoryPage *self)
 	}
 
 	/* Don't show "Other Software" heading if it's the only heading  */
-	gtk_widget_set_visible (self->other_heading, gtk_widget_get_visible (self->other_apps_grid) && (
-				gtk_widget_get_visible (self->recently_updated_flow_box) ||
-				gtk_widget_get_visible (self->web_apps_flow_box)));
+	gtk_widget_set_visible (self->other_heading,
+				gtk_widget_get_visible (self->other_apps_grid) &&
+				gtk_widget_get_visible (self->recently_updated_flow_box));
 }
 
 /* Shows the model of @section in place of its placeholders; the
@@ -354,11 +334,6 @@ bind_section (GsCategoryPage *self,
 		gtk_flow_box_bind_model (GTK_FLOW_BOX (self->recently_updated_flow_box),
 					 G_LIST_MODEL (self->models[SECTION_RECENT]),
 					 create_recent_tile_cb, self, NULL);
-		break;
-	case SECTION_WEB:
-		gtk_flow_box_bind_model (GTK_FLOW_BOX (self->web_apps_flow_box),
-					 G_LIST_MODEL (self->models[SECTION_WEB]),
-					 create_tile_cb, self, NULL);
 		break;
 	case SECTION_OTHER:
 		gtk_no_selection_set_model (get_grid_selection (self), G_LIST_MODEL (self->models[SECTION_OTHER]));
@@ -404,8 +379,6 @@ section_widget (GsCategoryPage *self,
 	switch (section) {
 	case SECTION_RECENT:
 		return self->recently_updated_flow_box;
-	case SECTION_WEB:
-		return self->web_apps_flow_box;
 	case SECTION_OTHER:
 		return self->other_apps_grid;
 	case SECTION_LAST:
@@ -725,7 +698,6 @@ gs_category_page_refresh (GsCategoryPage *self)
 		entry.key = key;
 		entry.sort_key = gs_sort_keys_lookup (self->sort_keys, record);
 		entry.release_date = record->meta->release_date;
-		entry.web_app = record->kind == AS_COMPONENT_KIND_WEB_APP;
 		g_array_append_val (entries, entry);
 	}
 	gs_sort_keys_prune (self->sort_keys, main_keys);
@@ -735,14 +707,12 @@ gs_category_page_refresh (GsCategoryPage *self)
 	all_entries = (const GsCategoryEntry *) (gpointer) entries->data;
 	gs_category_buckets (all_entries, entries->len,
 			     g_get_real_time () / G_USEC_PER_SEC, buckets);
-	g_debug ("[%s] Recent apps: %u, "
-		 "Web apps: %u, Other apps: %u, Total apps: %u",
+	g_debug ("[%s] Recent apps: %u, Other apps: %u, Total apps: %u",
 		 gs_category_get_name (self->category),
-		 buckets[GS_CATEGORY_BUCKET_RECENT]->len, buckets[GS_CATEGORY_BUCKET_WEB]->len,
+		 buckets[GS_CATEGORY_BUCKET_RECENT]->len,
 		 buckets[GS_CATEGORY_BUCKET_OTHER]->len, entries->len);
 
 	set_target (self->target_keys[SECTION_RECENT], buckets[GS_CATEGORY_BUCKET_RECENT]);
-	set_target (self->target_keys[SECTION_WEB], buckets[GS_CATEGORY_BUCKET_WEB]);
 	set_target (self->target_keys[SECTION_OTHER], buckets[GS_CATEGORY_BUCKET_OTHER]);
 	self->content_valid = TRUE;
 	show_sections (self);
@@ -771,9 +741,8 @@ gs_category_page_new_main_query (GsPage     *page,
 
 	/* the apps are shown as GsSummaryTile (icon, name, summary only)
 	 * or a bare record over a handle, neither of which
-	 * reads a rating or a kudos anywhere on this page: RATING (ODRS)
-	 * and KUDOS just cost every app in the category a refine for
-	 * nothing shown.
+	 * reads a rating anywhere on this page: RATING (ODRS) just
+	 * cost every app in the category a refine for nothing shown.
 	 *
 	 * Only the icons' metadata: the page asks for the icons of the apps
 	 * it shows, when their tiles are shown (queue_icon_download()).
@@ -1156,7 +1125,6 @@ gs_category_page_class_init (GsCategoryPageClass *klass)
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, other_apps_store);
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, scrolledwindow_category);
 	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, recently_updated_flow_box);
-	gtk_widget_class_bind_template_child (widget_class, GsCategoryPage, web_apps_flow_box);
 
 	gtk_widget_class_bind_template_callback (widget_class, app_activated_cb);
 	gtk_widget_class_bind_template_callback (widget_class, other_apps_setup_cb);
@@ -1254,7 +1222,6 @@ gs_category_page_describe_ui (GsCategoryPage *self,
 	guint n_visible, n_icons_pending;
 
 	count_flow_box (&count, self->recently_updated_flow_box);
-	count_flow_box (&count, self->web_apps_flow_box);
 	if (gtk_widget_get_visible (self->other_apps_grid)) {
 		for (guint i = 0; i < g_list_model_get_n_items (model); i++) {
 			g_autoptr(GsApp) app = NULL;
@@ -1302,8 +1269,6 @@ gs_category_page_describe_ui (GsCategoryPage *self,
 	json_builder_begin_array (builder);
 	if (gtk_widget_get_visible (self->recently_updated_flow_box))
 		add_tile_rows (builder, "recent", self->recently_updated_flow_box);
-	if (gtk_widget_get_visible (self->web_apps_flow_box))
-		add_tile_rows (builder, "web", self->web_apps_flow_box);
 	if (gtk_widget_get_visible (self->other_apps_grid))
 		add_tile_rows (builder, "other", self->other_apps_grid);
 	json_builder_end_array (builder);
@@ -1319,11 +1284,17 @@ gs_category_page_scroll_ui (GsCategoryPage *self,
 	gtk_adjustment_set_value (adjustment, value);
 }
 
-/* Moves the focus to the first tile of the grid, as Tab does */
+/* Moves the focus to the last tile of the grid, and scrolls to it, as End
+ * does in the grid */
 gboolean
 gs_category_page_focus_ui (GsCategoryPage *self)
 {
-	return gtk_widget_child_focus (self->other_apps_grid, GTK_DIR_TAB_FORWARD);
+	guint n_items = g_list_model_get_n_items (G_LIST_MODEL (get_grid_selection (self)));
+
+	if (n_items == 0)
+		return FALSE;
+	gtk_grid_view_scroll_to (GTK_GRID_VIEW (self->other_apps_grid), n_items - 1, GTK_LIST_SCROLL_FOCUS, NULL);
+	return TRUE;
 }
 
 /* Returns the app of the grid tile for @id, which a click on the tile

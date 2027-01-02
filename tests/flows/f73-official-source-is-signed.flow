@@ -6,8 +6,8 @@
 #
 # - A deb with Debian's origin from a signed source is Debian's.
 # - A deb with Debian's origin from a source which is not signed is a
-#   third party's: named by the origin its source gave with the host of the
-#   source after it, and reviewed by nobody.
+#   third party's: named by the origin its source gave, with the host of the
+#   source in the tooltip of the button, and reviewed by nobody.
 mark signed
 search Greeter
 wait search.stack=results
@@ -27,7 +27,8 @@ quit
 [expect]
 sequence details.source_label @signed Debian
 sequence details.safety @signed Reviewed by Debian.*
-sequence details.source_label @unsigned debian-forky-main • apt\.example\.org
+sequence details.source_label @unsigned debian-forky-main
+sequence details.source_tooltip @unsigned apt\.example\.org
 sequence details.safety @unsigned Provided by a third party.*
 
 [settings]

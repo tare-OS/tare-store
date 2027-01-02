@@ -161,7 +161,7 @@ update_permissions_list (GsSafetyContextDialog *self)
 	 * sandboxed, so we can only really base decisions on whether it was
 	 * packaged by an organisation we trust or not.
 	 *
-	 * FIXME: See the comment for GS_APP_PERMISSIONS_FLAGS_UNKNOWN in
+	 * See the comment about unknown permissions in
 	 * gs-app-context-bar.c. */
 	if (permissions == NULL) {
 		chosen_rating = GS_CONTEXT_DIALOG_ROW_IMPORTANCE_NEUTRAL;

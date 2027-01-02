@@ -863,6 +863,7 @@ typedef struct {
 	/* In-progress data. */
 	gchar *last_etag;  /* (nullable) (owned) */
 	GDateTime *last_modified_date;  /* (nullable) (owned) */
+	gchar *new_etag;  /* (nullable) (owned) */
 } DownloadFileData;
 
 static void
@@ -872,17 +873,32 @@ download_file_data_free (DownloadFileData *data)
 	g_clear_object (&data->output_file);
 	g_free (data->last_etag);
 	g_clear_pointer (&data->last_modified_date, g_date_time_unref);
+	g_free (data->new_etag);
 	g_free (data);
 }
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (DownloadFileData, download_file_data_free)
 
+static void download_file_prepare_thread_cb (GTask        *prepare_task,
+                                             gpointer      source_object,
+                                             gpointer      task_data,
+                                             GCancellable *cancellable);
+static void download_file_prepared_cb (GObject      *source_object,
+                                       GAsyncResult *result,
+                                       gpointer      user_data);
 static void download_replace_file_cb (GObject      *source_object,
                                       GAsyncResult *result,
                                       gpointer      user_data);
 static void download_file_cb (GObject      *source_object,
                               GAsyncResult *result,
                               gpointer      user_data);
+static void download_file_set_etag_thread_cb (GTask        *etag_task,
+                                              gpointer      source_object,
+                                              gpointer      task_data,
+                                              GCancellable *cancellable);
+static void download_file_etag_set_cb (GObject      *source_object,
+                                       GAsyncResult *result,
+                                       gpointer      user_data);
 
 /**
  * gs_download_file_async:
@@ -920,10 +936,9 @@ gs_download_file_async (SoupSession                *soup_session,
                         gpointer                    user_data)
 {
 	g_autoptr(GTask) task = NULL;
+	g_autoptr(GTask) prepare_task = NULL;
 	DownloadFileData *data;
 	g_autoptr(DownloadFileData) data_owned = NULL;
-	g_autoptr(GFile) output_file_parent = NULL;
-	g_autoptr(GError) local_error = NULL;
 
 	g_return_if_fail (SOUP_IS_SESSION (soup_session));
 	g_return_if_fail (uri != NULL);
@@ -941,22 +956,62 @@ gs_download_file_async (SoupSession                *soup_session,
 	data->progress_user_data = progress_user_data;
 	g_task_set_task_data (task, g_steal_pointer (&data_owned), (GDestroyNotify) download_file_data_free);
 
-	/* Create the destination file’s directory.
-	 * FIXME: This should be made async; it hasn’t done for now as it’s
-	 * likely to be fast. */
-	output_file_parent = g_file_get_parent (output_file);
+	/* Making the directory and reading the old ETag block until the disk
+	 * answers, and the caller is often the main thread: do both in a
+	 * thread. GIO has no asynchronous g_file_make_directory_with_parents(),
+	 * and its other asynchronous file calls each use a thread of their
+	 * own, so one thread for the two is the shortest way. @task owns @data
+	 * and is kept alive as the user data of @prepare_task. */
+	prepare_task = g_task_new (soup_session, cancellable, download_file_prepared_cb, g_steal_pointer (&task));
+	g_task_set_source_tag (prepare_task, download_file_prepare_thread_cb);
+	g_task_set_priority (prepare_task, io_priority);
+	g_task_set_task_data (prepare_task, data, NULL);
+	g_task_run_in_thread (prepare_task, download_file_prepare_thread_cb);
+}
+
+/* Runs in a thread of the #GTask pool. */
+static void
+download_file_prepare_thread_cb (GTask        *prepare_task,
+                                 gpointer      source_object,
+                                 gpointer      task_data,
+                                 GCancellable *cancellable)
+{
+	DownloadFileData *data = task_data;
+	g_autoptr(GFile) output_file_parent = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	/* Create the destination file’s directory. */
+	output_file_parent = g_file_get_parent (data->output_file);
 
 	if (output_file_parent != NULL &&
 	    !g_file_make_directory_with_parents (output_file_parent, cancellable, &local_error) &&
 	    !g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_EXISTS)) {
-		g_task_return_error (task, g_steal_pointer (&local_error));
+		g_task_return_error (prepare_task, g_steal_pointer (&local_error));
 		return;
 	}
 
 	g_clear_error (&local_error);
 
 	/* Query the old ETag and modification date if the file already exists. */
-	data->last_etag = gs_utils_get_file_etag (output_file, &data->last_modified_date, cancellable);
+	data->last_etag = gs_utils_get_file_etag (data->output_file, &data->last_modified_date, cancellable);
+
+	g_task_return_boolean (prepare_task, TRUE);
+}
+
+static void
+download_file_prepared_cb (GObject      *source_object,
+                           GAsyncResult *result,
+                           gpointer      user_data)
+{
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+	DownloadFileData *data = g_task_get_task_data (task);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!g_task_propagate_boolean (G_TASK (result), &local_error)) {
+		g_task_return_error (task, g_steal_pointer (&local_error));
+		return;
+	}
 
 	/* Create the output file.
 	 *
@@ -970,11 +1025,11 @@ gs_download_file_async (SoupSession                *soup_session,
 	 * This is fine, as we are using the ETag to avoid an unnecessary HTTP
 	 * download if possible. We don’t care about tracking changes to the
 	 * file on disk. */
-	g_file_replace_async (output_file,
+	g_file_replace_async (data->output_file,
 			      NULL,  /* ETag */
 			      FALSE,  /* make_backup */
 			      G_FILE_CREATE_PRIVATE | G_FILE_CREATE_REPLACE_DESTINATION,
-			      io_priority,
+			      data->io_priority,
 			      cancellable,
 			      download_replace_file_cb,
 			      g_steal_pointer (&task));
@@ -1016,15 +1071,16 @@ download_file_cb (GObject      *source_object,
 	g_autoptr(GTask) task = g_steal_pointer (&user_data);
 	GCancellable *cancellable = g_task_get_cancellable (task);
 	DownloadFileData *data = g_task_get_task_data (task);
-	g_autofree gchar *new_etag = NULL;
+	g_autoptr(GTask) etag_task = NULL;
 	g_autoptr(GError) local_error = NULL;
 
-	if (!gs_download_stream_finish (soup_session, result, &new_etag, NULL, &local_error)) {
+	if (!gs_download_stream_finish (soup_session, result, &data->new_etag, NULL, &local_error)) {
 		g_task_return_error (task, g_steal_pointer (&local_error));
 		return;
 	}
 
-	/* Update the stored HTTP ETag.
+	/* Update the stored HTTP ETag, in a thread as it is written to the
+	 * disk.
 	 *
 	 * Under the assumption that this code is only ever used for locally
 	 * cached copies of remote files (i.e. the local copies are never
@@ -1035,8 +1091,36 @@ download_file_cb (GObject      *source_object,
 	 * checked for updates to it — which is correct to send as the
 	 * If-Modified-Since the next time gnome-software checks for updates to
 	 * the file. */
-	gs_utils_set_file_etag (data->output_file, new_etag, cancellable);
+	etag_task = g_task_new (soup_session, cancellable, download_file_etag_set_cb, g_steal_pointer (&task));
+	g_task_set_source_tag (etag_task, download_file_set_etag_thread_cb);
+	g_task_set_priority (etag_task, data->io_priority);
+	g_task_set_task_data (etag_task, data, NULL);
+	g_task_run_in_thread (etag_task, download_file_set_etag_thread_cb);
+}
 
+/* Runs in a thread of the #GTask pool. */
+static void
+download_file_set_etag_thread_cb (GTask        *etag_task,
+                                  gpointer      source_object,
+                                  gpointer      task_data,
+                                  GCancellable *cancellable)
+{
+	DownloadFileData *data = task_data;
+
+	gs_utils_set_file_etag (data->output_file, data->new_etag, cancellable);
+
+	g_task_return_boolean (etag_task, TRUE);
+}
+
+static void
+download_file_etag_set_cb (GObject      *source_object,
+                           GAsyncResult *result,
+                           gpointer      user_data)
+{
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+
+	/* An ETag which could not be written is not an error, and a cancelled
+	 * download is reported as such when @task is finished. */
 	g_task_return_boolean (task, TRUE);
 }
 

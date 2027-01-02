@@ -37,6 +37,7 @@
 #include "gs-origin-popover-row.h"
 #include "gs-progress-button.h"
 #include "gs-screenshot-carousel.h"
+#include "gs-screenshot-image.h"
 #include "gs-screenshot-viewer.h"
 #include "gs-star-widget.h"
 #include "gs-summary-tile.h"
@@ -56,7 +57,6 @@
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_DEVELOPER_NAME | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_HISTORY | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON | \
-						GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_LICENSE | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_PERMISSIONS | \
@@ -68,6 +68,7 @@
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_SETUP_ACTION | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE_DATA | \
+						GS_PLUGIN_REFINE_REQUIRE_FLAGS_TRANSLATIONS | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_URL | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_VERSION
 
@@ -99,6 +100,9 @@ static void gs_details_page_refresh_buttons (GsDetailsPage *self);
 static void gs_details_page_update_handle (GsDetailsPage *self);
 static void gs_details_page_update_needs (GsDetailsPage *self);
 static void gs_details_page_need_changed (GsDetailsPage *self);
+static void gs_details_page_settle (GsDetailsPage *self, gboolean check);
+static void gs_details_page_refresh_screenshots (GsDetailsPage *self);
+static void gs_details_page_refresh_alternates (GsDetailsPage *self);
 static gboolean gs_details_page_app_is_busy (GsDetailsPage *self);
 
 typedef enum {
@@ -168,6 +172,14 @@ struct _GsDetailsPage
 	 * model was last made from, for the app and handle it had then */
 	GPtrArray		*developer_apps_keys;
 
+	/* without a network, the page leaves out the screenshots which are
+	 * not on the disk. A thread looks for them, and a page which is not
+	 * shown yet waits for that (gs_details_page_settle()), so that its
+	 * text does not move */
+	GHashTable		*screenshots_on_disk;  /* (owned) (nullable) (element-type AsScreenshot gboolean) */
+	gboolean		 finding_screenshots;
+	gboolean		 settle_waits;
+
 	GtkWidget		*application_details_icon;
 	GtkWidget		*application_details_summary;
 	GtkWidget		*application_details_title;
@@ -176,7 +188,6 @@ struct _GsDetailsPage
 	GtkWidget		*box_details_description;
 	GtkWidget		*box_details_header;
 	GtkWidget		*box_details_header_not_icon;
-	GtkWidget		*label_webapp_warning;
 	GtkWidget		*star;
 	GtkWidget		*label_review_count;
 	GtkWidget		*screenshot_carousel;
@@ -227,6 +238,7 @@ struct _GsDetailsPage
 	GtkWidget		*origin_popover;
 	GtkWidget		*origin_popover_list_box;
 	GtkWidget		*origin_box;
+	GtkWidget		*origin_button;
 	GtkWidget		*origin_packaging_image;
 	GtkWidget		*origin_packaging_label;
 	GtkWidget		*box_license;
@@ -432,8 +444,7 @@ gs_details_page_get_launch_state (GsDetailsPage *self)
 		return LAUNCH_NONE;
 	}
 
-	if (gs_details_page_has_quirk (self, GS_APP_QUIRK_NOT_LAUNCHABLE) ||
-	    gs_details_page_has_quirk (self, GS_APP_QUIRK_PARENTAL_NOT_LAUNCHABLE))
+	if (gs_details_page_has_quirk (self, GS_APP_QUIRK_NOT_LAUNCHABLE))
 		return LAUNCH_NONE;
 
 	/* don't show the launch button if the app doesn't have a desktop ID */
@@ -473,6 +484,7 @@ gs_details_page_update_origin_button (GsDetailsPage *self,
 {
 	const gchar *packaging_icon;
 	const gchar *packaging_base_css_color;
+	const gchar *hostname;
 	g_autofree gchar *css = NULL;
 	g_autofree gchar *origin_ui = NULL;
 
@@ -482,8 +494,15 @@ gs_details_page_update_origin_button (GsDetailsPage *self,
 		return;
 	}
 
-	origin_ui = gs_app_dup_origin_ui_with_host (self->app, FALSE);
+	origin_ui = gs_app_dup_origin_ui (self->app, FALSE);
 	gtk_label_set_text (GTK_LABEL (self->origin_packaging_label), origin_ui != NULL ? origin_ui : "");
+
+	/* the source may have chosen that name itself, so the host says where
+	 * the app does come from; the label is too narrow to show both */
+	hostname = gs_app_get_origin_hostname (self->app);
+	if (hostname != NULL && origin_ui != NULL && g_ascii_strcasecmp (hostname, origin_ui) == 0)
+		hostname = NULL;
+	gtk_widget_set_tooltip_text (self->origin_button, hostname);
 
 	gtk_widget_set_sensitive (self->origin_box, sensitive);
 	gtk_widget_set_visible (self->origin_box, TRUE);
@@ -926,7 +945,6 @@ gs_details_page_set_description (GsDetailsPage *self, const gchar *tmp)
 {
 	gs_description_box_set_text (GS_DESCRIPTION_BOX (self->box_details_description), tmp);
 	gs_description_box_set_collapsed (GS_DESCRIPTION_BOX (self->box_details_description), TRUE);
-	gtk_widget_set_visible (self->label_webapp_warning, gs_details_page_get_kind (self) == AS_COMPONENT_KIND_WEB_APP);
 }
 
 static gboolean
@@ -991,7 +1009,7 @@ gs_details_page_get_app_packaging_format_preference_index (GsDetailsPage *self,
 	packaging_format_len = strlen (packaging_format);
 
 	/* The preference can be defined either as the packaging format
-	   on its own, like "rpm", or with an origin name, like "flatpak:flathub".
+	   on its own, like "deb", or with an origin name, like "flatpak:flathub".
 	   The packaging format can be empty too, then is prefered the origin,
 	   like: ":system" prefers any "system" origin.*/
 	for (guint i = 0; self->packaging_format_preference[i]; i++) {
@@ -1052,16 +1070,96 @@ sort_by_packaging_format_preference (GsApp *app1,
 }
 
 static void
+gs_details_page_screenshots_found_cb (GObject *source_object,
+				      GAsyncResult *result,
+				      gpointer user_data)
+{
+	g_autoptr(GsDetailsPage) self = GS_DETAILS_PAGE (user_data);
+	g_autoptr(GHashTable) found = NULL;
+
+	/* cancelled, as the page loads another app, or the page is in
+	 * destruction */
+	found = gs_screenshot_image_find_finish (result, NULL);
+	if (found == NULL || self->app == NULL)
+		return;
+
+	self->finding_screenshots = FALSE;
+	g_clear_pointer (&self->screenshots_on_disk, g_hash_table_unref);
+	self->screenshots_on_disk = g_steal_pointer (&found);
+
+	if (self->settle_waits) {
+		gs_details_page_settle (self, FALSE);
+	} else if (gs_details_page_get_state (self) == GS_DETAILS_PAGE_STATE_READY) {
+		gs_details_page_refresh_screenshots (self);
+		gs_details_page_refresh_alternates (self);
+	}
+}
+
+static void
+add_screenshots (GPtrArray *screenshots,
+		 GsApp     *app)
+{
+	g_ptr_array_extend (screenshots, gs_app_get_screenshots (app), (GCopyFunc) (void *) g_object_ref, NULL);
+}
+
+/* Returns whether the page knows which screenshots it can show. If not, a
+ * thread looks for them on the disk, and the page goes on in
+ * gs_details_page_screenshots_found_cb(). */
+static gboolean
+gs_details_page_find_screenshots (GsDetailsPage *self)
+{
+	g_autoptr(GPtrArray) screenshots = NULL;
+	const GsResultSet *alternates;
+	gboolean known = TRUE;
+
+	/* it shows all of them, and may download those not on the disk */
+	if (gs_plugin_loader_get_network_available (self->plugin_loader)) {
+		g_clear_pointer (&self->screenshots_on_disk, g_hash_table_unref);
+		return TRUE;
+	}
+
+	screenshots = g_ptr_array_new_with_free_func (g_object_unref);
+	add_screenshots (screenshots, self->app);
+
+	/* the page may switch to one of them before it is drawn */
+	alternates = self->alternates_shown ? NULL : get_ready_result (self, self->alternates_view);
+	for (guint i = 0; alternates != NULL && i < alternates->keys->len; i++) {
+		g_autoptr(GsApp) app = gs_store_dup_object (self->store, g_ptr_array_index (alternates->keys, i));
+
+		if (app != NULL && app != self->app)
+			add_screenshots (screenshots, app);
+	}
+
+	for (guint i = 0; known && i < screenshots->len; i++)
+		known = self->screenshots_on_disk != NULL &&
+			g_hash_table_contains (self->screenshots_on_disk, g_ptr_array_index (screenshots, i));
+	if (known)
+		return TRUE;
+
+	if (!self->finding_screenshots) {
+		self->finding_screenshots = TRUE;
+		gs_screenshot_image_find_async (screenshots, GS_IMAGE_NORMAL_WIDTH, GS_IMAGE_NORMAL_HEIGHT,
+						self->cancellable,
+						gs_details_page_screenshots_found_cb, g_object_ref (self));
+	}
+	return FALSE;
+}
+
+static void
 gs_details_page_refresh_screenshots (GsDetailsPage *self)
 {
 	if (self->app != NULL) {
 		gboolean is_online = gs_plugin_loader_get_network_available (self->plugin_loader);
 		gboolean has_screenshots;
 
+		/* those shown stay until then */
+		if (!gs_details_page_find_screenshots (self))
+			return;
+
 		gs_screenshot_carousel_load_screenshots (GS_SCREENSHOT_CAROUSEL (self->screenshot_carousel),
 							 gs_app_get_screenshots (self->app),
 							 gs_app_get_kind (self->app),
-							 is_online, NULL);
+							 is_online, self->screenshots_on_disk, NULL);
 		has_screenshots = gs_screenshot_carousel_get_has_screenshots (GS_SCREENSHOT_CAROUSEL (self->screenshot_carousel));
 		gtk_widget_set_visible (self->screenshot_carousel, has_screenshots);
 	} else {
@@ -1284,8 +1382,7 @@ gs_details_page_show_alternates (GsDetailsPage *self,
 
 	/* Without a row of the app shown, the first one is shown instead;
 	 * but never in place of an app that is installed or in use, which
-	 * the user then could not find here (an installed snap whose channel
-	 * the store does not list, for one) */
+	 * the user then could not find here */
 	if (select_row == NULL && first_row != NULL && may_switch &&
 	    self->app != NULL &&
 	    app_state_is_in_use (gs_details_page_get_app_state (self))) {
@@ -1372,6 +1469,10 @@ gs_details_page_refresh_alternates (GsDetailsPage *self)
 	 * which hides the button until the next result, keep what is shown */
 	if (self->alternates_shown && result->keys->len > 0 &&
 	    gs_app_list_length (list) == 0)
+		return;
+
+	/* the page may switch to one of them, with its screenshots */
+	if (!gs_details_page_find_screenshots (self))
 		return;
 
 	g_clear_pointer (&self->alternates_keys, g_ptr_array_unref);
@@ -1710,7 +1811,7 @@ gs_details_page_refresh_all (GsDetailsPage *self)
 
 	adw_banner_set_revealed (self->translation_banner,
 				 gs_app_get_has_translations (self->app) &&
-				 !gs_app_has_kudo (self->app, GS_APP_KUDO_MY_LANGUAGE));
+				 !gs_app_get_is_translated (self->app));
 
 	/* set the description */
 	tmp = gs_app_handle_get_description_or_app (self->handle, self->app);
@@ -1849,12 +1950,6 @@ gs_details_page_refresh_all (GsDetailsPage *self)
 					gs_details_page_has_quirk (self,
 							  GS_APP_QUIRK_LOCAL_HAS_REPOSITORY) &&
 					gs_details_page_get_app_state (self) == GS_APP_STATE_AVAILABLE_LOCAL);
-		break;
-	case AS_COMPONENT_KIND_WEB_APP:
-		gtk_widget_set_visible (GTK_WIDGET (self->context_bar), TRUE);
-		gtk_widget_set_visible (GTK_WIDGET (self->license_tile), TRUE);
-		gtk_widget_set_visible (self->infobar_details_app_repo, FALSE);
-		gtk_widget_set_visible (self->infobar_details_repo, FALSE);
 		break;
 	default:
 		gtk_widget_set_visible (GTK_WIDGET (self->context_bar), FALSE);
@@ -2250,6 +2345,9 @@ gs_details_page_cancel_jobs (GsDetailsPage *self)
 	g_autoptr(GCancellable) cancellable = g_cancellable_new ();
 
 	g_cancellable_cancel (self->cancellable);
+	self->finding_screenshots = FALSE;
+	self->settle_waits = FALSE;
+	g_clear_pointer (&self->screenshots_on_disk, g_hash_table_unref);
 	g_set_object (&self->cancellable, cancellable);
 	g_cancellable_connect (self->cancellable, G_CALLBACK (gs_details_page_cancel_cb), self, NULL);
 }
@@ -2295,9 +2393,7 @@ gs_details_page_show_failed (GsDetailsPage *self)
 	/* a state the store does not know yet is the object's */
 	if (state == GS_APP_STATE_UNKNOWN)
 		state = gs_app_get_state (self->app);
-	if (!gs_compute_details_failed (gs_details_page_get_kind (self), state,
-					gs_details_page_has_quirk (self, GS_APP_QUIRK_PARENTAL_FILTER),
-					self->fast_status))
+	if (!gs_compute_details_failed (gs_details_page_get_kind (self), state, self->fast_status))
 		return FALSE;
 
 	id = gs_app_get_id (self->app);
@@ -2347,16 +2443,27 @@ gs_details_page_watch_alternates (GsDetailsPage *self)
 
 /* The app shown has what the page shows first: its fast fields arrived, or
  * a job loaded it from a file or a link. The page shows it, or that it
- * cannot with @check, and asks for the slow fields and the alternates. */
+ * cannot with @check, and asks for the slow fields and the alternates.
+ * Without a network, it does so once it knows which screenshots it has. */
 static void
 gs_details_page_settle (GsDetailsPage *self,
 			gboolean       check)
 {
+	self->settle_waits = FALSE;
 	if (check && gs_details_page_show_failed (self))
 		return;
 
+	if (!gs_details_page_find_screenshots (self)) {
+		self->settle_waits = TRUE;
+		return;
+	}
+
 	gs_details_page_show_ready (self);
 	gs_details_page_update_origin_button (self, FALSE);
+
+	/* an app read from a metainfo file has no more than that */
+	if (!self->needs_app)
+		return;
 
 	/* the page is shown already, fill in what takes long to refine;
 	 * if that fails (e.g. because we have no networking) then it's of
@@ -2845,11 +2952,6 @@ gs_details_page_app_cancel_button_cb (GtkWidget *widget, GsDetailsPage *self)
 		return;
 
 	g_cancellable_cancel (self->app_cancellable);
-
-	/* FIXME: We should be able to revert the QUEUED_FOR_INSTALL without
-	 * having to pretend to remove the app */
-	if (gs_app_get_state (self->app) == GS_APP_STATE_QUEUED_FOR_INSTALL)
-		gs_details_page_remove_app (self);
 }
 
 static void
@@ -3241,6 +3343,7 @@ gs_details_page_dispose (GObject *object)
 
 	_set_app (self, NULL);
 	g_clear_pointer (&self->developer_apps_keys, g_ptr_array_unref);
+	g_clear_pointer (&self->screenshots_on_disk, g_hash_table_unref);
 
 	g_clear_pointer (&self->packaging_format_preference, g_strfreev);
 	g_clear_object (&self->origin_css_provider);
@@ -3334,7 +3437,6 @@ gs_details_page_class_init (GsDetailsPageClass *klass)
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, box_details_description);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, box_details_header);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, box_details_header_not_icon);
-	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, label_webapp_warning);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, star);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, label_review_count);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, screenshot_carousel);
@@ -3385,6 +3487,7 @@ gs_details_page_class_init (GsDetailsPageClass *klass)
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_popover);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_popover_list_box);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_box);
+	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_button);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_packaging_image);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_packaging_label);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, box_license);
@@ -3606,8 +3709,7 @@ gs_details_page_metainfo_ready_cb (GObject *source_object,
 	/* the store does not know the app, which it cannot refine */
 	g_set_object (&self->app_local_file, app);
 	gs_details_page_set_subject (self, app, FALSE);
-	gs_details_page_show_ready (self);
-	gs_details_page_update_origin_button (self, FALSE);
+	gs_details_page_settle (self, FALSE);
 }
 
 static void
@@ -3937,6 +4039,13 @@ gs_details_page_describe_ui (GsDetailsPage *self,
 	/* the name of that source, as the origin button shows it */
 	json_builder_set_member_name (builder, "source_label");
 	json_builder_add_string_value (builder, gtk_label_get_text (GTK_LABEL (self->origin_packaging_label)));
+
+	/* and the host in the tooltip of the button, if it has one */
+	json_builder_set_member_name (builder, "source_tooltip");
+	{
+		const gchar *tooltip = gtk_widget_get_tooltip_text (self->origin_button);
+		json_builder_add_string_value (builder, tooltip != NULL ? tooltip : "none");
+	}
 
 	/* the rows of the origin popover: the sources of the app */
 	json_builder_set_member_name (builder, "sources");

@@ -1,4 +1,4 @@
-.PHONY: help check test dev dist
+.PHONY: help deps check test dev dist
 .DEFAULT_GOAL := help
 
 # Read here, before any include, so it names this file even when MAKEFILES loads others.
@@ -29,10 +29,21 @@ VERSION := $(shell sed -n "s/^  version : '\(.*\)',$$/\1/p" meson.build)
 # in one directory that each run writes over.
 DESKTOP_COPIES := $(or $(TMPDIR),/tmp)/tare-store-check
 
+# The packages the store is built with and those it runs with, as the Debian
+# packaging has them, and the tools of the targets below and of the flow tests.
+DEPS = $(shell awk '/^(Build-)?Depends:/ {on = 1; next} /^[^ ]/ {on = 0} on' build-aux/debian/control)
+DEPS_TOOLS := build-essential, dbus-daemon, desktop-file-utils, git, \
+	libglib2.0-bin, mutter, python3, python3-gi, shellcheck, xz-utils
+
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf " %-6s %s\n", $$1, $$2}' $(THIS_MAKEFILE)
 
-check: ## Lint the scripts, the metainfo, the catalogue and the desktop files
+# apt shows what it will install and asks first. For Tare and Debian testing:
+# an older Debian has no GTK or libadwaita new enough.
+deps: ## Install what building, running and testing the store needs
+	sudo apt-get satisfy "$(DEPS) $(DEPS_TOOLS)"
+
+check: ## Lint the scripts, the icons, the metainfo, the catalogue and the desktop files
 	@branch=$${GITHUB_HEAD_REF:-$$(git rev-parse --abbrev-ref HEAD)}; \
 	case $$branch in dev/v*) \
 		if [ "$$branch" != "dev/v$(VERSION)" ]; then \
@@ -42,6 +53,10 @@ check: ## Lint the scripts, the metainfo, the catalogue and the desktop files
 		echo "version $(VERSION) is the release branch's" ;; \
 	esac
 	git ls-files -z '*.sh' | xargs -0 shellcheck
+	@if git grep -l '<radialGradient' -- 'data/icons/*.svg'; then \
+		echo "These icons have a radial gradient, which is slow to draw the first time: see src/gnome-software.gresource.xml." >&2; \
+		exit 1; \
+	fi
 	git ls-files -z '*.metainfo.xml.in' | xargs -0 appstreamcli validate --no-net
 	git ls-files -z 'data/catalog/*.xml' | xargs -0 appstreamcli validate --no-net
 	@set -e; mkdir -p "$(DESKTOP_COPIES)"; \

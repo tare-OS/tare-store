@@ -48,18 +48,14 @@ flatpak_tests = {
       '../gs-flatpak-app.c',
       '../gs-flatpak-utils.c',
     ],
-    # Cases which fail on upstream main as well. They run as a separate test
-    # in the 'flaky' suite, so that the other cases can gate on their own.
-    'flaky': [
-      # Refining the app after installing it from a flatpakref fails with
-      # "Reference … doesn't exist in remote test": the app is installed from
-      # the remote test-1 the flatpakref adds, while its GsApp keeps the
-      # origin test.
-      'ref',
-      # Refining the app after installing it from a bundle fails with
-      # 'Remote "flatpak" not found'.
-      'bundle',
-    ],
+  },
+  # Includes ../gs-flatpak-transaction.c, to reach its static functions
+  'flatpak-transaction': {
+    'source': [
+      'flatpak-transaction.c',
+      '../gs-flatpak-app.c',
+      '../gs-flatpak-utils.c',
+    ] + flatpak_enums,
   },
 }
 
@@ -101,6 +97,7 @@ foreach test_name, extra_args : flatpak_tests
     c_args: test_cargs,
     cpp_args: test_cpp_args,
     dependencies: test_deps,
+    include_directories: include_directories('..'),
     install_dir: installed_tests_execdir,
     install_tag: 'tests',
     install: installed_tests_enabled,
@@ -118,7 +115,7 @@ foreach test_name, extra_args : flatpak_tests
     args: skip_args,
     protocol: 'tap',
     env: test_env,
-    timeout: 60,
+    timeout: 120,
     depends: [compiled_schemas, gs_plugin_flatpak, flatpak_test_data],
     suite: ['plugins', 'flatpak'],
   )

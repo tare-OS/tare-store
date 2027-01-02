@@ -1,0 +1,73 @@
+# F97: without a network, the details page finds out in a thread which
+# screenshots are on the disk, and has them in the first frame it shows the
+# app in: also when it switches to the preferred source of the app, which
+# has screenshots when the one opened from the category page has none, and
+# when another app is opened before the first one is shown. When the network
+# goes while the page is shown, and the app is loaded again, the screenshots
+# stay.
+fake network off
+category play
+wait category.state=ready
+sleep 300
+mark open
+details org.flows.Dual
+wait details.source=flatpark:user
+wait details.carousel.width=624
+sleep 500
+
+mark quick
+details org.flows.SomeShots
+details org.flows.OneShot
+wait details.app.id=org.flows.OneShot
+wait details.stack=ready
+wait details.carousel.width=624
+sleep 500
+
+mark online
+fake network on
+details org.flows.SomeShots
+wait details.app.id=org.flows.SomeShots
+wait details.carousel.pages=2
+sleep 500
+
+mark network-lost
+fake network off
+fake source-changed
+sleep 1000
+quit
+
+[expect]
+eventually details.stack=spinner&details.source=dummy-catalog:user @open
+count main-thread-disk:screenshot == 0
+eventually details.stack=ready&details.source=flatpark:user&details.carousel.pages=2 @open
+never details.stack=ready&details.carousel.pages=0 @open
+never details.stack=ready&details.carousel.pages=1 @open
+eventually details.app.id=org.flows.OneShot&details.stack=ready&details.carousel.pages=1 @quick
+never details.app.id=org.flows.OneShot&details.stack=ready&details.carousel.pages=0 @quick
+never details.app.id=org.flows.OneShot&details.stack=ready&details.carousel.pages=2 @quick
+count reload:details @network-lost >= 1
+never details.stack=spinner @network-lost
+never details.carousel.pages=0 @network-lost
+never details.carousel.pages=1 @network-lost
+
+[settings]
+packaging-format-preference=['flatpak:flatpark']
+
+[catalog]
+
+[app org.flows.Dual]
+name=Dual
+categories=Game;ActionGame
+
+[app org.flows.Dual@flatpark]
+name=Dual
+categories=Game;ActionGame
+screenshots=data/ss-overview.png;data/not-there.png;data/ss-details.png
+
+[app org.flows.SomeShots]
+name=SomeShots
+screenshots=data/ss-overview.png;data/ss-details.png
+
+[app org.flows.OneShot]
+name=OneShot
+screenshots=data/not-there.png;data/ss-updates.png

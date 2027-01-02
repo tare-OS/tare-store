@@ -44,6 +44,7 @@ GsPluginEvent		*gs_plugin_event_new		(const gchar		*first_property_name,
 							 ...) G_GNUC_NULL_TERMINATED;
 
 const gchar		*gs_plugin_event_get_unique_id	(GsPluginEvent		*event);
+gint64			 gs_plugin_event_get_created_usec (GsPluginEvent	*event);
 
 GsApp			*gs_plugin_event_get_app	(GsPluginEvent		*event);
 GsApp			*gs_plugin_event_get_origin	(GsPluginEvent		*event);

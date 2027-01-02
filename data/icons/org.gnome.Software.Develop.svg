@@ -16,10 +16,10 @@
             <rect fill-opacity="0.05" height="128" width="128"/>
         </g>
     </mask>
-    <radialGradient id="d" cx="63.999996" cy="194.190475" gradientTransform="matrix(4.727273 -0.00000079 0.0000003 1.636364 -230.545471 -205.766182)" gradientUnits="userSpaceOnUse" r="44">
+    <linearGradient id="d" gradientUnits="userSpaceOnUse" x1="64" x2="64" y1="112" y2="40">
         <stop offset="0" stop-color="#ffffff"/>
         <stop offset="1" stop-color="#ffffff" stop-opacity="0.094118"/>
-    </radialGradient>
+    </linearGradient>
     <clipPath id="e">
         <rect height="152" width="192"/>
     </clipPath>

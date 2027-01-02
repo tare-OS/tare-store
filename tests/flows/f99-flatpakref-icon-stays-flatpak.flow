@@ -1,0 +1,32 @@
+# F99: the icon of an app opened from a .flatpakref, with the real Flatpak
+# plugin. The store opens the file in a temporary installation, and opens it
+# again at once to look for other sources of the app, which empties that
+# installation. The icon was a file in it: when the page drew it only then,
+# GTK couldn't load it, and the page showed none or the generic one.
+mark open
+remote --local-filename=@TMP@/chiron.flatpakref
+wait mode=details 20
+wait details.stack=ready 20
+wait jobs=0 20
+
+mark install
+click details.install
+wait dialog=true 5
+sleep 300
+click alert.install
+wait details.app.state=installed 20
+wait jobs=0 20
+sleep 500
+quit
+
+[expect]
+eventually details.app.id=org.test.Chiron @open
+never details.icon=org.gnome.Software.Generic @open
+never details.icon=org.gnome.Software.Generic @install
+eventually details.app.state=installed @install
+count toast == 0
+
+[flatpak]
+remote=only-runtime
+flatpakref=app-with-runtime
+temporary_delay_ms=500

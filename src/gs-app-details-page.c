@@ -250,8 +250,6 @@ set_updates_description_ui (GsAppDetailsPage *page, GsApp *app)
 		g_clear_object (&page->refine_cancellable);
 	}
 
-	/* FIXME support app == NULL */
-
 	/* set page title */
 	adw_navigation_page_set_title (ADW_NAVIGATION_PAGE (page), _("Update Details"));
 
@@ -322,7 +320,7 @@ gs_app_details_page_get_app (GsAppDetailsPage *page)
 /**
  * gs_app_details_page_set_app:
  * @page: a #GsAppDetailsPage
- * @app: (transfer none) (nullable): new app
+ * @app: (transfer none): new app
  *
  * Set the value of #GsAppDetailsPage:app.
  *

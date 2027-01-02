@@ -1,0 +1,70 @@
+# F92: each operation which fails is shown, also while the notification of
+# an earlier failure is still up: it stays until the user closes it. The
+# shell took any failure which was not dismissed, in the order of a hash
+# table, so that the notification of the second one named the app of the
+# first one again.
+
+auto-confirm on
+mark first
+details org.flows.First
+wait details.buttons=open,trash
+fake fail next uninstall
+click details.remove
+wait ops=0 15
+wait jobs=0 15
+sleep 500
+
+mark second
+details org.flows.Second
+wait details.app.id=org.flows.Second
+wait details.buttons=open,trash
+fake fail next uninstall
+click details.remove
+wait ops=0 15
+wait jobs=0 15
+sleep 500
+
+mark third
+details org.flows.Third
+wait details.app.id=org.flows.Third
+wait details.buttons=open,trash
+fake fail next uninstall
+click details.remove
+wait ops=0 15
+wait jobs=0 15
+sleep 500
+
+mark again
+details org.flows.First
+wait details.app.id=org.flows.First
+wait details.buttons=open,trash
+fake fail next uninstall
+click details.remove
+wait ops=0 15
+wait jobs=0 15
+sleep 500
+quit
+
+[expect]
+count toast @first == 1
+count toast:Unable to uninstall First @first == 1
+count toast @second == 1
+count toast:Unable to uninstall Second @second == 1
+count toast @third == 1
+count toast:Unable to uninstall Third @third == 1
+count toast @again == 1
+count toast:Unable to uninstall First @again == 1
+
+[catalog]
+
+[app org.flows.First]
+name=First
+state=installed
+
+[app org.flows.Second]
+name=Second
+state=installed
+
+[app org.flows.Third]
+name=Third
+state=installed

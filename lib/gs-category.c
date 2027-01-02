@@ -380,7 +380,9 @@ gs_category_add_child (GsCategory *category, GsCategory *subcategory)
 	if (category->children == NULL)
 		category->children = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
 
-	/* FIXME: do we need this? */
+	/* the size of an “all” subcategory, the context its name is translated
+	 * in and the key of its query come from the parent; the pointer is weak
+	 * because the parent holds the reference to the child */
 	subcategory->parent = category;
 	g_object_add_weak_pointer (G_OBJECT (subcategory->parent),
 				   (gpointer *) &subcategory->parent);

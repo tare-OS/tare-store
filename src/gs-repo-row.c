@@ -125,7 +125,6 @@ get_repo_installed_text (GsApp *repo)
 	for (guint i = 0; i < gs_app_list_length (related); i++) {
 		GsApp *app_tmp = gs_app_list_index (related, i);
 		switch (gs_app_get_kind (app_tmp)) {
-		case AS_COMPONENT_KIND_WEB_APP:
 		case AS_COMPONENT_KIND_DESKTOP_APP:
 			cnt_apps++;
 			break;

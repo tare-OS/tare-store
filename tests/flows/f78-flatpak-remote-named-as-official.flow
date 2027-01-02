@@ -1,0 +1,23 @@
+# F78: a Flatpak remote has the name it was added with, such as that of a
+# .flatpakrepo file, so any remote could be named as an official repository
+# is. Its apps were then official: the origin button named the distribution,
+# and not the remote, and the safety tile read "Reviewed by" the distribution
+# until the permissions were known. The name of a remote makes none of its
+# apps official, as no key is behind it. With the real Flatpak plugin.
+mark open
+details org.test.Chiron
+wait details.stack=ready 20
+wait jobs=0 30
+sleep 700
+quit
+
+[expect]
+sequence details.source_label @open test
+never details.safety~Reviewed @open
+
+[settings]
+official-repos=['test']
+official-repos-keyrings=['/usr/share/keyrings/debian-archive-keyring.gpg']
+
+[flatpak]
+remote=app-with-runtime

@@ -120,17 +120,12 @@ gs_compute_actions (const GsAppRecord *record,
  * gs_compute_details_failed:
  * @kind: the kind of the app shown
  * @state: the state it shows
- * @parental_filter: whether it has %GS_APP_QUIRK_PARENTAL_FILTER
  * @fast: the status of the fields the details page shows it with
  *
  * Whether the details page shows that it cannot show an app
  * (ARCHITECTURE.md, 9.5), once the fields it needs first are settled. It
- * cannot when the plugins could not say what the app is, and it does not
- * when the app is not installed and not suitable for the user: a parent
- * could have decided that an installed app *is* suitable for their child,
- * despite its age rating, and one which is not looks as if it does not
- * exist, to not tantalise the child. A refine of the fields which failed
- * shows the app, from what is known.
+ * cannot when the plugins could not say what the app is. A refine of the
+ * fields which failed shows the app, from what is known.
  *
  * Returns: %TRUE if the page shows that it cannot show the app, %FALSE
  *   if it shows the app, or the spinner while @fast is not settled
@@ -138,12 +133,9 @@ gs_compute_actions (const GsAppRecord *record,
 gboolean
 gs_compute_details_failed (AsComponentKind kind,
 			   GsAppState      state,
-			   gboolean        parental_filter,
 			   GsNeedStatus    fast)
 {
 	if (fast == GS_NEED_STATUS_NEVER || fast == GS_NEED_STATUS_LOADING)
 		return FALSE;
-	if (kind == AS_COMPONENT_KIND_UNKNOWN || state == GS_APP_STATE_UNKNOWN)
-		return TRUE;
-	return !gs_app_state_is_installed (state) && parental_filter;
+	return kind == AS_COMPONENT_KIND_UNKNOWN || state == GS_APP_STATE_UNKNOWN;
 }

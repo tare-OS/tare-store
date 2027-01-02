@@ -31,10 +31,10 @@ which is a fork of GNOME Software, and it follows neither:
 
 - [README.md](./README.md): what the store is, what was removed, and what it
   is meant to do.
-- [ARCHITECTURE.md](./ARCHITECTURE.md): the core, before you touch `lib/`
+- [ARCHITECTURE.md](./doc/ARCHITECTURE.md): the core, before you touch `lib/`
   or a page. [doc/store-views.md](./doc/store-views.md) says which piece a
-  page uses. It was written for Software Next and still names plugins that
-  are gone.
+  page uses. Both were written for Software Next; "the fork" in
+  ARCHITECTURE.md is Software Next.
 - [tests/flows/README.md](./tests/flows/README.md): the flow tests.
 
 ## Rules of the code
@@ -46,7 +46,7 @@ which is a fork of GNOME Software, and it follows neither:
   handles, and never changes a `GsApp` itself.
 - Never call something that blocks on the main thread: file or network I/O,
   parsing large files, loading certificates.
-  [CHANGES-IN-THE-FORK.md](./CHANGES-IN-THE-FORK.md) lists, under Speed, the
+  [CHANGES-IN-THE-FORK.md](./doc/CHANGES-IN-THE-FORK.md) lists, under Speed, the
   cases already moved off it; don't bring one back.
 - Speed comes first. Don't trade it for memory or tidiness. If a change
   touches startup, categories, the details page, search or scrolling, say so
@@ -57,8 +57,8 @@ which is a fork of GNOME Software, and it follows neither:
 
 ## Checking your work
 
-- What the build needs, on Tare or Debian testing:
-  `ln -s build-aux/debian debian && sudo apt build-dep . ; rm debian`.
+- What the build and the tests need, on Tare or Debian testing: `make deps`.
+  It runs `sudo apt-get`, so ask the person you work for to run it.
 - Build: `meson setup -Dui_trace=true --prefix $PWD/install build` then
   `ninja -C build install`. Turn off plugins the machine can't run
   (`-Dpackagekit=false` where PackageKit is missing, for example).
@@ -67,9 +67,9 @@ which is a fork of GNOME Software, and it follows neither:
   before you run it while they have a store open. It is the real session of
   the person you work for: what is installed or removed in it is installed
   or removed on their system. Pass arguments as `make dev ARGS=--verbose`.
-- Unit tests: `meson test -C build`. On a Tare installation
-  `remote-icon/cache`, `flatpak/ref` and `flatpak/repo` fail before any
-  change; compare with a build of the commit you started from.
+- Unit tests: `meson test -C build`. All of them pass on a Tare
+  installation; if one fails, compare with a build of the commit you started
+  from.
 - Flow tests, headless (needs `mutter`):
   `tests/flows/run.sh --headless --log <dir> --all`, or name flows such as
   `f3 f7`. No pipeline runs them; run the ones your change touches

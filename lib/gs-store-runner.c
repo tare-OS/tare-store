@@ -110,6 +110,8 @@ typedef struct {
 	GsApp		*proxy;		/* (owned) */
 	GArray		*members;	/* (owned) (element-type MemberOp), under @mutex */
 	guint		 n_running;	/* of @members, under @mutex */
+	guint64		 progress_sum;	/* of member_op_get_percentage() of @members,
+					 * under @mutex */
 	gboolean	 started;	/* the operation started, under @mutex */
 	gboolean	 progress_known;	/* a member reported a progress, under @mutex */
 	/* the last progress posted for the operation, under @mutex: a plugin
@@ -261,35 +263,52 @@ proxy_member_free (ProxyMember *member)
 	g_free (member);
 }
 
+/* What a member adds to the progress of its group: an ended one is
+ * complete, and one which did not start yet, or reported none, has not
+ * progressed. */
+static guint
+member_op_get_percentage (const MemberOp *op)
+{
+	if (op->status == MEMBER_ENDED)
+		return 100;
+	if (op->status == MEMBER_RUNNING && op->progress != GS_APP_PROGRESS_UNKNOWN)
+		return MIN (op->progress, 100);
+	return 0;
+}
+
+/* Changes the status and the progress of @op, and with them the sum of the
+ * group, which so need not be added up again for each report. The mutex
+ * must be held. */
+static void
+proxy_group_update_member_unlocked (ProxyGroup   *group,
+				    MemberOp     *op,
+				    MemberStatus  status,
+				    guint         progress)
+{
+	group->progress_sum -= member_op_get_percentage (op);
+	op->status = status;
+	op->progress = progress;
+	group->progress_sum += member_op_get_percentage (op);
+}
+
 /* The average progress of the related apps, and of the proxy if it runs
- * itself: an ended one is complete, and one which did not start yet, or
- * reported none, has not progressed. So the progress grows from the first
- * to the last when they run one after the other, where an average of the
- * started ones only would fall back with each start. Unknown until a
- * member reported a progress. The mutex must be held. */
+ * itself, those which did not start yet included. So the progress grows
+ * from the first to the last when they run one after the other, where an
+ * average of the started ones only would fall back with each start. Unknown
+ * until a member reported a progress. The mutex must be held. */
 static guint
 proxy_group_get_progress_unlocked (ProxyGroup *group)
 {
-	guint64 sum = 0;
-	guint n = 0;
+	guint n = group->members->len;
 
 	if (!group->progress_known)
 		return GS_OP_PROGRESS_UNKNOWN;
 
-	for (guint i = 0; i < group->members->len; i++) {
-		const MemberOp *op = &g_array_index (group->members, MemberOp, i);
-
-		if (i == 0 && op->status == MEMBER_IDLE)
-			continue;
-		n++;
-		if (op->status == MEMBER_ENDED)
-			sum += 100;
-		else if (op->status == MEMBER_RUNNING && op->progress != GS_APP_PROGRESS_UNKNOWN)
-			sum += MIN (op->progress, 100);
-	}
+	if (g_array_index (group->members, MemberOp, 0).status == MEMBER_IDLE)
+		n--;
 	if (n == 0)
 		return GS_OP_PROGRESS_UNKNOWN;
-	return sum / n;
+	return group->progress_sum / n;
 }
 
 /* Whether the operation of each related app ended, with none running. The
@@ -339,6 +358,7 @@ proxy_group_end_unlocked (ProxyGroup *group)
 	for (guint i = 0; i < group->members->len; i++)
 		g_array_index (group->members, MemberOp, i).status = MEMBER_IDLE;
 	group->n_running = 0;
+	group->progress_sum = 0;
 	group->started = FALSE;
 	group->progress_known = FALSE;
 	group->progress_posted = FALSE;
@@ -363,16 +383,14 @@ proxy_member_cb (GsApp      *app,
 	if (state_is_operation (state)) {
 		guint group_progress;
 
-		if (op->status != MEMBER_RUNNING) {
-			op->status = MEMBER_RUNNING;
+		if (op->status != MEMBER_RUNNING)
 			group->n_running++;
-		}
+		proxy_group_update_member_unlocked (group, op, MEMBER_RUNNING, progress);
 		if (!group->started) {
 			group->started = TRUE;
 			gs_store_post (group->store, gs_msg_new_job_op_started (group->job_id, group->key,
 										op_type_for_state (state)));
 		}
-		op->progress = progress;
 		if (progress != GS_APP_PROGRESS_UNKNOWN)
 			group->progress_known = TRUE;
 
@@ -394,7 +412,7 @@ proxy_member_cb (GsApp      *app,
 
 	if (op->status != MEMBER_RUNNING)
 		return;
-	op->status = MEMBER_ENDED;
+	proxy_group_update_member_unlocked (group, op, MEMBER_ENDED, op->progress);
 	op->end_state = state;
 	group->n_running--;
 	if (proxy_group_is_done_unlocked (group))

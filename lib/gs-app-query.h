@@ -53,9 +53,9 @@ typedef enum
  *   must support.
  * @GS_APP_QUERY_PROVIDES_PS_DRIVER: A printer/PostScript driver which the app
  *   must provide.
- * @GS_APP_QUERY_PROVIDES_PLASMA: A Plasma ID which the app must provide.
- *   (FIXME: It’s not really clear what this means, but it’s historically been
- *   supported.)
+ * @GS_APP_QUERY_PROVIDES_PLASMA: A Plasma service which the app must provide.
+ *   Apps ask for one over D-Bus, as the resource type `plasma-service` of the
+ *   PackageKit session interface.
  *
  * A type for identifying the format or meaning of #GsAppQuery:provides-tag.
  *
@@ -157,7 +157,6 @@ GsAppQueryTristate	 gs_app_query_get_is_for_update	 (GsAppQuery *self);
 GsAppQueryTristate	 gs_app_query_get_is_historical_update
 							 (GsAppQuery *self);
 const AsComponentKind	*gs_app_query_get_component_kinds (GsAppQuery *self);
-const gchar		*gs_app_query_get_is_langpack_for_locale (GsAppQuery *self);
 
 gchar			*gs_app_query_dup_key		 (GsAppQuery *self);
 gchar			*gs_app_query_dup_key_at	 (GsAppQuery *self,

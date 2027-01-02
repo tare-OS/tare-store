@@ -96,8 +96,7 @@ show_tile_for_non_applications (GsAppContextBar      *self,
 	gboolean any_siblings_visible;
 	AsComponentKind app_kind = gs_app_handle_get_kind_or_app (self->handle, self->app);
 	gboolean is_application = (app_kind == AS_COMPONENT_KIND_DESKTOP_APP ||
-				   app_kind == AS_COMPONENT_KIND_CONSOLE_APP ||
-				   app_kind == AS_COMPONENT_KIND_WEB_APP);
+				   app_kind == AS_COMPONENT_KIND_CONSOLE_APP);
 
 	gtk_widget_set_visible (self->tiles[tile_type].tile, is_application);
 
@@ -455,7 +454,7 @@ update_safety_tile (GsAppContextBar *self)
 				      _("Software developer is verified"));
 
 	/* Unknown permissions (`permissions == NULL`) typically come from non-sandboxed packaging
-	 * systems like RPM or DEB. Telling the user the software has unknown
+	 * systems like deb. Telling the user the software has unknown
 	 * permissions is unhelpful; it’s more relevant to say it’s not
 	 * sandboxed but is (or is not) packaged by a trusted vendor. They will
 	 * have (at least) done some basic checks to make sure the software is

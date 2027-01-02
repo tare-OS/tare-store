@@ -21,6 +21,10 @@
  * signature says. So the sources whose Release file is signed by a key of
  * the official repositories are found here too, with the tool apt checks
  * them with.
+ *
+ * PackageKit names no source for an installed package whose version is in
+ * none any more, which is every one with an update. Whether it is of the
+ * source of that update, the maintainers of the two say, which apt knows.
  */
 
 #include "config.h"
@@ -576,10 +580,175 @@ gs_packagekit_apt_hosts_is_verified (GHashTable  *verified,
 	return FALSE;
 }
 
+/* Whether the package ID @split is of a version which no source has: of an
+ * installed package, or of a package file */
+static gboolean
+package_is_local (GStrv split)
+{
+	return g_strcmp0 (gs_plugin_packagekit_data_get_origin (split[PK_PACKAGE_ID_DATA]), "local") == 0;
+}
+
+/* What the maintainers are kept by. The version of a source may be built by
+ * another than the installed one with the same number, so the two are told
+ * apart. */
+static gchar *
+maintainer_key (const gchar *name,
+                const gchar *version,
+                const gchar *arch,
+                gboolean     installed)
+{
+	return g_strdup_printf ("%s;%s;%s;%s", name, version, arch, installed ? "local" : "");
+}
+
+/**
+ * gs_packagekit_apt_hosts_app_add_packages:
+ * @app: a #GsApp
+ * @packages: (element-type utf8): an array of package names
+ *
+ * Adds to @packages the packages of @app whose maintainers
+ * gs_packagekit_apt_hosts_app_is_verified() needs, as "hello:amd64". These
+ * are none for most apps: only one with a package which is in no source, and
+ * another which is, as an installed app with an update has.
+ */
+void
+gs_packagekit_apt_hosts_app_add_packages (GsApp     *app,
+                                          GPtrArray *packages)
+{
+	GPtrArray *source_ids = gs_app_get_source_ids (app);
+	g_autoptr(GPtrArray) names = g_ptr_array_new_with_free_func (g_free);
+	guint n_local = 0;
+
+	for (guint i = 0; i < source_ids->len; i++) {
+		g_auto(GStrv) split = pk_package_id_split (g_ptr_array_index (source_ids, i));
+
+		if (split == NULL)
+			return;
+		if (package_is_local (split))
+			n_local++;
+		g_ptr_array_add (names, g_strdup_printf ("%s:%s",
+							 split[PK_PACKAGE_ID_NAME],
+							 split[PK_PACKAGE_ID_ARCH]));
+	}
+
+	if (n_local > 0 && n_local < names->len)
+		g_ptr_array_extend_and_steal (packages, g_steal_pointer (&names));
+}
+
+/**
+ * gs_packagekit_apt_hosts_load_maintainers:
+ * @packages: (element-type utf8): names of packages, from
+ *   gs_packagekit_apt_hosts_app_add_packages()
+ * @cancellable: (nullable): a #GCancellable, or %NULL
+ *
+ * Asks apt who maintains each version of @packages, the installed one and
+ * those of the sources. This runs a program, so call it in a thread.
+ *
+ * Returns: (transfer full) (element-type utf8 utf8): the maintainers, for
+ *   gs_packagekit_apt_hosts_app_is_verified(); empty when apt does not say
+ */
+GHashTable *
+gs_packagekit_apt_hosts_load_maintainers (GPtrArray    *packages,
+                                          GCancellable *cancellable)
+{
+	g_autoptr(GHashTable) maintainers = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+	g_autoptr(GPtrArray) argv = g_ptr_array_new ();
+	g_autoptr(GSubprocess) subprocess = NULL;
+	g_autoptr(GBytes) output = NULL;
+	g_autofree gchar *text = NULL;
+	g_auto(GStrv) stanzas = NULL;
+
+	if (packages->len == 0)
+		return g_steal_pointer (&maintainers);
+
+	g_ptr_array_add (argv, (gpointer) GS_PACKAGEKIT_APT_CACHE);
+	g_ptr_array_add (argv, (gpointer) "show");
+	g_ptr_array_add (argv, (gpointer) "--");
+	for (guint i = 0; i < packages->len; i++)
+		g_ptr_array_add (argv, g_ptr_array_index (packages, i));
+	g_ptr_array_add (argv, NULL);
+
+	subprocess = g_subprocess_newv ((const gchar * const *) argv->pdata,
+					G_SUBPROCESS_FLAGS_STDOUT_PIPE |
+					G_SUBPROCESS_FLAGS_STDERR_SILENCE,
+					NULL);
+	if (subprocess == NULL)
+		return g_steal_pointer (&maintainers);
+	if (!g_subprocess_communicate (subprocess, NULL, cancellable, &output, NULL, NULL)) {
+		g_subprocess_force_exit (subprocess);
+		return g_steal_pointer (&maintainers);
+	}
+	if (g_bytes_get_size (output) == 0)
+		return g_steal_pointer (&maintainers);
+
+	/* it fails when it does not know one of the packages, and says what it
+	 * knows of the others all the same */
+	text = g_strndup (g_bytes_get_data (output, NULL), g_bytes_get_size (output));
+	stanzas = g_strsplit (text, "\n\n", -1);
+	for (guint i = 0; stanzas[i] != NULL; i++) {
+		g_auto(GStrv) lines = g_strsplit (stanzas[i], "\n", -1);
+		g_autofree gchar *name = release_dup_field (lines, "Package");
+		g_autofree gchar *version = release_dup_field (lines, "Version");
+		g_autofree gchar *arch = release_dup_field (lines, "Architecture");
+		g_autofree gchar *maintainer = release_dup_field (lines, "Maintainer");
+		/* only dpkg's database, where the installed ones are, has it */
+		g_autofree gchar *status = release_dup_field (lines, "Status");
+
+		if (name == NULL || version == NULL || arch == NULL || maintainer == NULL)
+			continue;
+		g_hash_table_replace (maintainers,
+				      maintainer_key (name, version, arch, status != NULL),
+				      g_steal_pointer (&maintainer));
+	}
+
+	return g_steal_pointer (&maintainers);
+}
+
+/* Whether a source in @source_ids has another version of the installed
+ * package @installed, by the same maintainer */
+static gboolean
+source_has_same_maintainer (GHashTable *maintainers,
+                            GPtrArray  *source_ids,
+                            GStrv       installed)
+{
+	g_autofree gchar *installed_key = NULL;
+	const gchar *installed_maintainer;
+
+	if (maintainers == NULL)
+		return FALSE;
+
+	installed_key = maintainer_key (installed[PK_PACKAGE_ID_NAME],
+					installed[PK_PACKAGE_ID_VERSION],
+					installed[PK_PACKAGE_ID_ARCH],
+					TRUE);
+	installed_maintainer = g_hash_table_lookup (maintainers, installed_key);
+	if (installed_maintainer == NULL)
+		return FALSE;
+
+	for (guint i = 0; i < source_ids->len; i++) {
+		g_auto(GStrv) split = pk_package_id_split (g_ptr_array_index (source_ids, i));
+		g_autofree gchar *key = NULL;
+
+		if (split == NULL || package_is_local (split) ||
+		    g_strcmp0 (split[PK_PACKAGE_ID_NAME], installed[PK_PACKAGE_ID_NAME]) != 0)
+			continue;
+		key = maintainer_key (split[PK_PACKAGE_ID_NAME],
+				      split[PK_PACKAGE_ID_VERSION],
+				      split[PK_PACKAGE_ID_ARCH],
+				      FALSE);
+		if (g_strcmp0 (g_hash_table_lookup (maintainers, key), installed_maintainer) == 0)
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
 /**
  * gs_packagekit_apt_hosts_app_is_verified:
  * @verified: (nullable) (element-type utf8 utf8): the signed sources, from
  *   gs_packagekit_apt_hosts_load_verified()
+ * @maintainers: (nullable) (element-type utf8 utf8): the maintainers of the
+ *   packages which gs_packagekit_apt_hosts_app_add_packages() adds for @app,
+ *   from gs_packagekit_apt_hosts_load_maintainers()
  * @app: a #GsApp
  *
  * Gets whether the packages of @app come from apt sources signed by a key of
@@ -588,14 +757,18 @@ gs_packagekit_apt_hosts_is_verified (GHashTable  *verified,
  * of whoever wrote the catalogue.
  *
  * An installed package whose version no source has any more is of the origin
- * "local". That says nothing when another package of @app names a source, as
- * the update of an installed app does, and is not enough alone.
+ * "local", and so is one which never came from a source. It is taken to be
+ * from the source which has an update for it if both have the same
+ * maintainer. That tells apart the packages of two publishers which share a
+ * name. It is no proof, as anyone can write a maintainer, but one who would
+ * write another's has had the package installed, as root, by then.
  *
  * Returns: %TRUE if a package of @app comes from a signed source and none
  *   from another
  */
 gboolean
 gs_packagekit_apt_hosts_app_is_verified (GHashTable *verified,
+                                         GHashTable *maintainers,
                                          GsApp      *app)
 {
 	GPtrArray *source_ids = gs_app_get_source_ids (app);
@@ -610,13 +783,53 @@ gs_packagekit_apt_hosts_app_is_verified (GHashTable *verified,
 
 		if (split == NULL)
 			return FALSE;
-		origin = gs_plugin_packagekit_data_get_origin (split[PK_PACKAGE_ID_DATA]);
-		if (g_strcmp0 (origin, "local") == 0)
+		if (package_is_local (split)) {
+			if (!source_has_same_maintainer (maintainers, source_ids, split))
+				return FALSE;
 			continue;
+		}
+		origin = gs_plugin_packagekit_data_get_origin (split[PK_PACKAGE_ID_DATA]);
 		if (!gs_packagekit_apt_hosts_is_verified (verified, origin))
 			return FALSE;
 		any_verified = TRUE;
 	}
 
 	return any_verified;
+}
+
+/**
+ * gs_packagekit_apt_hosts_app_is_unsourced:
+ * @maintainers: (nullable) (element-type utf8 utf8): the maintainers of the
+ *   packages which gs_packagekit_apt_hosts_app_add_packages() adds for @app,
+ *   from gs_packagekit_apt_hosts_load_maintainers()
+ * @app: a #GsApp
+ *
+ * Gets whether a package of @app is installed and nobody knows where it is
+ * from: no source has it, and none has an update for it by the same
+ * maintainer. The origin of such an @app is that of its catalogue, which has
+ * an app with the same name or ID and says nothing about this package.
+ *
+ * Returns: %TRUE if @app is installed from an unknown source
+ */
+gboolean
+gs_packagekit_apt_hosts_app_is_unsourced (GHashTable *maintainers,
+                                          GsApp      *app)
+{
+	GPtrArray *source_ids = gs_app_get_source_ids (app);
+
+	/* this one is from the file */
+	if (gs_app_get_local_file (app) != NULL)
+		return FALSE;
+
+	for (guint i = 0; i < source_ids->len; i++) {
+		const gchar *source_id = g_ptr_array_index (source_ids, i);
+		g_auto(GStrv) split = pk_package_id_split (source_id);
+
+		if (split != NULL && package_is_local (split) &&
+		    gs_plugin_packagekit_package_id_is_installed (source_id) &&
+		    !source_has_same_maintainer (maintainers, source_ids, split))
+			return TRUE;
+	}
+
+	return FALSE;
 }
