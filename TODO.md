@@ -48,12 +48,6 @@ defect to patch.
   speaks of do end. The comments at
   `plugins/flatpak/gs-plugin-flatpak.c:1417` and `:2152` go with this one:
   the callback they want to call does nothing.
-- Installing a Debian package shows no percentage
-  (`plugins/packagekit/gs-plugin-packagekit.c:545`).
-  `gs_packagekit_helper_cb()` finds the app by its package ID, and
-  PackageKit's apt backend adds `+manual:` or `+auto:` to the ID of a
-  package it installs. Checked with PackageKit 1.4.1 and a simulated
-  install.
 - The download of an OS update shows too low a percentage, and ends at about
   half (`plugins/packagekit/gs-plugin-packagekit.c:5296`). The helper gives
   the overall percentage only to the package reported last, and

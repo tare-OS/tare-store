@@ -6,11 +6,14 @@
 
 #include "config.h"
 
+#include <glib/gstdio.h>
 #include <packagekit-glib2/packagekit.h>
+#include <sys/socket.h>
 
 #include "gnome-software-private.h"
 
 #include "gs-packagekit-apt-hosts.h"
+#include "gs-packagekit-helper.h"
 #include "gs-test.h"
 #include "packagekit-common.h"
 
@@ -676,6 +679,153 @@ gs_plugins_packagekit_unsourced_func (void)
 	g_assert_false (gs_packagekit_apt_hosts_app_is_unsourced (NULL, app_file));
 }
 
+/* A plugin which does nothing, as the helper needs one */
+typedef struct {
+	GsPlugin parent;
+} GsTestPlugin;
+
+typedef struct {
+	GsPluginClass parent_class;
+} GsTestPluginClass;
+
+static GType gs_test_plugin_get_type (void);
+G_DEFINE_TYPE (GsTestPlugin, gs_test_plugin, GS_TYPE_PLUGIN)
+
+static void
+gs_test_plugin_class_init (GsTestPluginClass *klass)
+{
+}
+
+static void
+gs_test_plugin_init (GsTestPlugin *self)
+{
+}
+
+/* A helper as the plugin makes one for a transaction, and the progress
+ * PackageKit's client hands to gs_packagekit_helper_cb() */
+typedef struct {
+	gint peer_fd;
+	GsPackagekitHelper *helper;
+	PkProgress *progress;
+} HelperFixture;
+
+static void
+helper_fixture_set_up (HelperFixture *fixture,
+                       gconstpointer  user_data)
+{
+	gint fds[2];
+	g_autoptr(GSocket) socket = NULL;
+	g_autoptr(GSocketConnection) stream = NULL;
+	g_autoptr(GDBusConnection) connection = NULL;
+	g_autoptr(GsPlugin) plugin = NULL;
+	g_autoptr(GError) error = NULL;
+
+	/* a plugin needs its bus connections, and this one speaks on none:
+	 * a connection with nobody at the other end. GTestDBus cannot take
+	 * its bus down once GVfs holds the session's, to which the first
+	 * GFile of the tests above connects it. */
+	g_assert_cmpint (socketpair (AF_UNIX, SOCK_STREAM, 0, fds), ==, 0);
+	fixture->peer_fd = fds[1];
+	socket = g_socket_new_from_fd (fds[0], &error);
+	g_assert_no_error (error);
+	stream = g_socket_connection_factory_create_connection (socket);
+	connection = g_dbus_connection_new_sync (G_IO_STREAM (stream), NULL,
+						 G_DBUS_CONNECTION_FLAGS_NONE,
+						 NULL, NULL, &error);
+	g_assert_no_error (error);
+	plugin = g_object_new (gs_test_plugin_get_type (),
+			       "name", "test",
+			       "session-bus-connection", connection,
+			       "system-bus-connection", connection,
+			       NULL);
+	fixture->helper = gs_packagekit_helper_new (plugin);
+	fixture->progress = pk_progress_new ();
+}
+
+static void
+helper_fixture_tear_down (HelperFixture *fixture,
+                          gconstpointer  user_data)
+{
+	g_clear_object (&fixture->progress);
+	g_clear_object (&fixture->helper);
+	g_close (fixture->peer_fd, NULL);
+}
+
+/* What the client does when the transaction names another package */
+static void
+helper_fixture_report_package (HelperFixture *fixture,
+                               const gchar   *package_id)
+{
+	if (pk_progress_set_package_id (fixture->progress, package_id))
+		gs_packagekit_helper_cb (fixture->progress, PK_PROGRESS_TYPE_PACKAGE_ID, fixture->helper);
+}
+
+/* ... and when its percentage changes */
+static void
+helper_fixture_report_percentage (HelperFixture *fixture,
+                                  gint           percentage)
+{
+	if (pk_progress_set_percentage (fixture->progress, percentage))
+		gs_packagekit_helper_cb (fixture->progress, PK_PROGRESS_TYPE_PERCENTAGE, fixture->helper);
+}
+
+/* ... and when it can, or can no longer, be cancelled */
+static void
+helper_fixture_report_allow_cancel (HelperFixture *fixture,
+                                    gboolean       allow_cancel)
+{
+	if (pk_progress_set_allow_cancel (fixture->progress, allow_cancel))
+		gs_packagekit_helper_cb (fixture->progress, PK_PROGRESS_TYPE_ALLOW_CANCEL, fixture->helper);
+}
+
+/* The app has the package ID a query gave: "hello;2.12.3-1;amd64;" and the
+ * origin. PackageKit's apt backend reports the package, while it installs
+ * it, with "+manual:" before the origin, or "+auto:" for one installed as a
+ * dependency (PackageKit 1.4.1, a simulated install of hello). The app was
+ * not found by that ID, so it showed no percentage for the whole install and
+ * its Cancel stayed sensitive when the install could not be cancelled any
+ * more. */
+static void
+gs_plugins_packagekit_helper_new_install_func (HelperFixture *fixture,
+                                               gconstpointer  user_data)
+{
+	g_autoptr(GsApp) app = gs_app_new ("org.example.Hello");
+	g_autoptr(GsApp) app_installed = gs_app_new ("org.example.Nano");
+
+	gs_app_add_source_id (app, "hello;2.12.3-1;amd64;debian-testing-main");
+	gs_app_set_state (app, GS_APP_STATE_AVAILABLE);
+	gs_app_set_state (app, GS_APP_STATE_INSTALLING);
+	gs_packagekit_helper_add_app (fixture->helper, app);
+	gs_app_add_source_id (app_installed, "nano;8.4-1;amd64;manual:debian-testing-main");
+	gs_packagekit_helper_add_app (fixture->helper, app_installed);
+
+	g_assert_true (gs_packagekit_helper_get_app_by_id (fixture->helper, "hello;2.12.3-1;amd64;debian-testing-main") == app);
+	g_assert_true (gs_packagekit_helper_get_app_by_id (fixture->helper, "hello;2.12.3-1;amd64;+manual:debian-testing-main") == app);
+	g_assert_true (gs_packagekit_helper_get_app_by_id (fixture->helper, "hello;2.12.3-1;amd64;+auto:debian-testing-main") == app);
+
+	/* an update and a removal report the ID the query gave */
+	g_assert_true (gs_packagekit_helper_get_app_by_id (fixture->helper, "nano;8.4-1;amd64;manual:debian-testing-main") == app_installed);
+
+	/* another package, version or origin is not the app's, and nor is an
+	 * installed package */
+	g_assert_null (gs_packagekit_helper_get_app_by_id (fixture->helper, "hello-traditional;2.12.3-1;amd64;+manual:debian-testing-main"));
+	g_assert_null (gs_packagekit_helper_get_app_by_id (fixture->helper, "hello;2.12.3-2;amd64;+manual:debian-testing-main"));
+	g_assert_null (gs_packagekit_helper_get_app_by_id (fixture->helper, "hello;2.12.3-1;amd64;+manual:debian-unstable-main"));
+	g_assert_null (gs_packagekit_helper_get_app_by_id (fixture->helper, "hello;2.12.3-1;amd64;manual:debian-testing-main"));
+	g_assert_null (gs_packagekit_helper_get_app_by_id (fixture->helper, "hello;2.12.3-1;amd64;+debian-testing-main"));
+
+	/* the install, as the client reports it */
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_INSTALL_PACKAGES);
+	helper_fixture_report_allow_cancel (fixture, TRUE);
+	helper_fixture_report_package (fixture, "hello;2.12.3-1;amd64;+manual:debian-testing-main");
+	helper_fixture_report_percentage (fixture, 50);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 50);
+	g_assert_true (gs_app_get_allow_cancel (app));
+
+	helper_fixture_report_allow_cancel (fixture, FALSE);
+	g_assert_false (gs_app_get_allow_cancel (app));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -697,6 +847,8 @@ main (int argc, char **argv)
 			 gs_plugins_packagekit_apt_verified_maintainer_func);
 	g_test_add_func ("/gnome-software/plugins/packagekit/unsourced",
 			 gs_plugins_packagekit_unsourced_func);
+	g_test_add ("/gnome-software/plugins/packagekit/helper/new-install", HelperFixture, NULL,
+		    helper_fixture_set_up, gs_plugins_packagekit_helper_new_install_func, helper_fixture_tear_down);
 
 	return g_test_run ();
 }

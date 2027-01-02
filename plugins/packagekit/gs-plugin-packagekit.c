@@ -467,6 +467,18 @@ install_apps_data_free (InstallAppsData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (InstallAppsData, install_apps_data_free)
 
+/* Sets the @state of an operation which starts on @app. The app has no
+ * progress yet: the percentage its last operation ended with, such as the
+ * 100% of the install before a removal, would be the first which the store
+ * is told, and it lets no percentage fall. */
+static void
+app_set_operation_state (GsApp      *app,
+                         GsAppState  state)
+{
+	gs_app_set_progress (app, GS_APP_PROGRESS_UNKNOWN);
+	gs_app_set_state (app, state);
+}
+
 static void finish_install_apps_enable_repo_op (GTask  *task,
                                                 GError *error);
 static void install_apps_enable_repo_cb (GObject      *source_object,
@@ -540,9 +552,7 @@ gs_plugin_packagekit_install_apps_async (GsPlugin                           *plu
 	 *
 	 * When all installs are finished for all apps,
 	 * finish_install_apps_install_op() will return success/error for the
-	 * overall #GTask.
-	 *
-	 * FIXME: Tie @progress_callback to number of completed operations. */
+	 * overall #GTask. */
 	data->n_pending_enable_repo_ops = 1;
 
 	/* Firstly, find all the apps which need their origin repo to be enabled
@@ -848,7 +858,7 @@ finish_install_apps_enable_repo_op (GTask  *task,
 		/* Update the app’s and its addons‘ states. */
 		for (guint i = 0; i < gs_app_list_length (data->remote_apps_to_install); i++) {
 			GsApp *app = gs_app_list_index (data->remote_apps_to_install, i);
-			gs_app_set_state (app, GS_APP_STATE_INSTALLING);
+			app_set_operation_state (app, GS_APP_STATE_INSTALLING);
 			gs_packagekit_helper_add_app (data->progress_data, app);
 		}
 
@@ -870,7 +880,7 @@ finish_install_apps_enable_repo_op (GTask  *task,
 		/* Update the apps’ states. */
 		for (guint i = 0; i < gs_app_list_length (data->local_apps_to_install); i++) {
 			GsApp *app = gs_app_list_index (data->local_apps_to_install, i);
-			gs_app_set_state (app, GS_APP_STATE_INSTALLING);
+			app_set_operation_state (app, GS_APP_STATE_INSTALLING);
 			gs_packagekit_helper_add_app (data->progress_data, app);
 		}
 
@@ -1193,7 +1203,7 @@ gs_plugin_packagekit_uninstall_apps_async (GsPlugin                           *p
 	/* Update the app’s and its addons‘ states. */
 	for (guint i = 0; i < gs_app_list_length (data->apps_to_uninstall); i++) {
 		GsApp *app = gs_app_list_index (data->apps_to_uninstall, i);
-		gs_app_set_state (app, GS_APP_STATE_REMOVING);
+		app_set_operation_state (app, GS_APP_STATE_REMOVING);
 		gs_packagekit_helper_add_app (data->progress_data, app);
 	}
 

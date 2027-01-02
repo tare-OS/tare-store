@@ -141,13 +141,40 @@ gs_packagekit_helper_get_plugin (GsPackagekitHelper *self)
 	return self->plugin;
 }
 
+/* The app which has @package_id among its source IDs. A source ID is the ID
+ * a query gave for the package, whose data is the package's origin. While a
+ * transaction installs the package, PackageKit's apt backend reports it with
+ * "+manual:" or "+auto:" before the origin, and the app is found by that ID
+ * too. */
 GsApp *
 gs_packagekit_helper_get_app_by_id (GsPackagekitHelper *self, const gchar *package_id)
 {
+	const gchar * const prefixes[] = { "+manual:", "+auto:" };
+	const gchar *data;
+	GsApp *app;
+
 	g_return_val_if_fail (GS_IS_PACKAGEKIT_HELPER (self), NULL);
 	g_return_val_if_fail (package_id != NULL, NULL);
 
-	return g_hash_table_lookup (self->apps, package_id);
+	app = g_hash_table_lookup (self->apps, package_id);
+	if (app != NULL)
+		return app;
+
+	data = strrchr (package_id, ';');
+	if (data == NULL || data[1] != '+')
+		return NULL;
+	data++;
+
+	for (gsize i = 0; i < G_N_ELEMENTS (prefixes); i++) {
+		g_autofree gchar *queried_id = NULL;
+
+		if (!g_str_has_prefix (data, prefixes[i]))
+			continue;
+		queried_id = g_strdup_printf ("%.*s%s", (gint) (data - package_id), package_id,
+					      data + strlen (prefixes[i]));
+		return g_hash_table_lookup (self->apps, queried_id);
+	}
+	return NULL;
 }
 
 static void
