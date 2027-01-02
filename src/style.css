@@ -514,12 +514,8 @@ window.narrow .app-developer {
 	font-feature-settings: "tnum";
 }
 
-/* The picture of the updates page: larger than an icon, and with its lines as
- * they are drawn, which libadwaita makes thinner for the icon of a status page */
-statuspage.up-to-date .icon {
-	-gtk-icon-size: 300px;
-	-gtk-icon-weight: normal;
-}
+/* The picture of the updates page: larger than an icon */
+statuspage.up-to-date .icon { -gtk-icon-size: 300px; }
 window.narrow statuspage.up-to-date .icon { -gtk-icon-size: 280px; }
 
 statuspage.icon-dropshadow image.icon {

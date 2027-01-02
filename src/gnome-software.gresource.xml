@@ -59,7 +59,11 @@
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Play.svg">../data/icons/org.gnome.Software.Play.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Socialize.svg">../data/icons/org.gnome.Software.Socialize.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/categories/org.gnome.Software.Work.svg">../data/icons/org.gnome.Software.Work.svg</file>
-  <file preprocess="xml-stripblanks" alias="icons/scalable/status/org.gnome.Software.UpToDate.svg">../data/assets/up-to-date.svg</file>
+  <!-- Drawn from up-to-date.svg beforehand: the first time GTK draws its
+       gradients, the driver compiles shaders for them, which holds the main
+       thread for half a second. At 600 px, twice the size it is shown at:
+       rsvg-convert -w 600 -h 600 up-to-date.svg -o up-to-date.png -->
+  <file alias="icons/scalable/status/org.gnome.Software.UpToDate.png">../data/assets/up-to-date.png</file>
   <!-- Shipped symbolic icon assets -->
   <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-remove-symbolic.svg">../data/icons/symbolic/app-remove-symbolic.svg</file>
   <file preprocess="xml-stripblanks" alias="icons/scalable/actions/contact-symbolic.svg">../data/icons/symbolic/contact-symbolic.svg</file>

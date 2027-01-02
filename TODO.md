@@ -98,10 +98,6 @@ Tests:
   test setup would keep them off the session's, but `meson test --gdb` and
   `--wrapper` refuse a setup which has a wrapper. Seen with a log of every
   `connect()` of the tests.
-- `f14-updates-refresh-after-update` has a frame of 347 ms at the mark
-  `update` in its first run, over the budget of 250 ms, and passes when it
-  is run again. Seen with the flow run alone, headless, in a build with
-  `-Dui_trace=true`.
 - `f81-install-from-flatpakref-asks-flatpak` installs for the whole system,
   the default of `install-bundles-system-wide`, so Flatpak calls its system
   helper. `run.sh` leaves the real system bus in place, so on a machine
