@@ -50,11 +50,13 @@ January 2027 while the entries above were fixed, at `03b2a1477`.
 
 The main thread:
 
-- `gs_screenshot_image_load_async()` (`src/gs-screenshot-image.c`) asks the
-  disk on the main thread, each time a screenshot is loaded: `g_file_test()`
-  three times, `gs_utils_get_cache_filename()` twice, once making the
-  folder, `gs_utils_get_file_age()`, and `g_file_query_info()` in the
-  function it calls for a file which is there. Read in the code.
+- Without a network, the details page still looks for its screenshots on the
+  disk on the main thread (`gs_screenshot_image_load_now()`), as it leaves
+  out those which are not there. From a thread it would be drawn without
+  them first, and its text would then move down.
+- `gs_screenshot_image_complete_cb()` (`src/gs-screenshot-image.c`) touches
+  the cached file on the main thread when the server answers that it did not
+  change. Read in the code.
 
 Progress:
 

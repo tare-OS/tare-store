@@ -401,12 +401,16 @@ gs_screenshot_carousel_load_screenshots (GsScreenshotCarousel *self,
 		 * once it comes near the one shown */
 		if (self->full_size)
 			g_object_set_data (G_OBJECT (ssimg), "load-pending", GINT_TO_POINTER (TRUE));
-		else
+		else if (is_online)
 			gs_screenshot_image_load_async (GS_SCREENSHOT_IMAGE (ssimg), cancellable);
+		else
+			gs_screenshot_image_load_now (GS_SCREENSHOT_IMAGE (ssimg));
 
-		/* when we're offline, the load will be immediate, so we
-		 * can check if it succeeded, and just skip it and its
-		 * thumbnails otherwise */
+		/* when we're offline, the load is immediate, so we can check
+		 * if it succeeded, and just skip it and its thumbnails
+		 * otherwise. If the disk was asked in a thread, the page would
+		 * be drawn without the screenshots first, and move its text
+		 * down once they were found. */
 		if (!is_online && !self->full_size &&
 		    !gs_screenshot_image_is_showing (GS_SCREENSHOT_IMAGE (ssimg))) {
 			g_object_ref_sink (ssimg);
