@@ -17,6 +17,7 @@
 
 #include <fwupd.h>
 #include <glib/gstdio.h>
+#include <libsoup/soup.h>
 
 #include "gnome-software-private.h"
 
@@ -279,7 +280,9 @@ create_app (Fixture     *fixture,
 	g_autoptr(GError) error = NULL;
 
 	g_assert_cmpint (g_mkdir_with_parents (g_get_user_cache_dir (), 0700), ==, 0);
-	if (downloaded) {
+	if (!downloaded) {
+		(void) g_unlink (path);
+	} else {
 		g_file_set_contents (path, "firmware", -1, &error);
 		g_assert_no_error (error);
 	}
@@ -489,6 +492,78 @@ test_error (gconstpointer user_data)
 	g_assert_true (g_ptr_array_index (data.failed_apps, 1) == app_b);
 }
 
+static void
+server_cb (SoupServer        *server,
+           SoupServerMessage *msg,
+           const char        *path,
+           GHashTable        *query,
+           gpointer           user_data)
+{
+	soup_server_message_set_status (msg, SOUP_STATUS_OK, NULL);
+	soup_server_message_set_response (msg, "application/vnd.ms-cab-compressed",
+					  SOUP_MEMORY_STATIC, "firmware", strlen ("firmware"));
+	soup_server_message_pause (msg);
+	g_set_object ((SoupServerMessage **) user_data, msg);
+}
+
+/* The download of one app is not the progress of the device which fwupd
+ * updates in the meantime, and doesn't stop its progress from arriving. */
+static void
+test_download (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	Daemon *daemon = &fixture->daemon;
+	g_autoptr(GsApp) app_a = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
+	g_autoptr(GsApp) app_b = create_app (fixture, "com.example.b.firmware", DEVICE_ID_B, FALSE);
+	g_autoptr(SoupServer) server = soup_server_new (NULL, NULL);
+	g_autoptr(SoupServerMessage) msg = NULL;
+	g_autofree gchar *uri = NULL;
+	g_auto(UpdateData) data = { 0, };
+	GSList *uris;
+	g_autoptr(GError) error = NULL;
+
+	soup_server_add_handler (server, NULL, server_cb, &msg, NULL);
+	soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error);
+	g_assert_no_error (error);
+	uris = soup_server_get_uris (server);
+	uri = g_uri_to_string (uris->data);
+	g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+	gs_app_set_metadata (app_b, "fwupd::UpdateID", uri);
+
+	start_update (fixture, app_a, app_b, &data);
+
+	/* the first one is being installed while the second one downloads */
+	wait_until (g_hash_table_size (daemon->installs) == 1 && msg != NULL);
+	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 1);
+	g_assert_nonnull (msg);
+	daemon_device_changed (daemon, DEVICE_ID_A, TRUE);
+	daemon_set_property (daemon, "Status", FWUPD_STATUS_DEVICE_WRITE);
+	daemon_set_property (daemon, "Percentage", 20);
+	assert_progress (app_a, 20);
+
+	/* the download ends, which libfwupd reports as 100% */
+	soup_server_message_unpause (msg);
+	wait_until (g_hash_table_size (daemon->installs) == 2);
+	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 2);
+	gs_test_flush_main_context ();
+	g_assert_cmpuint (gs_app_get_progress (app_a), ==, 20);
+	g_assert_cmpuint (gs_app_get_progress (app_b), ==, GS_APP_PROGRESS_UNKNOWN);
+
+	daemon_set_property (daemon, "Percentage", 50);
+	assert_progress (app_a, 50);
+
+	daemon_device_changed (daemon, DEVICE_ID_A, FALSE);
+	daemon_finish_install (daemon, DEVICE_ID_A, -1);
+	daemon_device_changed (daemon, DEVICE_ID_B, TRUE);
+	daemon_set_property (daemon, "Percentage", 70);
+	assert_progress (app_b, 70);
+	daemon_device_changed (daemon, DEVICE_ID_B, FALSE);
+	daemon_finish_install (daemon, DEVICE_ID_B, -1);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+	g_assert_cmpuint (data.failed_apps->len, ==, 0);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -527,6 +602,8 @@ main (int argc, char **argv)
 			      &fixture, test_unmarked_two);
 	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/error",
 			      &fixture, test_error);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/download",
+			      &fixture, test_download);
 
 	retval = g_test_run ();
 

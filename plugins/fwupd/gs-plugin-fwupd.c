@@ -41,6 +41,7 @@ struct _GsPluginFwupd {
 	GsPlugin		 parent;
 
 	FwupdClient		*client;
+	FwupdClient		*download_client; /* (owned); connected at the first download, see gs_plugin_fwupd_download_async() */
 	GHashTable		*installing_apps; /* (owned) (element-type utf8 GsApp); apps being installed, by the device ID the install was asked for */
 	GsApp			*app_current; /* (nullable) (owned); the one of @installing_apps which the progress of @client is about */
 	GsApp			*cached_origin;
@@ -128,6 +129,7 @@ static void
 gs_plugin_fwupd_init (GsPluginFwupd *self)
 {
 	self->client = fwupd_client_new ();
+	self->download_client = fwupd_client_new ();
 	self->installing_apps = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
 }
 
@@ -139,6 +141,7 @@ gs_plugin_fwupd_dispose (GObject *object)
 	g_clear_object (&self->app_current);
 	g_clear_pointer (&self->installing_apps, g_hash_table_unref);
 	g_clear_object (&self->cached_origin);
+	g_clear_object (&self->download_client);
 	g_clear_object (&self->client);
 
 	if (self->cached_sources != NULL) {
@@ -1223,6 +1226,9 @@ download_data_free (DownloadData *data)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (DownloadData, download_data_free)
 
+static void download_connect_cb (GObject      *source_object,
+                                 GAsyncResult *result,
+                                 gpointer      user_data);
 static void download_download_cb (GObject      *source_object,
                                   GAsyncResult *result,
                                   gpointer      user_data);
@@ -1274,9 +1280,38 @@ gs_plugin_fwupd_download_async (GsPluginFwupd       *self,
 
 	gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
 
+	/* Use another client than for the installs. A client writes the progress
+	 * of its downloads to the same properties as the progress it gets from
+	 * the daemon, and fwupd may be updating the device of another app in
+	 * the meantime. */
+	fwupd_client_connect_async (self->download_client, cancellable,
+				    download_connect_cb,
+				    g_steal_pointer (&task));
+}
+
+static void
+download_connect_cb (GObject      *source_object,
+                     GAsyncResult *result,
+                     gpointer      user_data)
+{
+	FwupdClient *client = FWUPD_CLIENT (source_object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	DownloadData *data = g_task_get_task_data (task);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+	g_autoptr(GError) local_error = NULL;
+
+	if (!fwupd_client_connect_finish (client, result, &local_error)) {
+		gs_app_set_state_recover (data->app);
+		gs_plugin_fwupd_error_convert (&local_error);
+		g_task_return_error (task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	fwupd_client_set_user_agent_for_package (client, PACKAGE_NAME, PACKAGE_VERSION);
+
 	/* Download the firmware contents. */
-	fwupd_client_download_bytes_async (self->client,
-					   gs_fwupd_app_get_update_uri (app),
+	fwupd_client_download_bytes_async (client,
+					   gs_fwupd_app_get_update_uri (data->app),
 					   FWUPD_CLIENT_DOWNLOAD_FLAG_NONE,
 					   cancellable,
 					   download_download_cb,
