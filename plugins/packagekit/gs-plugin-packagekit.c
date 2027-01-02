@@ -5169,7 +5169,7 @@ download_get_updates_cb (GObject      *source_object,
 
 		/* so the progress is reported as that of an operation */
 		g_array_append_val (data->prior_states, state);
-		gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
+		app_set_operation_state (app, GS_APP_STATE_DOWNLOADING);
 	}
 
 	/* make 'download' operation always low priority, so other interactive
@@ -5303,7 +5303,10 @@ gs_plugin_packagekit_update_apps_async (GsPlugin                           *plug
 	g_task_set_source_tag (task, gs_plugin_packagekit_update_apps_async);
 
 	if (!(flags & GS_PLUGIN_UPDATE_APPS_FLAGS_NO_DOWNLOAD)) {
-		/* FIXME: Add progress reporting */
+		/* @progress_callback is not called, as the job does nothing
+		 * with it: the store follows the download on the apps, each
+		 * of which gs_packagekit_helper_cb() gives the percentage of
+		 * the transaction */
 		gs_plugin_packagekit_download_async (self, apps, interactive,
 						     (flags & GS_PLUGIN_UPDATE_APPS_FLAGS_NO_APPLY) != 0,
 						     event_callback, event_user_data,

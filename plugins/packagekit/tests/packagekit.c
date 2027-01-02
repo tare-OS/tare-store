@@ -826,6 +826,141 @@ gs_plugins_packagekit_helper_new_install_func (HelperFixture *fixture,
 	g_assert_false (gs_app_get_allow_cancel (app));
 }
 
+/* The percentage the store shows for an OS update, which is the average
+ * over its packages (proxy_group_get_progress_unlocked() in
+ * lib/gs-store-runner.c): one which reported no progress yet counts as not
+ * begun */
+static guint
+average_progress (GPtrArray *apps)
+{
+	guint sum = 0;
+
+	for (guint i = 0; i < apps->len; i++) {
+		guint progress = gs_app_get_progress (g_ptr_array_index (apps, i));
+
+		if (progress != GS_APP_PROGRESS_UNKNOWN)
+			sum += progress;
+	}
+	return sum / apps->len;
+}
+
+/* One transaction downloads all the packages of an OS update, and its
+ * percentage is that of the whole download. It was given only to the
+ * package the transaction had named last, so the average the store shows
+ * for 100 packages of one size read 3% at a quarter, 12% at half, 28% at
+ * three quarters and 50% at the end. */
+static void
+gs_plugins_packagekit_helper_update_percentage_func (HelperFixture *fixture,
+                                                     gconstpointer  user_data)
+{
+	g_autoptr(GPtrArray) apps = g_ptr_array_new_with_free_func (g_object_unref);
+	const guint n_apps = 100;
+
+	for (guint i = 0; i < n_apps; i++) {
+		g_autoptr(GsApp) app = gs_app_new (NULL);
+		g_autofree gchar *package_id = g_strdup_printf ("package-%u;1.0-2;amd64;debian-testing-main", i);
+
+		gs_app_add_source_id (app, package_id);
+		gs_app_set_state (app, GS_APP_STATE_UPDATABLE);
+		gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
+		gs_packagekit_helper_add_app (fixture->helper, app);
+		g_ptr_array_add (apps, g_steal_pointer (&app));
+	}
+
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_UPDATE_PACKAGES);
+	helper_fixture_report_allow_cancel (fixture, TRUE);
+
+	/* the transaction loads apt's cache first, and its percentage is
+	 * that of the loading (PackageKit 1.4.1): no progress of the apps,
+	 * and the store would stay at its 100% */
+	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_LOADING_CACHE);
+	helper_fixture_report_percentage (fixture, 50);
+	helper_fixture_report_percentage (fixture, 100);
+	helper_fixture_report_percentage (fixture, -1);
+
+	/* the daemon sends a percentage up to 100 ms after a package it
+	 * named later, but before the next status */
+	helper_fixture_report_package (fixture, "package-0;1.0-2;amd64;debian-testing-main");
+	helper_fixture_report_percentage (fixture, 100);
+	for (guint i = 0; i < n_apps; i++)
+		g_assert_cmpuint (gs_app_get_progress (g_ptr_array_index (apps, i)), ==, GS_APP_PROGRESS_UNKNOWN);
+
+	/* the packages, one after the other */
+	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_DOWNLOAD);
+	helper_fixture_report_percentage (fixture, -1);
+	for (guint i = 0; i < n_apps; i++) {
+		g_autofree gchar *package_id = g_strdup_printf ("package-%u;1.0-2;amd64;debian-testing-main", i);
+
+		helper_fixture_report_package (fixture, package_id);
+		helper_fixture_report_percentage (fixture, (gint) (i + 1) * 100 / n_apps);
+		g_assert_cmpuint (average_progress (apps), ==, (i + 1) * 100 / n_apps);
+	}
+	for (guint i = 0; i < n_apps; i++) {
+		g_assert_cmpuint (gs_app_get_progress (g_ptr_array_index (apps, i)), ==, 100);
+		g_assert_true (gs_app_get_allow_cancel (g_ptr_array_index (apps, i)));
+	}
+}
+
+/* An app is installed with the packages it needs, in one transaction, which
+ * names each of them as it downloads and as it installs it. The app had the
+ * transaction's percentage only while its own package was the one named
+ * last. */
+static void
+gs_plugins_packagekit_helper_dependencies_percentage_func (HelperFixture *fixture,
+                                                           gconstpointer  user_data)
+{
+	g_autoptr(GsApp) app = gs_app_new ("org.gnome.Chess");
+
+	gs_app_add_source_id (app, "gnome-chess;1:50.1-1;amd64;debian-testing-main");
+	gs_app_set_state (app, GS_APP_STATE_AVAILABLE);
+	gs_app_set_state (app, GS_APP_STATE_INSTALLING);
+	gs_packagekit_helper_add_app (fixture->helper, app);
+
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_INSTALL_PACKAGES);
+	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_DOWNLOAD);
+	helper_fixture_report_package (fixture, "docbook-xml;4.5-14;all;+auto:debian-testing-main");
+	helper_fixture_report_percentage (fixture, 10);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 10);
+
+	helper_fixture_report_package (fixture, "gnome-chess;1:50.1-1;amd64;+manual:debian-testing-main");
+	helper_fixture_report_percentage (fixture, 40);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 40);
+
+	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_INSTALL);
+	helper_fixture_report_package (fixture, "yelp;49.2-1;amd64;+auto:debian-testing-main");
+	helper_fixture_report_percentage (fixture, 90);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 90);
+}
+
+/* Only a transaction which installs, updates or removes the packages is an
+ * operation on all the apps: a query, as a refine runs, names packages and
+ * has a percentage too, and leaves the apps it did not name as they were.
+ * And a helper with an app for the progress gives it to no other. */
+static void
+gs_plugins_packagekit_helper_query_percentage_func (HelperFixture *fixture,
+                                                    gconstpointer  user_data)
+{
+	g_autoptr(GsApp) app_named = gs_app_new ("org.example.Named");
+	g_autoptr(GsApp) app_other = gs_app_new ("org.example.Other");
+	g_autoptr(GsApp) app_progress = gs_app_new ("org.example.Progress");
+
+	gs_app_add_source_id (app_named, "hello;2.12.3-1;amd64;manual:debian-testing-main");
+	gs_packagekit_helper_add_app (fixture->helper, app_named);
+	gs_app_add_source_id (app_other, "nano;8.4-1;amd64;manual:debian-testing-main");
+	gs_packagekit_helper_add_app (fixture->helper, app_other);
+
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_SEARCH_FILE);
+	helper_fixture_report_package (fixture, "hello;2.12.3-1;amd64;manual:debian-testing-main");
+	helper_fixture_report_percentage (fixture, 100);
+	g_assert_cmpuint (gs_app_get_progress (app_other), ==, GS_APP_PROGRESS_UNKNOWN);
+
+	gs_packagekit_helper_set_progress_app (fixture->helper, app_progress);
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_UPDATE_PACKAGES);
+	helper_fixture_report_percentage (fixture, 30);
+	g_assert_cmpuint (gs_app_get_progress (app_progress), ==, 30);
+	g_assert_cmpuint (gs_app_get_progress (app_other), ==, GS_APP_PROGRESS_UNKNOWN);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -849,6 +984,12 @@ main (int argc, char **argv)
 			 gs_plugins_packagekit_unsourced_func);
 	g_test_add ("/gnome-software/plugins/packagekit/helper/new-install", HelperFixture, NULL,
 		    helper_fixture_set_up, gs_plugins_packagekit_helper_new_install_func, helper_fixture_tear_down);
+	g_test_add ("/gnome-software/plugins/packagekit/helper/update-percentage", HelperFixture, NULL,
+		    helper_fixture_set_up, gs_plugins_packagekit_helper_update_percentage_func, helper_fixture_tear_down);
+	g_test_add ("/gnome-software/plugins/packagekit/helper/dependencies-percentage", HelperFixture, NULL,
+		    helper_fixture_set_up, gs_plugins_packagekit_helper_dependencies_percentage_func, helper_fixture_tear_down);
+	g_test_add ("/gnome-software/plugins/packagekit/helper/query-percentage", HelperFixture, NULL,
+		    helper_fixture_set_up, gs_plugins_packagekit_helper_query_percentage_func, helper_fixture_tear_down);
 
 	return g_test_run ();
 }

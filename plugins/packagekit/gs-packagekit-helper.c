@@ -19,6 +19,8 @@ struct _GsPackagekitHelper {
 
 	/* Map of source/package ID to `GsApp` instance: */
 	GHashTable		*apps;  /* (not nullable) (owned) (element-type utf8 GsApp) */
+	/* The apps, in the order they were added: */
+	GPtrArray		*app_list;  /* (not nullable) (owned) (element-type GsApp) */
 
 	GsApp			*progress_app;  /* (owned) (nullable) */
 	GsPlugin		*plugin;  /* (owned) (not nullable) */
@@ -26,6 +28,17 @@ struct _GsPackagekitHelper {
 };
 
 G_DEFINE_TYPE (GsPackagekitHelper, gs_packagekit_helper, G_TYPE_OBJECT)
+
+/* Whether a transaction with @role is an operation on the apps it was
+ * started for, and not a query about them */
+static gboolean
+role_is_operation (PkRoleEnum role)
+{
+	return role == PK_ROLE_ENUM_INSTALL_PACKAGES ||
+	       role == PK_ROLE_ENUM_INSTALL_FILES ||
+	       role == PK_ROLE_ENUM_UPDATE_PACKAGES ||
+	       role == PK_ROLE_ENUM_REMOVE_PACKAGES;
+}
 
 void
 gs_packagekit_helper_cb (PkProgress *progress, PkProgressType type, gpointer user_data)
@@ -75,8 +88,33 @@ gs_packagekit_helper_cb (PkProgress *progress, PkProgressType type, gpointer use
 		}
 	} else if (type == PK_PROGRESS_TYPE_PERCENTAGE) {
 		gint percentage = pk_progress_get_percentage (progress);
-		if (app != NULL && percentage >= 0 && percentage <= 100)
-			gs_app_set_progress (app, (guint) percentage);
+
+		if (percentage < 0 || percentage > 100) {
+			/* unknown */
+		} else if (self->progress_app != NULL ||
+			   !role_is_operation (pk_progress_get_role (progress))) {
+			if (app != NULL)
+				gs_app_set_progress (app, (guint) percentage);
+		} else if (pk_progress_get_status (progress) != PK_STATUS_ENUM_LOADING_CACHE) {
+			/* PackageKit's percentage is that of the transaction,
+			 * which works on the packages of all the apps and on
+			 * those they need, and @package_id is only the one it
+			 * named last: every app is that far. The store shows
+			 * the average over the packages of an OS update
+			 * (ProxyGroup in lib/gs-store-runner.c), which is the
+			 * transaction's percentage once each of them has it.
+			 *
+			 * While the backend loads its cache, the percentage
+			 * is that of the loading, which ends at 100: told of
+			 * it, the store would show 100% to the end, as it
+			 * lets no percentage fall. The status tells the
+			 * loading apart, where the package named does not:
+			 * PackageKit sends a percentage up to 100 ms late,
+			 * after packages it named since, but always before
+			 * the next status. */
+			for (guint i = 0; i < self->app_list->len; i++)
+				gs_app_set_progress (g_ptr_array_index (self->app_list, i), (guint) percentage);
+		}
 	}
 
 	/* Only go from TRUE to FALSE - it doesn't make sense for a package
@@ -99,6 +137,7 @@ gs_packagekit_helper_add_app (GsPackagekitHelper *self, GsApp *app)
 				     g_strdup (source_id),
 				     g_object_ref (app));
 	}
+	g_ptr_array_add (self->app_list, g_object_ref (app));
 }
 
 void
@@ -185,6 +224,7 @@ gs_packagekit_helper_finalize (GObject *object)
 	g_object_unref (self->plugin);
 	g_clear_object (&self->progress_app);
 	g_hash_table_unref (self->apps);
+	g_ptr_array_unref (self->app_list);
 
 	G_OBJECT_CLASS (gs_packagekit_helper_parent_class)->finalize (object);
 }
@@ -201,6 +241,7 @@ gs_packagekit_helper_init (GsPackagekitHelper *self)
 {
 	self->apps = g_hash_table_new_full (g_str_hash, g_str_equal,
 					    g_free, (GDestroyNotify) g_object_unref);
+	self->app_list = g_ptr_array_new_with_free_func (g_object_unref);
 	self->allow_emit_updates_changed = TRUE;
 }
 

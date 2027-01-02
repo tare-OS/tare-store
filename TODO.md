@@ -48,11 +48,6 @@ defect to patch.
   speaks of do end. The comments at
   `plugins/flatpak/gs-plugin-flatpak.c:1417` and `:2152` go with this one:
   the callback they want to call does nothing.
-- The download of an OS update shows too low a percentage, and ends at about
-  half (`plugins/packagekit/gs-plugin-packagekit.c:5296`). The helper gives
-  the overall percentage only to the package reported last, and
-  `lib/gs-store-runner.c` shows the average of all of them. Checked by
-  running the helper on 100 made-up packages.
 - With several firmware updates at once, progress and errors can show on the
   wrong device (`plugins/fwupd/gs-plugin-fwupd.c:1404`). fwupd installs one
   at a time, but the plugin starts them all, and each start replaces
