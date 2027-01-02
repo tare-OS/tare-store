@@ -150,7 +150,7 @@ remove in it is installed or removed on your system.
 meson test -C build
 ```
 
-83 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
+85 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
 through short scenarios, such as installing an app while its details page
 loads, record what every frame shows, and check it. They need a build with
 `-Dui_trace=true` and the `mutter` program. Nothing runs them automatically.

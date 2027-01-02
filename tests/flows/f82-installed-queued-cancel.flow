@@ -1,0 +1,50 @@
+# F82: an app is queued while offline, from its details page, and its
+# Cancel is pressed in its row on the Installed page. The app leaves the
+# queue, as with the Cancel of the details page (F5): no dialog asks to
+# uninstall an app which is not installed, and no install starts when the
+# network comes back.
+
+mark open
+details org.flows.Queued
+wait details.buttons=install
+wait jobs=0
+
+mark queue
+fake network off
+wait network=off
+click details.install
+wait details.app.state=queued
+mode installed
+wait installed.stack=view
+sleep 500
+
+mark cancel
+click installed.button org.flows.Queued
+wait ops=0 5
+sleep 1000
+
+mark network-on
+fake network on
+wait network=on
+sleep 2000
+wait ops=0
+quit
+
+[expect]
+eventually installed.sections.progress.rows.0.state=queued @queue
+never dialog=true
+eventually installed.sections.progress.visible=false @cancel
+count job-added:GsPluginJobInstallApps == 0
+count job-added:GsPluginJobUninstallApps == 0
+
+[catalog]
+profile=flatpak
+install_ms=1000
+
+[app org.flows.Queued]
+name=Queued
+state=available
+
+[app org.flows.Other]
+name=Other
+state=installed

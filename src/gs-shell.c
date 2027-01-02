@@ -3244,6 +3244,8 @@ gs_shell_click_ui (GsShell     *self,
 	switch (mode) {
 	case GS_SHELL_MODE_DETAILS:
 		return gs_details_page_click_ui (GS_DETAILS_PAGE (self->pages[mode]), button);
+	case GS_SHELL_MODE_INSTALLED:
+		return gs_installed_page_click_ui (GS_INSTALLED_PAGE (self->pages[mode]), button);
 	case GS_SHELL_MODE_UPDATES:
 		return gs_updates_page_click_ui (GS_UPDATES_PAGE (self->pages[mode]), button);
 	case GS_SHELL_MODE_EXTRAS:

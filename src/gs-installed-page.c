@@ -198,10 +198,14 @@ static void
 gs_installed_page_app_remove_cb (GsAppRow *app_row,
                                  GsInstalledPage *self)
 {
-	GsApp *app;
+	GsApp *app = gs_app_row_get_app (app_row);
 
-	app = gs_app_row_get_app (app_row);
-	gs_page_remove_app (GS_PAGE (self), app, NULL);
+	/* act on what the row shows: the store queues an app, and its object
+	 * does not say so */
+	if (gs_app_row_get_state (app_row) == GS_APP_STATE_QUEUED_FOR_INSTALL)
+		gs_page_cancel_app (GS_PAGE (self), app);
+	else
+		gs_page_remove_app (GS_PAGE (self), app, NULL);
 }
 
 static gboolean
@@ -887,5 +891,30 @@ gs_installed_page_describe_ui (GsInstalledPage *self,
 	gs_installed_page_describe_section_ui (builder, "system", self->group_install_system_apps, self->list_box_install_system_apps);
 	gs_installed_page_describe_section_ui (builder, "addons", self->group_install_addons, self->list_box_install_addons);
 	json_builder_end_object (builder);
+}
+
+/* Presses a button of the page: "button <id>" is the button of the row of
+ * the app, in whichever section it is */
+gboolean
+gs_installed_page_click_ui (GsInstalledPage *self,
+                            const gchar     *button)
+{
+	const gchar *id;
+
+	if (!g_str_has_prefix (button, "button "))
+		return FALSE;
+
+	id = button + strlen ("button ");
+	for (GsInstalledPageSection i = 0; i < GS_UPDATE_LIST_SECTION_LAST; i++) {
+		for (GtkWidget *row = gtk_widget_get_first_child (gs_installed_page_get_list_box (self, i));
+		     row != NULL;
+		     row = gtk_widget_get_next_sibling (row)) {
+			if (GS_IS_APP_ROW (row) &&
+			    g_strcmp0 (gs_app_get_id (gs_app_row_get_app (GS_APP_ROW (row))), id) == 0)
+				return gs_ui_trace_click_row_button (row);
+		}
+	}
+
+	return FALSE;
 }
 #endif  /* ENABLE_UI_TRACE */

@@ -74,11 +74,9 @@ No comment in the code marks these.
   store 60 times a second. Measured; the cause is not certain.
   `gs_progress_button_set_show_progress()` takes the CSS class away, but the
   animation may stay.
-- Cancelling a queued app from its row. On the search page,
-  `gs_search_page_app_row_clicked_cb()` has no case for a queued app, so
-  the button probably does nothing. On the Installed page the row calls
-  `gs_page_remove_app()`, which probably asks to uninstall the app. Read in
-  the code.
+- `gs_search_page_app_row_clicked_cb()` (`src/gs-search-page.c`) and its
+  `button-clicked` connection can never run: the rows of the search page
+  show no button. Seen in the trace of a flow test.
 - A `.flatpakref` without `RuntimeRepo` does not open when its runtime comes
   from another source, even if that runtime is installed. The details page
   shows its error page, and the log says "requires the runtime … which was

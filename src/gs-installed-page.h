@@ -25,6 +25,8 @@ void		 gs_installed_page_set_is_narrow	(GsInstalledPage	*self,
 #ifdef ENABLE_UI_TRACE
 void		 gs_installed_page_describe_ui	(GsInstalledPage	*self,
 						 JsonBuilder		*builder);
+gboolean	 gs_installed_page_click_ui	(GsInstalledPage	*self,
+						 const gchar		*button);
 #endif
 
 
