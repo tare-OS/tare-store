@@ -368,6 +368,63 @@ gs_utils_cache_func (void)
 	g_assert (g_str_has_suffix (fn2, "test/295099f59d12b3eb0b955325fcb699cd23792a89-baz"));
 }
 
+#define CACHE_THREADS 8
+
+typedef struct {
+	const gchar *kind;
+	gint *start;  /* (atomic) */
+	gchar *filename;  /* (owned) (nullable) */
+	GError *error;  /* (owned) (nullable) */
+} CacheThreadData;
+
+static gpointer
+cache_thread_cb (gpointer user_data)
+{
+	CacheThreadData *data = user_data;
+
+	/* ask together */
+	while (!g_atomic_int_get (data->start))
+		g_thread_yield ();
+
+	data->filename = gs_utils_get_cache_filename (data->kind,
+						      "file",
+						      GS_UTILS_CACHE_FLAG_WRITEABLE |
+						      GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
+						      &data->error);
+	return NULL;
+}
+
+/* The folder of a kind is made for the first caller which asks for it, and
+ * several ask at once: each screenshot of a page looks for its file in a
+ * thread of its own. None may fail as another made the folder meanwhile. */
+static void
+gs_utils_cache_threads_func (void)
+{
+	for (guint round = 0; round < 200; round++) {
+		g_autofree gchar *kind = g_strdup_printf ("test-threads-%u", round);
+		g_autofree gchar *folder = g_build_filename (g_get_user_cache_dir (), "gnome-software", kind, NULL);
+		CacheThreadData data[CACHE_THREADS] = { 0, };
+		GThread *threads[CACHE_THREADS];
+		gint start = 0;
+
+		for (guint i = 0; i < CACHE_THREADS; i++) {
+			data[i].kind = kind;
+			data[i].start = &start;
+			threads[i] = g_thread_new ("cache", cache_thread_cb, &data[i]);
+		}
+		g_atomic_int_set (&start, 1);
+
+		for (guint i = 0; i < CACHE_THREADS; i++) {
+			g_thread_join (threads[i]);
+			g_assert_no_error (data[i].error);
+			g_assert_nonnull (data[i].filename);
+			g_free (data[i].filename);
+		}
+
+		g_assert_cmpint (g_rmdir (folder), ==, 0);
+	}
+}
+
 static void
 gs_utils_error_func (void)
 {
@@ -1439,6 +1496,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/gnome-software/lib/utils/estimate-average-rating-score", test_estimate_average_rating_score);
 	g_test_add_func ("/gnome-software/lib/utils{error}", gs_utils_error_func);
 	g_test_add_func ("/gnome-software/lib/utils{cache}", gs_utils_cache_func);
+	g_test_add_func ("/gnome-software/lib/utils/cache-threads", gs_utils_cache_threads_func);
 	g_test_add_func ("/gnome-software/lib/utils{append-kv}", gs_utils_append_kv_func);
 	g_test_add_func ("/gnome-software/lib/utils{host-schema-overrides}", gs_utils_host_schema_overrides_func);
 	g_test_add_func ("/gnome-software/lib/debug/level", gs_debug_level_func);

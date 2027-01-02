@@ -232,10 +232,14 @@ gs_utils_get_cache_filename (const gchar *kind,
 		if (!gs_utils_rmtree (cachedir, error))
 			return NULL;
 	}
+	/* another thread which asked for the same kind may have made it since */
 	if ((flags & GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY) &&
 	    !g_file_query_exists (cachedir_file, NULL) &&
-	    !g_file_make_directory_with_parents (cachedir_file, NULL, error))
+	    !g_file_make_directory_with_parents (cachedir_file, NULL, &local_error) &&
+	    !g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_EXISTS)) {
+		g_propagate_error (error, g_steal_pointer (&local_error));
 		return NULL;
+	}
 	g_ptr_array_add (candidates, g_build_filename (cachedir, basename, NULL));
 
 	/* common case: we only have one option */
