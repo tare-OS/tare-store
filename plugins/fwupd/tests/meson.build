@@ -4,6 +4,7 @@
 
 fwupd_tests = {
   'fwupd': {},
+  'fwupd-parallel': {},
 }
 
 test_env = environment()

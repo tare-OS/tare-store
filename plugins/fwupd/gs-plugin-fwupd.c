@@ -41,7 +41,8 @@ struct _GsPluginFwupd {
 	GsPlugin		 parent;
 
 	FwupdClient		*client;
-	GsApp			*app_current;
+	GHashTable		*installing_apps; /* (owned) (element-type utf8 GsApp); apps being installed, by the device ID the install was asked for */
+	GsApp			*app_current; /* (nullable) (owned); the one of @installing_apps which the progress of @client is about */
 	GsApp			*cached_origin;
 	GHashTable		*cached_sources; /* (nullable) (owned) (element-type utf8 GsApp); sources by id, each value is weak reffed */
 };
@@ -127,6 +128,7 @@ static void
 gs_plugin_fwupd_init (GsPluginFwupd *self)
 {
 	self->client = fwupd_client_new ();
+	self->installing_apps = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
 }
 
 static void
@@ -134,6 +136,8 @@ gs_plugin_fwupd_dispose (GObject *object)
 {
 	GsPluginFwupd *self = GS_PLUGIN_FWUPD (object);
 
+	g_clear_object (&self->app_current);
+	g_clear_pointer (&self->installing_apps, g_hash_table_unref);
 	g_clear_object (&self->cached_origin);
 	g_clear_object (&self->client);
 
@@ -161,6 +165,23 @@ gs_plugin_fwupd_adopt_app (GsPlugin *plugin,
 		gs_app_set_management_plugin (app, plugin);
 }
 
+/* The mark which gs_plugin_fwupd_device_changed_cb() waits for says which app
+ * the progress is about, but a single install must not depend on it. With more
+ * than one, and no mark, keep the app there is rather than guess. */
+static void
+gs_plugin_fwupd_ensure_app_current (GsPluginFwupd *self)
+{
+	GHashTableIter iter;
+	gpointer app;
+
+	if (g_hash_table_size (self->installing_apps) != 1)
+		return;
+
+	g_hash_table_iter_init (&iter, self->installing_apps);
+	if (g_hash_table_iter_next (&iter, NULL, &app))
+		g_set_object (&self->app_current, GS_APP (app));
+}
+
 static void
 gs_plugin_fwupd_changed_cb (FwupdClient *client, GsPlugin *plugin)
 {
@@ -171,6 +192,22 @@ gs_plugin_fwupd_device_changed_cb (FwupdClient *client,
 				   FwupdDevice *dev,
 				   GsPlugin *plugin)
 {
+	GsPluginFwupd *self = GS_PLUGIN_FWUPD (plugin);
+
+	/* Several installs can be waiting in fwupd, which does one at a time.
+	 * The percentage and status of the client don't say which one they are
+	 * about, but fwupd marks the device before it starts on it. The
+	 * percentage of the device itself is no use here: fwupd doesn't emit
+	 * this signal when that changes. */
+	if (fwupd_device_has_problem (dev, FWUPD_DEVICE_PROBLEM_UPDATE_IN_PROGRESS)) {
+		GsApp *app = g_hash_table_lookup (self->installing_apps, fwupd_device_get_id (dev));
+
+		if (app == NULL)
+			app = g_hash_table_lookup (self->installing_apps, FWUPD_DEVICE_ID_ANY);
+		if (app != NULL)
+			g_set_object (&self->app_current, app);
+	}
+
 	/* limit number of UI refreshes */
 	if (!fwupd_device_has_flag (dev, FWUPD_DEVICE_FLAG_SUPPORTED)) {
 		g_debug ("%s changed (not supported) so ignoring",
@@ -228,9 +265,6 @@ gs_plugin_fwupd_notify_status_cb (GObject    *object,
 	case FWUPD_STATUS_DEVICE_WRITE:
 	case FWUPD_STATUS_DEVICE_VERIFY:
 		gs_app_set_state (self->app_current, GS_APP_STATE_INSTALLING);
-		break;
-	case FWUPD_STATUS_IDLE:
-		g_clear_object (&self->app_current);
 		break;
 	default:
 		break;
@@ -1397,14 +1431,9 @@ gs_plugin_fwupd_install_async (GsPluginFwupd                      *self,
 	g_signal_connect (self->client, "device-request", G_CALLBACK (install_device_request_cb), task);
 
 	/* Store the app pointer for getting status and progress updates from
-	 * the daemon.
-	 *
-	 * FIXME: This only supports one operation in parallel, so progress
-	 * reporting with gs_app_set_progress() will get a little confused if
-	 * there are multiple firmware updates being applied. We need more API
-	 * from libfwupd to improve on this; see
-	 * https://github.com/fwupd/fwupd/issues/5522. */
-	g_set_object (&self->app_current, app);
+	 * the daemon, see gs_plugin_fwupd_device_changed_cb(). */
+	g_hash_table_insert (self->installing_apps, g_strdup (data->device_id), g_object_ref (app));
+	gs_plugin_fwupd_ensure_app_current (self);
 
 	gs_app_set_state (app, GS_APP_STATE_INSTALLING);
 
@@ -1470,12 +1499,19 @@ install_install_cb (GObject      *source_object,
 	/* no longer handling requests */
 	g_signal_handlers_disconnect_by_func (client, G_CALLBACK (install_device_request_cb), task);
 
+	/* nor progress; fwupd may already be updating the device of another app */
+	if (g_hash_table_lookup (self->installing_apps, data->device_id) == data->app)
+		g_hash_table_remove (self->installing_apps, data->device_id);
+	if (self->app_current == data->app)
+		g_clear_object (&self->app_current);
+	gs_plugin_fwupd_ensure_app_current (self);
+
 	if (!fwupd_client_install_finish (client, result, &local_error)) {
 		g_autoptr(GsPluginEvent) event = NULL;
 
 		/* show the user this failed */
 		gs_plugin_fwupd_error_convert (&local_error);
-		event = gs_plugin_event_new ("app", self->app_current,
+		event = gs_plugin_event_new ("app", data->app,
 					     "error", local_error,
 					     NULL);
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_WARNING);
@@ -1712,6 +1748,7 @@ static void install_or_update_app_install_cb (GObject      *source_object,
                                               GAsyncResult *result,
                                               gpointer      user_data);
 static void finish_install_or_update_apps_op (GTask  *task,
+                                              GsApp  *app,
                                               GError *error);
 
 static void
@@ -1786,7 +1823,7 @@ install_or_update_apps_impl (GsPluginFwupd                      *self,
 		}
 	}
 
-	finish_install_or_update_apps_op (task, NULL);
+	finish_install_or_update_apps_op (task, NULL, NULL);
 }
 
 static void
@@ -1803,7 +1840,7 @@ install_or_update_app_download_cb (GObject      *source_object,
 
 	if (result != NULL &&
 	    !gs_plugin_fwupd_download_finish (self, result, &local_error)) {
-		finish_install_or_update_apps_op (task, g_steal_pointer (&local_error));
+		finish_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
 		return;
 	}
 
@@ -1814,9 +1851,10 @@ install_or_update_app_download_cb (GObject      *source_object,
 			const gchar *device_id = gs_fwupd_app_get_device_id (app_data->app);
 
 			if (device_id == NULL) {
-				finish_install_or_update_apps_op (task, g_error_new (GS_PLUGIN_ERROR,
-										     GS_PLUGIN_ERROR_INVALID_FORMAT,
-										     "not enough data for fwupd unlock"));
+				finish_install_or_update_apps_op (task, app_data->app,
+								  g_error_new (GS_PLUGIN_ERROR,
+									       GS_PLUGIN_ERROR_INVALID_FORMAT,
+									       "not enough data for fwupd unlock"));
 				return;
 			}
 
@@ -1829,7 +1867,7 @@ install_or_update_app_download_cb (GObject      *source_object,
 		}
 	} else {
 		/* Not installing the firmware or applying the update, so finish the operation now. */
-		finish_install_or_update_apps_op (task, NULL);
+		finish_install_or_update_apps_op (task, app_data->app, NULL);
 	}
 }
 
@@ -1852,7 +1890,7 @@ install_or_update_app_unlock_cb (GObject      *source_object,
 	if (result != NULL &&
 	    !fwupd_client_unlock_finish (client, result, &local_error)) {
 		gs_plugin_fwupd_error_convert (&local_error);
-		finish_install_or_update_apps_op (task, g_steal_pointer (&local_error));
+		finish_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
 		return;
 	}
 
@@ -1882,7 +1920,7 @@ install_or_update_app_install_cb (GObject      *source_object,
 
 	if (!gs_plugin_fwupd_install_finish (self, result, &local_error)) {
 		gs_plugin_fwupd_error_convert (&local_error);
-		finish_install_or_update_apps_op (task, g_steal_pointer (&local_error));
+		finish_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
 		return;
 	}
 
@@ -1894,12 +1932,14 @@ install_or_update_app_install_cb (GObject      *source_object,
 	}
 
 	/* App successfully installed/updated. */
-	finish_install_or_update_apps_op (task, NULL);
+	finish_install_or_update_apps_op (task, app_data->app, NULL);
 }
 
-/* @error is (transfer full) if non-%NULL */
+/* @app is the one the operation was for, or %NULL if it was for none;
+ * @error is (transfer full) if non-%NULL */
 static void
 finish_install_or_update_apps_op (GTask  *task,
+                                  GsApp  *app,
                                   GError *error)
 {
 	GsPluginFwupd *self = g_task_get_source_object (task);
@@ -1920,7 +1960,7 @@ finish_install_or_update_apps_op (GTask  *task,
 		g_prefix_error_literal (&event_error, _("Firmware update could not be applied: "));
 		gs_plugin_fwupd_error_convert (&event_error);
 
-		event = gs_plugin_event_new ("app", self->app_current,
+		event = gs_plugin_event_new ("app", app,
 					     "error", event_error,
 					     NULL);
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_WARNING);

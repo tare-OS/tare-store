@@ -1,0 +1,537 @@
+/* -*- Mode: C; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*-
+ * vi:set noexpandtab tabstop=8 shiftwidth=8:
+ *
+ * Copyright (C) 2027 Tare Store contributors
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/* Updates one or two devices in one job, against a fwupd daemon which is part of this
+ * program. libfwupd connects to it instead of the real one because
+ * FWUPD_DBUS_SOCKET is set.
+ *
+ * The daemon does nothing by itself: each test makes it send what fwupd sends
+ * while it installs, see fu_engine_install_blob() in its src/fu-engine.c. */
+
+#include "config.h"
+
+#include <fwupd.h>
+#include <glib/gstdio.h>
+
+#include "gnome-software-private.h"
+
+#include "gs-test.h"
+
+#define DEVICE_ID_A "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+#define DEVICE_ID_B "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+
+/* how long something may take to get from the daemon to an app */
+#define TIMEOUT_SECONDS 10
+
+static const gchar fwupd_xml[] =
+	"<node>"
+	"  <interface name='" FWUPD_DBUS_INTERFACE "'>"
+	"    <property name='DaemonVersion' type='s' access='read'/>"
+	"    <property name='Status' type='u' access='read'/>"
+	"    <property name='Percentage' type='u' access='read'/>"
+	"    <method name='GetDevices'><arg type='aa{sv}' direction='out'/></method>"
+	"    <method name='SetHints'><arg type='a{ss}' direction='in'/></method>"
+	"    <method name='SetFeatureFlags'><arg type='t' direction='in'/></method>"
+	"    <method name='Install'>"
+	"      <arg type='s' direction='in'/>"
+	"      <arg type='h' direction='in'/>"
+	"      <arg type='a{sv}' direction='in'/>"
+	"    </method>"
+	"    <signal name='DeviceChanged'><arg type='a{sv}'/></signal>"
+	"  </interface>"
+	"</node>";
+
+typedef struct {
+	GDBusNodeInfo *node_info;
+	GDBusServer *server;
+	GPtrArray *connections;  /* (element-type GDBusConnection) */
+	GHashTable *installs;  /* (element-type utf8 GDBusMethodInvocation); pending calls, by device ID */
+} Daemon;
+
+static void
+daemon_method_call_cb (GDBusConnection       *connection,
+                       const gchar           *sender,
+                       const gchar           *object_path,
+                       const gchar           *interface_name,
+                       const gchar           *method_name,
+                       GVariant              *parameters,
+                       GDBusMethodInvocation *invocation,
+                       gpointer               user_data)
+{
+	Daemon *daemon = user_data;
+
+	if (g_str_equal (method_name, "Install")) {
+		g_autofree gchar *device_id = NULL;
+
+		g_variant_get_child (parameters, 0, "s", &device_id);
+		g_hash_table_insert (daemon->installs, g_steal_pointer (&device_id), invocation);
+	} else if (g_str_equal (method_name, "GetDevices")) {
+		g_dbus_method_invocation_return_value (invocation,
+						       g_variant_new ("(aa{sv})", NULL));
+	} else {
+		g_dbus_method_invocation_return_value (invocation, NULL);
+	}
+}
+
+static GVariant *
+daemon_get_property_cb (GDBusConnection  *connection,
+                        const gchar      *sender,
+                        const gchar      *object_path,
+                        const gchar      *interface_name,
+                        const gchar      *property_name,
+                        GError          **error,
+                        gpointer          user_data)
+{
+	if (g_str_equal (property_name, "DaemonVersion"))
+		return g_variant_new_string ("1.8.11");
+	if (g_str_equal (property_name, "Status"))
+		return g_variant_new_uint32 (FWUPD_STATUS_IDLE);
+	return g_variant_new_uint32 (0);
+}
+
+static const GDBusInterfaceVTable daemon_vtable = {
+	daemon_method_call_cb,
+	daemon_get_property_cb,
+	NULL,
+};
+
+static gboolean
+daemon_new_connection_cb (GDBusServer     *server,
+                          GDBusConnection *connection,
+                          gpointer         user_data)
+{
+	Daemon *daemon = user_data;
+	g_autoptr(GError) error = NULL;
+
+	g_dbus_connection_register_object (connection, FWUPD_DBUS_PATH,
+					   daemon->node_info->interfaces[0],
+					   &daemon_vtable, daemon, NULL, &error);
+	g_assert_no_error (error);
+	g_ptr_array_add (daemon->connections, g_object_ref (connection));
+
+	return TRUE;
+}
+
+static void
+daemon_start (Daemon *daemon)
+{
+	g_autofree gchar *address = NULL;
+	g_autofree gchar *guid = g_dbus_generate_guid ();
+	g_autoptr(GError) error = NULL;
+
+	daemon->connections = g_ptr_array_new_with_free_func (g_object_unref);
+	daemon->installs = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+	daemon->node_info = g_dbus_node_info_new_for_xml (fwupd_xml, &error);
+	g_assert_no_error (error);
+
+	/* abstract, so there is no file to remove */
+	address = g_strdup_printf ("unix:abstract=gs-fwupd-parallel-%s", guid);
+	daemon->server = g_dbus_server_new_sync (address, G_DBUS_SERVER_FLAGS_NONE,
+						 guid, NULL, NULL, &error);
+	g_assert_no_error (error);
+	g_signal_connect (daemon->server, "new-connection",
+			  G_CALLBACK (daemon_new_connection_cb), daemon);
+	g_dbus_server_start (daemon->server);
+
+	g_setenv ("FWUPD_DBUS_SOCKET", address, TRUE);
+}
+
+static void
+daemon_stop (Daemon *daemon)
+{
+	g_dbus_server_stop (daemon->server);
+	g_clear_object (&daemon->server);
+	g_clear_pointer (&daemon->connections, g_ptr_array_unref);
+	g_clear_pointer (&daemon->installs, g_hash_table_unref);
+	g_clear_pointer (&daemon->node_info, g_dbus_node_info_unref);
+}
+
+static void
+daemon_emit (Daemon      *daemon,
+             const gchar *interface_name,
+             const gchar *signal_name,
+             GVariant    *parameters)
+{
+	g_autoptr(GVariant) parameters_owned = g_variant_ref_sink (parameters);
+
+	for (guint i = 0; i < daemon->connections->len; i++) {
+		g_autoptr(GError) error = NULL;
+
+		g_dbus_connection_emit_signal (g_ptr_array_index (daemon->connections, i),
+					       NULL, FWUPD_DBUS_PATH,
+					       interface_name, signal_name,
+					       parameters_owned, &error);
+		g_assert_no_error (error);
+	}
+}
+
+static void
+daemon_set_property (Daemon      *daemon,
+                     const gchar *name,
+                     guint        value)
+{
+	GVariantBuilder builder;
+
+	g_variant_builder_init (&builder, G_VARIANT_TYPE_VARDICT);
+	g_variant_builder_add (&builder, "{sv}", name, g_variant_new_uint32 (value));
+	daemon_emit (daemon, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+		     g_variant_new ("(sa{sv}as)", FWUPD_DBUS_INTERFACE, &builder, NULL));
+}
+
+/* fwupd marks the device when it starts to install on it, and takes the mark
+ * away once it is done. It sends nothing about the device in between, unless
+ * something other than its percentage or status changes. */
+static void
+daemon_device_changed (Daemon      *daemon,
+                       const gchar *device_id,
+                       gboolean     updating)
+{
+	GVariantBuilder builder;
+
+	g_variant_builder_init (&builder, G_VARIANT_TYPE_VARDICT);
+	g_variant_builder_add (&builder, "{sv}", "DeviceId", g_variant_new_string (device_id));
+	if (updating)
+		g_variant_builder_add (&builder, "{sv}", "Problems",
+				       g_variant_new_uint64 (FWUPD_DEVICE_PROBLEM_UPDATE_IN_PROGRESS));
+	daemon_emit (daemon, FWUPD_DBUS_INTERFACE, "DeviceChanged",
+		     g_variant_new ("(a{sv})", &builder));
+}
+
+/* @error_code of -1 means that the install succeeded */
+static void
+daemon_finish_install (Daemon      *daemon,
+                       const gchar *device_id,
+                       gint         error_code)
+{
+	GDBusMethodInvocation *invocation = g_hash_table_lookup (daemon->installs, device_id);
+
+	g_assert_nonnull (invocation);
+	g_hash_table_remove (daemon->installs, device_id);
+
+	if (error_code == -1) {
+		g_dbus_method_invocation_return_value (invocation, NULL);
+	} else {
+		g_dbus_method_invocation_return_dbus_error (invocation,
+							    fwupd_error_to_string (error_code),
+							    "failed on purpose");
+	}
+
+	/* also when other installs are waiting */
+	daemon_set_property (daemon, "Status", FWUPD_STATUS_IDLE);
+}
+
+typedef struct {
+	GsPluginLoader *plugin_loader;
+	Daemon daemon;
+} Fixture;
+
+typedef struct {
+	gboolean finished;
+	GPtrArray *failed_apps;  /* (element-type GsApp) (nullable elements) */
+} UpdateData;
+
+static void
+update_data_clear (UpdateData *data)
+{
+	g_clear_pointer (&data->failed_apps, g_ptr_array_unref);
+}
+
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (UpdateData, update_data_clear)
+
+static gboolean
+timeout_cb (gpointer user_data)
+{
+	gboolean *timed_out = user_data;
+	*timed_out = TRUE;
+	return G_SOURCE_REMOVE;
+}
+
+#define wait_until(condition) G_STMT_START { \
+	gboolean timed_out = FALSE; \
+	guint timeout_id = g_timeout_add_seconds (TIMEOUT_SECONDS, timeout_cb, &timed_out); \
+	while (!(condition) && !timed_out) \
+		g_main_context_iteration (NULL, TRUE); \
+	if (!timed_out) \
+		g_source_remove (timeout_id); \
+} G_STMT_END
+
+#define assert_progress(app, progress) G_STMT_START { \
+	wait_until (gs_app_get_progress (app) == (progress)); \
+	g_assert_cmpuint (gs_app_get_progress (app), ==, (progress)); \
+} G_STMT_END
+
+static GsApp *
+create_app (Fixture     *fixture,
+            const gchar *id,
+            const gchar *device_id,
+            gboolean     downloaded)
+{
+	GsPlugin *plugin = gs_plugin_loader_find_plugin (fixture->plugin_loader, "fwupd");
+	g_autofree gchar *filename = g_strdup_printf ("%s.cab", id);
+	g_autofree gchar *path = g_build_filename (g_get_user_cache_dir (), filename, NULL);
+	g_autoptr(GFile) file = g_file_new_for_path (path);
+	g_autoptr(GsApp) app = gs_app_new (id);
+	g_autoptr(GError) error = NULL;
+
+	g_assert_cmpint (g_mkdir_with_parents (g_get_user_cache_dir (), 0700), ==, 0);
+	if (downloaded) {
+		g_file_set_contents (path, "firmware", -1, &error);
+		g_assert_no_error (error);
+	}
+
+	gs_app_set_kind (app, AS_COMPONENT_KIND_FIRMWARE);
+	gs_app_set_bundle_kind (app, AS_BUNDLE_KIND_CABINET);
+	gs_app_set_management_plugin (app, plugin);
+	gs_app_set_metadata (app, "fwupd::DeviceID", device_id);
+	gs_app_set_local_file (app, file);
+	gs_app_set_state (app, GS_APP_STATE_UPDATABLE_LIVE);
+
+	return g_steal_pointer (&app);
+}
+
+static void
+event_cb (GsPluginJob   *job,
+          GsPlugin      *plugin,
+          GsPluginEvent *event,
+          gpointer       user_data)
+{
+	UpdateData *data = user_data;
+	GsApp *app = gs_plugin_event_get_app (event);
+
+	g_ptr_array_add (data->failed_apps, (app != NULL) ? g_object_ref (app) : NULL);
+}
+
+static void
+update_cb (GObject      *source_object,
+           GAsyncResult *result,
+           gpointer      user_data)
+{
+	UpdateData *data = user_data;
+	g_autoptr(GError) error = NULL;
+
+	/* the plugin reports a failed install with an event, and then ends the
+	 * job as if it were cancelled */
+	if (!gs_plugin_loader_job_process_finish (GS_PLUGIN_LOADER (source_object), result, NULL, &error))
+		g_assert_error (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED);
+	data->finished = TRUE;
+}
+
+static void
+start_update (Fixture    *fixture,
+              GsApp      *app_a,
+              GsApp      *app_b,
+              UpdateData *data)
+{
+	g_autoptr(GsAppList) list = gs_app_list_new ();
+	g_autoptr(GsPluginJob) job = NULL;
+
+	data->finished = FALSE;
+	data->failed_apps = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
+
+	gs_app_list_add (list, app_a);
+	if (app_b != NULL)
+		gs_app_list_add (list, app_b);
+	job = gs_plugin_job_update_apps_new (list, GS_PLUGIN_UPDATE_APPS_FLAGS_NONE);
+	g_signal_connect (job, "event", G_CALLBACK (event_cb), data);
+	gs_plugin_loader_job_process_async (fixture->plugin_loader, job, NULL, update_cb, data);
+}
+
+/* Each app gets the progress of its own device, also when the daemon is idle
+ * for a moment between the two. */
+static void
+test_progress (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	Daemon *daemon = &fixture->daemon;
+	g_autoptr(GsApp) app_a = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
+	g_autoptr(GsApp) app_b = create_app (fixture, "com.example.b.firmware", DEVICE_ID_B, TRUE);
+	g_auto(UpdateData) data = { 0, };
+
+	start_update (fixture, app_a, app_b, &data);
+	wait_until (g_hash_table_size (daemon->installs) == 2);
+	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 2);
+
+	/* the first of the two, while the second waits */
+	daemon_device_changed (daemon, DEVICE_ID_A, TRUE);
+	daemon_set_property (daemon, "Status", FWUPD_STATUS_DEVICE_WRITE);
+	daemon_set_property (daemon, "Percentage", 30);
+	assert_progress (app_a, 30);
+	g_assert_cmpuint (gs_app_get_progress (app_b), ==, GS_APP_PROGRESS_UNKNOWN);
+
+	/* fwupd takes one device after the other, but nothing here relies on it */
+	daemon_device_changed (daemon, DEVICE_ID_B, TRUE);
+	daemon_set_property (daemon, "Percentage", 10);
+	assert_progress (app_b, 10);
+	g_assert_cmpuint (gs_app_get_progress (app_a), ==, 30);
+	daemon_device_changed (daemon, DEVICE_ID_A, TRUE);
+	daemon_set_property (daemon, "Percentage", 60);
+	assert_progress (app_a, 60);
+	g_assert_cmpuint (gs_app_get_progress (app_b), ==, 10);
+
+	/* a device which this job does not update */
+	daemon_device_changed (daemon, "cccccccccccccccccccccccccccccccccccccccc", FALSE);
+	daemon_set_property (daemon, "Percentage", 90);
+	assert_progress (app_a, 90);
+
+	daemon_device_changed (daemon, DEVICE_ID_A, FALSE);
+	daemon_finish_install (daemon, DEVICE_ID_A, -1);
+	wait_until (gs_app_get_state (app_a) == GS_APP_STATE_INSTALLED);
+	g_assert_cmpint (gs_app_get_state (app_a), ==, GS_APP_STATE_INSTALLED);
+
+	/* the second one starts after the daemon was idle */
+	daemon_device_changed (daemon, DEVICE_ID_B, TRUE);
+	daemon_set_property (daemon, "Status", FWUPD_STATUS_DEVICE_WRITE);
+	daemon_set_property (daemon, "Percentage", 40);
+	assert_progress (app_b, 40);
+	g_assert_cmpint (gs_app_get_state (app_a), ==, GS_APP_STATE_INSTALLED);
+
+	daemon_device_changed (daemon, DEVICE_ID_B, FALSE);
+	daemon_finish_install (daemon, DEVICE_ID_B, -1);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+	g_assert_cmpint (gs_app_get_state (app_b), ==, GS_APP_STATE_INSTALLED);
+	g_assert_cmpuint (data.failed_apps->len, ==, 0);
+}
+
+/* A single install shows its progress also if the daemon never marks the
+ * device. */
+static void
+test_unmarked_single (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	Daemon *daemon = &fixture->daemon;
+	g_autoptr(GsApp) app = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
+	g_auto(UpdateData) data = { 0, };
+
+	start_update (fixture, app, NULL, &data);
+	wait_until (g_hash_table_size (daemon->installs) == 1);
+	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 1);
+
+	daemon_set_property (daemon, "Percentage", 30);
+	assert_progress (app, 30);
+
+	/* the app is in this state since the install started; take it out of it
+	 * to see that the status arrives as well */
+	gs_app_set_state (app, GS_APP_STATE_DOWNLOADING);
+	daemon_set_property (daemon, "Status", FWUPD_STATUS_DEVICE_WRITE);
+	wait_until (gs_app_get_state (app) == GS_APP_STATE_INSTALLING);
+	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_INSTALLING);
+
+	daemon_finish_install (daemon, DEVICE_ID_A, -1);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_INSTALLED);
+}
+
+/* Without marks, the progress of two installs is that of the one started first,
+ * and then that of the one which is left. */
+static void
+test_unmarked_two (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	Daemon *daemon = &fixture->daemon;
+	g_autoptr(GsApp) app_a = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
+	g_autoptr(GsApp) app_b = create_app (fixture, "com.example.b.firmware", DEVICE_ID_B, TRUE);
+	g_auto(UpdateData) data = { 0, };
+
+	start_update (fixture, app_a, app_b, &data);
+	wait_until (g_hash_table_size (daemon->installs) == 2);
+	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 2);
+
+	daemon_set_property (daemon, "Percentage", 20);
+	assert_progress (app_a, 20);
+	g_assert_cmpuint (gs_app_get_progress (app_b), ==, GS_APP_PROGRESS_UNKNOWN);
+
+	daemon_finish_install (daemon, DEVICE_ID_A, -1);
+	wait_until (gs_app_get_state (app_a) == GS_APP_STATE_INSTALLED);
+	g_assert_cmpint (gs_app_get_state (app_a), ==, GS_APP_STATE_INSTALLED);
+	daemon_set_property (daemon, "Percentage", 40);
+	assert_progress (app_b, 40);
+
+	daemon_finish_install (daemon, DEVICE_ID_B, -1);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+}
+
+/* The error of a device is about its own app, whichever was started last. */
+static void
+test_error (gconstpointer user_data)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	Daemon *daemon = &fixture->daemon;
+	g_autoptr(GsApp) app_a = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
+	g_autoptr(GsApp) app_b = create_app (fixture, "com.example.b.firmware", DEVICE_ID_B, TRUE);
+	g_auto(UpdateData) data = { 0, };
+
+	start_update (fixture, app_a, app_b, &data);
+	wait_until (g_hash_table_size (daemon->installs) == 2);
+	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 2);
+
+	daemon_device_changed (daemon, DEVICE_ID_A, TRUE);
+	daemon_finish_install (daemon, DEVICE_ID_A, FWUPD_ERROR_WRITE);
+	wait_until (data.failed_apps->len == 1);
+	g_assert_cmpuint (data.failed_apps->len, ==, 1);
+	g_assert_true (g_ptr_array_index (data.failed_apps, 0) == app_a);
+	g_assert_cmpint (gs_app_get_state (app_a), ==, GS_APP_STATE_UPDATABLE_LIVE);
+	g_assert_cmpint (gs_app_get_state (app_b), ==, GS_APP_STATE_INSTALLING);
+
+	/* this one fails before fwupd starts on the device, for example because
+	 * the user didn't authenticate */
+	daemon_finish_install (daemon, DEVICE_ID_B, FWUPD_ERROR_AUTH_FAILED);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+	g_assert_cmpuint (data.failed_apps->len, ==, 2);
+	g_assert_true (g_ptr_array_index (data.failed_apps, 1) == app_b);
+}
+
+int
+main (int argc, char **argv)
+{
+	Fixture fixture = { 0, };
+	gint retval;
+	gboolean ret;
+	g_autoptr(GError) error = NULL;
+	const gchar * const allowlist[] = {
+		"fwupd",
+		NULL
+	};
+
+	g_content_type_set_mime_dirs (NULL);
+
+	gs_test_init (&argc, &argv);
+
+	daemon_start (&fixture.daemon);
+
+	/* we can only load this once per process */
+	fixture.plugin_loader = gs_plugin_loader_new (NULL, NULL);
+	gs_plugin_loader_add_location (fixture.plugin_loader, LOCALPLUGINDIR);
+	ret = gs_plugin_loader_setup (fixture.plugin_loader,
+				      allowlist,
+				      NULL,
+				      NULL,
+				      &error);
+	g_assert_no_error (error);
+	g_assert_true (ret);
+	g_assert_true (gs_plugin_loader_get_enabled (fixture.plugin_loader, "fwupd"));
+
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/progress",
+			      &fixture, test_progress);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/unmarked-single",
+			      &fixture, test_unmarked_single);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/unmarked-two",
+			      &fixture, test_unmarked_two);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/error",
+			      &fixture, test_error);
+
+	retval = g_test_run ();
+
+	g_clear_object (&fixture.plugin_loader);
+	daemon_stop (&fixture.daemon);
+
+	return retval;
+}
