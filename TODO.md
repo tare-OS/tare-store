@@ -42,9 +42,6 @@ defect to patch.
 
 No comment in the code marks these.
 
-- `gs_search_page_app_row_clicked_cb()` (`src/gs-search-page.c`) and its
-  `button-clicked` connection can never run: the rows of the search page
-  show no button. Seen in the trace of a flow test.
 - A `.flatpakref` without `RuntimeRepo` does not open when its runtime comes
   from another source, even if that runtime is installed. The details page
   shows its error page, and the log says "requires the runtime … which was
