@@ -32,9 +32,6 @@ defect to patch.
 
 ## Comments in the code: fix these
 
-- `gs_download_file_async()` (`lib/gs-download-utils.c:945`) makes the
-  folder and reads the old ETag synchronously. The page calls it on the main
-  thread for the videos among the screenshots.
 - `gs_odrs_provider_parse_success()` (`lib/gs-odrs-provider.c:592`) reads
   synchronously. When the review server answers with a 4xx error, what it
   reads is the network stream.

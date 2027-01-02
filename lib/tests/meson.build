@@ -9,6 +9,7 @@ libgnomesoftware_tests = {
   'app-query-key': {},
   'app-record': {},
   'category-buckets': {},
+  'download-file': {},
   'appstream-create': {},
   'appstream-merge': {},
   'appstream-search': {},
