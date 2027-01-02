@@ -143,6 +143,162 @@ _transaction_operation_get_app (FlatpakTransactionOperation *op)
 	return g_object_get_data (G_OBJECT (op), "GsApp");
 }
 
+/* A transaction for the whole system asks flatpak's system helper to add the
+ * remotes of a .flatpakref or of a bundle, and the helper asks for a password.
+ * libflatpak makes that call without the cancellable of the transaction (it
+ * passes %NULL to flatpak_dir_modify_remote(), as of 1.18), so a cancelled
+ * transaction would wait for as long as the password is asked for, and the
+ * store could not exit.
+ *
+ * This answers the call in place of the helper once the transaction is
+ * cancelled, with the error that a cancelled call gives. The other calls to the
+ * helper have the cancellable. libflatpak adds the remotes before it downloads
+ * or installs anything, and the helper adds one completely or not at all. */
+typedef struct {
+	GMutex		 mutex;
+	gboolean	 cancelled;  /* (mutex mutex) */
+	guint32		 call_serial;  /* (mutex mutex); of the call to the helper, 0 if none waits */
+	guint32		 ping_serial;  /* (mutex mutex); see remote_call_answer(), 0 if none waits */
+	GDBusConnection	*connection;  /* (owned) */
+} RemoteCall;
+
+static void
+remote_call_clear (RemoteCall *call)
+{
+	g_mutex_clear (&call->mutex);
+	g_clear_object (&call->connection);
+}
+
+static void
+remote_call_unref (RemoteCall *call)
+{
+	g_atomic_rc_box_release_full (call, (GDestroyNotify) remote_call_clear);
+}
+
+/* Only a message which comes in can end the wait for a call. This asks the bus
+ * for one, which remote_call_filter_cb() turns into the answer. Called with the
+ * mutex held. */
+static void
+remote_call_answer (RemoteCall *call)
+{
+	g_autoptr(GDBusMessage) ping = NULL;
+
+	if (!call->cancelled || call->call_serial == 0 || call->ping_serial != 0)
+		return;
+
+	ping = g_dbus_message_new_method_call ("org.freedesktop.DBus", "/org/freedesktop/DBus",
+					       "org.freedesktop.DBus", "GetId");
+	/* this fails if the connection is closed, which ends the wait as well */
+	g_dbus_connection_send_message (call->connection, ping, G_DBUS_SEND_MESSAGE_FLAGS_NONE,
+					&call->ping_serial, NULL);
+}
+
+/* Run in the thread of the connection. */
+static GDBusMessage *
+remote_call_filter_cb (GDBusConnection *connection,
+                       GDBusMessage    *message,
+                       gboolean         incoming,
+                       gpointer         user_data)
+{
+	RemoteCall *call = user_data;
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new (&call->mutex);
+
+	if (!incoming) {
+		if (g_dbus_message_get_message_type (message) != G_DBUS_MESSAGE_TYPE_METHOD_CALL ||
+		    g_strcmp0 (g_dbus_message_get_interface (message), "org.freedesktop.Flatpak.SystemHelper") != 0 ||
+		    g_strcmp0 (g_dbus_message_get_member (message), "ConfigureRemote") != 0)
+			return message;
+
+		call->call_serial = g_dbus_message_get_serial (message);
+		if (!call->cancelled)
+			return message;
+
+		/* don't even ask for the password */
+		remote_call_answer (call);
+		g_object_unref (message);
+		return NULL;
+	}
+
+	if (call->call_serial != 0 &&
+	    g_dbus_message_get_reply_serial (message) == call->call_serial) {
+		call->call_serial = 0;
+	} else if (call->ping_serial != 0 &&
+		   g_dbus_message_get_reply_serial (message) == call->ping_serial) {
+		g_autoptr(GError) error = NULL;
+		g_autofree gchar *error_name = NULL;
+
+		call->ping_serial = 0;
+		/* the helper answered first; the next call gets its own ping */
+		if (call->call_serial == 0)
+			return message;
+
+		error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "Operation was cancelled");
+		error_name = g_dbus_error_encode_gerror (error);
+		g_object_unref (message);
+		message = g_dbus_message_new ();
+		g_dbus_message_set_message_type (message, G_DBUS_MESSAGE_TYPE_ERROR);
+		g_dbus_message_set_reply_serial (message, call->call_serial);
+		g_dbus_message_set_error_name (message, error_name);
+		g_dbus_message_set_body (message, g_variant_new ("(s)", error->message));
+		call->call_serial = 0;
+	}
+
+	return message;
+}
+
+static void
+remote_call_cancelled_cb (GCancellable *cancellable,
+                          gpointer      user_data)
+{
+	RemoteCall *call = user_data;
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new (&call->mutex);
+
+	call->cancelled = TRUE;
+	remote_call_answer (call);
+}
+
+/* flatpak_transaction_run(), which also returns when @cancellable is cancelled
+ * while the system helper is asked to add a remote. The transactions and the
+ * changes of repositories share one worker thread, so while this one runs, a
+ * call of ConfigureRemote is its own. */
+static gboolean
+transaction_run_cancellable (FlatpakTransaction  *transaction,
+                             GCancellable        *cancellable,
+                             GError             **error)
+{
+	g_autoptr(FlatpakInstallation) installation = flatpak_transaction_get_installation (transaction);
+	g_autoptr(GDBusConnection) connection = NULL;
+	RemoteCall *call;
+	gulong cancelled_id;
+	guint filter_id;
+	gboolean ret;
+
+	/* The connection which libflatpak uses; without it, it fails by itself.
+	 * Not with @cancellable: libflatpak can get as far as the call with one
+	 * which is cancelled already. The store has the connection open. */
+	if (cancellable != NULL && !flatpak_installation_get_is_user (installation))
+		connection = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, NULL);
+	if (connection == NULL)
+		return flatpak_transaction_run (transaction, cancellable, error);
+
+	call = g_atomic_rc_box_new0 (RemoteCall);
+	g_mutex_init (&call->mutex);
+	call->connection = g_object_ref (connection);
+
+	filter_id = g_dbus_connection_add_filter (connection, remote_call_filter_cb,
+						  g_atomic_rc_box_acquire (call),
+						  (GDestroyNotify) remote_call_unref);
+	cancelled_id = g_cancellable_connect (cancellable, G_CALLBACK (remote_call_cancelled_cb), call, NULL);
+
+	ret = flatpak_transaction_run (transaction, cancellable, error);
+
+	g_cancellable_disconnect (cancellable, cancelled_id);
+	g_dbus_connection_remove_filter (connection, filter_id);
+	remote_call_unref (call);
+
+	return ret;
+}
+
 gboolean
 gs_flatpak_transaction_run (FlatpakTransaction *transaction,
                             GCancellable *cancellable,
@@ -152,7 +308,7 @@ gs_flatpak_transaction_run (FlatpakTransaction *transaction,
 	GsFlatpakTransaction *self = GS_FLATPAK_TRANSACTION (transaction);
 	g_autoptr(GError) error_local = NULL;
 
-	if (!flatpak_transaction_run (transaction, cancellable, &error_local)) {
+	if (!transaction_run_cancellable (transaction, cancellable, &error_local)) {
 		/* whole transaction failed; restore the state for all the apps involved */
 		g_autolist(GObject) ops = flatpak_transaction_get_operations (transaction);
 		for (GList *l = ops; l != NULL; l = l->next) {

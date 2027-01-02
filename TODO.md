@@ -44,8 +44,6 @@ The main thread:
 
 Other:
 
-- The store does not exit while a call to Flatpak's system helper waits for
-  a password. Seen in a run of flow F81.
 - The Create, Develop and Socialize icons of the Explore page have radial
   gradients, as the picture of the Updates page had. With a cold shader
   cache, drawing them took 0.5 to 0.8 s in a test program. Not measured in
@@ -75,10 +73,10 @@ Tests:
   test setup would keep them off the session's, but `meson test --gdb` and
   `--wrapper` refuse a setup which has a wrapper. Seen with a log of every
   `connect()` of the tests.
-- No flow test sees an install for the whole system, which is the store's
-  default: on a flow's own system bus there is no Flatpak system helper, and
-  the plugin installs for the user instead. A stub of the helper on that bus
-  would show the calls the store makes.
+- No flow test sees an install for the whole system to its end, which is the
+  store's default: on a flow's own system bus there is no Flatpak system
+  helper, and the plugin installs for the user instead. Flow F98 has a stub
+  of the helper there (`tests/flows/system-helper.py`), which does nothing.
 - Only about three sessions of `run.sh --headless` can run at a time. Each
   takes several of the 128 inotify instances a user has, and with none left
   the store does not start. The runner does not count them or wait.

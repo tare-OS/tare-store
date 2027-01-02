@@ -1,0 +1,33 @@
+# F98: quit while Flatpak's system helper waits for a password, with the real
+# Flatpak plugin. The app of a .flatpakref is installed for the whole system,
+# and flatpak asks the helper to add the repository of the file first. It makes
+# that call without the cancellable of the install, so the install which the
+# quit cancelled went on waiting, and the store did not exit until the
+# password was given or refused. The stub of the helper never answers.
+mark open
+remote --local-filename=@TMP@/chiron.flatpakref
+wait mode=details 20
+wait details.stack=ready 20
+wait jobs=0 20
+
+mark install
+click details.install
+wait dialog=true 5
+sleep 300
+click alert.install
+wait details.app.state=installing 10
+sleep 2000
+
+mark quit
+quit
+
+[expect]
+count job-added:GsPluginJobInstallApps @install == 1
+never details.app.state=installed
+count toast == 0
+
+[flatpak]
+remote=only-runtime
+installed=org.test.Runtime
+flatpakref=app-with-runtime
+system_helper_waits=ConfigureRemote

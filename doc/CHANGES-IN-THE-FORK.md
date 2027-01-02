@@ -275,6 +275,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - A `.flatpakref` which doesn't say where its runtime is opens if the runtime
   is installed or in a source which is set up, as with `flatpak install`.
   Before, the store said that it couldn't find the app.
+- The store exits while Flatpak asks for the password to add a source, as
+  for a `.flatpakref`, and the question goes away with it. Before, it exited
+  only once the question was answered.
 - A check for new firmware during a firmware update no longer changes the
   percentage of the update: it jumped to 100% when the check had downloaded
   something.

@@ -89,7 +89,8 @@ flatpak_key () {
 # flatpakref= names another of the test repositories: the file
 # @TMP@/chiron.flatpakref is of org.test.Chiron in it, suggests the name
 # "extra" for it, and has the runtime in the remote "test". It says so,
-# unless flatpakref_without_runtime_repo=true.
+# unless flatpakref_without_runtime_repo=true. system_helper_waits= is for
+# start_system_helper().
 setup_flatpak () {
 	local flow=$1 tmp=$2 remote without_summary without_id catalogue id bundle ref
 	remote=$(flatpak_key "$flow" remote)
@@ -167,10 +168,23 @@ start_system_bus () {
 	trap "kill ${bus[1]}" EXIT
 }
 
+# For a flow with system_helper_waits=<method>: a stub of Flatpak's system
+# helper on the flow's system bus, which never answers that method, so the
+# store waits as it does for a password. It ends with the bus. The methods
+# called are in <flow>.helper.
+start_system_helper () {
+	python3 "$here/system-helper.py" "$1" >"$2" &
+	for _ in $(seq 50); do
+		grep -q '^ready$' "$2" && return
+		sleep 0.1
+	done
+	return 1
+}
+
 # Inside the session of one flow: start the app with the flow's catalogue and
 # script, wait for it to quit, and keep its trace and stderr.
 run_one () {
-	local flow=$1 name tmp rc
+	local flow=$1 name tmp rc waits
 	name=$(basename "$flow" .flow)
 	# never on the machine's: without one of its own, the flow fails
 	start_system_bus || {
@@ -208,6 +222,15 @@ run_one () {
 			rm -rf "$tmp"
 			return 0
 		}
+		waits=$(flatpak_key "$flow" system_helper_waits)
+		if [ -n "$waits" ]; then
+			start_system_helper "$waits" "$log/$name.helper" || {
+				echo "run.sh: the stub of the system helper did not start" >&2
+				echo 125 >"$log/$name.rc"
+				rm -rf "$tmp"
+				return 0
+			}
+		fi
 	else
 		# The catalogue is the part of the flow file from [catalog] on;
 		# its files, such as screenshots, are named from the flow's
@@ -229,6 +252,11 @@ run_one () {
 	timeout -s ABRT "$(awk "BEGIN { print int(120 * ${FLOW_TIME_SCALE:-1}) }")" \
 		"${GS_BIN:-gnome-software}" --verbose >"$log/$name.out" 2>"$log/$name.err"
 	rc=$?
+	# without the call which waits, the flow would prove nothing
+	if [ -n "${waits:-}" ] && ! grep -qx "$waits" "$log/$name.helper"; then
+		echo "run.sh: the store did not call $waits" >&2
+		rc=125
+	fi
 	echo "$rc" >"$log/$name.rc"
 	rm -rf "$tmp"
 	return 0
@@ -306,7 +334,7 @@ for f in "${flows[@]}"; do
 	# which the code causes fails both runs. The first run's files are kept
 	# as <flow>.try1.*.
 	if [ $rc != 0 ] && [ -z "${FLOW_NO_RETRY:-}" ] && i5_only "$log/$name.report"; then
-		for ext in setup session jsonl out err rc replay report; do
+		for ext in setup session helper jsonl out err rc replay report; do
 			[ ! -f "$log/$name.$ext" ] || mv "$log/$name.$ext" "$log/$name.try1.$ext"
 		done
 		first_secs=$secs

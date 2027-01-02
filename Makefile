@@ -33,7 +33,7 @@ DESKTOP_COPIES := $(or $(TMPDIR),/tmp)/tare-store-check
 # packaging has them, and the tools of the targets below and of the flow tests.
 DEPS = $(shell awk '/^(Build-)?Depends:/ {on = 1; next} /^[^ ]/ {on = 0} on' build-aux/debian/control)
 DEPS_TOOLS := build-essential, dbus-daemon, desktop-file-utils, git, \
-	libglib2.0-bin, mutter, python3, shellcheck, xz-utils
+	libglib2.0-bin, mutter, python3, python3-gi, shellcheck, xz-utils
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf " %-6s %s\n", $$1, $$2}' $(THIS_MAKEFILE)
