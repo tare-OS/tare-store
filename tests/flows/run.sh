@@ -151,11 +151,30 @@ setup_flatpak () {
 	export GNOME_SOFTWARE_PLUGINS_ALLOWLIST=appstream,flatpak,generic-updates,hardcoded-blocklist,os-release,provenance,provenance-license
 }
 
+# Gives the flow a system bus of its own, with no service on it. On that of
+# the machine, an install from a flow's Flatpak source asks for a password and
+# adds the source to the system. The compositor runs already and keeps the bus
+# it has.
+start_system_bus () {
+	local bus
+	mapfile -t bus < <(dbus-daemon --config-file="$here/system-bus.conf" --fork --print-address=1 --print-pid=1)
+	[ ${#bus[@]} = 2 ] || return 1
+	export DBUS_SYSTEM_BUS_ADDRESS=${bus[0]}
+	# shellcheck disable=SC2064
+	trap "kill ${bus[1]}" EXIT
+}
+
 # Inside the session of one flow: start the app with the flow's catalogue and
 # script, wait for it to quit, and keep its trace and stderr.
 run_one () {
 	local flow=$1 name tmp rc
 	name=$(basename "$flow" .flow)
+	# never on the machine's: without one of its own, the flow fails
+	start_system_bus || {
+		echo "run.sh: the flow's system bus did not start" >&2
+		echo 125 >"$log/$name.rc"
+		return 0
+	}
 	tmp=$(mktemp -d /tmp/gs-flow-XXXXXX)
 	export XDG_CONFIG_HOME=$tmp/config XDG_CACHE_HOME=$tmp/cache XDG_DATA_HOME=$tmp/data
 	mkdir -p "$XDG_CONFIG_HOME/glib-2.0/settings" "$XDG_DATA_HOME/applications"

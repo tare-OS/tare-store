@@ -72,7 +72,11 @@ How it works
   of the flow file through `GS_TEST_DUMMY_CATALOG`. `run.sh` also sets an
   empty `GS_TEST_APPSTREAM_XML` and a plugin allowlist, so the application
   sees exactly the flow's apps.
-  It also sets a time zone in which it is between 12 and 1 pm, as the
+  It also gives the flow a system bus of its own with no service on it
+  (`system-bus.conf`), so a flow cannot change the system or ask for a
+  password over D-Bus. Flatpak's system helper is not there either, so the
+  store installs Flatpak apps for the user.
+  And it sets a time zone in which it is between 12 and 1 pm, as the
   update monitor checks for updates only in the later part of the day. The
   times in `<flow>.out` are of that zone.
 - A flow with a `[flatpak]` group instead runs against the real Flatpak

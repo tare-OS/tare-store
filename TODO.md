@@ -97,15 +97,17 @@ Tests:
   test setup would keep them off the session's, but `meson test --gdb` and
   `--wrapper` refuse a setup which has a wrapper. Seen with a log of every
   `connect()` of the tests.
-- `f81-install-from-flatpakref-asks-flatpak` installs for the whole system,
-  the default of `install-bundles-system-wide`, so Flatpak calls its system
-  helper. `run.sh` leaves the real system bus in place, so on a machine
-  with the helper the flow asks for a password, fails, and, once given it,
-  leaves the sources `extra`, `runtimes` and `chiron-origin` in the system's
-  Flatpak, unsigned and in a folder under `/tmp` which is gone. With a stub
-  of the helper the flow passes, and doesn't call it, if it sets
-  `install-bundles-system-wide=false`. `run.sh` could also give each flow a
-  system bus of its own, which would hold for every flow.
+- No flow test sees an install for the whole system, which is the store's
+  default: on a flow's own system bus there is no Flatpak system helper, and
+  the plugin installs for the user instead. A stub of the helper on that bus
+  would show the calls the store makes.
+- Flows which run at the same time disturb each other. With
+  `run.sh --headless`, some stores log "Unable to connect to the
+  accessibility bus" and so fail I4: 21 of 90 runs, three at a time. The
+  sessions share `XDG_RUNTIME_DIR`, and probably one which ends removes the
+  socket of another; a folder for each flow was not tried. Each session also
+  takes several of the 128 inotify instances a user has, and with none left
+  the store does not start. Run one suite at a time.
 
 ## Comments in the code: keep
 

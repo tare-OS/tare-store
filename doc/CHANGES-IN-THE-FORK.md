@@ -274,6 +274,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - The test data is Debian's: the `os-release` file and the second source
   of flow F34.
 - The documents are written for Tare.
+- Each flow test has a system bus of its own. Before, one which installs a
+  Flatpak app asked for a password, and then added its test sources to the
+  system.
 - Removed Software Next's audit of itself, `FORK-AUDIT.md`.
 
 # Inherited from Software Next
