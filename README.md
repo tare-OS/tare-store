@@ -113,13 +113,12 @@ Seen on a Tare installation with Software Next's Flatpak build:
 
 ## Building
 
-On Tare or Debian testing, install what the build needs from the Debian
-packaging in this tree:
+On Tare or Debian testing, install what the store needs to be built, run and
+tested. The list comes from the Debian packaging in this tree, and apt asks
+before it installs anything:
 
 ```
-ln -s build-aux/debian debian
-sudo apt build-dep .
-rm debian
+make deps
 ```
 
 Then build and run it:
@@ -153,7 +152,7 @@ meson test -C build
 86 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
 through short scenarios, such as installing an app while its details page
 loads, record what every frame shows, and check it. They need a build with
-`-Dui_trace=true` and the `mutter` program. Nothing runs them automatically.
+`-Dui_trace=true` and the `mutter` program, which `make deps` installs. Nothing runs them automatically.
 
 ## Reporting problems
 

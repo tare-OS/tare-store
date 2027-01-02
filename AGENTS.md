@@ -57,8 +57,8 @@ which is a fork of GNOME Software, and it follows neither:
 
 ## Checking your work
 
-- What the build needs, on Tare or Debian testing:
-  `ln -s build-aux/debian debian && sudo apt build-dep . ; rm debian`.
+- What the build and the tests need, on Tare or Debian testing: `make deps`.
+  It runs `sudo apt-get`, so ask the person you work for to run it.
 - Build: `meson setup -Dui_trace=true --prefix $PWD/install build` then
   `ninja -C build install`. Turn off plugins the machine can't run
   (`-Dpackagekit=false` where PackageKit is missing, for example).

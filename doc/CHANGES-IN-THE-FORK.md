@@ -277,6 +277,7 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - Each flow test has a system bus of its own. Before, one which installs a
   Flatpak app asked for a password, and then added its test sources to the
   system.
+- `make deps` installs what building, running and testing the store needs.
 - Removed Software Next's audit of itself, `FORK-AUDIT.md`.
 
 # Inherited from Software Next
