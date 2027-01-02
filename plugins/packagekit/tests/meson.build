@@ -9,6 +9,16 @@ packagekit_tests = {
       '../packagekit-common.c',
     ],
   },
+  'packagekit-install-job': {
+    'source': [
+      'install-job.c',
+      '../gs-packagekit-apt-hosts.c',
+      '../gs-packagekit-helper.c',
+      '../gs-packagekit-task.c',
+      '../gs-plugin-packagekit.c',
+      '../packagekit-common.c',
+    ],
+  },
 }
 
 test_env = environment()

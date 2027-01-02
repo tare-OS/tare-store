@@ -87,10 +87,6 @@ Progress:
   the app of the package named last, so an app installed with the packages
   it needs keeps Cancel sensitive until its own package is named. Read in
   the code.
-- The install job of the PackageKit plugin uses one helper for the
-  transaction of the packages and for that of the local files. With both in
-  one job, the progress of each goes to the apps of the other. Read in the
-  code.
 - `proxy_member_cb()` (`lib/gs-store-runner.c`) averages over every package
   of an OS update each time one of them reports. When all of them report
   each percentage, which is what fixes the download of an OS update, a

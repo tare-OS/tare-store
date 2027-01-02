@@ -443,7 +443,9 @@ typedef struct {
 	GsAppList *remote_apps_to_install;  /* (owned) (nullable) */
 	GsAppList *local_apps_to_install;  /* (owned) (nullable) */
 	GPtrArray *stage_dirs;  /* (owned) (nullable) (element-type utf8) */
-	GsPackagekitHelper *progress_data;  /* (owned) (nullable) */
+	/* one per transaction, as each reports to the apps of its helper */
+	GsPackagekitHelper *remote_progress_data;  /* (owned) (nullable) */
+	GsPackagekitHelper *local_progress_data;  /* (owned) (nullable) */
 } InstallAppsData;
 
 static void
@@ -452,7 +454,8 @@ install_apps_data_free (InstallAppsData *data)
 	g_clear_object (&data->apps);
 	g_clear_object (&data->remote_apps_to_install);
 	g_clear_object (&data->local_apps_to_install);
-	g_clear_object (&data->progress_data);
+	g_clear_object (&data->remote_progress_data);
+	g_clear_object (&data->local_progress_data);
 	/* copies of the local files for the daemon */
 	g_clear_pointer (&data->stage_dirs, g_ptr_array_unref);
 
@@ -842,7 +845,6 @@ finish_install_apps_enable_repo_op (GTask  *task,
 	}
 
 	/* Set up a #PkTask to handle the D-Bus calls to packagekitd. */
-	data->progress_data = gs_packagekit_helper_new (GS_PLUGIN (self));
 	task_install = gs_packagekit_task_new (GS_PLUGIN (self));
 	gs_packagekit_task_setup (GS_PACKAGEKIT_TASK (task_install), GS_PACKAGEKIT_TASK_QUESTION_TYPE_INSTALL, interactive);
 
@@ -856,17 +858,18 @@ finish_install_apps_enable_repo_op (GTask  *task,
 		g_ptr_array_add (overall_remote_package_ids, NULL);
 
 		/* Update the app’s and its addons‘ states. */
+		data->remote_progress_data = gs_packagekit_helper_new (GS_PLUGIN (self));
 		for (guint i = 0; i < gs_app_list_length (data->remote_apps_to_install); i++) {
 			GsApp *app = gs_app_list_index (data->remote_apps_to_install, i);
 			app_set_operation_state (app, GS_APP_STATE_INSTALLING);
-			gs_packagekit_helper_add_app (data->progress_data, app);
+			gs_packagekit_helper_add_app (data->remote_progress_data, app);
 		}
 
 		data->n_pending_install_ops++;
 		pk_task_install_packages_async (task_install,
 		                                (gchar **) overall_remote_package_ids->pdata,
 		                                cancellable,
-		                                gs_packagekit_helper_cb, data->progress_data,
+		                                gs_packagekit_helper_cb, data->remote_progress_data,
 		                                install_apps_remote_cb,
 		                                g_object_ref (task));
 	}
@@ -878,17 +881,18 @@ finish_install_apps_enable_repo_op (GTask  *task,
 		g_ptr_array_add (overall_local_package_ids, NULL);
 
 		/* Update the apps’ states. */
+		data->local_progress_data = gs_packagekit_helper_new (GS_PLUGIN (self));
 		for (guint i = 0; i < gs_app_list_length (data->local_apps_to_install); i++) {
 			GsApp *app = gs_app_list_index (data->local_apps_to_install, i);
 			app_set_operation_state (app, GS_APP_STATE_INSTALLING);
-			gs_packagekit_helper_add_app (data->progress_data, app);
+			gs_packagekit_helper_add_app (data->local_progress_data, app);
 		}
 
 		data->n_pending_install_ops++;
 		pk_task_install_files_async (task_install,
 		                             (gchar **) overall_local_package_ids->pdata,
 		                             cancellable,
-		                             gs_packagekit_helper_cb, data->progress_data,
+		                             gs_packagekit_helper_cb, data->local_progress_data,
 		                             install_apps_local_cb,
 		                             g_object_ref (task));
 	}
