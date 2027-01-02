@@ -55,10 +55,6 @@ The main thread:
   three times, `gs_utils_get_cache_filename()` twice, once making the
   folder, `gs_utils_get_file_age()`, and `g_file_query_info()` in the
   function it calls for a file which is there. Read in the code.
-- `gs_plugin_flatpak_url_to_app_async()`
-  (`plugins/flatpak/gs-plugin-flatpak.c`) makes its cache folder with
-  `gs_utils_get_cache_filename()` on the main thread, where a `flatpak+https`
-  link was seen to run it.
 
 Progress:
 

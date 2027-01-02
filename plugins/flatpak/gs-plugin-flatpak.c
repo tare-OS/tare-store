@@ -2841,21 +2841,30 @@ gs_plugin_flatpak_list_apps_finish (GsPlugin      *plugin,
 }
 
 typedef struct {
+	gchar *url;  /* (owned) (not nullable) */
 	gboolean interactive;
 	GsPluginEventCallback event_callback;
 	void *event_user_data;
-	GFile *cache_file;  /* (owned) (not nullable) */
+	GFile *cache_file;  /* (owned) (nullable), until the thread set it */
 } UrlToAppDownloadData;
 
 static void
 url_to_app_download_data_free (UrlToAppDownloadData *data)
 {
+	g_free (data->url);
 	g_clear_object (&data->cache_file);
 	g_free (data);
 }
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (UrlToAppDownloadData, url_to_app_download_data_free)
 
+static void url_to_app_prepare_thread_cb (GTask        *prepare_task,
+                                          gpointer      source_object,
+                                          gpointer      task_data,
+                                          GCancellable *cancellable);
+static void url_to_app_prepared_cb (GObject      *object,
+                                    GAsyncResult *result,
+                                    gpointer      user_data);
 static void url_to_app_download_cb (GObject      *object,
                                     GAsyncResult *result,
                                     gpointer      user_data);
@@ -2917,49 +2926,88 @@ gs_plugin_flatpak_url_to_app_async (GsPlugin *plugin,
 	scheme = gs_utils_get_url_scheme (url);
 
 	if (g_strcmp0 (scheme, "flatpak+https") == 0) {
-		g_autofree gchar *cache_filename = NULL;
-		g_autoptr(GFile) cache_file = NULL;
-		g_autoptr(SoupSession) soup_session = NULL;
-		g_autoptr(GError) local_error = NULL;
-		g_autoptr(UrlToAppDownloadData) data = NULL;
+		g_autoptr(GTask) prepare_task = NULL;
+		UrlToAppDownloadData *data;
+		g_autoptr(UrlToAppDownloadData) data_owned = NULL;
 
 		/* Download and cache the file. */
-		cache_filename = gs_utils_get_cache_filename ("flatpak-downloaded-refs",
-							      url,
-							      GS_UTILS_CACHE_FLAG_WRITEABLE |
-							      GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
-							      &local_error);
-		if (cache_filename == NULL) {
-			g_task_return_error (task, g_steal_pointer (&local_error));
-			return;
-		}
-
-		cache_file = g_file_new_for_path (cache_filename);
-		soup_session = gs_build_soup_session ();
-		if (self->cache_files_to_delete == NULL)
-			self->cache_files_to_delete = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
-		g_ptr_array_add (self->cache_files_to_delete, g_object_ref (cache_file));
-
-		data = g_new0 (UrlToAppDownloadData, 1);
+		data = data_owned = g_new0 (UrlToAppDownloadData, 1);
+		data->url = g_strdup (url);
 		data->interactive = interactive;
 		data->event_callback = event_callback;
 		data->event_user_data = event_user_data;
-		data->cache_file = g_object_ref (cache_file);
-		g_task_set_task_data (task, g_steal_pointer (&data), (GDestroyNotify) url_to_app_download_data_free);
+		g_task_set_task_data (task, g_steal_pointer (&data_owned), (GDestroyNotify) url_to_app_download_data_free);
 
-		gs_download_file_async (soup_session,
-					url + strlen ("flatpak+"),
-					cache_file,
-					G_PRIORITY_DEFAULT,
-					NULL, NULL,  /* progress */
-					cancellable,
-					url_to_app_download_cb,
-					g_steal_pointer (&task));
+		/* Making the cache folder blocks until the disk answers, and
+		 * this runs on the main thread. It does not wait for @worker,
+		 * which may be busy for long. @task owns @data and is kept
+		 * alive as the user data of @prepare_task. */
+		prepare_task = g_task_new (plugin, cancellable, url_to_app_prepared_cb, g_steal_pointer (&task));
+		g_task_set_source_tag (prepare_task, url_to_app_prepare_thread_cb);
+		g_task_set_task_data (prepare_task, data, NULL);
+		g_task_run_in_thread (prepare_task, url_to_app_prepare_thread_cb);
 	} else {
 		/* If it’s not a file we need to download, queue a job to get the apps. */
 		gs_worker_thread_queue (self->worker, get_priority_for_interactivity (interactive),
 					url_to_app_thread_cb, g_steal_pointer (&task));
 	}
+}
+
+/* Runs in a thread of the #GTask pool. */
+static void
+url_to_app_prepare_thread_cb (GTask        *prepare_task,
+                              gpointer      source_object,
+                              gpointer      task_data,
+                              GCancellable *cancellable)
+{
+	UrlToAppDownloadData *data = task_data;
+	g_autofree gchar *cache_filename = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	cache_filename = gs_utils_get_cache_filename ("flatpak-downloaded-refs",
+						      data->url,
+						      GS_UTILS_CACHE_FLAG_WRITEABLE |
+						      GS_UTILS_CACHE_FLAG_CREATE_DIRECTORY,
+						      &local_error);
+	if (cache_filename == NULL) {
+		g_task_return_error (prepare_task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	data->cache_file = g_file_new_for_path (cache_filename);
+	g_task_return_boolean (prepare_task, TRUE);
+}
+
+static void
+url_to_app_prepared_cb (GObject      *object,
+                        GAsyncResult *result,
+                        gpointer      user_data)
+{
+	GsPluginFlatpak *self = GS_PLUGIN_FLATPAK (object);
+	g_autoptr(GTask) task = g_steal_pointer (&user_data);
+	UrlToAppDownloadData *data = g_task_get_task_data (task);
+	GCancellable *cancellable = g_task_get_cancellable (task);
+	g_autoptr(SoupSession) soup_session = NULL;
+	g_autoptr(GError) local_error = NULL;
+
+	if (!g_task_propagate_boolean (G_TASK (result), &local_error)) {
+		g_task_return_error (task, g_steal_pointer (&local_error));
+		return;
+	}
+
+	soup_session = gs_build_soup_session ();
+	if (self->cache_files_to_delete == NULL)
+		self->cache_files_to_delete = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
+	g_ptr_array_add (self->cache_files_to_delete, g_object_ref (data->cache_file));
+
+	gs_download_file_async (soup_session,
+				data->url + strlen ("flatpak+"),
+				data->cache_file,
+				G_PRIORITY_DEFAULT,
+				NULL, NULL,  /* progress */
+				cancellable,
+				url_to_app_download_cb,
+				g_steal_pointer (&task));
 }
 
 static void

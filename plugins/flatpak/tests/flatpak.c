@@ -9,6 +9,7 @@
 
 #include "config.h"
 
+#include <dlfcn.h>
 #include <glib/gstdio.h>
 
 #include "gnome-software-private.h"
@@ -24,6 +25,29 @@ const gchar * const allowlist[] = {
 	"icons",
 	NULL
 };
+
+static GThread *main_thread = NULL;
+static gint n_directories_made = 0;  /* atomic */
+static gint n_directories_made_on_main_thread = 0;  /* atomic */
+
+/* The program is searched for a function before the libraries are, so the
+ * library of the plugins calls this, which counts the calls made on the main
+ * thread, as they block until the disk answers. */
+gboolean
+g_file_make_directory_with_parents (GFile         *file,
+                                    GCancellable  *cancellable,
+                                    GError       **error)
+{
+	static gsize next = 0;
+
+	g_atomic_int_inc (&n_directories_made);
+	if (g_thread_self () == main_thread)
+		g_atomic_int_inc (&n_directories_made_on_main_thread);
+
+	if (g_once_init_enter (&next))
+		g_once_init_leave (&next, (gsize) dlsym (RTLD_NEXT, "g_file_make_directory_with_parents"));
+	return ((__typeof__ (&g_file_make_directory_with_parents)) next) (file, cancellable, error);
+}
 
 static void
 async_result_cb (GObject      *source_object,
@@ -2703,6 +2727,44 @@ gs_plugins_flatpak_app_permissions (GsPluginLoader *plugin_loader)
 	}
 }
 
+/* The file a flatpak+https link points to is downloaded to a folder of the
+ * cache, which is not made on the main thread. */
+static void
+gs_plugins_flatpak_url_download_func (GsPluginLoader *plugin_loader)
+{
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+	g_autoptr(GSocketListener) listener = g_socket_listener_new ();
+	g_autoptr(GError) error = NULL;
+	g_autofree gchar *url = NULL;
+	guint16 port;
+	gboolean ret;
+
+	if (!gs_plugin_loader_get_enabled (plugin_loader, "flatpak")) {
+		g_test_skip ("not enabled");
+		return;
+	}
+
+	/* a port which was free a moment ago, so nothing answers there: the
+	 * folder is made before the server is asked */
+	port = g_socket_listener_add_any_inet_port (listener, NULL, &error);
+	g_assert_no_error (error);
+	g_socket_listener_close (listener);
+	url = g_strdup_printf ("flatpak+https://127.0.0.1:%u/chiron.flatpakref", port);
+
+	g_atomic_int_set (&n_directories_made, 0);
+	g_atomic_int_set (&n_directories_made_on_main_thread, 0);
+
+	plugin_job = gs_plugin_job_url_to_app_new (url, GS_PLUGIN_URL_TO_APP_FLAGS_NONE, 0);
+	ret = gs_plugin_loader_job_process (plugin_loader, plugin_job, NULL, &error);
+	gs_test_flush_main_context ();
+	g_test_message ("%s: %s", url, (error != NULL) ? error->message : "no error");
+	g_assert_nonnull (error);
+	g_assert_false (ret);
+
+	g_assert_cmpint (g_atomic_int_get (&n_directories_made), >, 0);
+	g_assert_cmpint (g_atomic_int_get (&n_directories_made_on_main_thread), ==, 0);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -2732,6 +2794,7 @@ main (int argc, char **argv)
 	g_setenv ("GS_TEST_FLATPAK_DATADIR", tmp_root, TRUE);
 
 	gs_test_init (&argc, &argv);
+	main_thread = g_thread_self ();
 	g_setenv ("GS_XMLB_VERBOSE", "1", TRUE);
 	g_setenv ("GS_TEST_PLUGIN_ERROR_FAIL_HARD", "1", TRUE);
 
@@ -2810,6 +2873,9 @@ main (int argc, char **argv)
 	g_test_add_data_func ("/gnome-software/plugins/flatpak/app-permissions",
 			      plugin_loader,
 			      (GTestDataFunc) gs_plugins_flatpak_app_permissions);
+	g_test_add_data_func ("/gnome-software/plugins/flatpak/url-download",
+			      plugin_loader,
+			      (GTestDataFunc) gs_plugins_flatpak_url_download_func);
 	retval = g_test_run ();
 
 	/* Clean up. */
