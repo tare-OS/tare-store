@@ -131,7 +131,8 @@ where the path names a member of the frame (`mode`, `updates_badge` (the
 number on the Updates tab), `details.buttons`,
 `details.app.state`, `details.source` (`<origin>:<scope>` of the app
 shown), `details.source_label` (the name of that source on the origin
-button), `details.sources` (the rows of the origin popover: the name of
+button), `details.source_tooltip` (the host in the tooltip of that
+button, or `none`), `details.sources` (the rows of the origin popover: the name of
 each source, and after a `|` its second line when the row shows one),
 `details.safety` (what the safety tile says below its title),
 `details.addons` (the addon rows: `id`, `label`, the state label

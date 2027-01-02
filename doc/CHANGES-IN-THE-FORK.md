@@ -157,10 +157,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   over `downloads.claude.ai`. Before, it was named by its origin, an ID such
   as `code_stable-stable-main` or the host again. A package of Debian's is
   never named so: Debian makes packages of the apps of others.
-- Where such a name stands alone, on the origin button and in the safety
-  dialog, the host of the source follows it: "Anthropic •
-  downloads.claude.ai". The source chose the name, and could have chosen
-  "Debian".
+- Where such a name stands alone, as in the safety dialog, the host of the
+  source follows it: "Anthropic • downloads.claude.ai". The source chose the
+  name, and could have chosen "Debian". The origin button is too narrow for
+  both: it shows the name, and the host of any source in its tooltip.
 - An installed package which is in no source, and has no update by the same
   maintainer in one, is from "Unknown source", with no host. It had the name
   and the host of the catalogue with an app of that name, so a Calculator

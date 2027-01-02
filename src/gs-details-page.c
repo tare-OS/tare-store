@@ -226,6 +226,7 @@ struct _GsDetailsPage
 	GtkWidget		*origin_popover;
 	GtkWidget		*origin_popover_list_box;
 	GtkWidget		*origin_box;
+	GtkWidget		*origin_button;
 	GtkWidget		*origin_packaging_image;
 	GtkWidget		*origin_packaging_label;
 	GtkWidget		*box_license;
@@ -471,6 +472,7 @@ gs_details_page_update_origin_button (GsDetailsPage *self,
 {
 	const gchar *packaging_icon;
 	const gchar *packaging_base_css_color;
+	const gchar *hostname;
 	g_autofree gchar *css = NULL;
 	g_autofree gchar *origin_ui = NULL;
 
@@ -480,8 +482,15 @@ gs_details_page_update_origin_button (GsDetailsPage *self,
 		return;
 	}
 
-	origin_ui = gs_app_dup_origin_ui_with_host (self->app, FALSE);
+	origin_ui = gs_app_dup_origin_ui (self->app, FALSE);
 	gtk_label_set_text (GTK_LABEL (self->origin_packaging_label), origin_ui != NULL ? origin_ui : "");
+
+	/* the source may have chosen that name itself, so the host says where
+	 * the app does come from; the label is too narrow to show both */
+	hostname = gs_app_get_origin_hostname (self->app);
+	if (hostname != NULL && origin_ui != NULL && g_ascii_strcasecmp (hostname, origin_ui) == 0)
+		hostname = NULL;
+	gtk_widget_set_tooltip_text (self->origin_button, hostname);
 
 	gtk_widget_set_sensitive (self->origin_box, sensitive);
 	gtk_widget_set_visible (self->origin_box, TRUE);
@@ -3367,6 +3376,7 @@ gs_details_page_class_init (GsDetailsPageClass *klass)
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_popover);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_popover_list_box);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_box);
+	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_button);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_packaging_image);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, origin_packaging_label);
 	gtk_widget_class_bind_template_child (widget_class, GsDetailsPage, box_license);
@@ -3919,6 +3929,13 @@ gs_details_page_describe_ui (GsDetailsPage *self,
 	/* the name of that source, as the origin button shows it */
 	json_builder_set_member_name (builder, "source_label");
 	json_builder_add_string_value (builder, gtk_label_get_text (GTK_LABEL (self->origin_packaging_label)));
+
+	/* and the host in the tooltip of the button, if it has one */
+	json_builder_set_member_name (builder, "source_tooltip");
+	{
+		const gchar *tooltip = gtk_widget_get_tooltip_text (self->origin_button);
+		json_builder_add_string_value (builder, tooltip != NULL ? tooltip : "none");
+	}
 
 	/* the rows of the origin popover: the sources of the app */
 	json_builder_set_member_name (builder, "sources");
