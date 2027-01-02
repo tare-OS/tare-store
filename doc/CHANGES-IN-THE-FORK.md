@@ -275,6 +275,9 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   something.
 - Enabling a firmware source downloads its data at once. Before, its updates
   showed up after the next check.
+- Search results keep their order. Before, an app moved up once its details
+  page had been opened, and in the search of GNOME Shell it came before all
+  the others.
 - Several parts of the store can ask for the same new cache folder at once.
   The ones which came second failed, as the folder was there already.
 

@@ -128,7 +128,7 @@ Steps:
 | `scroll <page> <pixels>\|end` | scroll the visible page |
 | `focus <page>` | move the focus into the list of the visible page (`category`: the last tile of the grid, which the page scrolls to) |
 | `remote <arguments>` | run a second `gnome-software <arguments>`, in the directory of the flow file, as another program does: `remote --local-filename=FILE` opens a file, `remote appstream://ID` a link |
-| `dbus <interface>.<method> <arguments>` | call a method of the session installer the store offers on the session bus as `org.freedesktop.PackageKit`, as another program does; the arguments are the text of a GVariant tuple: `dbus org.freedesktop.PackageKit.Modify.InstallResources (uint32 0, 'plasma-service', ['x'], '')`. The step ends with the answer, an error included |
+| `dbus <interface>.<method> <arguments>` | call a method of the session installer the store offers on the session bus as `org.freedesktop.PackageKit`, as another program does; the arguments are the text of a GVariant tuple: `dbus org.freedesktop.PackageKit.Modify.InstallResources (uint32 0, 'plasma-service', ['x'], '')`. With the interface `org.gnome.Shell.SearchProvider2` it is a method of the search provider, as GNOME Shell calls it. The step ends with the answer, an error included, and the event `dbus-reply` has its text |
 | `checkpoint [pages…]` | record every page, for invariant I3 |
 | `quit` | end the flow |
 
@@ -278,7 +278,7 @@ entry gives besides that picture, as a Debian package's does), `deb=true`
 finds it), `verified=true` (its source is signed by a key of the official
 repositories, as PackageKit's plugin finds when the setting
 `official-repos-keyrings` is not empty), `released_days_ago=<n>` (its release date,
-found by the overview's recent query for up to 30 days), `provides=<list>`
+found by the overview's recent query for up to 30 days; it gives the app the point for a recent release, which the details page asks for), `provides=<list>`
 (tags such as MIME types, found by the extras page) and
 `repository=<name>` (for `fake repository`), `addons=<list>` (the IDs
 of other groups, with `kind=addon`, which the details page lists as the

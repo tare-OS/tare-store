@@ -1668,7 +1668,6 @@ gs_appstream_refine_app (GsPlugin *plugin,
 							gs_app_add_screenshot (app, scr);
 					}
 				}
-				/* FIXME: move into no refine flags section? */
 				if (gs_app_get_screenshots (app)->len)
 					gs_app_add_kudo (app, GS_APP_KUDO_HAS_SCREENSHOTS);
 			}

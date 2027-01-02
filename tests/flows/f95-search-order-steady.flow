@@ -1,0 +1,38 @@
+# F95: two apps match a search equally well. Their order stays when the
+# details page of the second one was opened. The page sorted them by points,
+# such as for a recent release, which only the details page asks for: the app
+# moved up once it had been looked at.
+mark before
+search paint
+wait search.stack=results
+wait jobs=0
+sleep 300
+
+mark open
+details org.flows.Alpha
+wait details.stack=ready
+wait jobs=0
+sleep 300
+back
+wait mode=search
+
+mark after
+fake source-changed
+sleep 1500
+wait jobs=0
+sleep 300
+quit
+
+[expect]
+eventually search.ids=org.flows.Beta,org.flows.Alpha @before
+never search.ids=org.flows.Alpha,org.flows.Beta @after
+
+[catalog]
+
+[app org.flows.Beta]
+name=Paint Beta
+released_days_ago=10
+
+[app org.flows.Alpha]
+name=Paint Alpha
+released_days_ago=10

@@ -1324,11 +1324,17 @@ step_dbus_done_cb (GObject      *source,
 		return;
 	}
 
+	if (reply != NULL) {
+		g_autofree gchar *text = g_variant_print (reply, FALSE);
+		gs_ui_trace_event ("dbus-reply", text);
+	}
+
 	script_step_done (STEP_DONE, NULL);
 }
 
 /* Calls a method of the session installer the store offers on the session
- * bus as org.freedesktop.PackageKit, as another program does. @arg is
+ * bus as org.freedesktop.PackageKit, as another program does, or of the
+ * search provider it offers to GNOME Shell. @arg is
  * "<interface>.<method> <arguments>", the arguments as the text of a
  * GVariant tuple. The step ends with the answer. */
 static StepResult
@@ -1354,7 +1360,8 @@ step_dbus (const gchar *arg)
 	/* by the connection's own name, which it has before the well-known one */
 	g_dbus_connection_call (connection,
 				g_dbus_connection_get_unique_name (connection),
-				"/org/freedesktop/PackageKit",
+				g_str_equal (args[0], "org.gnome.Shell.SearchProvider2") ?
+				"/org/gnome/Software/SearchProvider" : "/org/freedesktop/PackageKit",
 				args[0], method, parameters,
 				NULL, G_DBUS_CALL_FLAGS_NONE, -1, NULL,
 				step_dbus_done_cb, NULL);

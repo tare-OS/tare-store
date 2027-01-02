@@ -54,6 +54,9 @@ Other:
   logs "Failed to load icon" for the one in the temporary installation. Seen
   in 14 of 32 runs of flow F81, three at a time; alone it seldom happens.
   The cause was not looked for.
+- Nothing sorts by the points of an app (`gs_app_get_kudos_percentage()`) any
+  more. Only the translation point (details page) and the sandbox point
+  (Flatpak) are still read, but the details page still asks for them all.
 
 Tests:
 
@@ -122,9 +125,6 @@ Nothing to do until what each one waits for changes.
     notification (`src/gs-update-monitor.c:392`).
   - The storage dialog leaves out add-ons
     (`src/gs-storage-context-dialog.c:192`).
-  - An app gets the points for having screenshots, which count in the order
-    of search results, only if its screenshots were asked for
-    (`lib/gs-appstream.c:1671`).
 - Structure:
   - `gs_utils_ask_user_accepts()` waits for the answer in a nested main loop
     (`src/gs-common.c:664`).
