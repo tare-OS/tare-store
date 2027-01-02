@@ -43,6 +43,7 @@ static const gchar fwupd_xml[] =
 	"      <arg type='h' direction='in'/>"
 	"      <arg type='a{sv}' direction='in'/>"
 	"    </method>"
+	"    <method name='Unlock'><arg type='s' direction='in'/></method>"
 	"    <signal name='DeviceChanged'><arg type='a{sv}'/></signal>"
 	"  </interface>"
 	"</node>";
@@ -51,7 +52,7 @@ typedef struct {
 	GDBusNodeInfo *node_info;
 	GDBusServer *server;
 	GPtrArray *connections;  /* (element-type GDBusConnection) */
-	GHashTable *installs;  /* (element-type utf8 GDBusMethodInvocation); pending calls, by device ID */
+	GHashTable *installs;  /* (element-type utf8 GDBusMethodInvocation); pending calls to install or unlock, by device ID */
 } Daemon;
 
 static void
@@ -66,7 +67,7 @@ daemon_method_call_cb (GDBusConnection       *connection,
 {
 	Daemon *daemon = user_data;
 
-	if (g_str_equal (method_name, "Install")) {
+	if (g_str_equal (method_name, "Install") || g_str_equal (method_name, "Unlock")) {
 		g_autofree gchar *device_id = NULL;
 
 		g_variant_get_child (parameters, 0, "s", &device_id);
@@ -203,7 +204,7 @@ daemon_device_changed (Daemon      *daemon,
 		     g_variant_new ("(a{sv})", &builder));
 }
 
-/* @error_code of -1 means that the install succeeded */
+/* Ends the install or the unlock. @error_code of -1 means that it succeeded */
 static void
 daemon_finish_install (Daemon      *daemon,
                        const gchar *device_id,
@@ -234,12 +235,14 @@ typedef struct {
 typedef struct {
 	gboolean finished;
 	GPtrArray *failed_apps;  /* (element-type GsApp) (nullable elements) */
+	GPtrArray *messages;  /* (owned) (element-type utf8); those of the errors of @failed_apps */
 } UpdateData;
 
 static void
 update_data_clear (UpdateData *data)
 {
 	g_clear_pointer (&data->failed_apps, g_ptr_array_unref);
+	g_clear_pointer (&data->messages, g_ptr_array_unref);
 }
 
 G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (UpdateData, update_data_clear)
@@ -307,6 +310,7 @@ event_cb (GsPluginJob   *job,
 	GsApp *app = gs_plugin_event_get_app (event);
 
 	g_ptr_array_add (data->failed_apps, (app != NULL) ? g_object_ref (app) : NULL);
+	g_ptr_array_add (data->messages, g_strdup (gs_plugin_event_get_error (event)->message));
 }
 
 static void
@@ -335,6 +339,7 @@ start_update (Fixture    *fixture,
 
 	data->finished = FALSE;
 	data->failed_apps = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
+	data->messages = g_ptr_array_new_with_free_func (g_free);
 
 	gs_app_list_add (list, app_a);
 	if (app_b != NULL)
@@ -490,6 +495,49 @@ test_error (gconstpointer user_data)
 	g_assert_true (data.finished);
 	g_assert_cmpuint (data.failed_apps->len, ==, 2);
 	g_assert_true (g_ptr_array_index (data.failed_apps, 1) == app_b);
+	g_assert_cmpstr (g_ptr_array_index (data.messages, 0), ==, "failed on purpose");
+}
+
+/* fwupd needs something from the user before it can update the device, and
+ * its message says what. The user is told once, and what it is about. */
+static void
+test_user_action (gconstpointer user_data,
+                  gboolean      locked)
+{
+	Fixture *fixture = (Fixture *) user_data;
+	Daemon *daemon = &fixture->daemon;
+	g_autoptr(GsApp) app = create_app (fixture, "com.example.a.firmware", DEVICE_ID_A, TRUE);
+	g_auto(UpdateData) data = { 0, };
+
+	if (locked) {
+		g_autoptr(GVariant) value = g_variant_ref_sink (g_variant_new_boolean (TRUE));
+		gs_app_set_metadata_variant (app, "fwupd::IsLocked", value);
+	}
+
+	start_update (fixture, app, NULL, &data);
+	wait_until (g_hash_table_size (daemon->installs) == 1);
+	g_assert_cmpuint (g_hash_table_size (daemon->installs), ==, 1);
+
+	daemon_finish_install (daemon, DEVICE_ID_A, FWUPD_ERROR_NEEDS_USER_ACTION);
+	wait_until (data.finished);
+	g_assert_true (data.finished);
+	g_assert_cmpuint (data.failed_apps->len, ==, 1);
+	g_assert_true (g_ptr_array_index (data.failed_apps, 0) == app);
+	g_assert_cmpstr (g_ptr_array_index (data.messages, 0), ==,
+			 "Firmware update could not be applied: failed on purpose");
+	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_UPDATABLE_LIVE);
+}
+
+static void
+test_user_action_install (gconstpointer user_data)
+{
+	test_user_action (user_data, FALSE);
+}
+
+static void
+test_user_action_unlock (gconstpointer user_data)
+{
+	test_user_action (user_data, TRUE);
 }
 
 static void
@@ -602,6 +650,10 @@ main (int argc, char **argv)
 			      &fixture, test_unmarked_two);
 	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/error",
 			      &fixture, test_error);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/user-action-install",
+			      &fixture, test_user_action_install);
+	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/user-action-unlock",
+			      &fixture, test_user_action_unlock);
 	g_test_add_data_func ("/gnome-software/plugins/fwupd/parallel/download",
 			      &fixture, test_download);
 

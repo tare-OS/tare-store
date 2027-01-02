@@ -58,15 +58,17 @@ The main thread:
   the cached file on the main thread when the server answers that it did not
   change. Read in the code.
 
-Firmware, all read in the code:
+Firmware:
 
-- "Firmware update could not be applied" is never shown.
-  `finish_install_or_update_apps_op()` (`plugins/fwupd/gs-plugin-fwupd.c`)
-  looks for `FWUPD_ERROR_NEEDS_USER_ACTION`, but the callbacks have made the
-  error one of the store's before they call it.
+- An update of a firmware whose download fails, or whose device cannot be
+  unlocked, ends without a word: the row offers the update again. The job
+  drops the errors of a plugin, which has to report them itself, and the
+  plugin does so only for a failed install and for an unlock which needs
+  something from the user. Seen in a test program with a fwupd daemon of its
+  own.
 - A check for new firmware uses the client the installs use, whose
   percentage is that of its downloads too. During an install, the app being
-  updated can show the percentage of the check.
+  updated can show the percentage of the check. Read in the code.
 
 Other:
 

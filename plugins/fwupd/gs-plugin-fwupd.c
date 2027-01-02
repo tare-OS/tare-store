@@ -125,6 +125,16 @@ gs_plugin_fwupd_error_convert (GError **perror)
 	error->domain = GS_PLUGIN_ERROR;
 }
 
+/* Converts the error of an update. When fwupd needs something from the user
+ * first, its message says only what, so say what it is about. */
+static void
+gs_plugin_fwupd_update_error_convert (GError **perror)
+{
+	if (g_error_matches (*perror, FWUPD_ERROR, FWUPD_ERROR_NEEDS_USER_ACTION))
+		g_prefix_error_literal (perror, _("Firmware update could not be applied: "));
+	gs_plugin_fwupd_error_convert (perror);
+}
+
 static void
 gs_plugin_fwupd_init (GsPluginFwupd *self)
 {
@@ -1545,7 +1555,7 @@ install_install_cb (GObject      *source_object,
 		g_autoptr(GsPluginEvent) event = NULL;
 
 		/* show the user this failed */
-		gs_plugin_fwupd_error_convert (&local_error);
+		gs_plugin_fwupd_update_error_convert (&local_error);
 		event = gs_plugin_event_new ("app", data->app,
 					     "error", local_error,
 					     NULL);
@@ -1924,7 +1934,8 @@ install_or_update_app_unlock_cb (GObject      *source_object,
 
 	if (result != NULL &&
 	    !fwupd_client_unlock_finish (client, result, &local_error)) {
-		gs_plugin_fwupd_error_convert (&local_error);
+		/* not converted yet, as finish_install_or_update_apps_op()
+		 * looks for an error of fwupd's */
 		finish_install_or_update_apps_op (task, app_data->app, g_steal_pointer (&local_error));
 		return;
 	}
@@ -1986,17 +1997,15 @@ finish_install_or_update_apps_op (GTask  *task,
 	/* Report certain errors to the user directly. Any errors which we
 	 * return from the `update_apps_async()` vfunc are logged but not
 	 * displayed in the UI as the #GsPluginJobUpdateApps code can’t know
-	 * which errors are understandable by users and which aren’t. */
+	 * which errors are understandable by users and which aren’t. This one is
+	 * from an unlock: gs_plugin_fwupd_install_async() reports its own. */
 	if (g_error_matches (error_owned, FWUPD_ERROR, FWUPD_ERROR_NEEDS_USER_ACTION)) {
-		g_autoptr(GError) event_error = NULL;
 		g_autoptr(GsPluginEvent) event = NULL;
 
-		event_error = g_error_copy (error_owned);
-		g_prefix_error_literal (&event_error, _("Firmware update could not be applied: "));
-		gs_plugin_fwupd_error_convert (&event_error);
+		gs_plugin_fwupd_update_error_convert (&error_owned);
 
 		event = gs_plugin_event_new ("app", app,
-					     "error", event_error,
+					     "error", error_owned,
 					     NULL);
 		gs_plugin_event_add_flag (event, GS_PLUGIN_EVENT_FLAG_WARNING);
 		if (interactive)
@@ -2004,6 +2013,7 @@ finish_install_or_update_apps_op (GTask  *task,
 		if (data->event_callback != NULL)
 			data->event_callback (GS_PLUGIN (self), event, data->event_user_data);
 	}
+	gs_plugin_fwupd_error_convert (&error_owned);
 
 	if (error_owned != NULL && data->saved_error == NULL)
 		data->saved_error = g_steal_pointer (&error_owned);

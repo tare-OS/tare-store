@@ -251,6 +251,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   app was installed once the network came back.
 - A search for the package of a file over D-Bus no longer leaks memory at
   each call.
+- When fwupd needs something from the user before it can update a device,
+  the store says "Firmware update could not be applied" with what fwupd
+  asks for. Before, a failed install showed fwupd's sentence alone, and a
+  failed unlock of a locked device showed nothing.
 - Several parts of the store can ask for the same new cache folder at once.
   The ones which came second failed, as the folder was there already.
 
