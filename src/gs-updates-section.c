@@ -442,10 +442,10 @@ gs_updates_section_count_busy_apps (GsUpdatesSection *self)
 	return busy;
 }
 
-/* Hide progress buttons in the stack pages, to avoid gdk_frame_clock_paint_idle()
- * being called even when the button is not visible.
- *
- * FIXME: This is a workaround for https://gitlab.gnome.org/GNOME/gtk/-/issues/1025 */
+/* Hides the buttons in the pages the stack does not show. GTK stops a GtkSpinner
+ * that is not mapped, but a CSS animation in such a page, as that of Cancel
+ * while the progress is unknown, still keeps the frame clock running
+ * (gtk#1025, seen with GTK 4.24.1). */
 static void
 _set_button_stack_visible_child (GsUpdatesSection *self,
 				 const gchar *child_name)

@@ -69,11 +69,6 @@ defect to patch.
 
 No comment in the code marks these.
 
-- After an update is started and cancelled, the app's row on the hidden
-  Installed page keeps the window's frame clock running, which wakes the
-  store 60 times a second. Measured; the cause is not certain.
-  `gs_progress_button_set_show_progress()` takes the CSS class away, but the
-  animation may stay.
 - `gs_search_page_app_row_clicked_cb()` (`src/gs-search-page.c`) and its
   `button-clicked` connection can never run: the rows of the search page
   show no button. Seen in the trace of a flow test.
@@ -99,10 +94,6 @@ The code is right in all of these. Remove the comment or reword it.
   - `lib/gs-category.c:383`: the parent is needed, by the size, the
     translations and the queries of a category.
 - Wrong reference or wording:
-  - `src/gs-updates-section.c:448`: the workaround is needed. GTK fixed only
-    `GtkSpinner` (gtk#1025); with GTK 4.24.1 the hidden button's CSS
-    animation still keeps the frame clock running without it, 60 times a
-    second. The flow tests f39, f40 and f44 need it too.
   - `src/gs-safety-context-dialog.c:164`: the comment it means is the one
     about unknown permissions in `gs-app-context-bar.c`.
   - `src/style.css:376` and `src/style.css:387`: they speak of libhandy, and
