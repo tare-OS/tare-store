@@ -89,8 +89,8 @@ foreach arg: test_args
   endif
 endforeach
 
-# enable full RELRO where possible
-# FIXME: until https://github.com/mesonbuild/meson/issues/1140 is fixed
+# enable full RELRO where possible; Meson has no option for it, see
+# https://github.com/mesonbuild/meson/issues/13024
 global_link_args = []
 test_link_args = [
   '-Wl,-z,relro',

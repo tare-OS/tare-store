@@ -370,21 +370,17 @@ star-image > image.non-starred {
 	font-weight: bold;
 }
 
-/* The following style are taken from libhandy's AdwPreferencesPage style, which
- * implements the style for titled lists of lists.
- * FIXME: Drop these styles if the pages using it are ported to
- * AdwPreferencesPage or its successor in Libadwaita, if their clamp size can be
- * set as a property. */
+/* The following style is that of AdwPreferencesPage, for titled lists of lists.
+ * The pages using it have a scrolled window and a clamp of their own instead. */
 
 scrolledwindow.list-page > viewport > clamp > box {
 	margin: 24px 12px;
 	border-spacing: 24px;
 }
 
-/* The following style is taken from libhandy's AdwPreferencesGroup style, which
- * implements the style for titled and described sections with a list box.
- * FIXME: Drop this style if we use the successor of AdwPreferencesGroup in
- * Libadwaita when porting to GTK 4. */
+/* The following style is that of AdwPreferencesGroup, for titled and described
+ * sections with a list box. The sections of the Updates page are boxes of their
+ * own, and this sets their description and their list apart from the title. */
 
 .section > label:not(:first-child) { margin-top: 6px; }
 

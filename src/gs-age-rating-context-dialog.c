@@ -855,9 +855,7 @@ add_attribute_rows_cb (const gchar          *attribute,
 /* Wrapper around as_content_rating_system_format_age() which returns the short
  * form of the content rating. This doesn’t make a difference for most ratings
  * systems, but it does for ESRB which normally produces quite long strings.
- *
- * FIXME: This should probably be upstreamed into libappstream once it’s been in
- * the GNOME 41 release and stabilised. */
+ * AppStream only has the long form. */
 gchar *
 gs_age_rating_context_dialog_format_age_short (AsContentRatingSystem system,
                                                guint                 age)

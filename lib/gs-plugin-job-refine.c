@@ -140,7 +140,9 @@ gs_plugin_job_refine_constructed (GObject *object)
 
 	G_OBJECT_CLASS (gs_plugin_job_refine_parent_class)->constructed (object);
 
-	/* FIXME: the plugins should specify this, rather than hardcoding */
+	/* the name and the host shown for an origin are looked up from the
+	 * origin, and the size of an app with its dependencies counts its
+	 * runtime: ask the plugins for those too */
 	if ((self->require_flags & (GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_UI |
 				  GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME)) != 0)
 		self->require_flags |= GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN;
@@ -355,8 +357,8 @@ run_refine_internal_async (GsPluginJobRefine          *self,
 		if (g_cancellable_set_error_if_cancelled (cancellable, &local_error))
 			break;
 
-		/* FIXME: The next refine_async() call is made in
-		 * finish_refine_internal_op(). */
+		/* The plugins of the next order are run by
+		 * finish_refine_internal_op(), which starts from here. */
 		data->next_plugin_index = i + 1;
 
 		/* run the batched plugin symbol */
@@ -500,8 +502,8 @@ finish_refine_internal_op (GTask  *task,
 		/* at least one plugin supports this vfunc */
 		anything_ran = TRUE;
 
-		/* FIXME: The next refine_async() call is made in
-		 * finish_refine_internal_op(). */
+		/* The plugins of the next order are run by the call of this
+		 * function which ends the last operation of this order. */
 		data->next_plugin_index = i + 1;
 
 		/* run the batched plugin symbol */

@@ -451,9 +451,7 @@ filter_apps (GsPluginJobListApps *self,
 		/* Filtering for sources/repositories. */
 		gs_app_list_filter (list, filter_sources, self);
 	} else {
-		/* Standard filtering for apps.
-		 *
-		 * FIXME: It feels like this filter should be done in a different layer. */
+		/* Standard filtering for apps. */
 		gs_app_list_filter (list, filter_valid_apps, self);
 		gs_app_list_filter (list, app_filter_qt_for_gtk_and_compatible, plugin_loader);
 

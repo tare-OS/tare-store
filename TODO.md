@@ -122,30 +122,6 @@ Tests:
   end in 20 s. `f58-manual-critical-reminder` and
   `f62-one-update-notification-per-reconnect`: no notification is counted.
 
-## Comments in the code: only the comment is outdated
-
-The code is right in all of these. Remove the comment or reword it.
-
-- Already handled:
-  - `lib/gs-category.c:383`: the parent is needed, by the size, the
-    translations and the queries of a category.
-- Wrong reference or wording:
-  - `src/gs-safety-context-dialog.c:164`: the comment it means is the one
-    about unknown permissions in `gs-app-context-bar.c`.
-  - `src/style.css:376` and `src/style.css:387`: they speak of libhandy, and
-    the second of a port to GTK 4 that is done. The styles are in use.
-  - `meson.build:93`: the issue was closed as a duplicate of meson#13024,
-    which is open.
-- Questions or notes, not tasks:
-  - `lib/gs-plugin-job-refine.c:143`, `:358` and `:503`
-  - `src/gs-age-rating-context-dialog.c:859`: AppStream only has the long
-    form.
-  - `lib/gs-plugin-job-list-apps.c:456`
-  - `lib/gs-app-query.h:57`: it is a Plasma service, which apps ask for over
-    D-Bus as the resource type `plasma-service`.
-  - `src/gs-app-details-page.c:253`: no caller passes NULL. The setter's
-    documentation is wrong to allow it.
-
 ## Comments in the code: keep
 
 Nothing to do until what each one waits for changes.
