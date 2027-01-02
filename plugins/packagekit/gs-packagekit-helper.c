@@ -40,6 +40,39 @@ role_is_operation (PkRoleEnum role)
 	       role == PK_ROLE_ENUM_REMOVE_PACKAGES;
 }
 
+/* The progress of an operation whose transaction reports @percentage.
+ *
+ * A transaction which downloads packages and then installs them reports two
+ * runs: the download from 0 to 100, then no percentage, then the install
+ * from 0 to nearly 100 in the steps of dpkg. PackageKit 1.4.1 with its apt
+ * backend reported a real install of two packages as 0 to 96, then 11, 44,
+ * 55 and 88. The store lets no percentage fall, so it would show the end of
+ * the download until the install was over. The download is the first half
+ * of the operation and the install the second, as aptdaemon has them. A
+ * transaction which only downloads, or which had nothing to download, has
+ * one run, which is the whole operation. */
+static guint
+operation_progress (PkProgress *progress, guint percentage)
+{
+	const gchar *downloaded_key = "GsPackagekitHelper::downloaded";
+
+	if (pk_bitfield_contain (pk_progress_get_transaction_flags (progress),
+				 PK_TRANSACTION_FLAG_ENUM_ONLY_DOWNLOAD))
+		return percentage;
+
+	if (pk_progress_get_status (progress) == PK_STATUS_ENUM_DOWNLOAD) {
+		/* kept on @progress, which is the transaction's, as a helper
+		 * can be that of two transactions */
+		g_object_set_data (G_OBJECT (progress), downloaded_key, GINT_TO_POINTER (TRUE));
+		return percentage / 2;
+	}
+
+	if (g_object_get_data (G_OBJECT (progress), downloaded_key) != NULL)
+		return 50 + percentage / 2;
+
+	return percentage;
+}
+
 void
 gs_packagekit_helper_cb (PkProgress *progress, PkProgressType type, gpointer user_data)
 {
@@ -112,8 +145,10 @@ gs_packagekit_helper_cb (PkProgress *progress, PkProgressType type, gpointer use
 			 * PackageKit sends a percentage up to 100 ms late,
 			 * after packages it named since, but always before
 			 * the next status. */
+			guint app_progress = operation_progress (progress, (guint) percentage);
+
 			for (guint i = 0; i < self->app_list->len; i++)
-				gs_app_set_progress (g_ptr_array_index (self->app_list, i), (guint) percentage);
+				gs_app_set_progress (g_ptr_array_index (self->app_list, i), app_progress);
 		}
 	}
 

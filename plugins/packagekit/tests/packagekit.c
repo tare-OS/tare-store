@@ -867,7 +867,10 @@ gs_plugins_packagekit_helper_update_percentage_func (HelperFixture *fixture,
 		g_ptr_array_add (apps, g_steal_pointer (&app));
 	}
 
+	/* as gs_plugin_packagekit_download_async() asks for it: the download
+	 * is the whole operation */
 	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_UPDATE_PACKAGES);
+	pk_progress_set_transaction_flags (fixture->progress, pk_bitfield_value (PK_TRANSACTION_FLAG_ENUM_ONLY_DOWNLOAD));
 	helper_fixture_report_allow_cancel (fixture, TRUE);
 
 	/* the transaction loads apt's cache first, and its percentage is
@@ -920,16 +923,99 @@ gs_plugins_packagekit_helper_dependencies_percentage_func (HelperFixture *fixtur
 	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_DOWNLOAD);
 	helper_fixture_report_package (fixture, "docbook-xml;4.5-14;all;+auto:debian-testing-main");
 	helper_fixture_report_percentage (fixture, 10);
-	g_assert_cmpuint (gs_app_get_progress (app), ==, 10);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 5);
 
 	helper_fixture_report_package (fixture, "gnome-chess;1:50.1-1;amd64;+manual:debian-testing-main");
 	helper_fixture_report_percentage (fixture, 40);
-	g_assert_cmpuint (gs_app_get_progress (app), ==, 40);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 20);
 
 	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_INSTALL);
 	helper_fixture_report_package (fixture, "yelp;49.2-1;amd64;+auto:debian-testing-main");
 	helper_fixture_report_percentage (fixture, 90);
-	g_assert_cmpuint (gs_app_get_progress (app), ==, 90);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 95);
+}
+
+/* An install reports its download from 0 to 100 and then dpkg from 0 again,
+ * and the store lets no percentage fall: the bar stayed at the end of the
+ * download for as long as dpkg ran. The statuses and percentages are those
+ * PackageKit 1.4.1 reported for a real install of a package and one it
+ * needs: 4.7 of its 12 seconds were dpkg's. The download is the first half
+ * of the bar and dpkg the second. */
+static void
+gs_plugins_packagekit_helper_install_phases_func (HelperFixture *fixture,
+                                                  gconstpointer  user_data)
+{
+	g_autoptr(GsApp) app = gs_app_new ("com.example.Desktop");
+	const gint download[] = { 0, 1, 2, 4, 17, 37, 58, 77, 96 };
+	const gint install[] = { 11, 44, 55, 88 };
+	const guint install_progress[] = { 55, 72, 77, 94 };
+	guint last_progress = 0;
+
+	gs_app_add_source_id (app, "example-desktop;20.1;amd64;example-stable-main");
+	gs_app_set_state (app, GS_APP_STATE_AVAILABLE);
+	gs_app_set_state (app, GS_APP_STATE_INSTALLING);
+	gs_packagekit_helper_add_app (fixture->helper, app);
+
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_INSTALL_PACKAGES);
+	pk_progress_set_transaction_flags (fixture->progress, pk_bitfield_value (PK_TRANSACTION_FLAG_ENUM_ONLY_TRUSTED));
+	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_LOADING_CACHE);
+	helper_fixture_report_percentage (fixture, 0);
+	helper_fixture_report_percentage (fixture, 50);
+	helper_fixture_report_percentage (fixture, 100);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, GS_APP_PROGRESS_UNKNOWN);
+
+	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_DOWNLOAD);
+	helper_fixture_report_package (fixture, "example-desktop;20.1;amd64;+manual:example-stable-main");
+	for (gsize i = 0; i < G_N_ELEMENTS (download); i++) {
+		helper_fixture_report_percentage (fixture, download[i]);
+		g_assert_cmpuint (gs_app_get_progress (app), ==, (guint) download[i] / 2);
+		g_assert_cmpuint (gs_app_get_progress (app), >=, last_progress);
+		last_progress = gs_app_get_progress (app);
+	}
+
+	/* the download is over: no percentage, which changes nothing */
+	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_RUNNING);
+	helper_fixture_report_percentage (fixture, 101);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 48);
+
+	for (gsize i = 0; i < G_N_ELEMENTS (install); i++) {
+		if (i == 1)
+			pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_INSTALL);
+		helper_fixture_report_percentage (fixture, install[i]);
+		g_assert_cmpuint (gs_app_get_progress (app), ==, install_progress[i]);
+		g_assert_cmpuint (gs_app_get_progress (app), >, last_progress);
+		last_progress = gs_app_get_progress (app);
+	}
+}
+
+/* A transaction which has nothing to download, as that of a package already
+ * in apt's cache or of a removal, has one run, which is the whole bar. Each
+ * transaction has its own progress, so that one downloaded says nothing of
+ * the next which the helper serves. */
+static void
+gs_plugins_packagekit_helper_one_phase_func (HelperFixture *fixture,
+                                             gconstpointer  user_data)
+{
+	g_autoptr(GsApp) app = gs_app_new ("org.example.Hello");
+	g_autoptr(PkProgress) progress_other = pk_progress_new ();
+
+	gs_app_add_source_id (app, "hello;2.12.3-1;amd64;debian-testing-main");
+	gs_app_set_state (app, GS_APP_STATE_AVAILABLE);
+	gs_app_set_state (app, GS_APP_STATE_INSTALLING);
+	gs_packagekit_helper_add_app (fixture->helper, app);
+
+	pk_progress_set_role (progress_other, PK_ROLE_ENUM_INSTALL_PACKAGES);
+	pk_progress_set_status (progress_other, PK_STATUS_ENUM_DOWNLOAD);
+	pk_progress_set_percentage (progress_other, 20);
+	gs_packagekit_helper_cb (progress_other, PK_PROGRESS_TYPE_PERCENTAGE, fixture->helper);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 10);
+
+	pk_progress_set_role (fixture->progress, PK_ROLE_ENUM_INSTALL_FILES);
+	pk_progress_set_status (fixture->progress, PK_STATUS_ENUM_INSTALL);
+	helper_fixture_report_percentage (fixture, 44);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 44);
+	helper_fixture_report_percentage (fixture, 88);
+	g_assert_cmpuint (gs_app_get_progress (app), ==, 88);
 }
 
 /* Only a transaction which installs, updates or removes the packages is an
@@ -988,6 +1074,10 @@ main (int argc, char **argv)
 		    helper_fixture_set_up, gs_plugins_packagekit_helper_update_percentage_func, helper_fixture_tear_down);
 	g_test_add ("/gnome-software/plugins/packagekit/helper/dependencies-percentage", HelperFixture, NULL,
 		    helper_fixture_set_up, gs_plugins_packagekit_helper_dependencies_percentage_func, helper_fixture_tear_down);
+	g_test_add ("/gnome-software/plugins/packagekit/helper/install-phases", HelperFixture, NULL,
+		    helper_fixture_set_up, gs_plugins_packagekit_helper_install_phases_func, helper_fixture_tear_down);
+	g_test_add ("/gnome-software/plugins/packagekit/helper/one-phase", HelperFixture, NULL,
+		    helper_fixture_set_up, gs_plugins_packagekit_helper_one_phase_func, helper_fixture_tear_down);
 	g_test_add ("/gnome-software/plugins/packagekit/helper/query-percentage", HelperFixture, NULL,
 		    helper_fixture_set_up, gs_plugins_packagekit_helper_query_percentage_func, helper_fixture_tear_down);
 
