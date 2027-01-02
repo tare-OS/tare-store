@@ -194,6 +194,16 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
 - A Flatpak app installed or updated with a new runtime shows a percentage
   while the runtime and its locale download. Before, it showed none and
   then jumped to nearly done.
+- Cancel goes insensitive for every app of an install at once, those which
+  come with it included, and only for its own transaction. Before, it stayed
+  sensitive on an app until PackageKit named its own package.
+- Packages and local `.deb` files installed in one job each have their own
+  progress. Before, the apps of one transaction showed the progress of the
+  other too.
+- With several firmware updates at once, the progress and the errors are
+  those of the device being updated. fwupd works on one at a time and says
+  which since 1.8.11, which the build now needs. A download of firmware no
+  longer moves the bar of an install.
 
 ## Speed
 
@@ -208,6 +218,18 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   after the details page of a test app opened was 1009, 1008 and 1064 ms
   before and 90, 96 and 101 ms after (three runs each, headless, a build
   with `-Dui_trace=true`).
+- The reviews and the ratings are looked for, read and written on the disk
+  in threads, and so are the folder of a `flatpak+https` link and the
+  screenshots of a details page. Without a network, the page still looks for
+  its screenshots before it is drawn, so its text does not move.
+- The picture of the Updates page when there is nothing to update is a PNG.
+  As an SVG with gradients it made GTK compile shaders the first time it was
+  drawn with an empty shader cache: after updating all the apps (flow F7,
+  headless, each run with an empty cache, a build with `-Dui_trace=true`),
+  the frame which brings the picture took 455, 476 and 511 ms before, and
+  under 50 ms after, in three runs each.
+- A report of progress for one package of an OS update costs the same for
+  any number of packages. Before, each one added up all of them.
 - The idle store rests. It woke up 60 times a second, painting nothing, for
   as long as the Updates page was open, and after an update was cancelled
   or finished or an add-on installed, for as long as the row existed: an
@@ -229,6 +251,8 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   app was installed once the network came back.
 - A search for the package of a file over D-Bus no longer leaks memory at
   each call.
+- Several parts of the store can ask for the same new cache folder at once.
+  The ones which came second failed, as the folder was there already.
 
 ## Icons
 
