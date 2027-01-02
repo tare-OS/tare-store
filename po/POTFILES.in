@@ -1,4 +1,5 @@
 data/metainfo/org.gnome.Software.metainfo.xml.in
+data/org.gnome.software.dkms-helper.policy.in.in
 data/org.gnome.software.gschema.xml
 src/gnome-software-local-file-flatpak.desktop.in
 src/gnome-software-local-file-fwupd.desktop.in
@@ -39,6 +40,8 @@ src/gs-dbus-helper.c
 src/gs-description-box.c
 src/gs-details-page.c
 src/gs-details-page.ui
+src/gs-dkms-dialog.c
+src/gs-dkms-dialog.ui
 src/gs-extras-page.c
 src/gs-extras-page.ui
 src/gs-hardware-support-context-dialog.c

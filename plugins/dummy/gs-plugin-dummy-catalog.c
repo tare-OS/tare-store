@@ -139,6 +139,7 @@ typedef struct {
 	gchar		*version;  /* (nullable) */
 	gboolean	 offline;  /* its update is installed offline */
 	gboolean	 needs_reboot;  /* its update needs a reboot (GS_APP_QUIRK_NEEDS_REBOOT) */
+	gboolean	 requires_dkms_key;  /* a driver DKMS builds, whose catalogue entry says so */
 	gboolean	 critical;  /* its update is critical (AS_URGENCY_KIND_CRITICAL) */
 	gboolean	 downloaded;  /* the offline update was downloaded */
 } CatalogEntry;
@@ -512,6 +513,7 @@ catalog_load (GsPluginDummyCatalog  *self,
 		entry->version = g_key_file_get_string (key_file, groups[i], "version", NULL);
 		entry->offline = g_key_file_get_boolean (key_file, groups[i], "offline", NULL);
 		entry->needs_reboot = g_key_file_get_boolean (key_file, groups[i], "needs_reboot", NULL);
+		entry->requires_dkms_key = g_key_file_get_boolean (key_file, groups[i], "requires_dkms_key", NULL);
 		entry->critical = g_key_file_get_boolean (key_file, groups[i], "critical", NULL);
 
 		catalog_add_entry (self, entry);
@@ -628,6 +630,8 @@ new_app (GsPluginDummyCatalog *self,
 	} else if (entry->origin != NULL) {
 		gs_app_set_metadata (app, "GnomeSoftware::PackagingFormat", "flatpak");
 	}
+	if (entry->requires_dkms_key)
+		gs_app_set_metadata (app, "GnomeSoftware::requires-dkms-key", "True");
 	if (entry->developer != NULL)
 		gs_app_set_developer_name (app, entry->developer);
 	if (entry->hostname != NULL)

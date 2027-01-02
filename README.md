@@ -50,7 +50,9 @@ distributions has been removed from Software Next's code:
 - The plugins for the parental controls, GNOME Shell extensions, drivers that
   match the hardware (`modalias`), and the repositories in
   `/etc/yum.repos.d`.
-- The enrolment of a Secure Boot key for drivers built with DKMS or akmods.
+- The enrolment of a Secure Boot key for drivers built with akmods, and the
+  plugin which did it for drivers built with DKMS. The store does the latter
+  again, in another way (see below).
 - Software Next's GitLab pipeline, with its Fedora and Flatpak builds.
 
 What is left:
@@ -60,6 +62,16 @@ What is left:
 | Debian packages, from Debian and from any other apt source | `packagekit`, `dpkg` | PackageKit |
 | Flatpak apps, from Flathub, FlatPark or any other remote | `flatpak` | libflatpak |
 | Firmware | `fwupd` | fwupd |
+
+With Secure Boot on, a driver which DKMS builds on the computer, such as
+NVIDIA's, does not start until the firmware trusts the key DKMS signed it
+with. The page of such a driver says so once it is installed: its button is
+Enable, which shows a password of four digits and the steps of the firmware's
+blue screen, hands the key to the firmware and restarts the computer. The key
+is handed over by `gnome-software-dkms-helper`, which runs as root through
+`pkexec` and takes nothing but that password. A package is such a driver when
+its catalogue entry has the custom value `GnomeSoftware::requires-dkms-key`
+set to `True`. The build option `dkms` leaves all of it out.
 
 Two things were corrected for Tare on the way:
 
@@ -149,7 +161,7 @@ remove in it is installed or removed on your system.
 meson test -C build
 ```
 
-93 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
+98 flow tests in [tests/flows](./tests/flows/README.md) drive the real app
 through short scenarios, such as installing an app while its details page
 loads, record what every frame shows, and check it. They need a build with
 `-Dui_trace=true` and the `mutter` program, which `make deps` installs. Nothing runs them automatically.

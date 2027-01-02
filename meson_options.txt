@@ -8,4 +8,5 @@ option('fwupd', type : 'boolean', value : true, description : 'enable fwupd supp
 option('flatpak', type : 'boolean', value : true, description : 'enable Flatpak support')
 option('apt', type : 'boolean', value : false, description : 'enable apt: URL handler in the .desktop file')
 option('sysprof', type : 'feature', value : 'auto', description : 'enable sysprof-capture support for profiling')
+option('dkms', type : 'boolean', value : true, description : 'enable enrolling the Secure Boot key of the drivers DKMS builds, for which a helper runs as root through pkexec')
 option('ui_trace', type : 'boolean', value : false, description : 'enable the UI trace and flow scripts of tests/flows (for testing only)')

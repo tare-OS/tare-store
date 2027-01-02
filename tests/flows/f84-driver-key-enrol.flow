@@ -1,0 +1,73 @@
+# F84: a driver which DKMS builds, on a computer with Secure Boot on whose
+# firmware does not trust DKMS's key. Once it is installed the kernel does not
+# load it, and its page says what is left to do: the button is Enable, which
+# opens the dialog with the password of the request. The person notes it,
+# reads the steps of the firmware's screen and asks for the restart: the
+# firmware is asked once, the computer is told to restart, and the button is
+# Restart from then on, for the person who put the restart off. The page used
+# to show such a driver as any installed app, which it did not work as.
+
+auto-confirm on
+
+mark install
+search Driver
+wait search.stack=results
+details org.flows.Driver
+wait details.buttons=install
+wait jobs=0
+click details.install
+wait details.buttons=enable,trash 10
+wait ops=0
+wait jobs=0
+
+mark enrol
+click details.install
+wait dialog=true
+wait dkms_dialog.page=password
+click dkms.noted
+click dkms.next
+wait dkms_dialog.page=steps
+click dkms.enroll
+wait dialog=false 10
+wait details.buttons=restart,trash 10
+sleep 300
+
+mark restart
+click details.install
+sleep 500
+
+# a driver being uninstalled has nothing left to enable or restart for
+mark remove
+click details.remove
+wait details.buttons=install 15
+wait ops=0
+wait jobs=0
+checkpoint
+quit
+
+[expect]
+sequence details.buttons @install install( cancel)+( uninstall)? enable,trash
+never details.buttons~restart @install
+# Next does nothing until the person says the password is noted
+sequence dkms_dialog.buttons @enrol next:off( next)? enroll( enroll:off)?
+count notification:dkms-key-pending == 1
+count notification:restart-required == 0
+count reboot @install == 0
+count reboot @enrol == 1
+count reboot @restart == 1
+never details.buttons~enable @restart
+sequence details.buttons @remove restart,trash( cancel)+ install
+
+[firmware]
+secure_boot=true
+key=not-enrolled
+
+[catalog]
+install_ms=800
+uninstall_ms=800
+
+[app org.flows.Driver]
+name=Driver
+state=available
+desktop=false
+requires_dkms_key=true

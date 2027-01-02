@@ -32,6 +32,9 @@
 #include "gs-extras-page.h"
 #include "gs-repos-dialog.h"
 #include "gs-safety-context-dialog.h"
+#ifdef ENABLE_DKMS
+#include "gs-dkms-dialog.h"
+#endif
 #include "gs-prefs-dialog.h"
 #include "gs-screenshot-viewer.h"
 #include "gs-toast.h"
@@ -3171,6 +3174,10 @@ gs_shell_describe_ui (GsShell     *self,
 	json_builder_add_boolean_value (builder, dialog != NULL);
 	if (dialog != NULL && GS_IS_SAFETY_CONTEXT_DIALOG (dialog))
 		gs_safety_context_dialog_describe_ui (GS_SAFETY_CONTEXT_DIALOG (dialog), builder);
+#ifdef ENABLE_DKMS
+	if (dialog != NULL && GS_IS_DKMS_DIALOG (dialog))
+		gs_dkms_dialog_describe_ui (GS_DKMS_DIALOG (dialog), builder);
+#endif
 	if (dialog != NULL && ADW_IS_ALERT_DIALOG (dialog)) {
 		GtkWidget *label = find_alert_body_label (GTK_WIDGET (dialog));
 
@@ -3249,6 +3256,16 @@ gs_shell_click_ui (GsShell     *self,
 					    adw_alert_dialog_get_response_label (ADW_ALERT_DIALOG (dialog), button));
 		return widget != NULL && gs_ui_trace_click (widget);
 	}
+
+#ifdef ENABLE_DKMS
+	/* "dkms.<button>": the dialog which enrolls a driver's key */
+	if (g_strcmp0 (page, "dkms") == 0) {
+		AdwDialog *dialog = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (self));
+
+		return dialog != NULL && GS_IS_DKMS_DIALOG (dialog) &&
+		       gs_dkms_dialog_click_ui (GS_DKMS_DIALOG (dialog), button);
+	}
+#endif
 
 	if (g_strcmp0 (page, page_name[mode]) != 0)
 		return FALSE;

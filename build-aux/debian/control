@@ -42,6 +42,9 @@ Depends:
  libgtk3-perl,
  packagekit,
  sqv,
+Recommends:
+ mokutil,
+ pkexec,
 Suggests:
  apt-config-icons-hidpi,
 Conflicts:

@@ -46,6 +46,11 @@
 #include "gs-toast.h"
 #include "gs-ui-trace.h"
 
+#ifdef ENABLE_DKMS
+#include "gs-dkms-private.h"
+#include "gs-dkms-dialog.h"
+#endif
+
 /* How many other developer apps can be shown; should be divisible by 3 and 2,
    to catch full width and smaller width without bottom gap */
 #define N_DEVELOPER_APPS 18
@@ -135,6 +140,13 @@ struct _GsDetailsPage
 	 * (ARCHITECTURE.md, 8.4 and 9.3) */
 	GsAppHandle		*handle;  /* (owned) (nullable) */
 	gulong			 handle_notify_id;
+
+#ifdef ENABLE_DKMS
+	/* whether the firmware trusts the key of self->app, a driver DKMS
+	 * builds which is installed: asked when the app or its state changes */
+	GsDkmsKeyState		 dkms_key_state;
+	GCancellable		*dkms_cancellable;  /* (owned) (nullable): of the question being asked */
+#endif
 
 	/* the page asks the store for the fields of its app, which is the
 	 * store's object of the handle's key (ARCHITECTURE.md, 6.6); not for
@@ -828,6 +840,69 @@ gs_details_page_refresh_icon (GsDetailsPage *self)
 	gtk_image_set_from_gicon (GTK_IMAGE (self->application_details_icon), icon);
 }
 
+#ifdef ENABLE_DKMS
+/* Whether the header offers to enroll the key of the driver shown, or the
+ * restart which does it. */
+static gboolean
+gs_details_page_dkms_key_wanted (GsDetailsPage *self)
+{
+	GsAppState state;
+
+	if (self->app == NULL ||
+	    (self->dkms_key_state != GS_DKMS_KEY_STATE_NOT_ENROLLED &&
+	     self->dkms_key_state != GS_DKMS_KEY_STATE_PENDING))
+		return FALSE;
+
+	/* installed, and not being uninstalled, which shows as installed too */
+	state = gs_details_page_get_app_state (self);
+	return state == GS_APP_STATE_INSTALLED ||
+	       state == GS_APP_STATE_UPDATABLE ||
+	       state == GS_APP_STATE_UPDATABLE_LIVE;
+}
+
+static void
+gs_details_page_dkms_key_state_cb (GObject      *source_object,
+				   GAsyncResult *result,
+				   gpointer      user_data)
+{
+	g_autoptr(GsDetailsPage) self = user_data;
+	g_autoptr(GError) local_error = NULL;
+	GsDkmsKeyState key_state;
+
+	/* cancelled: the page shows another app by now, or none */
+	key_state = gs_dkms_get_key_state_finish (result, &local_error);
+	if (local_error != NULL)
+		return;
+
+	if (self->dkms_key_state == key_state)
+		return;
+	self->dkms_key_state = key_state;
+	if (self->app != NULL)
+		gs_details_page_refresh_buttons (self);
+}
+
+/* Asks whether the firmware trusts the key of the app shown, where that is an
+ * installed driver DKMS builds. Nothing is asked for any other app. */
+static void
+gs_details_page_check_dkms_key (GsDetailsPage *self)
+{
+	g_cancellable_cancel (self->dkms_cancellable);
+	g_clear_object (&self->dkms_cancellable);
+
+	if (self->app == NULL ||
+	    g_strcmp0 (gs_app_get_metadata_item (self->app, GS_DKMS_METADATA_KEY), "True") != 0 ||
+	    !gs_app_handle_is_installed_or_app (self->handle, self->app)) {
+		self->dkms_key_state = GS_DKMS_KEY_STATE_NOT_NEEDED;
+		return;
+	}
+
+	self->dkms_cancellable = g_cancellable_new ();
+	gs_dkms_get_key_state_async (self->dkms_cancellable,
+				     gs_details_page_dkms_key_state_cb,
+				     g_object_ref (self));
+}
+#endif
+
 static void
 handle_notify_cb (GObject    *object,
 		  GParamSpec *pspec,
@@ -847,6 +922,12 @@ handle_notify_cb (GObject    *object,
 			gs_details_page_refresh_icon (self);
 		return;
 	}
+
+#ifdef ENABLE_DKMS
+	/* a driver which was installed just now may need its key enrolled */
+	if (g_strcmp0 (pspec->name, "state") == 0)
+		gs_details_page_check_dkms_key (self);
+#endif
 
 	/* the store committed a change of the app's state, progress or
 	 * actions: the header shows it in the same frame */
@@ -871,6 +952,10 @@ gs_details_page_update_handle (GsDetailsPage *self)
 
 	/* the page needs the fields of the key it shows */
 	gs_details_page_update_needs (self);
+
+#ifdef ENABLE_DKMS
+	gs_details_page_check_dkms_key (self);
+#endif
 }
 
 static void
@@ -1456,6 +1541,23 @@ gs_details_page_refresh_buttons (GsDetailsPage *self)
 			   gs_app_state_to_string (state));
 		g_assert_not_reached ();
 	}
+
+#ifdef ENABLE_DKMS
+	/* an installed driver the kernel does not load yet: the firmware has
+	 * to be told to trust the key it was signed with, and then asks the
+	 * person at the next start */
+	if (gs_details_page_dkms_key_wanted (self)) {
+		gtk_widget_set_visible (self->button_install, TRUE);
+		if (self->dkms_key_state == GS_DKMS_KEY_STATE_PENDING) {
+			gtk_button_set_label (GTK_BUTTON (self->button_install), _("_Restart"));
+		} else {
+			/* TRANSLATORS: button text in the header of a driver
+			 * which is installed but cannot start yet.
+			 * The ellipsis indicates that further steps are required */
+			gtk_button_set_label (GTK_BUTTON (self->button_install), _("_Enable…"));
+		}
+	}
+#endif
 
 	/* update button */
 	switch (state) {
@@ -2847,6 +2949,24 @@ gs_details_page_app_cancel_button_cb (GtkWidget *widget, GsDetailsPage *self)
 static void
 gs_details_page_app_install_button_cb (GtkWidget *widget, GsDetailsPage *self)
 {
+#ifdef ENABLE_DKMS
+	/* the button is Enable or Restart */
+	if (gs_details_page_dkms_key_wanted (self)) {
+		if (self->dkms_key_state == GS_DKMS_KEY_STATE_PENDING) {
+			gs_utils_invoke_reboot_async (NULL, NULL, NULL);
+		} else {
+			AdwDialog *dialog = gs_dkms_dialog_new ();
+
+			/* the firmware may have been asked by then */
+			g_signal_connect_object (dialog, "closed",
+						 G_CALLBACK (gs_details_page_check_dkms_key), self,
+						 G_CONNECT_SWAPPED);
+			adw_dialog_present (dialog, GTK_WIDGET (self));
+		}
+		return;
+	}
+#endif
+
 	switch (gs_details_page_get_app_state (self)) {
 	case GS_APP_STATE_PENDING_INSTALL:
 	case GS_APP_STATE_PENDING_REMOVE:
@@ -3221,6 +3341,11 @@ gs_details_page_dispose (GObject *object)
 	}
 	g_clear_object (&self->alternates_view);
 	g_clear_object (&self->developer_apps_view);
+
+#ifdef ENABLE_DKMS
+	g_cancellable_cancel (self->dkms_cancellable);
+	g_clear_object (&self->dkms_cancellable);
+#endif
 
 	/* the store asks for the app's fields no more */
 	self->needs_app = FALSE;
@@ -3779,6 +3904,13 @@ gs_details_page_describe_buttons_ui (GsDetailsPage *self,
 
 	remove_name = (gtk_button_get_icon_name (GTK_BUTTON (self->button_remove)) != NULL) ? "trash" : "uninstall";
 	gs_ui_trace_add_button (builder, self->button_details_launch, "open");
+#ifdef ENABLE_DKMS
+	/* the same button, which asks to enroll a driver's key or to restart */
+	if (gs_details_page_dkms_key_wanted (self))
+		gs_ui_trace_add_button (builder, self->button_install,
+					self->dkms_key_state == GS_DKMS_KEY_STATE_PENDING ? "restart" : "enable");
+	else
+#endif
 	gs_ui_trace_add_button (builder, self->button_install, "install");
 	gs_ui_trace_add_button (builder, self->button_update, "update");
 	gs_ui_trace_add_button (builder, self->button_remove, remove_name);

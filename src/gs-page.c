@@ -21,6 +21,10 @@
 #include "gs-app-key.h"
 #include "gs-store.h"
 
+#ifdef ENABLE_DKMS
+#include "gs-dkms-private.h"
+#endif
+
 typedef struct
 {
 	GsPluginLoader		*plugin_loader;
@@ -113,6 +117,57 @@ gs_page_show_update_message (GsPageHelper *helper, AsScreenshot *ss)
 	adw_dialog_present (dialog, GTK_WIDGET (priv->shell));
 }
 
+static void
+gs_page_notify_reboot_after_install (GsApp *app)
+{
+	g_autoptr(GsAppList) list = gs_app_list_new ();
+
+	gs_app_list_add (list, app);
+	gs_utils_reboot_notify (list, TRUE);
+}
+
+#ifdef ENABLE_DKMS
+/* The driver @user_data was installed. With Secure Boot on it does not start
+ * until the firmware trusts the key it was signed with: the notification
+ * leads to its page, which offers that. */
+static void
+gs_page_dkms_key_state_cb (GObject      *source_object,
+			   GAsyncResult *result,
+			   gpointer      user_data)
+{
+	g_autoptr(GsApp) app = user_data;
+	g_autoptr(GNotification) notification = NULL;
+	g_autofree gchar *summary = NULL;
+	g_autofree gchar *body = NULL;
+
+	if (gs_dkms_get_key_state_finish (result, NULL) != GS_DKMS_KEY_STATE_NOT_ENROLLED) {
+		if (gs_app_has_quirk (app, GS_APP_QUIRK_NEEDS_REBOOT))
+			gs_page_notify_reboot_after_install (app);
+		return;
+	}
+
+	/* Translators: The "%s" is replaced with an app name, like "NVIDIA Linux Graphics Driver".
+	   This is the first part of a system notification. */
+	summary = g_strdup_printf (_("%s Ready"), gs_app_get_name (app));
+	/* Translators: The "%s" is replaced with an app name, like "NVIDIA Linux Graphics Driver".
+	   This is the second part of a system notification, which looks like:
+
+	   NVIDIA Linux Graphics Driver Ready
+
+	   The NVIDIA Linux Graphics Driver is ready to be enabled and staged for the next boot.
+	*/
+	body = g_strdup_printf (_("The %s is ready to be enabled and staged for the next boot."), gs_app_get_name (app));
+	notification = g_notification_new (summary);
+	g_notification_set_body (notification, body);
+	g_notification_set_default_action_and_target (notification, "app.details", "(ss)",
+						      gs_app_get_unique_id (app), "");
+	g_notification_add_button_with_target (notification, _("Enable"), "app.details", "(ss)",
+					       gs_app_get_unique_id (app), "");
+	gs_application_send_notification (GS_APPLICATION (g_application_get_default ()),
+					  "dkms-key-pending", notification, 0);
+}
+#endif
+
 /* What follows an install or update, however it ran */
 static void
 gs_page_handle_installed (GsPageHelper   *helper,
@@ -135,11 +190,16 @@ gs_page_handle_installed (GsPageHelper   *helper,
 		return;
 	}
 
+#ifdef ENABLE_DKMS
+	/* a driver DKMS builds: whether it needs its key enrolled, which
+	 * takes a restart too, is known in a moment */
+	if (g_strcmp0 (gs_app_get_metadata_item (helper->app, GS_DKMS_METADATA_KEY), "True") == 0) {
+		gs_dkms_get_key_state_async (NULL, gs_page_dkms_key_state_cb, g_object_ref (helper->app));
+	} else
+#endif
 	/* the single update needs system reboot, e.g. for firmware */
 	if (gs_app_has_quirk (helper->app, GS_APP_QUIRK_NEEDS_REBOOT)) {
-		g_autoptr(GsAppList) list = gs_app_list_new ();
-		gs_app_list_add (list, helper->app);
-		gs_utils_reboot_notify (list, TRUE);
+		gs_page_notify_reboot_after_install (helper->app);
 	}
 
 	/* tell the user what they have to do */

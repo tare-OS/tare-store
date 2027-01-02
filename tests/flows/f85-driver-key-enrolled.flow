@@ -1,0 +1,41 @@
+# F85: the same driver on a computer whose firmware already trusts DKMS's
+# key, as one where the key was enrolled when the system was installed. There
+# is nothing to enable: no button, no dialog and no notification about the
+# key. The driver still starts only after a restart, which the store says
+# as for any install that needs one.
+
+mark install
+search Driver
+wait search.stack=results
+details org.flows.Driver
+wait details.buttons=install
+wait jobs=0
+click details.install
+wait details.buttons=uninstall 10
+wait ops=0
+wait jobs=0
+sleep 800
+checkpoint
+quit
+
+[expect]
+never details.buttons~enable
+never details.buttons~restart
+never dialog=true
+count notification:dkms-key-pending == 0
+count notification:restart-required == 1
+count reboot == 0
+
+[firmware]
+secure_boot=true
+key=enrolled
+
+[catalog]
+install_ms=800
+
+[app org.flows.Driver]
+name=Driver
+state=available
+desktop=false
+needs_reboot=true
+requires_dkms_key=true

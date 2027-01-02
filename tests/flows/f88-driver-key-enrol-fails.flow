@@ -1,0 +1,47 @@
+# F88: the firmware does not take the key of an installed driver, as when it
+# has no room left for it. The store says so, with what the helper answered,
+# and does not restart the computer: a restart would show no blue screen and
+# leave the driver as it was. The dialog stays for another try, and after
+# Cancel the page still offers Enable.
+
+mark open
+search Driver
+wait search.stack=results
+details org.flows.Driver
+wait details.buttons=enable,trash 10
+wait jobs=0
+
+mark enrol
+click details.install
+wait dialog=true
+click dkms.noted
+click dkms.next
+wait dkms_dialog.page=steps
+click dkms.enroll
+wait alert.heading~Unable 10
+click alert.cancel
+wait dkms_dialog.buttons=enroll 10
+click dkms.cancel
+wait dialog=false
+sleep 500
+wait details.buttons=enable,trash
+checkpoint
+quit
+
+[expect]
+count reboot == 0
+never details.buttons~restart
+eventually alert.body~restarted @enrol
+
+[firmware]
+secure_boot=true
+key=not-enrolled
+pkexec=fails
+
+[catalog]
+
+[app org.flows.Driver]
+name=Driver
+state=installed
+desktop=false
+requires_dkms_key=true

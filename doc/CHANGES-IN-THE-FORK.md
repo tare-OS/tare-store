@@ -174,6 +174,34 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   name as they are written. It took them for markup, so a name with "&" left
   its row empty, and one with tags could show a link there.
 
+## Drivers and Secure Boot
+
+- The page of a driver which DKMS builds, such as NVIDIA's, offers to enrol
+  DKMS's key once the driver is installed on a computer with Secure Boot on:
+  until the firmware trusts that key, the kernel does not load the driver.
+  The button is Enable. Its dialog shows a password of four digits, each
+  from 1 to 9, and the steps of the firmware's blue screen, which is in
+  English and has a US keyboard; then the key is handed to the firmware and
+  the computer restarts. While the firmware has the request, the button is
+  Restart. A notification says the same after the install.
+- Software Next did this in a plugin, which Tare had removed. It is written
+  again without one: the page asks `mokutil`, off the main thread, whether
+  Secure Boot is on and whether the key is enrolled, and shows what it is
+  told. The plugin showed an installed driver as not installed until the key
+  was enrolled, which the store's records do not allow a plugin to do after
+  an install.
+- The key is handed over by `gnome-software-dkms-helper`, run as root
+  through `pkexec`. It takes no argument and one line, the password; it
+  enrols `/var/lib/dkms/mok.pub` and no other file, and only if root owns
+  it. It also tells the firmware's screen to wait: by default that screen
+  gives ten seconds, then starts the system and drops the request. The
+  window which asks for the administrator's password says what is asked,
+  where `pkexec mokutil` would say that `mokutil` is to be run as the super
+  user.
+- A driver is one whose catalogue entry has the custom value
+  `GnomeSoftware::requires-dkms-key` set to `True`. The build option `dkms`
+  leaves all of it out.
+
 ## Progress
 
 - Installing a Debian package shows its percentage, and its Cancel goes

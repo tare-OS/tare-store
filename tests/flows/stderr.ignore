@@ -16,3 +16,7 @@ Gs +WARNING: Only [0-9]+ apps for recent list, hiding$
 
 # The headless session has no notification service.
 GLib-GIO WARNING: unable to send notifications through org\.freedesktop\.Notifications: .*\.ServiceUnknown:
+
+# The headless session has no session manager to ask for a restart, which is
+# why a flow may press Restart.
+Gs +WARNING: Calling reboot failed: Failed to call org\.gnome\.SessionManager\.Reboot: .*

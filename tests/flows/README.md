@@ -95,6 +95,15 @@ A `.flow` file has three parts: the steps, then `[expect]`, then
 Lines starting with `#` are comments. An optional `[settings]` group before
 `[catalog]` sets keys of `org.gnome.software` for the flow, in the GVariant
 text format, such as `packaging-format-preference=['flatpak:flatpark']`.
+An optional `[firmware]` group, also before `[catalog]`, says what the
+computer's firmware answers: `secure_boot=true` (off without it),
+`key=not-enrolled|pending|enrolled|missing` (the key DKMS signs drivers
+with; missing without it) and `pkexec=ok|dismissed|fails` (the person gives
+their password, closes the window which asks for it, or the firmware does
+not take the key). Every flow runs with a `mokutil` and a `pkexec` of its
+own, which answer so and run nothing: no flow reads or changes the firmware
+of the machine it runs on, and after a `pkexec` which was let through the
+key is pending.
 
 Steps:
 
@@ -108,7 +117,7 @@ Steps:
 | `extras <mode> <resource>…` | open the extras page for what provides the resources, as another application asks over D-Bus: `extras install-mime-types text/x-flow` |
 | `details <id>` | open the details page of an app: from its row or tile when the search or category page shows one, else from a search for the ID |
 | `back` | go back, as the back button does |
-| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `installed.button <id>` (the same on the Installed page), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.safety` (the safety tile, which opens the safety dialog), `alert.cancel` (closes the alert over the window, as its Cancel does), `alert.<response>` (another button of that alert, such as `alert.install`), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
+| `click <page>.<button>` | press a button, failing if a user could not (hidden or insensitive): `details.install`, `details.update`, `details.remove`, `details.cancel`, `details.open`, `updates.update-all`, `updates.cancel` (the Cancel of a section), `updates.download` (the Download of a section), `updates.refresh`, `extras.install <id>` (the button of the app's row), `installed.button <id>` (the same on the Installed page), `details.source:<origin>[:<scope>]` (the row of that source in the origin popover, as `details.source:flatpark:user`), `details.addon:<id>` (the button of the row of that addon on the details page), `details.safety` (the safety tile, which opens the safety dialog), `dkms.noted` (the check box “I have made a note of the MOK password” of the dialog which enrols a driver's key), `dkms.next`, `dkms.enroll` and `dkms.cancel` (its buttons), `alert.cancel` (closes the alert over the window, as its Cancel does), `alert.<response>` (another button of that alert, such as `alert.install`), `details.screenshot` (the screenshot the carousel shows, which opens the screenshot viewer), `details.screenshot-previous` and `details.screenshot-next` (the carousel's arrows), `details.viewer-previous`, `details.viewer-next`, `details.viewer-back`, `details.viewer-zoom-in`, `details.viewer-zoom-out` and `details.viewer-zoom-reset` (the buttons of the screenshot viewer); the step `back` closes an open viewer |
 | `auto-confirm on\|off`, `confirm` | answer every (or the next) uninstall dialog |
 | `wait <predicate> [seconds]` | wait until the predicate holds (default 10 s) |
 | `sleep <ms>` | wait for a while |
@@ -135,7 +144,9 @@ Steps:
 A predicate is `<path>=<value>`, `<path>!=<value>` or `<path>~<text>`
 (in `[expect]`, several joined with `&` must all hold),
 where the path names a member of the frame (`mode`, `updates_badge` (the
-number on the Updates tab), `details.buttons`,
+number on the Updates tab), `details.buttons` (the install button is
+`enable` while it offers to enrol the key of a driver and `restart` while
+it restarts the computer; `details.install` presses it under any name),
 `details.app.state`, `details.source` (`<origin>:<scope>` of the app
 shown), `details.source_label` (the name of that source on the origin
 button), `details.source_tooltip` (the host in the tooltip of that
@@ -158,7 +169,10 @@ drawn growing or shrinking rather than the viewer only fading,
 `source_hidden`, the screenshot
 in its place is hidden, `caption` and the members of a carousel), `dialog`
 (a dialog is open), `safety_dialog.source` (what the Source row of the
-safety dialog shows, while that dialog is open), `alert` (the alert over
+safety dialog shows, while that dialog is open), `dkms_dialog` (the
+dialog which enrols a driver's key, while it is open: `page`, `password`
+or `steps`, the `password` it shows, and `buttons`, `next` or `enroll`,
+`(off)` while it cannot be pressed), `alert` (the alert over
 the window, while one is open: its `heading` and its `body`, the text the
 body shows, empty when the label could not read its markup),
 `installed.stack`, `updates.n_rows`, `updates.sections` (the sections
@@ -264,7 +278,9 @@ App groups take `name`, `summary`, `version` (1.0 without it),
 `state=available|installed|updatable`,
 `offline=true` (an update installed offline, under Requires Restart, whose
 download leaves it with nothing more to download),
-`needs_reboot=true` (its update needs a reboot),
+`needs_reboot=true` (its install or update needs a reboot),
+`requires_dkms_key=true` (a driver which DKMS builds, as its catalogue
+entry says with `GnomeSoftware::requires-dkms-key`),
 `kind=desktop|addon|runtime|os-update|package` (`os-update`: the operating system, whose update is listed as any other, as one with `offline=true` and `needs_reboot=true`; `package`: a plain package of the system, a generic component with no desktop file, which the generic-updates plugin groups under its System Updates proxy when it is updatable, as it does PackageKit's; the plugins update the proxy's packages one after the other), `desktop=false` (no desktop file, so no Open
 button), `launchers=<list>` (more launchers, exported as
 `<id>.<launcher>.desktop` with `X-Flatpak=<id>`, which the app's data does
@@ -372,6 +388,11 @@ The flows
 | F61 details of an installed app from a link | the page of an installed app opened from a link switched to another source of the app with the preferred packaging format, and offered to install it: an installed Firefox shown as the Flathub Firefox (#82); a link `catalog://<id>` gives a new object for the app |
 | F62 one update notification per reconnect | a reconnect changes the network a few times within a second or two, and the update monitor checked for updates on each change, so one app was refreshed, downloaded, updated and notified about again each time: "Pipe has been updated" five times for one deploy (`fake network off\|on` three times in a row; `count notification:updates-installed == 1`) |
 | F63 the icon theme before the catalogue's picture | an app drawn with its catalogue picture although the icon theme has an icon for it, so that the store showed another icon than the rest of the desktop; the second app guards that the picture stays when the theme has none (`theme_icon=<name>`, the icon name of the app's catalogue entry) |
+| F84 a driver's key is enrolled from its page | a driver DKMS built, installed with Secure Boot on, shown as any installed app though the kernel does not load it: no Enable, no dialog with the password, no request to the firmware, no restart, no notification; Restart missing once the firmware has the request |
+| F85 a driver whose key is enrolled needs only a restart | Enable offered for a driver the firmware already trusts; no notice that the install needs a restart |
+| F86 the password window of the enrolment is closed | a restart, an error or a dead button after the person closes the window which asks for their password |
+| F87 a driver without Secure Boot | Enable offered on a computer whose Secure Boot is off, where the kernel loads the driver as it is |
+| F88 the firmware does not take a driver's key | a restart into no blue screen after the helper failed; its answer not shown |
 
 Proof: each flow against the fix it guards
 ------------------------------------------

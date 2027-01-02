@@ -167,6 +167,74 @@ start_system_bus () {
 	trap "kill ${bus[1]}" EXIT
 }
 
+# The value of <key> in the [firmware] group of a flow file, or the default
+firmware_key () {
+	local value
+	value=$(sed -n '/^\[firmware\]/,/^\[/p' "$1" | sed -n "s/^$2=//p" | head -1)
+	echo "${value:-$3}"
+}
+
+# Every flow gets a mokutil and a pkexec of its own, first in its PATH, so
+# that no flow can read or change the firmware of the machine it runs on, or
+# ask the person at it for a password. They answer as the [firmware] group of
+# the flow says: secure_boot=true (off without it), key=not-enrolled, pending,
+# enrolled or missing (the state of the key of DKMS; missing without it) and
+# pkexec=ok, dismissed (the person closes the password window) or fails. A
+# pkexec which is let through does what the store's helper asks the firmware
+# for: the key is pending from then on.
+setup_firmware () {
+	local flow=$1 bin=$2/bin answer
+	mkdir -p "$bin"
+	if [ "$(firmware_key "$flow" secure_boot false)" = true ]; then
+		echo 'SecureBoot enabled' >"$bin/secure-boot"
+	else
+		echo 'SecureBoot disabled' >"$bin/secure-boot"
+	fi
+	case $(firmware_key "$flow" key missing) in
+	not-enrolled) answer='is not enrolled' ;;
+	pending) answer='is already in the enrollment request' ;;
+	enrolled) answer='is already enrolled' ;;
+	*) answer='' ;;
+	esac
+	echo "$answer" >"$bin/key"
+	firmware_key "$flow" pkexec ok >"$bin/pkexec-answer"
+	cat >"$bin/mokutil" <<-'EOF'
+	#!/bin/sh
+	# The mokutil of a flow test (tests/flows/run.sh).
+	here=$(dirname "$0")
+	case "$1" in
+	--sb-state) cat "$here/secure-boot" ;;
+	--test-key)
+		answer=$(cat "$here/key")
+		if [ -n "$answer" ]; then
+			echo "$2 $answer"
+		else
+			echo "Failed to get file status, $2"
+		fi
+		;;
+	*) exit 1 ;;
+	esac
+	EOF
+	cat >"$bin/pkexec" <<-'EOF'
+	#!/bin/sh
+	# The pkexec of a flow test (tests/flows/run.sh): it runs nothing.
+	here=$(dirname "$0")
+	case $(cat "$here/pkexec-answer") in
+	dismissed) exit 126 ;;
+	fails)
+		echo 'mokutil did not take the key: Failed to enroll new keys' >&2
+		exit 1
+		;;
+	esac
+	echo 'is already in the enrollment request' >"$here/key"
+	EOF
+	chmod +x "$bin/mokutil" "$bin/pkexec"
+	PATH=$bin:$PATH
+	# the desktop whose restart is one call to the session manager, which a
+	# flow's own session bus does not have: no flow can restart the machine
+	export XDG_CURRENT_DESKTOP=GNOME
+}
+
 # Inside the session of one flow: start the app with the flow's catalogue and
 # script, wait for it to quit, and keep its trace and stderr.
 run_one () {
@@ -218,6 +286,7 @@ run_one () {
 		export GS_TEST_DUMMY_CATALOG_DIR
 		export GNOME_SOFTWARE_PLUGINS_ALLOWLIST=appstream,dummy-catalog,generic-updates,hardcoded-blocklist,os-release,provenance,provenance-license
 	fi
+	setup_firmware "$flow" "$tmp"
 	export GS_UI_TRACE=$log/$name.jsonl GS_UI_SCRIPT=$flow
 	# a script which names the directory of this run is run from there
 	if grep -q '^[^#]*@TMP@' "$flow"; then

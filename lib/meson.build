@@ -64,6 +64,11 @@ if get_option('polkit')
   librarydeps += polkit
 endif
 
+dkms_private_files = []
+if get_option('dkms')
+   dkms_private_files = [ 'gs-dkms-private.h', 'gs-dkms-private.c' ]
+endif
+
 gs_build_ident_h = vcs_tag(
      fallback: meson.project_version(),
         input: 'gs-build-ident.h.in',
@@ -140,7 +145,7 @@ libgnomesoftware = library(
     'gs-test.c',
     'gs-utils.c',
     'gs-worker-thread.c',
-  ] + libgnomesoftware_generated_sources,
+  ] + libgnomesoftware_generated_sources + dkms_private_files,
   soversion: gs_plugin_api_version,
   include_directories : libgnomesoftware_include_directories,
   dependencies : librarydeps,
@@ -154,6 +159,26 @@ libgnomesoftware_dep = declare_dependency(link_with : libgnomesoftware,
   include_directories : libgnomesoftware_include_directories,
   dependencies: librarydeps,
 )
+
+if get_option('dkms')
+  # Runs as root, through pkexec: it is built from its own file and GLib alone.
+  executable(
+    'gnome-software-dkms-helper',
+    sources : [
+      'gs-dkms-helper.c',
+    ],
+    include_directories : [
+      include_directories('..'),
+    ],
+    dependencies : [
+      gio_unix,
+      glib,
+    ],
+    c_args : ['-DG_LOG_DOMAIN="GsDkmsHelper"'],
+    install : true,
+    install_dir : get_option('libexecdir'),
+  )
+endif
 
 executable(
   'gnome-software-cmd',
