@@ -93,29 +93,6 @@ typedef enum {
 } GsAppSpecialKind;
 
 /**
- * GsAppKudo:
- * @GS_APP_KUDO_MY_LANGUAGE:		Localised in my language
- * @GS_APP_KUDO_RECENT_RELEASE:		Released recently
- * @GS_APP_KUDO_HAS_KEYWORDS:		Has at least 1 keyword
- * @GS_APP_KUDO_HAS_SCREENSHOTS:	Supplies screenshots
- * @GS_APP_KUDO_HI_DPI_ICON:		Installs a HiDPI icon
- * @GS_APP_KUDO_SANDBOXED:		Application is sandboxed
- * @GS_APP_KUDO_SANDBOXED_SECURE:	Application is sandboxed securely
- *
- * Any awards given to the application.
- **/
-typedef enum {
-	GS_APP_KUDO_MY_LANGUAGE			= 1 << 0,
-	GS_APP_KUDO_RECENT_RELEASE		= 1 << 1,
-	GS_APP_KUDO_HAS_KEYWORDS		= 1 << 7,
-	GS_APP_KUDO_HAS_SCREENSHOTS		= 1 << 9,
-	GS_APP_KUDO_HI_DPI_ICON			= 1 << 14,
-	GS_APP_KUDO_SANDBOXED			= 1 << 15,
-	GS_APP_KUDO_SANDBOXED_SECURE		= 1 << 16,
-	GS_APP_KUDO_LAST  /*< skip >*/
-} GsAppKudo;
-
-/**
  * GsAppQuirk:
  * @GS_APP_QUIRK_NONE:			No special attributes
  * @GS_APP_QUIRK_PROVENANCE:		Installed by OS vendor
@@ -443,13 +420,6 @@ void		 gs_app_set_install_date	(GsApp		*app,
 guint64		 gs_app_get_release_date	(GsApp		*app);
 void		 gs_app_set_release_date	(GsApp		*app,
 						 guint64	 release_date);
-void		 gs_app_add_kudo		(GsApp		*app,
-						 GsAppKudo	 kudo);
-void		 gs_app_remove_kudo		(GsApp		*app,
-						 GsAppKudo	 kudo);
-gboolean	 gs_app_has_kudo		(GsApp		*app,
-						 GsAppKudo	 kudo);
-guint		 gs_app_get_kudos_percentage	(GsApp		*app);
 void		 gs_app_set_match_value		(GsApp		*app,
 						 guint		 match_value);
 guint		 gs_app_get_match_value		(GsApp		*app);
@@ -496,6 +466,9 @@ void		 gs_app_set_relations		(GsApp		*app,
 gboolean	 gs_app_get_has_translations	(GsApp		*app);
 void		 gs_app_set_has_translations	(GsApp		*app,
 						 gboolean	 has_translations);
+gboolean	 gs_app_get_is_translated	(GsApp		*app);
+void		 gs_app_set_is_translated	(GsApp		*app,
+						 gboolean	 is_translated);
 gboolean	 gs_app_is_downloaded		(GsApp		*app);
 
 GsAppIconsState	 gs_app_get_icons_state		(GsApp		*app);

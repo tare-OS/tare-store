@@ -283,7 +283,7 @@ entry gives besides that picture, as a Debian package's does), `deb=true`
 finds it), `verified=true` (its source is signed by a key of the official
 repositories, as PackageKit's plugin finds when the setting
 `official-repos-keyrings` is not empty), `released_days_ago=<n>` (its release date,
-found by the overview's recent query for up to 30 days; it gives the app the point for a recent release, which the details page asks for), `provides=<list>`
+found by the overview's recent query for up to 30 days), `provides=<list>`
 (tags such as MIME types, found by the extras page) and
 `repository=<name>` (for `fake repository`), `addons=<list>` (the IDs
 of other groups, with `kind=addon`, which the details page lists as the

@@ -56,7 +56,6 @@
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_DEVELOPER_NAME | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_HISTORY | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON | \
-						GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_LICENSE | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_PERMISSIONS | \
@@ -68,6 +67,7 @@
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_SETUP_ACTION | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_SIZE_DATA | \
+						GS_PLUGIN_REFINE_REQUIRE_FLAGS_TRANSLATIONS | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_URL | \
 						GS_PLUGIN_REFINE_REQUIRE_FLAGS_VERSION
 
@@ -1715,7 +1715,7 @@ gs_details_page_refresh_all (GsDetailsPage *self)
 
 	adw_banner_set_revealed (self->translation_banner,
 				 gs_app_get_has_translations (self->app) &&
-				 !gs_app_has_kudo (self->app, GS_APP_KUDO_MY_LANGUAGE));
+				 !gs_app_get_is_translated (self->app));
 
 	/* set the description */
 	tmp = gs_app_handle_get_description_or_app (self->handle, self->app);

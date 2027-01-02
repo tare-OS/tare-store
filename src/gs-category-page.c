@@ -741,9 +741,8 @@ gs_category_page_new_main_query (GsPage     *page,
 
 	/* the apps are shown as GsSummaryTile (icon, name, summary only)
 	 * or a bare record over a handle, neither of which
-	 * reads a rating or a kudos anywhere on this page: RATING (ODRS)
-	 * and KUDOS just cost every app in the category a refine for
-	 * nothing shown.
+	 * reads a rating anywhere on this page: RATING (ODRS) just
+	 * cost every app in the category a refine for nothing shown.
 	 *
 	 * Only the icons' metadata: the page asks for the icons of the apps
 	 * it shows, when their tiles are shown (queue_icon_download()).

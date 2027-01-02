@@ -693,7 +693,7 @@ gs_plugins_dummy_installed_func (GsPluginLoader *plugin_loader)
 	require_flags = (GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN |
 			 GS_PLUGIN_REFINE_REQUIRE_FLAGS_ADDONS |
 			 GS_PLUGIN_REFINE_REQUIRE_FLAGS_LICENSE |
-			 GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS |
+			 GS_PLUGIN_REFINE_REQUIRE_FLAGS_TRANSLATIONS |
 			 GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON |
 			 GS_PLUGIN_REFINE_REQUIRE_FLAGS_CATEGORIES |
 			 GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROVENANCE);
@@ -728,8 +728,7 @@ gs_plugins_dummy_installed_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpstr (gs_app_get_license (app), ==, "GPL-2.0-or-later");
 	g_assert (gs_app_get_license_is_free (app));
 
-	/* check kudos */
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_MY_LANGUAGE));
+	g_assert_true (gs_app_get_is_translated (app));
 
 	/* check addon */
 	addons = gs_app_dup_addons (app);

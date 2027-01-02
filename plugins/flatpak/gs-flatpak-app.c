@@ -198,3 +198,22 @@ gs_flatpak_app_get_repo_filter (GsApp *app)
 {
 	return gs_app_get_metadata_item (app, "flatpak::RepoFilter");
 }
+
+/* Whether the runtime and the permissions of @app were set from the metadata
+ * of its ref. */
+gboolean
+gs_flatpak_app_get_metadata_read (GsApp *app)
+{
+	return gs_app_get_metadata_variant (app, "flatpak::MetadataRead") != NULL;
+}
+
+/* %FALSE makes the next refine read the metadata again. */
+void
+gs_flatpak_app_set_metadata_read (GsApp *app, gboolean metadata_read)
+{
+	g_autoptr(GVariant) tmp = NULL;
+
+	if (metadata_read)
+		tmp = g_variant_ref_sink (g_variant_new_boolean (TRUE));
+	gs_app_set_metadata_variant (app, "flatpak::MetadataRead", tmp);
+}

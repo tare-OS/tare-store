@@ -494,7 +494,7 @@ gs_plugins_flatpak_app_with_runtime_func (GsPluginLoader *plugin_loader)
 				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ORIGIN_HOSTNAME |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_PERMISSIONS |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_VERSION |
-							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS |
+							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_TRANSLATIONS |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_RUNTIME |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,
 				  "dedupe-flags", GS_APP_QUERY_DEDUPE_FLAGS_DEFAULT,
@@ -514,11 +514,7 @@ gs_plugins_flatpak_app_with_runtime_func (GsPluginLoader *plugin_loader)
 	g_assert_cmpstr (gs_app_get_id (app), ==, "org.test.Chiron");
 	g_assert_cmpint (gs_app_get_kind (app), ==, AS_COMPONENT_KIND_DESKTOP_APP);
 	g_assert_cmpint (gs_app_get_state (app), ==, GS_APP_STATE_AVAILABLE);
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_MY_LANGUAGE));
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_HAS_KEYWORDS));
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_HI_DPI_ICON));
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_SANDBOXED_SECURE));
-	g_assert_true (gs_app_has_kudo (app, GS_APP_KUDO_SANDBOXED));
+	g_assert_true (gs_app_get_is_translated (app));
 	g_assert_cmpstr (gs_app_get_origin_hostname (app), ==, "localhost");
 	g_assert_cmpstr (gs_app_get_version (app), ==, "1.2.3");
 	g_assert_cmpstr (gs_app_get_update_version (app), ==, NULL);
@@ -1799,9 +1795,10 @@ gs_plugins_flatpak_app_update_func (GsPluginLoader *plugin_loader)
 	g_assert_no_error (error);
 	g_assert_true (ret);
 
-	/* get the updates list */
+	/* get the updates list, with the runtimes before the update */
 	query = gs_app_query_new ("is-for-update", GS_APP_QUERY_TRISTATE_TRUE,
 				  "refine-require-flags", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON |
+							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_RUNTIME |
 							  GS_PLUGIN_REFINE_REQUIRE_FLAGS_UPDATE_DETAILS,
 				  NULL);
 	plugin_job_list_apps2 = gs_plugin_job_list_apps_new (query, GS_PLUGIN_LIST_APPS_FLAGS_NONE);

@@ -710,7 +710,7 @@ _transaction_operation_done (FlatpakTransaction *transaction,
 		gs_app_set_update_urgency (app, AS_URGENCY_KIND_UNKNOWN);
 		gs_app_set_update_version (app, NULL);
 		/* force getting the new runtime */
-		gs_app_remove_kudo (app, GS_APP_KUDO_SANDBOXED);
+		gs_flatpak_app_set_metadata_read (app, FALSE);
                 /* downloaded, but not yet installed */
 		if (flatpak_transaction_get_no_deploy (transaction))
 			gs_app_set_state (app, GS_APP_STATE_UPDATABLE_LIVE);

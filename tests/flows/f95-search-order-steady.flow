@@ -1,7 +1,8 @@
 # F95: two apps match a search equally well. Their order stays when the
 # details page of the second one was opened. The page sorted them by points,
-# such as for a recent release, which only the details page asks for: the app
-# moved up once it had been looked at.
+# such as for a recent release, which only the details page asked for: the app
+# moved up once it had been looked at. The points are gone, so this fails only
+# if the order depends again on something the details page asks for.
 mark before
 search paint
 wait search.stack=results
@@ -31,8 +32,6 @@ never search.ids=org.flows.Alpha,org.flows.Beta @after
 
 [app org.flows.Beta]
 name=Paint Beta
-released_days_ago=10
 
 [app org.flows.Alpha]
 name=Paint Alpha
-released_days_ago=10

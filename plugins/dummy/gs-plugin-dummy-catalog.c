@@ -755,11 +755,6 @@ refine_app (GsPluginDummyCatalog       *self,
 		gs_app_set_permissions (app, permissions);
 	}
 
-	/* as gs_appstream_refine_app() does for a release of the last year */
-	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) != 0 &&
-	    entry->released_days_ago >= 0 && entry->released_days_ago < 365)
-		gs_app_add_kudo (app, GS_APP_KUDO_RECENT_RELEASE);
-
 	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_ADDONS) != 0)
 		add_addons (self, app, entry);
 }

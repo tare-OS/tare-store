@@ -132,8 +132,8 @@ gs_cmd_refine_require_flag_from_string (const gchar *flag, GError **error)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_PROJECT_GROUP;
 	if (g_strcmp0 (flag, "developer-name") == 0)
 		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_DEVELOPER_NAME;
-	if (g_strcmp0 (flag, "kudos") == 0)
-		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS;
+	if (g_strcmp0 (flag, "translations") == 0)
+		return GS_PLUGIN_REFINE_REQUIRE_FLAGS_TRANSLATIONS;
 	g_set_error (error,
 		     GS_PLUGIN_ERROR,
 		     GS_PLUGIN_ERROR_NOT_SUPPORTED,

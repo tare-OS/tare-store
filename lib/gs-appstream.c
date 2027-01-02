@@ -766,22 +766,6 @@ component_get_release_timestamp (XbNode *component)
 	return G_MAXUINT64;
 }
 
-static gboolean
-gs_appstream_is_recent_release (XbNode *component)
-{
-	guint64 ts;
-	gint64 secs;
-
-	/* get newest release */
-	ts = component_get_release_timestamp (component);
-	if (ts == G_MAXUINT64)
-		return FALSE;
-
-	/* is last build less than one year ago? */
-	secs = (g_get_real_time () / G_USEC_PER_SEC) - ts;
-	return secs / (60 * 60 * 24) < 365;
-}
-
 /**
  * _gs_utils_locale_has_translations:
  * @locale: A locale, e.g. `en_GB` or `uz_UZ.utf8@cyrillic`
@@ -945,7 +929,6 @@ typedef enum {
 	ELEMENT_KIND_ICON,
 	ELEMENT_KIND_ID,
 	ELEMENT_KIND_INFO,
-	ELEMENT_KIND_KEYWORDS,
 	ELEMENT_KIND_LANGUAGES,
 	ELEMENT_KIND_LAUNCHABLE,
 	ELEMENT_KIND_METADATA_LICENSE,
@@ -981,7 +964,6 @@ gs_appstream_get_element_kind (const gchar *element_name)
 		{ "icon", ELEMENT_KIND_ICON },
 		{ "id", ELEMENT_KIND_ID },
 		{ "info", ELEMENT_KIND_INFO },
-		{ "keywords", ELEMENT_KIND_KEYWORDS },
 		{ "languages", ELEMENT_KIND_LANGUAGES },
 		{ "launchable", ELEMENT_KIND_LAUNCHABLE },
 		{ "metadata_license", ELEMENT_KIND_METADATA_LICENSE },
@@ -1034,9 +1016,11 @@ gs_appstream_refine_app (GsPlugin *plugin,
 
 	had_icons = gs_app_has_icons (app);
 	had_sources = gs_app_get_sources (app)->len > 0;
-	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) != 0) {
+	if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_TRANSLATIONS) != 0) {
 		tmp = setlocale (LC_MESSAGES, NULL);
 		locale_has_translations = _gs_utils_locale_has_translations (tmp);
+		if (!locale_has_translations)
+			gs_app_set_is_translated (app, TRUE);
 	}
 
 	/* set id kind */
@@ -1250,12 +1234,6 @@ gs_appstream_refine_app (GsPlugin *plugin,
 						gs_app_add_icon (app, gicon);
 				}
 			}
-			/* HiDPI icon */
-			if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) != 0 &&
-			    !gs_app_has_kudo (app, GS_APP_KUDO_HI_DPI_ICON) &&
-			    xb_node_get_attr_as_uint (child, "width") == 128) {
-				gs_app_add_kudo (app, GS_APP_KUDO_HI_DPI_ICON);
-			}
 			break;
 		case ELEMENT_KIND_ID:
 			if (gs_app_get_id (app) == NULL) {
@@ -1279,27 +1257,10 @@ gs_appstream_refine_app (GsPlugin *plugin,
 				}
 			}
 			break;
-		case ELEMENT_KIND_KEYWORDS:
-			if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) != 0 &&
-			    !gs_app_has_kudo (app, GS_APP_KUDO_HAS_KEYWORDS)) {
-				g_autoptr(XbNode) kw_child = NULL;
-				g_autoptr(XbNode) kw_next = NULL;
-				for (kw_child = xb_node_get_child (child); kw_child != NULL; g_object_unref (kw_child), kw_child = g_steal_pointer (&kw_next)) {
-					kw_next = xb_node_get_next (kw_child);
-					if (g_strcmp0 (xb_node_get_element (kw_child), "keyword") == 0) {
-						gs_app_add_kudo (app, GS_APP_KUDO_HAS_KEYWORDS);
-						break;
-					}
-				}
-			}
-			break;
 		case ELEMENT_KIND_LANGUAGES:
-			if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) != 0) {
-				if (!locale_has_translations)
-					gs_app_add_kudo (app, GS_APP_KUDO_MY_LANGUAGE);
-
+			if ((require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_TRANSLATIONS) != 0) {
 				if (!gs_app_get_has_translations (app) &&
-				    !gs_app_has_kudo (app, GS_APP_KUDO_MY_LANGUAGE)) {
+				    !gs_app_get_is_translated (app)) {
 					g_autoptr(XbNode) langs_child = NULL;
 					g_autoptr(XbNode) langs_next = NULL;
 					g_auto(GStrv) variants = g_get_locale_variants (setlocale (LC_MESSAGES, NULL));
@@ -1311,8 +1272,8 @@ gs_appstream_refine_app (GsPlugin *plugin,
 							if (tmp != NULL) {
 								gboolean is_variant = FALSE;
 
-								/* Set this under the FLAGS_REQUIRE_KUDOS flag because it’s
-								 * only useful in combination with KUDO_MY_LANGUAGE */
+								/* Set this under the REQUIRE_FLAGS_TRANSLATIONS flag because
+								 * it’s only useful in combination with is-translated */
 								gs_app_set_has_translations (app, TRUE);
 
 								for (gsize j = 0; variants[j]; j++) {
@@ -1322,7 +1283,7 @@ gs_appstream_refine_app (GsPlugin *plugin,
 									}
 								}
 								if (is_variant && xb_node_get_attr_as_uint (langs_child, "percentage") > 50) {
-									gs_app_add_kudo (app, GS_APP_KUDO_MY_LANGUAGE);
+									gs_app_set_is_translated (app, TRUE);
 									break;
 								}
 							}
@@ -1668,8 +1629,6 @@ gs_appstream_refine_app (GsPlugin *plugin,
 							gs_app_add_screenshot (app, scr);
 					}
 				}
-				if (gs_app_get_screenshots (app)->len)
-					gs_app_add_kudo (app, GS_APP_KUDO_HAS_SCREENSHOTS);
 			}
 			break;
 		case ELEMENT_KIND_SUMMARY:
@@ -1805,15 +1764,6 @@ gs_appstream_refine_app (GsPlugin *plugin,
 	    plugin != NULL && silo != NULL) {
 		if (!gs_appstream_refine_add_addons (plugin, app, silo, appstream_source_file, default_scope, error))
 			return FALSE;
-	}
-
-	if (require_flags & GS_PLUGIN_REFINE_REQUIRE_FLAGS_KUDOS) {
-		if (!locale_has_translations)
-			gs_app_add_kudo (app, GS_APP_KUDO_MY_LANGUAGE);
-
-		/* was this app released recently */
-		if (gs_appstream_is_recent_release (component))
-			gs_app_add_kudo (app, GS_APP_KUDO_RECENT_RELEASE);
 	}
 
 	return TRUE;

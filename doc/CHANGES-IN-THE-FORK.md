@@ -91,6 +91,11 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   the `<branding>` colors of its metainfo, which are no longer read.
 - Icons are downloaded at 128 px at most, the size of the details page's,
   instead of the feature tile's 160 px.
+- Removed the points of an app (its “kudos”), such as for a recent release or
+  a large icon: nothing was sorted by them any more, but each opening of a
+  details page worked them out. Whether the app is translated into the
+  user's language, which the details page says, is kept on its own. The
+  refine flag `kudos` of `gnome-software-cmd` is now `translations`.
 
 ## Debian packages
 

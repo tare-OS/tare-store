@@ -3216,15 +3216,11 @@ gs_flatpak_set_app_metadata (GsFlatpak *self,
 			     GCancellable *cancellable,
 			     GError **error)
 {
-	gboolean secure = TRUE;
 	g_autofree gchar *name = NULL;
 	g_autofree gchar *runtime = NULL;
 	g_autoptr(GKeyFile) kf = NULL;
 	g_autoptr(GsApp) app_runtime = NULL;
 	g_autoptr(GsAppPermissions) permissions = NULL;
-	g_auto(GStrv) shared = NULL;
-	g_auto(GStrv) sockets = NULL;
-	g_auto(GStrv) filesystems = NULL;
 
 	kf = g_key_file_new ();
 	if (!g_key_file_load_from_data (kf, data, length, G_KEY_FILE_NONE, error)) {
@@ -3243,43 +3239,8 @@ gs_flatpak_set_app_metadata (GsFlatpak *self,
 		return FALSE;
 	}
 
-	shared = g_key_file_get_string_list (kf, "Context", "shared", NULL, NULL);
-	if (shared != NULL) {
-		/* SHM isn't secure enough */
-		if (g_strv_contains ((const gchar * const *) shared, "ipc"))
-			secure = FALSE;
-	}
-	sockets = g_key_file_get_string_list (kf, "Context", "sockets", NULL, NULL);
-	if (sockets != NULL) {
-		/* Sockets predate portals, so any unknown socket has to be
-		 * assumed to be unsafe. Many of the known sockets are also
-		 * unsafe for potentially malicious apps.
-		 * See https://docs.flatpak.org/en/latest/sandbox-permissions.html#standard-permissions */
-		const char *known_safe_sockets[] = {
-			"fallback-x11",
-			"wayland",
-			NULL,
-		};
-
-		for (size_t i = 0; sockets[i] != NULL; i++) {
-			if (!g_strv_contains (known_safe_sockets, sockets[i])) {
-				secure = FALSE;
-				break;
-			}
-		}
-	}
-	filesystems = g_key_file_get_string_list (kf, "Context", "filesystems", NULL, NULL);
-	if (filesystems != NULL) {
-		/* secure apps should be using portals */
-		if (g_strv_contains ((const gchar * const *) filesystems, "home"))
-			secure = FALSE;
-	}
-
 	permissions = gs_flatpak_app_build_permissions_from_metadata (kf);
 	gs_app_set_permissions (app, permissions);
-	/* this is actually quite hard to achieve */
-	if (secure)
-		gs_app_add_kudo (app, GS_APP_KUDO_SANDBOXED_SECURE);
 
 	/* create runtime */
 	app_runtime = gs_flatpak_create_runtime (self, app, runtime, interactive, cancellable);
@@ -3288,8 +3249,7 @@ gs_flatpak_set_app_metadata (GsFlatpak *self,
 		gs_app_set_runtime (app, app_runtime);
 	}
 
-	/* we always get this, but it's a low bar... */
-	gs_app_add_kudo (app, GS_APP_KUDO_SANDBOXED);
+	gs_flatpak_app_set_metadata_read (app, TRUE);
 
 	return TRUE;
 }
@@ -3361,7 +3321,7 @@ gs_plugin_refine_item_metadata (GsFlatpak *self,
 		return TRUE;
 
 	/* already done */
-	if (gs_app_has_kudo (app, GS_APP_KUDO_SANDBOXED))
+	if (gs_flatpak_app_get_metadata_read (app))
 		return TRUE;
 
 	/* this is quicker than doing network IO */

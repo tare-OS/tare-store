@@ -54,9 +54,6 @@ Other:
   logs "Failed to load icon" for the one in the temporary installation. Seen
   in 14 of 32 runs of flow F81, three at a time; alone it seldom happens.
   The cause was not looked for.
-- Nothing sorts by the points of an app (`gs_app_get_kudos_percentage()`) any
-  more. Only the translation point (details page) and the sandbox point
-  (Flatpak) are still read, but the details page still asks for them all.
 
 Tests:
 

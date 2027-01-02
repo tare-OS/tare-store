@@ -1,8 +1,10 @@
 # F96: the search of GNOME Shell keeps the order of two apps which match
 # equally well when the details page of the second one was opened. The store
 # sorted the results again at the end, by points alone, such as for a recent
-# release, which only the details page asks for: an app which had been looked
-# at came before all the others, also before better matches.
+# release, which only the details page asked for: an app which had been looked
+# at came before all the others, also before better matches. The points are
+# gone, so this fails only if the order depends again on something the details
+# page asks for.
 mark before
 dbus org.gnome.Shell.SearchProvider2.GetInitialResultSet (['paint'],)
 sleep 300
@@ -26,8 +28,6 @@ count dbus-reply:(['user/*/dummy-catalog/org.flows.Beta/*', 'user/*/dummy-catalo
 
 [app org.flows.Beta]
 name=Paint Beta
-released_days_ago=10
 
 [app org.flows.Alpha]
 name=Paint Alpha
-released_days_ago=10
