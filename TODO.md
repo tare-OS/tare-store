@@ -135,8 +135,6 @@ Tests:
 
 The code is right in all of these. Remove the comment or reword it.
 
-- Progress reporting: `plugins/packagekit/gs-plugin-packagekit.c:1188`. The
-  uninstall job does nothing in the callback this wants to call.
 - Already handled:
   - `lib/gs-category.c:383`: the parent is needed, by the size, the
     translations and the queries of a category.

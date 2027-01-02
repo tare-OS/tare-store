@@ -1201,8 +1201,7 @@ gs_plugin_packagekit_uninstall_apps_async (GsPlugin                           *p
 	/* NULL-terminate the array. */
 	g_ptr_array_add (overall_package_ids, NULL);
 
-	/* Set up a #PkTask to handle the D-Bus calls to packagekitd.
-	 * FIXME: Tie @progress_callback to number of completed operations. */
+	/* Set up a #PkTask to handle the D-Bus calls to packagekitd. */
 	data->progress_data = gs_packagekit_helper_new (GS_PLUGIN (self));
 	task_uninstall = gs_packagekit_task_new (GS_PLUGIN (self));
 	gs_packagekit_task_setup (GS_PACKAGEKIT_TASK (task_uninstall), GS_PACKAGEKIT_TASK_QUESTION_TYPE_NONE, interactive);
