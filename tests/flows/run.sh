@@ -81,10 +81,11 @@ flatpak_key () {
 # plugins/flatpak/tests named by remote= as its remote "test", the apps of
 # installed= (space separated IDs) installed from it, and the plugin's test
 # delays of metadata_delay_ms=, list_delay_ms=, install_tail_ms=,
-# silo_rebuild_ms= and refresh_delay_ms=. remote_without_summary= adds
-# another remote of that name, a copy of the repository without its
-# summary, which flatpak can never download data for. component_without_id=
-# adds a component of that name, without an ID, to the catalogue of "test".
+# silo_rebuild_ms=, refresh_delay_ms= and temporary_delay_ms=.
+# remote_without_summary= adds another remote of that name, a copy of the
+# repository without its summary, which flatpak can never download data for.
+# component_without_id= adds a component of that name, without an ID, to the
+# catalogue of "test".
 # bundle= is a bundle of plugins/flatpak/tests which is installed as well.
 # flatpakref= names another of the test repositories: the file
 # @TMP@/chiron.flatpakref is of org.test.Chiron in it, suggests the name
@@ -146,12 +147,13 @@ setup_flatpak () {
 	fi
 
 	export GS_TEST_FLATPAK_METADATA_DELAY_MS GS_TEST_FLATPAK_LIST_DELAY_MS GS_TEST_FLATPAK_INSTALL_TAIL_MS
-	export GS_TEST_FLATPAK_SILO_REBUILD_MS GS_TEST_FLATPAK_REFRESH_DELAY_MS
+	export GS_TEST_FLATPAK_SILO_REBUILD_MS GS_TEST_FLATPAK_REFRESH_DELAY_MS GS_TEST_FLATPAK_TEMPORARY_DELAY_MS
 	GS_TEST_FLATPAK_METADATA_DELAY_MS=$(flatpak_key "$flow" metadata_delay_ms)
 	GS_TEST_FLATPAK_LIST_DELAY_MS=$(flatpak_key "$flow" list_delay_ms)
 	GS_TEST_FLATPAK_INSTALL_TAIL_MS=$(flatpak_key "$flow" install_tail_ms)
 	GS_TEST_FLATPAK_SILO_REBUILD_MS=$(flatpak_key "$flow" silo_rebuild_ms)
 	GS_TEST_FLATPAK_REFRESH_DELAY_MS=$(flatpak_key "$flow" refresh_delay_ms)
+	GS_TEST_FLATPAK_TEMPORARY_DELAY_MS=$(flatpak_key "$flow" temporary_delay_ms)
 	export GNOME_SOFTWARE_PLUGINS_ALLOWLIST=appstream,flatpak,generic-updates,hardcoded-blocklist,os-release,provenance,provenance-license
 }
 

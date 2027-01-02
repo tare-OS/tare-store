@@ -48,10 +48,6 @@ Other:
   gradients, as the picture of the Updates page had. With a cold shader
   cache, drawing them took 0.5 to 0.8 s in a test program. Not measured in
   the store.
-- The icon of an app opened from a `.flatpakref` is sometimes missing: GTK
-  logs "Failed to load icon" for the one in the temporary installation. Seen
-  in 14 of 32 runs of flow F81, three at a time; alone it seldom happens.
-  The cause was not looked for.
 
 Tests:
 

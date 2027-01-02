@@ -4952,6 +4952,46 @@ resolve_flatpakref (FlatpakInstallation  *installation,
 	return g_steal_pointer (&transaction);
 }
 
+/* Replaces the icons of @app which are files with their content. The files are
+ * in the temporary installation, which the next file opened empties, also when
+ * the store opens the same one again to look for the alternates of its app. The
+ * page may only draw the icon then. */
+static void
+load_file_icons (GsApp        *app,
+		 GCancellable *cancellable)
+{
+	g_autoptr(GPtrArray) icons = gs_app_dup_icons (app);
+
+	if (icons == NULL)
+		return;
+
+	gs_app_remove_all_icons (app);
+	for (guint i = 0; i < icons->len; i++) {
+		GIcon *icon = g_ptr_array_index (icons, i);
+		g_autoptr(GIcon) bytes_icon = NULL;
+		g_autoptr(GBytes) bytes = NULL;
+		g_autoptr(GError) error_local = NULL;
+
+		if (!G_IS_FILE_ICON (icon)) {
+			gs_app_add_icon (app, icon);
+			continue;
+		}
+
+		bytes = g_file_load_bytes (g_file_icon_get_file (G_FILE_ICON (icon)),
+					   cancellable, NULL, &error_local);
+		if (bytes == NULL) {
+			/* a catalogue can name icons it doesn't have */
+			g_debug ("no icon for %s: %s", gs_app_get_id (app), error_local->message);
+			continue;
+		}
+		bytes_icon = g_bytes_icon_new (bytes);
+		gs_icon_set_width (bytes_icon, gs_icon_get_width (icon));
+		gs_icon_set_height (bytes_icon, gs_icon_get_height (icon));
+		gs_icon_set_scale (bytes_icon, gs_icon_get_scale (icon));
+		gs_app_add_icon (app, bytes_icon);
+	}
+}
+
 /* Makes the app of a .flatpakref, in @self, which is a temporary installation.
  *
  * That has only the remotes of the file, so flatpak may not find the runtime of
@@ -5288,6 +5328,8 @@ gs_flatpak_file_to_app_ref (GsFlatpak *self,
 					  cancellable,
 					  error))
 		return NULL;
+
+	load_file_icons (app, cancellable);
 
 	/* success */
 	return g_steal_pointer (&app);

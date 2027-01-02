@@ -305,12 +305,14 @@ metadata from the remote, as for its permissions), `list_delay_ms` (added
 to each listing of the refs of the remote, as for Flathub) and
 `install_tail_ms` (the install job goes on after the transaction, as
 flatpak prunes the repository and runs the triggers), `silo_rebuild_ms`
-(added to each build of the silo but the first, as for Flathub) and
+(added to each build of the silo but the first, as for Flathub),
 `refresh_delay_ms` (added to each download of the metadata of a remote by
-a refresh, as for Flathub on a slow connection). The delays only exist in a
-build with the UI trace. `remote_without_summary=<name>` adds a second
-remote, a copy of the repository without its summary, whose metadata
-flatpak can never download.
+a refresh, as for Flathub on a slow connection) and `temporary_delay_ms`
+(the temporary installation in which a `.flatpakref` or a bundle is opened
+stays empty for that long, as until the data of a large source is there).
+The delays only exist in a build with the UI trace.
+`remote_without_summary=<name>` adds a second remote, a copy of the
+repository without its summary, whose metadata flatpak can never download.
 `component_without_id=<name>` adds a component of that name whose ID is
 empty to the catalogue of the remote, as it was downloaded.
 `bundle=<file>` installs a bundle of `plugins/flatpak/tests`, such as

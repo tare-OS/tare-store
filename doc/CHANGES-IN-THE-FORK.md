@@ -296,6 +296,10 @@ Since the split from Software Next's `next` branch at `c00c21e5c`, on
   it large enough for the place. The catalogue's picture is used otherwise.
   Before, the picture came first, so the store showed another icon than the
   rest of the desktop, and never one of Tare's own drawings.
+- The icon of an app opened from a `.flatpakref` stays. It was read from a
+  temporary folder when the page drew it, and the store empties that folder
+  when it opens the file again to look for other sources of the app. Then the
+  page showed no icon, or the generic one.
 
 ## Translations
 

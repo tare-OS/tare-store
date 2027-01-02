@@ -2339,6 +2339,7 @@ gs_plugin_flatpak_create_temporary (GsPluginFlatpak  *self,
 							 error);
 	if (installation_path == NULL)
 		return NULL;
+	gs_flatpak_test_delay ("GS_TEST_FLATPAK_TEMPORARY_DELAY_MS");
 	installation_file = g_file_new_for_path (installation_path);
 	installation = flatpak_installation_new_for_path (installation_file,
 							  TRUE, /* user */
